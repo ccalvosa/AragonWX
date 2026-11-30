@@ -1,0 +1,221 @@
+"""
+SIAR (Sistema de Información Agroclimática para el Regadío, MAPA): Web API con token.
+Manual: https://servicio.mapa.gob.es/siarweb/documentos/manuales/ManualTecnico_WEB_API_SIAR.pdf
+
+  /API/V1/Datos/Horarios/ESTACION?Id=Z11&Id=HU09&FechaInicial=AAAA-MM-DD&FechaFinal=..&token=..
+  /API/V1/Datos/Diarios/CCAA?Id=ARA&FechaInicial=..&FechaFinal=..&token=..
+  /API/V1/Info/ESTACIONES?token=..        (lista de estaciones: scripts/siar_stations.py)
+
+Token: el que da la web en «Mi SiAR» (secreto SIAR_TOKEN; en local, SIAR_TOKEN_FILE).
+
+Datos «horarios»: en realidad semihorarios (HorMin 30, 100, … 2400), en hora UTC, con
+la media de cada media hora. Llegan con ~15 min de retraso. No hay racha.
+
+Cupo de la cuenta: 100 registros por minuto y 10 000 al día. La API rechaza la consulta
+entera si *podría* pasar de 100 registros, contando 48 por estación y día, y no deja
+pedir solo lo último (FechaUltModificacion ignora la hora). Por eso:
+  · tiempo real solo para REALTIME_N estaciones repartidas por Aragón, 2 por pasada
+    (una petición de 96 registros como máximo), cada una cada ~hora (~7 200 registros/día);
+  · diarios oficiales de todas (máxima, mínima, lluvia y racha) de ayer y, otra vez,
+    de anteayer (por las que descargan tarde), un día por pasada (48 registros), para corregir el histórico (ctx["hist_patch"]).
+Con un cupo mayor, SIAR_FULL=1 pide todo Aragón en una sola consulta cada 30 min.
+
+Limitación: se pide el día UTC en curso, así que la máxima, la mínima y la lluvia del
+día local no incluyen la primera hora local (23–24 UTC del día anterior). El histórico
+queda bien porque se corrige con los diarios oficiales.
+"""
+
+import math
+import os
+from datetime import datetime, timedelta, timezone
+
+from ..common import TZ, log, num, session
+
+BASE = "https://servicio.mapa.gob.es/siarapi/API/V1"
+CCAA = "ARA"
+FULL = os.environ.get("SIAR_FULL") == "1"
+REALTIME_N = int(os.environ.get("SIAR_REALTIME_N") or 12)
+PER_REQUEST = 2            # estaciones por consulta horaria (48 registros/estación ≤ 100/min)
+REFRESH = 3300             # una estación en tiempo real se vuelve a pedir pasados ~55 min
+FULL_EVERY = 1800
+# diarios: (días atrás, hora local desde la que se piden). Ayer de madrugada y otra vez
+# anteayer a mediodía, por las estaciones que descargan tarde.
+DAILY_PLAN = [(1, 2), (2, 12)]
+DAY_BUDGET = 9500          # registros/día que nos permitimos (cupo 10 000)
+WIND_FACTOR = 3.6          # la API da el viento en m/s
+HOUR_TZ = timezone.utc
+TIMEOUT = (10, 60)
+FIRST = "Z11"              # Montañana: primera de la selección de tiempo real
+
+
+class QuotaError(RuntimeError):
+    pass
+
+
+def token():
+    tok = os.environ.get("SIAR_TOKEN")
+    f = os.environ.get("SIAR_TOKEN_FILE")
+    if not tok and f and os.path.exists(f):
+        tok = open(f).read().strip()
+    if not tok:
+        raise RuntimeError("falta SIAR_TOKEN")
+    return tok
+
+
+def get(s, path, params):
+    p = list(params.items()) if isinstance(params, dict) else list(params)
+    r = s.get(f"{BASE}/{path}", params=p + [("token", token())], timeout=TIMEOUT)
+    if r.status_code == 403:
+        msg = (r.json().get("MensajeRespuesta") if "json" in r.headers.get("content-type", "") else r.text) or ""
+        raise QuotaError(msg[:160]) if "máximo" in msg or "rebasar" in msg else RuntimeError(f"HTTP 403: {msg[:160]}")
+    r.raise_for_status()
+    d = r.json()
+    return d.get("datos") or []
+
+
+def _f(x):
+    return num(x, 1)
+
+
+def _ts(fecha, hm):
+    d = datetime.strptime(str(fecha)[:10], "%Y-%m-%d").replace(tzinfo=HOUR_TZ)
+    hm = int(hm)
+    return int((d + timedelta(hours=hm // 100, minutes=hm % 100)).timestamp())
+
+
+def code_of(st):
+    return st["id"].split("_", 1)[1] if st["id"].startswith("SIAR_") else st["id"]
+
+
+# ------------------------------------------------------------------ selección de tiempo real
+def pick_realtime(stations, n):
+    """n estaciones repartidas: muestreo del punto más lejano empezando por FIRST."""
+    pts = {code_of(st): (st["lat"], st["lon"]) for st in stations}
+    if not pts:
+        return []
+    km = lambda a, b: math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * math.cos(math.radians(a[0])))
+    chosen = [FIRST if FIRST in pts else sorted(pts)[0]]
+    while len(chosen) < min(n, len(pts)):
+        rest = [c for c in sorted(pts) if c not in chosen]
+        chosen.append(max(rest, key=lambda c: min(km(pts[c], pts[x]) for x in chosen)))
+    return chosen
+
+
+# ------------------------------------------------------------------ datos
+def summarize(rows, now):
+    """{código: obs} a partir de los registros semihorarios del día."""
+    series = {}
+    for r in rows:
+        try:
+            t = _ts(r["Fecha"], r["HorMin"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t <= now + 900:
+            series.setdefault(r.get("Estacion"), []).append(
+                (t, _f(r.get("TempMedia")), _f(r.get("HumedadMedia")), _f(r.get("VelViento")), _f(r.get("Precipitacion"))))
+    midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    out = {}
+    for code, ser in series.items():
+        ser.sort()
+        t, ta, hr, ws, _ = ser[-1]
+        o = {"t": t}
+        if ta is not None:
+            o["ta"] = ta
+        if hr is not None:
+            o["hr"] = hr
+        if ws is not None:
+            o["ws"] = round(ws * WIND_FACTOR, 1)
+        day = [x for x in ser if x[0] > midnight]
+        temps = [x[1] for x in day if x[1] is not None]
+        if temps:
+            o["tx"], o["tn"] = max(temps), min(temps)
+        if any(x[4] is not None for x in day):
+            o["pr"] = round(sum(x[4] or 0 for x in day), 1)
+        o["p1"] = round(sum(x[4] or 0 for x in ser if x[0] > t - 3600), 1)
+        out[code] = o
+    return out
+
+
+def daily(s, day):
+    """{código: {tx, tn, pr, gust}} del día cerrado `day` (AAAA-MM-DD)."""
+    out = {}
+    for r in get(s, "Datos/Diarios/CCAA", {"Id": CCAA, "FechaInicial": day, "FechaFinal": day}):
+        v = {"tx": _f(r.get("TempMax")), "tn": _f(r.get("TempMin")), "pr": _f(r.get("Precipitacion"))}
+        g = _f(r.get("VelVientoMax"))
+        v["gust"] = round(g * WIND_FACTOR, 1) if g is not None else None
+        v = {k: x for k, x in v.items() if x is not None}
+        if v and r.get("Estacion"):
+            out[r["Estacion"]] = v
+    return out
+
+
+def fetch(stations, ctx):
+    """None si no hay token (red sin configurar: no cuenta para la salud ni los avisos)."""
+    try:
+        token()
+    except RuntimeError:
+        log("  SIAR: sin SIAR_TOKEN, no se descarga")
+        return None
+    now, state = ctx["now"], ctx["state"]
+    mem = state.setdefault("siar", {})
+    today_local = datetime.now(TZ).strftime("%Y-%m-%d")
+    utc_day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if mem.get("day") != today_local:          # el cupo diario se cuenta por día
+        mem["day"], mem["used"] = today_local, 0
+    obs, last = mem.setdefault("obs", {}), mem.setdefault("last", {})
+    rt = list(pick_realtime(stations, REALTIME_N)) if not FULL else [code_of(st) for st in stations]
+    mem["rt"] = rt
+    s = session()
+
+    def spend(rows):
+        mem["used"] = mem.get("used", 0) + len(rows)
+
+    # 1) una sola consulta por pasada para no pasar de 100 registros por minuto:
+    #    diarios pendientes (desde las 2:00) o, si no, tiempo real
+    done = mem.setdefault("daily_done", [])
+    hour, d0 = datetime.now(TZ).hour, datetime.now(TZ).date()
+    jobs = [(str(d0 - timedelta(days=k)), f"{d0 - timedelta(days=k)}#{k}") for k, h in DAILY_PLAN if hour >= h]
+    todo = [(day, key) for day, key in jobs if key not in done]
+    pending = [day for day, _ in todo]
+    try:
+        if pending and not FULL:
+            day = pending[0]
+            d = daily(s, day)
+            spend(d)
+            ids = {code_of(st): st["id"] for st in stations}
+            ctx["hist_patch"] = {day: {ids[c]: v for c, v in d.items() if c in ids}}
+            done.append(todo[0][1])
+            log(f"  SIAR: diarios de {day} ({len(d)} estaciones)")
+        elif FULL:
+            if now - mem.get("full_ts", 0) >= FULL_EVERY - 60:
+                rows = get(s, "Datos/Horarios/CCAA", {"Id": CCAA, "FechaInicial": utc_day, "FechaFinal": utc_day})
+                spend(rows)
+                obs.update(summarize(rows, now))
+                mem["full_ts"] = now
+            for day, key in todo[:1]:
+                d = daily(s, day)
+                spend(d)
+                ids = {code_of(st): st["id"] for st in stations}
+                ctx["hist_patch"] = {day: {ids[c]: v for c, v in d.items() if c in ids}}
+                done.append(key)
+        else:
+            due = sorted((c for c in rt if now - last.get(c, 0) >= REFRESH), key=lambda c: last.get(c, 0))
+            batch = due[:PER_REQUEST]
+            if batch and mem["used"] + 48 * len(batch) <= DAY_BUDGET:
+                rows = get(s, "Datos/Horarios/ESTACION",
+                           [("Id", c) for c in batch] + [("FechaInicial", utc_day), ("FechaFinal", utc_day)])
+                spend(rows)
+                obs.update(summarize(rows, now))
+                for c in batch:
+                    last[c] = now
+                log(f"  SIAR: tiempo real de {', '.join(batch)} ({len(rows)} registros; {mem['used']} hoy)")
+            elif batch:
+                log(f"  SIAR: cupo diario casi agotado ({mem['used']} registros), sin tiempo real")
+    except QuotaError as e:
+        log(f"  SIAR: límite de la API: {e}")
+    except Exception as e:
+        log(f"  SIAR: ERROR {type(e).__name__}: {e}")
+    mem["daily_done"] = done[-10:]
+    for c in [c for c in obs if c not in rt]:     # estaciones que ya no están en tiempo real
+        del obs[c]
+    return {st["id"]: dict(obs[code_of(st)]) for st in stations if code_of(st) in obs}

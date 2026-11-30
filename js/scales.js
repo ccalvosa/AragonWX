@@ -166,7 +166,7 @@ const SOURCES = {
   HOLFUY:   { name: "Holfuy", color: "#e64980" },
   AVAMET:   { name: "AVAMET", color: "#f08c00" },
   ECOWITT:  { name: "Ecowitt", color: "#495057" },
-  SIAR:     { name: "SIAR", color: "#495057" },
+  SIAR:     { name: "SIAR", official: true, color: "#0c8599" },
   ARANTEC:  { name: "Arantec", color: "#495057" },
 };
 

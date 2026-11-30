@@ -861,10 +861,6 @@ TORRALBA,SAIH,Torralba,Zaragoza,41.03402,-1.65780,1079,https://www.saihebro.com/
 TRASOBARES,SAIH,Trasobares,Zaragoza,41.64278,-1.63677,707,https://www.saihebro.com/pluviometrias/tabla-pluviometria,,,,,Contrastada,,,pluvio,1
 VALMADRID,SAIH,Valmadrid,Zaragoza,41.43388,-0.85091,688,https://www.saihebro.com/tiempo-real/grafica-senal-R045Z01TEMPE-temperatura-amb-valmadrid,,tag=R045Z01TEMPE,,,Contrastada,,,temp,1
 VIRG.DE LA SIERRA,SAIH,Virg.De la Sierra,Zaragoza,41.53930,-1.74344,1388,https://www.saihebro.com/tiempo-real/grafica-senal-R037Z01TEMPE-temperatura-amb-v-de-sierra,,tag=R037Z01TEMPE,,,Contrastada,,,temp,1
-SIAR_Epila,SIAR,Epila Siar,Zaragoza,41.58480,-1.11240,582,https://servicio.mapa.gob.es/websiar/ResultadoConsultaDatos.aspx,,,,,,,,,0
-SIAR_Montanana,SIAR,Montanana,Zaragoza,41.71360,-0.82380,213,https://servicio.mapa.gob.es/websiar/SeleccionParametrosMap.aspx?dst=1,,NOTiempoReal,Contrastada,,Contrastada,,,,0
-SIAR_Pastriz,SIAR,Pastriz Siar,Zaragoza,41.59420,-0.73040,179,https://servicio.mapa.gob.es/websiar/SeleccionParametrosMap.aspx?dst=1,,,Contrastada,,Contrastada,,,,0
-SIAR_Zuera,SIAR,Zuera Siar,Zaragoza,41.88850,-0.76620,288,https://servicio.mapa.gob.es/websiar/SeleccionParametrosMap.aspx?dst=1,,,,,,,,,0
 5724046939,WC,Ainsa Este Hotel Apolo,Huesca,42.41330,0.14780,537,https://app.weathercloud.net/d5724046939#current,,,,,,,,,1
 4068911557,WC,Ainsa Sur,Huesca,42.41170,0.14060,533,https://app.weathercloud.net/d4068911557#current,,,,,,,,,1
 5861611621,WC,Albelda,Huesca,41.83500,0.53920,318,https://app.weathercloud.net/d5861611621#current,,,,,,,,,1
@@ -1715,3 +1711,50 @@ IBAILO3,WU,Arbués,Huesca,42.50695,-0.78310,768,https://www.wunderground.com/das
 ICALDE85,WU,Aquilué,Huesca,42.38081,-0.48951,209,https://www.wunderground.com/dashboard/pws/ICALDE85,,,,,,,,,1
 ILUNA6,WU,Luna,Zaragoza,42.16882,-0.93083,145,https://www.wunderground.com/dashboard/pws/ILUNA6,,,,,,,,,1
 IBELCH12,WU,Belchite,Zaragoza,41.30900,-0.75000,130,https://www.wunderground.com/dashboard/pws/IBELCH12,,,,,,,,,1
+SIAR_HU01,SIAR,Valfarta,Huesca,41.53139,-0.14778,358,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU02,SIAR,Zaidín,Huesca,41.63694,0.28889,178,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU03,SIAR,Alcolea de Cinca,Huesca,41.74083,0.07306,219,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU04,SIAR,Tamarite de Litera,Huesca,41.78095,0.37714,216,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU05,SIAR,Lanaja,Huesca,41.78639,-0.33778,360,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU06,SIAR,Selgua,Huesca,41.93970,0.12647,306,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU07,SIAR,Barbastro,Huesca,42.01333,0.11250,410,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU08,SIAR,Sariñena,Huesca,41.77139,-0.17639,288,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU09,SIAR,Huesca,Huesca,42.10528,-0.37750,429,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU10,SIAR,Candasnos,Huesca,41.45972,0.09417,307,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU12,SIAR,Huerto,Huesca,41.94778,-0.13722,395,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU13,SIAR,Gurrea de Gállego,Huesca,41.99278,-0.73111,364,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU14,SIAR,Banastón,Huesca,42.39028,0.16917,559,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU15,SIAR,Alfántega,Huesca,41.82167,0.14778,246,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU17,SIAR,Fraga,Huesca,41.49500,0.35389,96,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU18,SIAR,Tardienta,Huesca,41.96917,-0.50750,362,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU19,SIAR,San Esteban de Litera,Huesca,41.88278,0.30417,312,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU20,SIAR,Monte Julia,Huesca,41.74222,0.23167,270,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU21,SIAR,Sodeto,Huesca,41.88389,-0.25722,314,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU22,SIAR,Santa Cilia de Jaca,Huesca,42.57694,-0.70778,730,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE01,SIAR,Calanda,Teruel,40.96083,-0.20917,437,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE02,SIAR,Puig Moreno,Teruel,41.09667,-0.23861,323,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE03,SIAR,Híjar,Teruel,41.21528,-0.52917,301,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE04,SIAR,Monreal del Campo,Teruel,40.78056,-1.35528,947,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE05,SIAR,Teruel,Teruel,40.34694,-1.16583,913,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_TE06,SIAR,Villarquemado,Teruel,40.52556,-1.28944,989,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z01,SIAR,Almonacid de la Sierra,Zaragoza,41.45194,-1.32972,395,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z02,SIAR,Belchite,Zaragoza,41.35028,-0.72139,327,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z03,SIAR,Quinto,Zaragoza,41.38806,-0.51861,239,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z04,SIAR,Fabara,Zaragoza,41.16778,0.15389,245,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z05,SIAR,Épila,Zaragoza,41.58306,-1.28194,327,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z06,SIAR,Ejea de los Caballeros,Zaragoza,42.09750,-1.19611,316,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z07,SIAR,Sádaba,Zaragoza,42.26722,-1.30917,432,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z08,SIAR,Luna,Zaragoza,42.09556,-0.93583,406,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z11,SIAR,Montañana,Zaragoza,41.71333,-0.82361,215,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,Contrastada,,Contrastada,,,,1
+SIAR_Z14,SIAR,Borja,Zaragoza,41.85500,-1.50750,376,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z15,SIAR,Tarazona,Zaragoza,41.91611,-1.74583,521,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z16,SIAR,Caspe,Zaragoza,41.30389,-0.07083,173,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z17,SIAR,Osera de Ebro,Zaragoza,41.54500,-0.53611,248,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z18,SIAR,Daroca,Zaragoza,41.10806,-1.42444,747,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z20,SIAR,El Bayo,Zaragoza,42.17556,-1.24861,383,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z21,SIAR,Tauste,Zaragoza,42.00000,-1.14278,360,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z22,SIAR,Boquiñeni,Zaragoza,41.84306,-1.24944,226,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z23,SIAR,Pastriz,Zaragoza,41.59417,-0.73028,179,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,Contrastada,,Contrastada,,,,1
+SIAR_Z24,SIAR,Calatayud,Zaragoza,41.36278,-1.61444,523,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z25,SIAR,Santa Engracia (Tauste),Zaragoza,41.90556,-1.30972,242,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_Z26,SIAR,Zuera,Zaragoza,41.88833,-0.76611,288,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1

@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
-from .sources import aemet, avisos, dgt, pws, saih, wu
+from .sources import aemet, avisos, dgt, pws, saih, siar, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -35,6 +35,7 @@ FETCHERS = {
     "IBERICAM": pws.ibericam,
     "HOLFUY": pws.holfuy,
     "AVAMET": pws.avamet,
+    "SIAR": siar.fetch,
 }
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
@@ -45,8 +46,9 @@ PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1": (0, 200), "p24": (0, 800),
           "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "hr": (0, 100), "pres": (500, 1100)}
 
-# AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último
-CURRENT_AGE_BY_SOURCE = {"AEMET": 5400}
+# AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último.
+# SIAR: un registro por hora (media de la hora) que llega con algo de retraso.
+CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200}
 
 AEMET_LINK = "https://www.aemet.es/es/eltiempo/observacion/ultimosdatos?k=&l={}&w=1&datos=img"
 SMALL = {"de", "del", "la", "las", "el", "los", "y", "en"}
@@ -190,6 +192,36 @@ def close_day(day, snapshot, history_dir):
     return path
 
 
+def patch_history(patch, history_dir, today):
+    """Corrige días ya cerrados con datos que llegan después (diarios oficiales del SIAR).
+    patch = {día: {id: {tx, tn, pr, gust}}}. Devuelve los ficheros modificados."""
+    changed = []
+    for mon in sorted({d[:7] for d in patch}):
+        path = Path(history_dir) / f"{mon}.json"
+        y, m = map(int, mon.split("-"))
+        days = [f"{mon}-{d:02d}" for d in range(1, calendar.monthrange(y, m)[1] + 1)]
+        doc = load_json(path) or {"month": mon, "days": days, "vars": ["x", "n", "p", "w"], "data": {}}
+        n = 0
+        for day, recs in patch.items():
+            if day[:7] != mon or day >= today:
+                continue
+            k = days.index(day)
+            for sid, v in recs.items():
+                row = doc["data"].setdefault(sid, {})
+                for key, src in (("x", "tx"), ("n", "tn"), ("p", "pr"), ("w", "gust")):
+                    if v.get(src) is None:
+                        continue
+                    col = row.setdefault(key, [None] * len(days))
+                    if col[k] != v[src]:
+                        col[k] = v[src]
+                        n += 1
+        if n:
+            dump_json(path, doc)
+            changed.append(str(path))
+            log(f"  histórico: {n} valores corregidos con datos diarios -> {path}")
+    return changed
+
+
 def update_hydro(prev, reservoirs, gauges, res_now, gau_now, now, seed=None):
     out = {"generated": iso(now), "reservoirs": {}, "gauges": {}}
     prev = prev or {}
@@ -259,7 +291,8 @@ def main():
 
     with ThreadPoolExecutor(max_workers=len(groups) or 1) as ex:
         for src, r in ex.map(run, list(groups)):
-            results[src] = r
+            if r is not None:   # None: fuente sin configurar (p. ej. falta su clave)
+                results[src] = r
 
     # ---- cierre del día anterior (primera pasada tras medianoche)
     closed = []
@@ -269,6 +302,8 @@ def main():
         state["today"] = {}
     state["day"] = today
     snap = state.setdefault("today", {})
+    if ctx.get("hist_patch"):
+        closed += patch_history(ctx["hist_patch"], a.history_dir, today)
 
     # ---- estaciones
     rows, stats = [], {}
@@ -395,7 +430,7 @@ def main():
     state["last_run"] = now
     dump_json(out / "state.json", state)
     if closed:
-        (out / "closed_days.txt").write_text("\n".join(closed) + "\n")
+        (out / "closed_days.txt").write_text("\n".join(dict.fromkeys(closed)) + "\n")
     tot = {k: sum(s.get(k, 0) for s in stats.values()) for k in ("n", "ok", "off")}
     log(f"Hecho en {time.time() - t_start:.0f} s: {tot['ok']} estaciones con datos, {tot['off']} offline, "
         f"{tot['n']} en total · tiempos {timings}")

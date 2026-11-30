@@ -64,7 +64,7 @@ const Summary = (() => {
     openSide("summary", `<div class="eyebrow">Resumen del día</div>
       <h2 class="st-name">${dateLong().replace(/^./, m => m.toUpperCase())}</h2>
       <p class="st-status">Aragón · datos de las ${hhmm(NOW_TS())}. Sin estaciones dudosas ni ocultas.</p>
-      <div class="seg seg-sm sum-seg" id="sum-seg"><button data-o="0" class="${official ? "" : "on"}">Todas las redes</button><button data-o="1" class="${official ? "on" : ""}">Solo AEMET y SAIH</button></div>
+      <div class="seg seg-sm sum-seg" id="sum-seg"><button data-o="0" class="${official ? "" : "on"}">Todas las redes</button><button data-o="1" class="${official ? "on" : ""}">Solo redes oficiales</button></div>
       <div class="side-actions"><button class="btn" id="sum-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="sum-share">Compartir</button>` : ""}</div>
       ${CATS.map(block).join("")}
       ${NOWCATS.map(block).join("")}
@@ -114,7 +114,7 @@ const Summary = (() => {
     text("ESTACIONES DE ARAGÓN", P + 76, P + 22, F(700, 20), c("--accent"));
     text("Resumen del día", P + 76, P + 58, F(800, 42), c("--fg"));
     text(dateLong().replace(/^./, m => m.toUpperCase()), P, P + 112, F(600, 26), c("--muted"));
-    text(`Datos hasta las ${hhmm(NOW_TS())}${official ? " · solo AEMET y SAIH" : ""}`, W - P, P + 112, F(500, 22), c("--muted"), "right");
+    text(`Datos hasta las ${hhmm(NOW_TS())}${official ? " · solo AEMET, SAIH y SIAR" : ""}`, W - P, P + 112, F(500, 22), c("--muted"), "right");
     // seis bloques en 3×2, en el orden de IMG_ORDER
     const gap = 20, gw = (W - 2 * P - gap) / 2, gh = 466, y0 = P + 150;
     IMG_ORDER.forEach((k, i) => {
