@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=32">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 </head>
@@ -69,7 +69,7 @@
     <button class="icon-btn sm pb-embed" id="pb-panel" title="Panel de controles de este mapa  ( P )" aria-label="Panel de controles">☰</button>
     <div class="seg seg-sm" id="pb-mode"><button data-mode="now">Ahora</button><button data-mode="hist">Histórico</button></div>
     <select id="pb-var" aria-label="Variable"></select>
-    <div class="seg seg-sm pb-embed" id="pb-region"><button data-r="ar">Aragón</button><button data-r="es">España</button></div>
+    <div class="seg seg-sm pb-embed" id="pb-region"><button data-r="ar" title="Solo Aragón"><span class="pb-l">Aragón</span><span class="pb-s">AR</span></button><button data-r="es" title="Toda España"><span class="pb-l">España</span><span class="pb-s">ES</span></button></div>
   </div>
 
   <button id="dock-tab" class="dock-tab" title="Ocultar el panel  ( P )" aria-label="Ocultar el panel de controles" aria-controls="controls"><span>‹</span></button>
@@ -255,7 +255,7 @@
 <script src="js/scales.js?v=8"></script>
 <script src="js/kriging.js?v=7"></script>
 <script src="js/forecast.js?v=3"></script>
-<script src="js/app.js?v=39"></script>
+<script src="js/app.js?v=40"></script>
 <script src="js/arome.js?v=11"></script>
 <script src="js/radar.js?v=7"></script>
 <script src="js/aemethist.js?v=3"></script>

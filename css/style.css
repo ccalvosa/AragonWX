@@ -640,12 +640,16 @@ body.compare .pane-bar { display: flex; }
 .pane-bar .pb-embed { display: none; }
 body.embed .pane-bar .pb-embed { display: inline-flex; }
 body.embed .pane-bar .icon-btn.pb-embed { display: grid; }
+.pane-bar .pb-s { display: none; }
+@media (max-width: 480px) { .pane-bar .pb-l { display: none; } .pane-bar .pb-s { display: inline; } }
 body.embed .topbar { display: none; }
 body.compare .map-tools .tl-txt, body.compare .map-tools .tool-state, body.compare .map-tools .caret { display: none; }
 body.compare .map-tools { top: 58px; }
 body.compare:not(.embed) .mapapp { width: 50%; }
+body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil no asoman sobre la otra mitad */
 #pane2 {
-  position: fixed; top: var(--top-h); right: 0; bottom: 0; width: 50%; z-index: 5;
+  /* un iframe no se estira entre top y bottom (se queda en 150 px): altura explícita */
+  position: fixed; top: var(--top-h); right: 0; width: 50%; height: calc(100% - var(--top-h)); z-index: 5;
   border: 0; border-left: 2px solid var(--border); background: var(--bg);
 }
 @media (min-width: 821px) {
@@ -654,8 +658,10 @@ body.compare:not(.embed) .mapapp { width: 50%; }
 }
 @media (max-width: 820px) {
   body.compare:not(.embed) .mapapp { width: 100%; flex: 0 0 calc((100% - var(--top-h)) / 2); }
-  #pane2 { top: auto; left: 0; width: 100%; height: calc((100% - var(--top-h)) / 2); border-left: 0; border-top: 2px solid var(--border); }
+  #pane2 { top: auto; bottom: 0; left: 0; width: 100%; height: calc((100% - var(--top-h)) / 2); border-left: 0; border-top: 2px solid var(--border); }
   .pane-bar { top: 8px; }
   .pane-bar select { max-width: 9.5rem; }
+  .pane-bar { gap: 0.25rem; padding: 3px 4px; }
+  .pane-bar .seg-sm button { padding: 0.2rem 0.45rem; }
   body.compare .map-tools { top: 52px; }
 }

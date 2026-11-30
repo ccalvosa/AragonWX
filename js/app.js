@@ -1663,8 +1663,9 @@ function toggleCompare(on = !document.body.classList.contains("compare")) {
     peer = f.contentWindow;
   }
   syncPaneBar();
-  // el mapa cambia de tamaño: se recoloca sin moverse del sitio
-  for (const ms of [30, 300]) setTimeout(() => { map.invalidateSize({ pan: false }); if (on) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); }, ms);
+  // el mapa cambia de tamaño: se recoloca con el mismo centro (el del otro mapa)
+  const c0 = map.getCenter(), z0 = map.getZoom();
+  for (const ms of [30, 300]) setTimeout(() => { map.invalidateSize({ pan: false }); map.setView(c0, z0, { animate: false }); }, ms);
 }
 function syncPaneBar() {
   const sel = $("#pb-var");
