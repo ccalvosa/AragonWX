@@ -329,6 +329,9 @@ body.side-open .map-tools { right: 404px; }
 .radar-info { margin-top: 0.45rem; }
 .radar-info .hint { margin-top: 0.35rem; }
 .lg-note { margin-top: 0.3rem; font-size: 0.66rem; color: var(--muted); }
+.lg-export { display: block; margin-top: 0.3rem; font-weight: 700; }
+.exp-preview { margin-top: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--card-2); min-height: 80px; display: grid; place-items: center; }
+.exp-preview img { display: block; width: 100%; height: auto; }
 .lg-cats { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; font-size: 0.72rem; color: var(--muted); }
 .lg-cats i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.3rem; vertical-align: -1px; }
 

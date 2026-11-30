@@ -382,5 +382,56 @@ const Interp = (() => {
     },
   });
 
-  return { fit, Layer, loadDEM };
+  /* Pinta el modelo en un lienzo fuera de pantalla (exportar imagen): rejilla de 6 px con
+     interpolación bilineal, tendencia con el terreno en cada píxel y solo donde mask (alfa) > 0.
+     o = {w, h, lonAt(x), latAt(y), mask}. Devuelve el lienzo y el rango de valores pintados. */
+  function paint(mod, o) {
+    const { m, kind, scale, trend, dem: D } = mod, { w, h, mask } = o, CELL = 6;
+    const pos = kind === "prec" || kind === "wind" || kind === "hum";
+    const nx = Math.ceil(w / CELL) + 2, ny = Math.ceil(h / CELL) + 2, G = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) {
+      const lat = o.latAt(j * CELL);
+      for (let i = 0; i < nx; i++) {
+        const v = predict(m, lat, o.lonAt(i * CELL));
+        G[j * nx + i] = pos ? Math.max(0, v) : v;
+      }
+    }
+    let dcol = null, drow = null;
+    if (trend && D) {
+      dcol = Int32Array.from({ length: w }, (_, x) => { const c = demCol(D, o.lonAt(x + 0.5)); return c >= 0 && c < D.cols ? c : -1; });
+      drow = Int32Array.from({ length: h }, (_, y) => { const r = demRow(D, o.latAt(y + 0.5)); return r >= 0 && r < D.rows ? r * D.cols : -1; });
+    }
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), out = img.data, cache = new Map();
+    let vmin = Infinity, vmax = -Infinity;
+    for (let y = 0; y < h; y++) {
+      const fy = (y + 0.5) / CELL, j0 = Math.floor(fy), ty = fy - j0;
+      for (let x = 0; x < w; x++) {
+        const o4 = (y * w + x) * 4;
+        if (mask && !mask[o4 + 3]) continue;
+        const fx = (x + 0.5) / CELL, i0 = Math.floor(fx), tx = fx - i0;
+        const a = G[j0 * nx + i0], b = G[j0 * nx + i0 + 1], c = G[(j0 + 1) * nx + i0], d = G[(j0 + 1) * nx + i0 + 1];
+        let v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+        if (dcol) {
+          if (dcol[x] < 0 || drow[y] < 0) continue;
+          v += trendAt(trend, D.z[drow[y] + dcol[x]] / 1000);
+        }
+        if (kind === "prec" && v < 0.1) continue;
+        if (v < vmin) vmin = v;
+        if (v > vmax) vmax = v;
+        const k = Math.round(v * 20);
+        let col = cache.get(k);
+        if (!col) {
+          const hx = colorFor(scale, k / 20);
+          cache.set(k, (col = [parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)]));
+        }
+        out[o4] = col[0]; out[o4 + 1] = col[1]; out[o4 + 2] = col[2]; out[o4 + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return { canvas: cv, vmin, vmax };
+  }
+
+  return { fit, Layer, loadDEM, paint };
 })();

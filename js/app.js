@@ -46,6 +46,7 @@ function savePrefs() {
 }
 
 let NOW = null, STATIONS = [], BYID = new Map(), HYDRO = null, OBS10 = null, CAMS = null, RINGS = null, PROV = null;
+let INTERP = null;   // último krigeado dibujado {mod, pts, es, def} (para exportarlo)
 let ES_RINGS = null, ES_RINGS_P = null;   // contorno de España peninsular y Baleares (solo para el krigeado nacional)
 function loadSpain() {
   return ES_RINGS_P ||= getJSON("assets/espana.geojson", { cache: "default" }).then(g => {
@@ -684,9 +685,11 @@ async function runHistory() {
 function drawInterp() {
   interpLayer && map.removeLayer(interpLayer);
   interpLayer = null;
+  INTERP = null;
   interpNote("");
+  $("#lg-export")?.remove();
   const def = currentDef();
-  if (!S.layers.interp || def.hydro || !RINGS) return;
+  if (!S.layers.interp || def.hydro || !RINGS) { if (S.side === "export") closeSide(); return; }
   // Aragón: sus estaciones y las de la franja exterior; España: todas las visibles en la península y Baleares
   const es = !S.onlyAr;
   const pts = visibleStations().filter(([s]) => (es ? s.lat > 35.9 && s.lon > -9.6 : s.ar))
@@ -706,14 +709,25 @@ function drawInterp() {
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
     const t0 = performance.now();
-    const mod = Interp.fit(snowOut.length ? pts.filter(p => !snowOut.includes(p)) : pts, { scale: def.scale, kind, dem });
+    const used = snowOut.length ? pts.filter(p => !snowOut.includes(p)) : pts;
+    const mod = Interp.fit(used, { scale: def.scale, kind, dem });
     if (!mod) return toast("No hay estaciones suficientes para interpolar.");
+    INTERP = { mod, pts: used, es, def };
     interpLayer && map.removeLayer(interpLayer);
     interpLayer = new Interp.Layer(mod, es ? ES_RINGS : RINGS, { opacity: 0.62, unit: def.unit, dec: def.scale === "wind" || def.scale === "hum" ? 0 : 1,
       bbox: es ? [[35.9, -9.4], [43.9, 4.4]] : undefined }).addTo(map);
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
       snowOut.map(p => `${p.s.name} (${Math.round(p.s.alt)} m): ${fmt(p.v, 1)} mm`).join("\n"));
+    let eb = $("#lg-export");
+    if (!eb) {
+      eb = document.createElement("button");
+      eb.id = "lg-export"; eb.className = "link-btn small lg-export"; eb.textContent = "⤓ Exportar imagen";
+      eb.title = "Descargar el mapa interpolado con su leyenda";
+      eb.addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.open()));
+      $("#legend").appendChild(eb);
+    }
+    if (S.side === "export") MapExport.open();   // panel abierto: vista previa con los datos nuevos
     console.info(`krigeado: ${mod.n} puntos en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
   }, 30)).catch(e => { console.warn("krigeado", e); toast("No se pudo cargar el contorno de España para interpolar."); });
 }

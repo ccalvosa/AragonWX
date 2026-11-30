@@ -51,6 +51,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   pantalla de inicio». El código se pide siempre a la red primero (sin versiones viejas)
   y la web abre sin conexión; los datos nunca se guardan.
 - **Animación** de las últimas 24 h de AEMET cada 10 minutos (estaciones de la zona visible).
+- **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones representativas.
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
 - **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade
   las estaciones de AEMET y Meteoclimatic del resto del país, sus avisos y el krigeado nacional.
