@@ -31,7 +31,7 @@ const S = {
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "filter", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "aemetAr", "avisosAr", "rtab"]) if (p[k] != null) S[k] = p[k];
+  for (const k of ["v", "hv", "filter", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "aemetAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
   if (p.hidden) S.hidden = new Set(p.hidden);
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
@@ -41,7 +41,7 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, filter: S.filter, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, aemetAr: S.aemetAr, avisosAr: S.avisosAr, rtab: S.rtab, hidden: [...S.hidden], layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, aemetAr: S.aemetAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, hidden: [...S.hidden], layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -261,7 +261,18 @@ function buildControls() {
   $("#btn-rank").addEventListener("click", () => (S.side === "rank" ? closeSide() : openRanking()));
   $("#btn-sum").addEventListener("click", () => (S.side === "summary" ? closeSide() : Summary.open()));
   $("#side-close").addEventListener("click", closeSide);
-  $("#btn-panel").addEventListener("click", () => document.body.classList.toggle("controls-open"));
+  const togglePanel = () => {
+    if (innerWidth <= 820) return document.body.classList.toggle("controls-open");
+    S.ctlHidden = !S.ctlHidden;
+    document.body.classList.toggle("controls-hidden", S.ctlHidden);
+    savePrefs();
+  };
+  document.body.classList.toggle("controls-hidden", !!S.ctlHidden);
+  $("#btn-panel").addEventListener("click", togglePanel);
+  document.addEventListener("keydown", (e) => {
+    if ((e.key !== "p" && e.key !== "P") || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    e.preventDefault(); togglePanel();
+  });
   $("#btn-locate").addEventListener("click", () => {
     if (!navigator.geolocation) return toast("Tu navegador no permite la geolocalización.");
     navigator.geolocation.getCurrentPosition(p => map.flyTo([p.coords.latitude, p.coords.longitude], 11),
