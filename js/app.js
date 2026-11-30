@@ -47,13 +47,33 @@ function savePrefs() {
 
 let NOW = null, STATIONS = [], BYID = new Map(), HYDRO = null, OBS10 = null, CAMS = null, RINGS = null, PROV = null;
 let INTERP = null;   // último krigeado dibujado {mod, pts, es, def} (para exportarlo)
-let ES_RINGS = null, ES_RINGS_P = null;   // contorno de España peninsular y Baleares (solo para el krigeado nacional)
+// contorno de España (IGN, sin Ceuta, Melilla ni Gibraltar) en dos piezas: {pen: península y Baleares, ic: Canarias}
+let ES_RINGS = null, ES_RINGS_P = null;
 function loadSpain() {
   return ES_RINGS_P ||= getJSON("assets/espana.geojson", { cache: "default" }).then(g => {
-    ES_RINGS = [];
-    for (const f of g.features) for (const poly of f.geometry.coordinates) ES_RINGS.push(poly[0]);
+    ES_RINGS = { pen: [], ic: [] };
+    for (const f of g.features) for (const poly of f.geometry.coordinates) ES_RINGS[poly[0][0][1] < 30 ? "ic" : "pen"].push(poly[0]);
     return ES_RINGS;
   }).catch(e => { ES_RINGS_P = null; throw e; });
+}
+// límites provinciales de toda España (líneas), para la capa del mapa y la imagen exportada
+let PROV_ES = null, PROV_ES_P = null, provEsLayer = null;
+function loadProvEs() {
+  return PROV_ES_P ||= getJSON("assets/provincias_es.geojson", { cache: "default" }).then(g => (PROV_ES = g))
+    .catch(e => { PROV_ES_P = null; throw e; });
+}
+/* capa de límites provinciales: los de Aragón en «Aragón» y los de toda España en «España» */
+function syncProv() {
+  provLayer && map.removeLayer(provLayer);
+  provEsLayer && map.removeLayer(provEsLayer);
+  if (!S.layers.prov) return;
+  if (S.onlyAr) { provLayer?.addTo(map); return; }
+  loadProvEs().then(g => {
+    if (!S.layers.prov || S.onlyAr) return;
+    provEsLayer ||= L.geoJSON(g, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#555", weight: 1.1, fill: false, opacity: 0.7 }) });
+    provLayer && map.removeLayer(provLayer);
+    provEsLayer.addTo(map);
+  }).catch(e => { console.warn("provincias de España", e); provLayer?.addTo(map); });
 }
 let HIST = { months: new Map(), result: null };
 let OBS10_TS = 0, OBS10_P = null;
@@ -197,7 +217,7 @@ async function loadStatic() {
     for (const poly of (g.type === "MultiPolygon" ? g.coordinates : [g.coordinates])) RINGS.push(poly[0]);
   }
   provLayer = L.geoJSON(PROV, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#555", weight: 1.4, fill: false, opacity: 0.75 }) });
-  if (S.layers.prov) provLayer.addTo(map);
+  syncProv();
 }
 let provLayer = null;
 
@@ -247,7 +267,7 @@ function buildControls() {
     const only = b.dataset.r === "ar";
     if (only === S.onlyAr) return;
     S.onlyAr = only;
-    syncRegion(); savePrefs(); render();
+    syncRegion(); savePrefs(); render(); syncProv();
     if (typeof Avisos !== "undefined") Avisos.draw();
     map.flyToBounds(ZONES[only ? "Aragón" : "España (AEMET)"], { duration: 0.8 });
   }));
@@ -682,6 +702,14 @@ async function runHistory() {
 }
 
 /* ---------------------------------------------------------- interpolación */
+/* zonas del krigeado: Aragón (con su franja exterior) o España en dos piezas independientes,
+   península y Baleares por un lado y Canarias por otro (cada una con su terreno y su recorte) */
+const INTERP_PARTS = {
+  ar: [{ key: "ar", dem: "", box: [[39.84, -2.18], [42.94, 0.78]], rings: () => RINGS, take: s => s.ar }],
+  es: [{ key: "pen", dem: "es", box: [[35.9, -9.4], [43.9, 4.4]], rings: () => ES_RINGS.pen, take: s => s.lat > 34.5 && s.lon > -10 },
+       { key: "ic", dem: "ic", box: [[27.55, -18.25], [29.5, -13.3]], rings: () => ES_RINGS.ic, optional: true,
+         take: s => s.lat > 27.4 && s.lat < 29.7 && s.lon > -18.5 && s.lon < -13.2 }],
+};
 function drawInterp() {
   interpLayer && map.removeLayer(interpLayer);
   interpLayer = null;
@@ -690,35 +718,40 @@ function drawInterp() {
   $("#lg-export")?.remove();
   const def = currentDef();
   if (!S.layers.interp || def.hydro || !RINGS) { if (S.side === "export") closeSide(); return; }
-  // Aragón: sus estaciones y las de la franja exterior; España: todas las visibles en la península y Baleares
-  const es = !S.onlyAr;
-  const pts = visibleStations().filter(([s]) => (es ? s.lat > 35.9 && s.lon > -9.6 : s.ar))
-    .map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s }));
+  const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
+  const vis = visibleStations();
+  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
   // lluvia en directo: fuera los pluviómetros que han estado en la nieve (ver snowGauges)
   let snowOut = [];
-  let dem = null;
+  const dems = zone.map(() => null);
   const ready = Promise.all([
     es ? loadSpain() : null,
-    kind === "temp" ? Interp.loadDEM(es ? "es" : "").then(d => { dem = d; }).catch(e => console.warn("DEM", e))
-    : kind === "prec" && S.mode !== "hist" ? snowGauges(pts, S.v).then(o => { snowOut = o; }).catch(e => console.warn("cota de nieve", e))
-    : null,
+    ...(kind === "temp" ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e)))
+      : kind === "prec" && S.mode !== "hist" ? [snowGauges(groups.flat(), S.v).then(o => { snowOut = o; }).catch(e => console.warn("cota de nieve", e))]
+      : []),
   ]);
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
     const t0 = performance.now();
-    const used = snowOut.length ? pts.filter(p => !snowOut.includes(p)) : pts;
-    const mod = Interp.fit(used, { scale: def.scale, kind, dem });
-    if (!mod) return toast("No hay estaciones suficientes para interpolar.");
-    INTERP = { mod, pts: used, es, def };
+    const parts = [];
+    zone.forEach((z, i) => {
+      const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
+      const mod = Interp.fit(used, { scale: def.scale, kind, dem: dems[i] });
+      if (mod) parts.push({ key: z.key, mod, pts: used, rings: z.rings(), box: z.box });
+      else if (!z.optional) parts.length = 0;
+    });
+    if (!parts.length || parts[0].key === "ic") return toast("No hay estaciones suficientes para interpolar.");
+    const mod = parts[0].mod;
+    INTERP = { parts, es, def, n: parts.reduce((a, p) => a + p.mod.n, 0) };
     interpLayer && map.removeLayer(interpLayer);
-    interpLayer = new Interp.Layer(mod, es ? ES_RINGS : RINGS, { opacity: 0.62, unit: def.unit, dec: def.scale === "wind" || def.scale === "hum" ? 0 : 1,
-      bbox: es ? [[35.9, -9.4], [43.9, 4.4]] : undefined }).addTo(map);
-    interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}`
+    const dec = def.scale === "wind" || def.scale === "hum" ? 0 : 1;
+    interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
+    interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
-      snowOut.map(p => `${p.s.name} (${Math.round(p.s.alt)} m): ${fmt(p.v, 1)} mm`).join("\n"));
+      snowOut.map(p => `${p.s.name}${p.s.alt != null ? ` (${Math.round(p.s.alt)} m)` : ""}: ${fmt(p.v, 1)} mm`).join("\n"));
     let eb = $("#lg-export");
     if (!eb) {
       eb = document.createElement("button");
@@ -728,7 +761,7 @@ function drawInterp() {
       $("#legend").appendChild(eb);
     }
     if (S.side === "export") MapExport.open();   // panel abierto: vista previa con los datos nuevos
-    console.info(`krigeado: ${mod.n} puntos en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
+    console.info(`krigeado: ${parts.map(p => `${p.key} ${p.mod.n} puntos`).join(", ")} en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
   }, 30)).catch(e => { console.warn("krigeado", e); toast("No se pudo cargar el contorno de España para interpolar."); });
 }
 /* nota bajo la leyenda (gradiente con la altitud ajustado) */
@@ -783,7 +816,7 @@ async function toggleLayer(key) {
 
 async function toggleLayerInner(key) {
   const on = S.layers[key];
-  if (key === "prov") { provLayer && (on ? provLayer.addTo(map) : map.removeLayer(provLayer)); return; }
+  if (key === "prov") { syncProv(); return; }
   if (key === "interp") { drawInterp(); return; }
   if (key === "arome") { on ? Arome.start() : Arome.stop(); return; }
   if (key === "avisos") { if (typeof Avisos !== "undefined") Avisos.refresh(); return; }

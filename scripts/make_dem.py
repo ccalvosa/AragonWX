@@ -7,6 +7,7 @@ La caja y el paso se guardan en assets/dem.json. Se ejecuta una sola vez:
 
     python scripts/make_dem.py            # Aragón: assets/dem.png, paso 0,0025° (z10)
     python scripts/make_dem.py es         # península y Baleares: assets/dem_es.png, paso 0,01° (z8)
+    python scripts/make_dem.py ic         # Canarias: assets/dem_ic.png, paso 0,004° (z10)
 """
 import io
 import json
@@ -21,6 +22,7 @@ from PIL import Image
 ZONES = {
     "": ((39.80, -2.25, 43.00, 0.85), 0.0025, 10),
     "es": ((35.90, -9.40, 43.90, 4.40), 0.01, 8),
+    "ic": ((27.55, -18.25, 29.50, -13.30), 0.004, 10),
 }
 ZONE = sys.argv[1] if len(sys.argv) > 1 else ""
 (S, W, N, E), STEP, Z = ZONES[ZONE]

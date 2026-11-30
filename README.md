@@ -54,8 +54,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones representativas.
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
 - **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade
-  las estaciones de AEMET y Meteoclimatic del resto del país, sus avisos y el krigeado nacional.
-- **Capas**: interpolación por krigeado recortada a Aragón (o a la península y Baleares en «España»), radar de Zaragoza,
+  las estaciones de AEMET y Meteoclimatic del resto del país, sus avisos, el krigeado nacional
+  (con Canarias) y los límites provinciales de toda España (es-atlas, IGN, CC BY 4.0;
+  `scripts/make_spain.py`).
+- **Capas**: interpolación por krigeado recortada a Aragón (o a toda España en «España»: península y Baleares por un lado y Canarias por otro), radar de Zaragoza,
   satélite MTG (infrarrojo, visible, GeoColor) y rayos MTG-LI de EUMETSAT, webcams
   (propias y de la DGT), red manual de AEMET y límites provinciales.
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
