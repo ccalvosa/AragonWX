@@ -11,7 +11,7 @@ const MapExport = (() => {
   let withStations = true;
   // caja del mapa principal (la de España deja sitio abajo a la izquierda para Canarias)
   const BOX = { ar: [[39.82, -2.2], [42.97, 0.8]], es: [[35.2, -9.45], [43.85, 4.35]] };
-  const IC_BOX = [[27.58, -18.2], [29.46, -13.35]], IC_SCALE = 0.62;
+  const IC_SCALE = 0.62;
   const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
   const latOf = y => (360 / Math.PI) * Math.atan(Math.exp(y * Math.PI / 180)) - 90;
   const slug = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -104,7 +104,8 @@ const MapExport = (() => {
     for (const part of parts) {
       let fr = main, ox = MX, oy = MY;
       if (part.key === "ic") {
-        fr = frame(IC_BOX, Math.round(main.k * IC_SCALE * (IC_BOX[1][1] - IC_BOX[0][1])));
+        const box = Interp.ringsBox(part.rings, 0.08);
+        fr = frame(box, Math.round(main.k * IC_SCALE * (box[1][1] - box[0][1])));
         ox = MX + 10; oy = MY + main.h - fr.h - 10;
         x.save(); x.beginPath(); x.roundRect(ox - 8, oy - 8, fr.w + 16, fr.h + 16, 10);
         x.fillStyle = c("--card"); x.fill(); x.strokeStyle = c("--border"); x.lineWidth = 1.5; x.stroke(); x.restore();

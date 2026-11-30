@@ -229,7 +229,8 @@ const Interp = (() => {
     initialize(model, rings, opts = {}) {
       this._mod = model; this._rings = rings; this._opacity = opts.opacity ?? 0.62;
       this._unit = opts.unit || ""; this._dec = opts.dec ?? 1;
-      this._bbox = opts.bbox || [[39.84, -2.18], [42.94, 0.78]];
+      // la rejilla solo cubre el contorno (más un margen), no toda la caja de la zona
+      this._bbox = ringsBox(rings) || opts.bbox || [[39.84, -2.18], [42.94, 0.78]];
     },
     onAdd(map) {
       this._map = map;
@@ -293,7 +294,8 @@ const Interp = (() => {
       const gx0 = Math.max(-px, Math.floor(p0.x)), gy0 = Math.max(-py, Math.floor(p0.y));
       const gx1 = Math.min(size.x + px, Math.ceil(p1.x)), gy1 = Math.min(size.y + py, Math.ceil(p1.y));
       const ctx = cv.getContext("2d", { willReadFrequently: true });
-      if (gx1 <= gx0 || gy1 <= gy0) { cv.style.visibility = "visible"; return; }
+      // sin contorno no se pinta nada (un recorte con un trazado vacío no borraría el exterior)
+      if (gx1 <= gx0 || gy1 <= gy0 || (this._rings && !this._rings.length)) { cv.style.visibility = "visible"; return; }
       const CELL = Math.max(6, Math.ceil(Math.sqrt((gx1 - gx0) * (gy1 - gy0) / MAXNODES)));
       const nx = Math.ceil((gx1 - gx0) / CELL) + 1, ny = Math.ceil((gy1 - gy0) / CELL) + 1;
       const G = new Float32Array(nx * ny);
@@ -382,6 +384,14 @@ const Interp = (() => {
     },
   });
 
+  /* caja [[S, W], [N, E]] de unos contornos, con un pequeño margen; null si no hay */
+  function ringsBox(rings, margin = 0.05) {
+    if (!rings?.length) return null;
+    let S = 90, W = 180, N = -90, E = -180;
+    for (const r of rings) for (const [lo, la] of r) { if (la < S) S = la; if (la > N) N = la; if (lo < W) W = lo; if (lo > E) E = lo; }
+    return [[S - margin, W - margin], [N + margin, E + margin]];
+  }
+
   /* Pinta el modelo en un lienzo fuera de pantalla (exportar imagen): rejilla de 6 px con
      interpolación bilineal, tendencia con el terreno en cada píxel y solo donde mask (alfa) > 0.
      o = {w, h, lonAt(x), latAt(y), mask}. Devuelve el lienzo y el rango de valores pintados. */
@@ -433,5 +443,5 @@ const Interp = (() => {
     return { canvas: cv, vmin, vmax };
   }
 
-  return { fit, Layer, loadDEM, paint };
+  return { fit, Layer, loadDEM, paint, ringsBox };
 })();

@@ -50,7 +50,7 @@ let INTERP = null;   // último krigeado dibujado {mod, pts, es, def} (para expo
 // contorno de España (IGN, sin Ceuta, Melilla ni Gibraltar) en dos piezas: {pen: península y Baleares, ic: Canarias}
 let ES_RINGS = null, ES_RINGS_P = null;
 function loadSpain() {
-  return ES_RINGS_P ||= getJSON("assets/espana.geojson", { cache: "default" }).then(g => {
+  return ES_RINGS_P ||= getJSON("assets/espana.geojson?v=2", { cache: "default" }).then(g => {
     ES_RINGS = { pen: [], ic: [] };
     for (const f of g.features) for (const poly of f.geometry.coordinates) ES_RINGS[poly[0][0][1] < 30 ? "ic" : "pen"].push(poly[0]);
     return ES_RINGS;
@@ -59,7 +59,7 @@ function loadSpain() {
 // límites provinciales de toda España (líneas), para la capa del mapa y la imagen exportada
 let PROV_ES = null, PROV_ES_P = null, provEsLayer = null;
 function loadProvEs() {
-  return PROV_ES_P ||= getJSON("assets/provincias_es.geojson", { cache: "default" }).then(g => (PROV_ES = g))
+  return PROV_ES_P ||= getJSON("assets/provincias_es.geojson?v=1", { cache: "default" }).then(g => (PROV_ES = g))
     .catch(e => { PROV_ES_P = null; throw e; });
 }
 /* capa de límites provinciales: los de Aragón en «Aragón» y los de toda España en «España» */
@@ -739,8 +739,8 @@ function drawInterp() {
     const parts = [];
     zone.forEach((z, i) => {
       const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
-      const mod = Interp.fit(used, { scale: def.scale, kind, dem: dems[i] });
-      if (mod) parts.push({ key: z.key, mod, pts: used, rings: z.rings(), box: z.box });
+      const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: dems[i] }) : null;
+      if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box });
       else if (!z.optional) parts.length = 0;
     });
     if (!parts.length || parts[0].key === "ic") return toast("No hay estaciones suficientes para interpolar.");
