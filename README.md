@@ -52,7 +52,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   y la web abre sin conexión; los datos nunca se guardan.
 - **Animación** de las últimas 24 h de AEMET cada 10 minutos (estaciones de la zona visible).
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
-- **Capas**: interpolación por krigeado recortada a Aragón, radar de Zaragoza,
+- **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade
+  las estaciones de AEMET y Meteoclimatic del resto del país, sus avisos y el krigeado nacional.
+- **Capas**: interpolación por krigeado recortada a Aragón (o a la península y Baleares en «España»), radar de Zaragoza,
   satélite MTG (infrarrojo, visible, GeoColor) y rayos MTG-LI de EUMETSAT, webcams
   (propias y de la DGT), red manual de AEMET y límites provinciales.
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
@@ -98,7 +100,8 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Weather Underground | API de weather.com (actual en cada pasada, resumen diario cada 30 min) |
 | WeatherCloud | `device/stats` (JSON) |
 | Holfuy | JSON del widget |
-| Meteoclimatic, Ibericam, AVAMET | HTML de la ficha de cada estación |
+| Meteoclimatic | feed XML de toda España (una petición; coordenadas del RSS cada 6 h); la ficha HTML solo si falta |
+| Ibericam, AVAMET | HTML de la ficha de cada estación |
 | DGT | DATEX II de cámaras |
 
 No se usa Selenium: una pasada completa tarda unos 20 segundos.

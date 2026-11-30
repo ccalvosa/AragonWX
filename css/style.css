@@ -191,6 +191,10 @@ select:disabled { opacity: 0.5; cursor: default; }
 .seg button.on { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
 .seg-sm button { font-size: 0.76rem; padding: 0.22rem 0.62rem; }
 .seg-wrap { flex-wrap: wrap; border-radius: 14px; }
+.seg-region { flex: none; }
+.seg-region button { font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.75rem; }
+.seg-region button.on { background: var(--accent); color: var(--accent-fg); }
+label.check.off { opacity: 0.45; }
 .seg-mode { display: flex; }
 .seg-mode button { flex: 1; }
 
@@ -567,6 +571,7 @@ body.page { overflow: auto; display: block; }
   .brand-text, .brand small { display: none; }
   .top-search { margin-left: 0; max-width: none; }
   .live-pill { display: none; }
+  .seg-region button { padding: 0.28rem 0.55rem; font-size: 0.74rem; }
   .only-mobile { display: grid; }
   .dock-left {
     top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 72%; border-radius: var(--radius) var(--radius) 0 0;

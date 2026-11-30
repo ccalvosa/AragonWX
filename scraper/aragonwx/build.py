@@ -313,6 +313,11 @@ def main():
                          "lon": m[2], "alt": m[3], "link": AEMET_LINK.format(sid), "model": "", "notes": "",
                          "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
+    for sid, (name, lat, lon) in (ctx.get("mc_extra") or {}).items():   # Meteoclimatic fuera de la lista
+        stations.append({"id": sid, "source": "MC", "name": " ".join(name.split()) or sid, "prov": "", "lat": lat,
+                         "lon": lon, "alt": None, "link": f"https://www.meteoclimatic.net/perfil/{sid}", "model": "",
+                         "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
+                         "kind": "", "active": True, "extra": True})
     for st in stations:
         src = st["source"]
         q = "".join(QMAP.get(st.get(k, ""), "-") for k in ("q_tmax", "q_tmin", "q_prec", "q_wind"))
@@ -329,7 +334,9 @@ def main():
         s = stats.setdefault(src, {"n": 0, "ok": 0, "off": 0})
         s["n"] += 1
         s[o["st"]] = s.get(o["st"], 0) + 1
-        if o["st"] == "ok" and src != "AEMET":   # AEMET: su histórico oficial está en aemet-explorer
+        # AEMET: su histórico oficial está en aemet-explorer; las «extra» (resto de España y altas sin
+        # revisar) solo se ven en directo
+        if o["st"] == "ok" and src != "AEMET" and not st.get("extra"):
             daily = {k: o[k] for k in ("tx", "tn", "pr", "gust") if o.get(k) is not None}
             if daily:
                 snap[st["id"]] = daily
@@ -342,7 +349,7 @@ def main():
 
     # ---- control de calidad automático (sugerencias para el editor)
     iq = COLS.index("qc")
-    qc_rows = [dict(zip(COLS, r)) for r in rows]
+    qc_rows = [d for d in (dict(zip(COLS, r)) for r in rows) if d["ar"]]   # Aragón y su franja exterior
     try:
         from . import qc   # aquí y no arriba: si falla (p. ej. falta numpy) no tumba la pasada
         qc_doc, qc_flags = qc.run(qc_rows, state, now, today)

@@ -4,6 +4,7 @@ WeatherCloud (API JSON), Holfuy (JSON del widget), Meteoclimatic, Ibericam y
 AVAMET (HTML). Cada función devuelve una observación con las claves de common.py.
 """
 
+import html
 import re
 import time
 from datetime import datetime, timezone
@@ -69,6 +70,9 @@ def holfuy(stations, ctx):
 
 # ------------------------------------------------------------------ Meteoclimatic
 MC_FEED = "https://www.meteoclimatic.net/feed/xml/{region}"
+MC_RSS = "https://www.meteoclimatic.net/feed/rss/{region}"
+MC_NATIONAL = "ES"          # feed de toda España: ~1 550 estaciones, 1,3 MB, una petición
+MC_COORDS_EVERY = 6 * 3600  # las coordenadas (solo en el RSS) se refrescan cada 6 h
 
 
 def _mc_feed(s, region):
@@ -91,8 +95,39 @@ def _mc_feed(s, region):
              "tn": num(g(r"<temperature>.*?<min>([^<]+)")), "hr": num(g(r"<humidity>.*?<now>([^<]+)")),
              "pres": num(g(r"<barometre>.*?<now>([^<]+)")), "ws": num(g(r"<wind>.*?<now>([^<]+)")),
              "gust": num(g(r"<wind>.*?<max>([^<]+)")), "pr": num(g(r"<rain>.*?<total>([^<]+)"))}
-        out[sid] = {k: v for k, v in o.items() if v is not None}
+        o = {k: v for k, v in o.items() if v is not None}
+        o["_name"] = html.unescape(g(r"<location>([^<]*)") or "").strip()
+        out[sid] = o
     return out
+
+
+def _mc_coords(s, ctx, region):
+    """{id: [lat, lon]} de las estaciones del RSS, guardado en el estado y refrescado cada 6 h."""
+    st = ctx["state"]
+    cache = st.get("mc_coords") or {}
+    if cache and ctx["now"] - st.get("mc_coords_ts", 0) < MC_COORDS_EVERY:
+        return cache
+    try:
+        r = s.get(MC_RSS.format(region=region), timeout=30)
+        r.raise_for_status()
+        r.encoding = "iso-8859-15"
+        new = {}
+        for item in re.findall(r"<item>.*?</item>", r.text, re.S):
+            m = re.search(r"perfil/(ES[A-Z0-9]+)", item)
+            la, lo = re.search(r"<geo:lat>([^<]+)", item), re.search(r"<geo:long>([^<]+)", item)
+            if m and la and lo:
+                try:
+                    lat, lon = float(la.group(1)), float(lo.group(1))
+                except ValueError:
+                    continue
+                if -90 < lat < 90 and (lat or lon):
+                    new[m.group(1)] = [round(lat, 4), round(lon, 4)]
+        if len(new) > 0.5 * len(cache):   # un RSS recortado no borra lo que ya sabíamos
+            cache = {**cache, **new}
+            st["mc_coords"], st["mc_coords_ts"] = cache, ctx["now"]
+    except Exception as e:
+        log(f"  Meteoclimatic: RSS de coordenadas no disponible ({type(e).__name__})")
+    return cache
 
 
 def _mc_page(s, st):
@@ -121,22 +156,34 @@ def _mc_page(s, st):
 
 
 def meteoclimatic(stations, ctx):
-    """Feed XML regional de Meteoclimatic (una petición por región); la ficha HTML solo
-    para las estaciones que no aparezcan en él."""
+    """Feed XML de toda España (una petición); si falla, los regionales de las estaciones
+    de la lista, y la ficha HTML solo para las que no aparezcan en ninguno.
+    Las del feed que no están en la lista (resto de España y altas aún sin revisar) se
+    devuelven también y van a ctx["mc_extra"] con su nombre y coordenadas."""
     s = session()
-    feed, regions = {}, sorted({st["id"][:5] for st in stations if st["id"].startswith("ES")})
-    for reg in regions:
-        try:
-            feed.update(_mc_feed(s, reg))
-        except Exception as e:
-            log(f"  Meteoclimatic: feed {reg} no disponible ({type(e).__name__}); se leen las fichas")
+    feed = {}
+    try:
+        feed = _mc_feed(s, MC_NATIONAL)
+    except Exception as e:
+        log(f"  Meteoclimatic: feed nacional no disponible ({type(e).__name__}); se leen los regionales")
+        for reg in sorted({st["id"][:5] for st in stations if st["id"].startswith("ES")}):
+            try:
+                feed.update(_mc_feed(s, reg))
+            except Exception as e:
+                log(f"  Meteoclimatic: feed {reg} no disponible ({type(e).__name__}); se leen las fichas")
+    names = {sid: o.pop("_name", "") for sid, o in feed.items()}
+    known = {st["id"] for st in stations}
+    coords = _mc_coords(s, ctx, MC_NATIONAL) if len(feed) > len(known) else {}
+    extra = {sid: [names[sid], *coords[sid]] for sid in feed if sid not in known and sid in coords}
+    ctx["mc_extra"] = extra
     out = {st["id"]: feed[st["id"]] for st in stations if st["id"] in feed}
+    out.update({sid: feed[sid] for sid in extra})
     rest = [st for st in stations if st["id"] not in feed]
     for st, r in pmap(lambda st: _mc_page(s, st), rest, workers=10):
         if r:
             out[st["id"]] = r
-    log(f"  Meteoclimatic: {len(out)}/{len(stations)} con datos ({len(stations) - len(rest)} del feed regional, "
-        f"{len(rest)} por ficha)")
+    log(f"  Meteoclimatic: {len(out) - len(extra)}/{len(stations)} de la lista con datos ({len(stations) - len(rest)} del feed, "
+        f"{len(rest)} por ficha) · {len(extra)} más del resto de España")
     return out
 
 

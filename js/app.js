@@ -26,12 +26,12 @@ const PREF_KEY = "aragonwx-prefs";
 const S = {
   mode: "now", v: "ta", hv: "x_max", filter: "all", official: false, doubtful: false, cluster: true,
   netsOff: new Set(), base: "auto", layers: { prov: true, avisos: true }, sat: "ir",
-  sel: null, side: null, anim: null, ftab: "obs", wide: false, aemetAr: false, avisosAr: false, rtab: "day",
+  sel: null, side: null, anim: null, ftab: "obs", wide: false, onlyAr: true, avisosAr: false, rtab: "day",
   hidden: new Set(),   // estaciones ocultadas con Supr (solo en este navegador)
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "filter", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "aemetAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
+  for (const k of ["v", "hv", "filter", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
   if (p.hidden) S.hidden = new Set(p.hidden);
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
@@ -41,12 +41,20 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, filter: S.filter, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, aemetAr: S.aemetAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, hidden: [...S.hidden], layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, hidden: [...S.hidden], layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
 
 let NOW = null, STATIONS = [], BYID = new Map(), HYDRO = null, OBS10 = null, CAMS = null, RINGS = null, PROV = null;
+let ES_RINGS = null, ES_RINGS_P = null;   // contorno de España peninsular y Baleares (solo para el krigeado nacional)
+function loadSpain() {
+  return ES_RINGS_P ||= getJSON("assets/espana.geojson", { cache: "default" }).then(g => {
+    ES_RINGS = [];
+    for (const f of g.features) for (const poly of f.geometry.coordinates) ES_RINGS.push(poly[0]);
+    return ES_RINGS;
+  }).catch(e => { ES_RINGS_P = null; throw e; });
+}
 let HIST = { months: new Map(), result: null };
 let OBS10_TS = 0, OBS10_P = null;
 async function ensureObs10() {
@@ -216,8 +224,21 @@ function buildControls() {
   $("#show-doubtful").addEventListener("change", e => { S.doubtful = e.target.checked; savePrefs(); render(); });
   $("#avisos-ar").checked = S.avisosAr;
   $("#avisos-ar").addEventListener("change", e => { S.avisosAr = e.target.checked; savePrefs(); if (typeof Avisos !== "undefined") Avisos.draw(); });
-  $("#aemet-ar").checked = S.aemetAr;
-  $("#aemet-ar").addEventListener("change", e => { S.aemetAr = e.target.checked; savePrefs(); render(); });
+  // Aragón / España: fuera de «Aragón» se ven también las estaciones, los avisos y el krigeado del resto de España
+  const syncRegion = () => {
+    $$("#region-seg button").forEach(b => { const on = (b.dataset.r === "ar") === S.onlyAr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    $("#avisos-ar").disabled = S.onlyAr;
+    $("#avisos-ar").closest("label").classList.toggle("off", S.onlyAr);
+  };
+  syncRegion();
+  $$("#region-seg button").forEach(b => b.addEventListener("click", () => {
+    const only = b.dataset.r === "ar";
+    if (only === S.onlyAr) return;
+    S.onlyAr = only;
+    syncRegion(); savePrefs(); render();
+    if (typeof Avisos !== "undefined") Avisos.draw();
+    map.flyToBounds(ZONES[only ? "Aragón" : "España (AEMET)"], { duration: 0.8 });
+  }));
   $("#cluster").checked = S.cluster;
   $("#cluster").addEventListener("change", e => { S.cluster = e.target.checked; savePrefs(); render(); });
   $("#nets-all").addEventListener("click", () => {
@@ -390,7 +411,7 @@ function valueOf(s, v) {
 
 function stationVisible(s, def, val) {
   if (s.st === "na" || S.netsOff.has(s.src) || S.hidden.has(s.id)) return false;
-  if (S.aemetAr && s.src === "AEMET" && !inAragon(s)) return false;
+  if (S.onlyAr && !inAragon(s)) return false;
   if (S.official && !SOURCES[s.src]?.official) return false;
   if (val == null) return false;
   if (def.q != null && s.q && s.q[def.q] === "D" && !S.doubtful) return false;
@@ -659,27 +680,35 @@ function drawInterp() {
   interpNote("");
   const def = currentDef();
   if (!S.layers.interp || def.hydro || !RINGS) return;
-  const pts = visibleStations().filter(([s]) => s.ar).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s }));
+  // Aragón: sus estaciones y las de la franja exterior; España: todas las visibles en la península y Baleares
+  const es = !S.onlyAr;
+  const pts = visibleStations().filter(([s]) => (es ? s.lat > 35.9 && s.lon > -9.6 : s.ar))
+    .map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s }));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
   // lluvia en directo: fuera los pluviómetros que han estado en la nieve (ver snowGauges)
   let snowOut = [];
-  const ready = kind === "temp" ? Interp.loadDEM().catch(e => console.warn("DEM", e))
+  let dem = null;
+  const ready = Promise.all([
+    es ? loadSpain() : null,
+    kind === "temp" ? Interp.loadDEM(es ? "es" : "").then(d => { dem = d; }).catch(e => console.warn("DEM", e))
     : kind === "prec" && S.mode !== "hist" ? snowGauges(pts, S.v).then(o => { snowOut = o; }).catch(e => console.warn("cota de nieve", e))
-    : Promise.resolve();
+    : null,
+  ]);
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
     const t0 = performance.now();
-    const mod = Interp.fit(snowOut.length ? pts.filter(p => !snowOut.includes(p)) : pts, { scale: def.scale, kind });
+    const mod = Interp.fit(snowOut.length ? pts.filter(p => !snowOut.includes(p)) : pts, { scale: def.scale, kind, dem });
     if (!mod) return toast("No hay estaciones suficientes para interpolar.");
     interpLayer && map.removeLayer(interpLayer);
-    interpLayer = new Interp.Layer(mod, RINGS, { opacity: 0.62, unit: def.unit, dec: def.scale === "wind" || def.scale === "hum" ? 0 : 1 }).addTo(map);
+    interpLayer = new Interp.Layer(mod, es ? ES_RINGS : RINGS, { opacity: 0.62, unit: def.unit, dec: def.scale === "wind" || def.scale === "hum" ? 0 : 1,
+      bbox: es ? [[35.9, -9.4], [43.9, 4.4]] : undefined }).addTo(map);
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
       snowOut.map(p => `${p.s.name} (${Math.round(p.s.alt)} m): ${fmt(p.v, 1)} mm`).join("\n"));
     console.info(`krigeado: ${mod.n} puntos en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
-  }, 30));
+  }, 30)).catch(e => { console.warn("krigeado", e); toast("No se pudo cargar el contorno de España para interpolar."); });
 }
 /* nota bajo la leyenda (gradiente con la altitud ajustado) */
 function interpNote(txt, title = "") {
@@ -963,7 +992,7 @@ function showObs10Frame(k) {
   const view = map.getBounds().pad(0.15);
   for (const [id, d] of Object.entries(OBS10.data)) {
     const m = OBS10.meta[id]; if (!m || !view.contains([m[1], m[2]]) || S.hidden.has(id)) continue;
-    if (S.aemetAr && !inAragon(BYID.get(id) || { lat: m[1], lon: m[2] })) continue;
+    if (S.onlyAr && !inAragon(BYID.get(id) || { lat: m[1], lon: m[2] })) continue;
     const v = obs10Value(d, S.v, k);
     if (v == null || !passFilter(v)) continue;
     const c = colorFor(def.scale, v);

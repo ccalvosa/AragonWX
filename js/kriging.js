@@ -111,12 +111,14 @@ const Interp = (() => {
   }
 
 
-  /* ---------- modelo digital del terreno (assets/dem.png: altitud + 500 en R·256 + G) */
-  let DEM = null, demP = null;
-  function loadDEM() {
-    return demP ||= (async () => {
-      const meta = await (await fetch("assets/dem.json")).json();
-      const blob = await (await fetch("assets/dem.png")).blob();
+  /* ---------- modelo digital del terreno (assets/dem.png: altitud + 500 en R·256 + G)
+     "" = Aragón (paso 0,0025°), "es" = península y Baleares (paso 0,01°) */
+  const DEMS = {}, demP = {};
+  function loadDEM(zone = "") {
+    const f = zone ? "dem_" + zone : "dem";
+    return demP[zone] ||= (async () => {
+      const meta = await (await fetch(`assets/${f}.json`)).json();
+      const blob = await (await fetch(`assets/${f}.png`)).blob();
       const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
       const cv = document.createElement("canvas");
       cv.width = bmp.width; cv.height = bmp.height;
@@ -125,15 +127,14 @@ const Interp = (() => {
       const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
       const z = new Int16Array(meta.cols * meta.rows);
       for (let i = 0; i < z.length; i++) z[i] = px[i * 4] * 256 + px[i * 4 + 1] - meta.offset;
-      DEM = { ...meta, z };
-      return DEM;
-    })().catch(e => { demP = null; throw e; });
+      return (DEMS[zone] = { ...meta, z });
+    })().catch(e => { delete demP[zone]; throw e; });
   }
-  const demCol = lon => DEM ? Math.floor((lon - DEM.bbox[1]) / DEM.step) : -1;
-  const demRow = lat => DEM ? Math.floor((DEM.bbox[2] - lat) / DEM.step) : -1;
-  function demAt(lat, lon) {
-    const c = demCol(lon), r = demRow(lat);
-    return c < 0 || r < 0 || c >= DEM.cols || r >= DEM.rows ? null : DEM.z[r * DEM.cols + c];
+  const demCol = (D, lon) => D ? Math.floor((lon - D.bbox[1]) / D.step) : -1;
+  const demRow = (D, lat) => D ? Math.floor((D.bbox[2] - lat) / D.step) : -1;
+  function demAt(D, lat, lon) {
+    const c = demCol(D, lon), r = demRow(D, lat);
+    return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? null : D.z[r * D.cols + c];
   }
 
   /* ---------- tendencia con la altitud: recta, o dos tramos si hay inversión o cambio de gradiente */
@@ -176,14 +177,22 @@ const Interp = (() => {
 
   /** Ajusta el modelo a las estaciones. Devuelve {m, n, kind, scale, trend, note} o null si hay pocas.
       Temperatura con terreno cargado: tendencia con la altitud + krigeado de los residuos. */
+  /* desagrupado con la celda que haga falta para no pasar de MAXPTS (toda España: ~0,15°) */
+  const MAXPTS = 420;   // límite para que el sistema se resuelva en < 1 s
+  function thin(pts, cell) {
+    let out = decluster(pts, cell);
+    while (out.length > MAXPTS * 0.9 && cell < 1) out = decluster(pts, (cell *= 1.2));
+    return out;
+  }
+
   function fit(points, opts) {
-    const kind = opts.kind || "temp";
+    const kind = opts.kind || "temp", DEM = opts.dem !== undefined ? opts.dem : DEMS[""];
     let pts = points.filter(p => Number.isFinite(p.v));
     let trend = null;
     if (kind === "temp" && DEM && opts.alt !== false) {
       // altitud del terreno en cada estación (la declarada solo si cae fuera del modelo)
-      pts = pts.map(p => ({ ...p, z: demAt(p.lat, p.lon) ?? p.alt })).filter(p => Number.isFinite(p.z));
-      pts = decluster(pts, opts.cell || 0.07);
+      pts = pts.map(p => ({ ...p, z: demAt(DEM, p.lat, p.lon) ?? p.alt })).filter(p => Number.isFinite(p.z));
+      pts = thin(pts, opts.cell || 0.07);
       trend = fitTrend(pts);
       if (trend) {
         // fuera las que quedan muy lejos de la recta (estaciones mal situadas o averiadas) y se reajusta
@@ -195,30 +204,32 @@ const Interp = (() => {
         pts = despike(pts, 25, 4);
       }
     } else {
-      pts = decluster(pts, opts.cell || 0.07);
+      pts = thin(pts, opts.cell || 0.07);
     }
     if (!trend) {
       if (kind === "temp") pts = despike(pts, 25, 6);
       else if (kind === "wind") pts = despike(pts, 25, 35);
     }
     if (pts.length < 5) return null;
-    if (pts.length > 420) {   // límite para que el sistema se resuelva en < 1 s
+    if (pts.length > MAXPTS) {
       pts.sort(() => Math.random() - 0.5);
-      pts = pts.slice(0, 420);
+      pts = pts.slice(0, MAXPTS);
     }
     const m = train(pts, opts.rangeKm || (kind === "prec" ? 35 : 60), opts.nugget ?? 0.08);
-    return m ? { m, n: pts.length, kind, scale: opts.scale, trend, note: trend ? describeTrend(trend) : "" } : null;
+    return m ? { m, n: pts.length, kind, scale: opts.scale, trend, dem: trend ? DEM : null,
+                 note: trend ? describeTrend(trend) : "" } : null;
   }
 
   /* Capa que evalúa el krigeado sobre la zona visible en cada zoom o desplazamiento:
      rejilla de pantalla de unos 22 000 nodos como máximo (≥ 6 px; el campo es suave),
      interpolación bilineal del valor hasta cada píxel, más la tendencia con la altitud
-     del terreno en ese píxel, color por tramos y recorte exacto con el contorno de Aragón. */
+     del terreno en ese píxel, color por tramos y recorte exacto con el contorno (Aragón o España). */
   const MAXNODES = 22000;
   const Layer = L.Layer.extend({
     initialize(model, rings, opts = {}) {
       this._mod = model; this._rings = rings; this._opacity = opts.opacity ?? 0.62;
       this._unit = opts.unit || ""; this._dec = opts.dec ?? 1;
+      this._bbox = opts.bbox || [[39.84, -2.18], [42.94, 0.78]];
     },
     onAdd(map) {
       this._map = map;
@@ -251,12 +262,12 @@ const Interp = (() => {
       const x = Math.round((lp.x - pos.x) * dpr), y = Math.round((lp.y - pos.y) * dpr);
       if (this._cv.style.visibility === "hidden" || x < 0 || y < 0 || x >= this._cv.width || y >= this._cv.height
           || !this._cv.getContext("2d").getImageData(x, y, 1, 1).data[3]) { tip.hidden = true; return; }
-      const { m, kind, trend } = this._mod, { lat, lng } = e.latlng;
+      const { m, kind, trend, dem: DEM } = this._mod, { lat, lng } = e.latlng;
       let v = predict(m, lat, lng);
       if (kind === "prec" || kind === "wind" || kind === "hum") v = Math.max(0, v);
       let alt = "";
       if (trend && DEM) {
-        const z = demAt(lat, lng);
+        const z = demAt(DEM, lat, lng);
         if (z == null) { tip.hidden = true; return; }
         v += trendAt(trend, z / 1000);
         alt = ` · ${Math.round(z).toLocaleString("es-ES")} m`;
@@ -268,7 +279,7 @@ const Interp = (() => {
     },
     _hide() { this._cv.style.visibility = "hidden"; },
     _draw() {
-      const map = this._map, cv = this._cv, { m, kind, scale, trend } = this._mod;
+      const map = this._map, cv = this._cv, { m, kind, scale, trend, dem: DEM } = this._mod;
       const size = map.getSize(), pad = 0.15;
       const px = Math.round(size.x * pad), py = Math.round(size.y * pad);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -276,8 +287,8 @@ const Interp = (() => {
       cv.width = cw; cv.height = ch; cv.style.width = W + "px"; cv.style.height = H + "px";
       this._dpr = dpr;
       L.DomUtil.setPosition(cv, map.containerPointToLayerPoint([-px, -py]));
-      // rejilla gruesa (en píxeles de pantalla) sobre la vista ∩ Aragón
-      const [[S0, W0], [N0, E0]] = [[39.84, -2.18], [42.94, 0.78]];
+      // rejilla gruesa (en píxeles de pantalla) sobre la vista ∩ la zona
+      const [[S0, W0], [N0, E0]] = this._bbox;
       const p0 = map.latLngToContainerPoint([N0, W0]), p1 = map.latLngToContainerPoint([S0, E0]);
       const gx0 = Math.max(-px, Math.floor(p0.x)), gy0 = Math.max(-py, Math.floor(p0.y));
       const gx1 = Math.min(size.x + px, Math.ceil(p1.x)), gy1 = Math.min(size.y + py, Math.ceil(p1.y));
@@ -321,11 +332,11 @@ const Interp = (() => {
       if (trend && DEM) {
         dcol = new Int32Array(cw).fill(-1); drow = new Int32Array(ch).fill(-1);
         for (let x = xa; x < xb; x++) {
-          const c = demCol(map.containerPointToLatLng([(x + 0.5) / dpr - px, 0]).lng);
+          const c = demCol(DEM, map.containerPointToLatLng([(x + 0.5) / dpr - px, 0]).lng);
           dcol[x] = c >= 0 && c < DEM.cols ? c : -1;
         }
         for (let y = ya; y < yb; y++) {
-          const r = demRow(map.containerPointToLatLng([0, (y + 0.5) / dpr - py]).lat);
+          const r = demRow(DEM, map.containerPointToLatLng([0, (y + 0.5) / dpr - py]).lat);
           drow[y] = r >= 0 && r < DEM.rows ? r * DEM.cols : -1;
         }
       }

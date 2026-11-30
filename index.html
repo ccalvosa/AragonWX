@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 </head>
@@ -50,6 +50,10 @@
   </div>
 
   <div class="top-actions">
+    <div class="seg seg-region" id="region-seg" role="group" aria-label="Zona del mapa">
+      <button data-r="ar" title="Solo Aragón: estaciones, avisos e interpolación de Aragón">Aragón</button>
+      <button data-r="es" title="Toda España: también las estaciones (AEMET y Meteoclimatic), los avisos y la interpolación del resto de España">España</button>
+    </div>
     <span class="live-pill" id="live-pill" title="Hora de los datos"><i class="live-dot"></i><span id="updated">Cargando…</span></span>
     <button id="btn-panel" class="icon-btn" title="Mostrar / ocultar el panel de controles  ( P )" aria-label="Mostrar u ocultar controles" aria-controls="controls">☰</button>
     <button id="theme-toggle" class="icon-btn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">◐</button>
@@ -119,7 +123,6 @@
       <section class="ctl">
         <h3>Redes <button class="link-btn small" id="nets-all">todas</button></h3>
         <div class="nets" id="nets"></div>
-        <label class="check mt-s"><input type="checkbox" id="aemet-ar"> AEMET: solo estaciones de Aragón</label>
       </section>
 
       <section class="ctl">
@@ -236,13 +239,13 @@
 </main>
 
 <script src="js/scales.js?v=7"></script>
-<script src="js/kriging.js?v=4"></script>
+<script src="js/kriging.js?v=5"></script>
 <script src="js/forecast.js?v=3"></script>
-<script src="js/app.js?v=33"></script>
+<script src="js/app.js?v=34"></script>
 <script src="js/arome.js?v=11"></script>
 <script src="js/radar.js?v=7"></script>
 <script src="js/aemethist.js?v=3"></script>
-<script src="js/avisos.js?v=2"></script>
+<script src="js/avisos.js?v=3"></script>
 <script src="js/summary.js?v=4"></script>
 <script src="js/editor.js?v=6"></script>
 </body>

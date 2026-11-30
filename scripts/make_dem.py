@@ -5,20 +5,26 @@ zoom 10 (~115 m en Aragón), remuestreado bilineal a una rejilla de STEP grados.
 Codificación: altitud en metros + 500, como entero de 16 bits en R (alto) y G (bajo).
 La caja y el paso se guardan en assets/dem.json. Se ejecuta una sola vez:
 
-    python scripts/make_dem.py
+    python scripts/make_dem.py            # Aragón: assets/dem.png, paso 0,0025° (z10)
+    python scripts/make_dem.py es         # península y Baleares: assets/dem_es.png, paso 0,01° (z8)
 """
 import io
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 import requests
 from PIL import Image
 
-S, W, N, E = 39.80, -2.25, 43.00, 0.85
-STEP = 0.0025
-Z = 10
+ZONES = {
+    "": ((39.80, -2.25, 43.00, 0.85), 0.0025, 10),
+    "es": ((35.90, -9.40, 43.90, 4.40), 0.01, 8),
+}
+ZONE = sys.argv[1] if len(sys.argv) > 1 else ""
+(S, W, N, E), STEP, Z = ZONES[ZONE]
+NAME = "dem_" + ZONE if ZONE else "dem"
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 OUT = Path(__file__).resolve().parents[1] / "assets"
 
@@ -62,11 +68,11 @@ def main():
     rgb = np.zeros((rows, cols, 3), np.uint8)
     rgb[..., 0] = code >> 8
     rgb[..., 1] = code & 255
-    Image.fromarray(rgb, "RGB").save(OUT / "dem.png", optimize=True)
+    Image.fromarray(rgb, "RGB").save(OUT / f"{NAME}.png", optimize=True)
     json.dump({"bbox": [S, W, N, E], "step": STEP, "cols": cols, "rows": rows, "offset": 500,
-               "source": "AWS Terrain Tiles (EU-DEM de Copernicus, SRTM), z10"},
-              open(OUT / "dem.json", "w"))
-    print(f"dem.png {cols}×{rows}, {(OUT / 'dem.png').stat().st_size // 1000} KB, "
+               "source": f"AWS Terrain Tiles (EU-DEM de Copernicus, SRTM), z{Z}"},
+              open(OUT / f"{NAME}.json", "w"))
+    print(f"{NAME}.png {cols}×{rows}, {(OUT / f'{NAME}.png').stat().st_size // 1000} KB, "
           f"altitud {v.min():.0f}–{v.max():.0f} m")
 
 
