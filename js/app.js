@@ -36,7 +36,19 @@ try {
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
 } catch {}
 if (!VARS[S.v]) S.v = "ta";
+/* Comparar: el segundo mapa es esta misma web en un iframe con ?pane=2&mode=…&v=…&hv=…&ar=…&c=lat,lon,zoom.
+   Arranca como copia del primero, con el panel plegado, y no toca las preferencias guardadas. */
+const PANE = new URLSearchParams(location.search);
+const EMBED = PANE.get("pane") === "2";
+if (EMBED) {
+  if (VARS[PANE.get("v")]) S.v = PANE.get("v");
+  if (HVARS[PANE.get("hv")]) S.hv = PANE.get("hv");
+  if (PANE.has("ar")) S.onlyAr = PANE.get("ar") === "1";
+  S.ctlHidden = true;
+  document.body.classList.add("embed", "compare");
+}
 function savePrefs() {
+  if (EMBED) return;
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
@@ -97,6 +109,7 @@ $("#theme-toggle").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("theme", next); } catch {}
   onTheme();
+  sendPeer({ t: "theme", v: next });
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onTheme);
 function onTheme() { setBase(S.base); if (S.side === "station" && S.sel) openStation(S.sel, false); }
@@ -258,12 +271,12 @@ function buildControls() {
   $("#avisos-ar").addEventListener("change", e => { S.avisosAr = e.target.checked; savePrefs(); if (typeof Avisos !== "undefined") Avisos.draw(); });
   // Aragón / España: fuera de «Aragón» se ven también las estaciones, los avisos y el krigeado del resto de España
   const syncRegion = () => {
-    $$("#region-seg button").forEach(b => { const on = (b.dataset.r === "ar") === S.onlyAr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    $$("#region-seg button, #pb-region button").forEach(b => { const on = (b.dataset.r === "ar") === S.onlyAr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     $("#avisos-ar").disabled = S.onlyAr;
     $("#avisos-ar").closest("label").classList.toggle("off", S.onlyAr);
   };
   syncRegion();
-  $$("#region-seg button").forEach(b => b.addEventListener("click", () => {
+  $$("#region-seg button, #pb-region button").forEach(b => b.addEventListener("click", () => {
     const only = b.dataset.r === "ar";
     if (only === S.onlyAr) return;
     S.onlyAr = only;
@@ -404,6 +417,7 @@ function updateFilterOptions() {
   $("#flt-min").disabled = $("#flt-max").disabled = !!d.hydro;
   $("#flt-unit").textContent = d.hydro ? "" : d.unit || "";
   $("#flt-clear").hidden = !f;
+  syncPaneBar();
 }
 
 function passFilter(v) {
@@ -1614,14 +1628,103 @@ function setupSearch() {
   });
 }
 
+/* ---------------------------------------------------------- comparar */
+/* Dos mapas lado a lado (uno encima de otro en el móvil). Cada mitad es la web completa
+   con su panel; un selector reducido arriba cambia modo y variable. Los mapas se mueven
+   juntos y un círculo marca en cada uno dónde está el ratón en el otro. Mensajes entre
+   ventanas del mismo origen: view (centro y zoom), cursor y theme. */
+let peer = EMBED && window.parent !== window ? window.parent : null, peerSync = false, ghost = null;
+function sendPeer(msg) {
+  if (!peer) return;
+  try { peer.postMessage({ aragonwx: 1, ...msg }, location.origin); } catch {}
+}
+function showGhost(ll) {
+  if (!ll) { ghost && map.removeLayer(ghost); ghost = null; return; }
+  if (!ghost) ghost = L.circleMarker(ll, { radius: 8, color: "#e03131", weight: 2.5, fill: false, interactive: false, pane: "markerPane" }).addTo(map);
+  else ghost.setLatLng(ll);
+}
+function toggleCompare(on = !document.body.classList.contains("compare")) {
+  if (EMBED) return;
+  document.body.classList.toggle("compare", on);
+  $("#btn-compare").classList.toggle("on", on);
+  $("#btn-compare").setAttribute("aria-pressed", String(on));
+  $("#pane2")?.remove();
+  peer = null;
+  showGhost(null);
+  if (on) {
+    const c = map.getCenter();
+    const q = new URLSearchParams({ pane: "2", mode: S.mode, v: S.v, hv: S.hv, ar: S.onlyAr ? "1" : "0",
+                                    c: `${c.lat.toFixed(4)},${c.lng.toFixed(4)},${map.getZoom()}` });
+    if (S.mode === "hist") { q.set("h0", $("#h-start").value); q.set("h1", $("#h-end").value); }
+    const f = document.createElement("iframe");
+    f.id = "pane2"; f.title = "Segundo mapa para comparar";
+    f.src = `${location.pathname}?${q}`;
+    document.body.appendChild(f);
+    peer = f.contentWindow;
+  }
+  syncPaneBar();
+  // el mapa cambia de tamaño: se recoloca sin moverse del sitio
+  for (const ms of [30, 300]) setTimeout(() => { map.invalidateSize({ pan: false }); if (on) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); }, ms);
+}
+function syncPaneBar() {
+  const sel = $("#pb-var");
+  if (!sel) return;
+  const hist = S.mode === "hist";
+  if (sel.dataset.k !== (hist ? "h" : "n")) {
+    sel.dataset.k = hist ? "h" : "n";
+    if (hist) sel.innerHTML = Object.entries(HVARS).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("");
+    else {
+      const groups = new Map();
+      for (const [k, d] of Object.entries(VARS)) { if (!groups.has(d.group)) groups.set(d.group, []); groups.get(d.group).push([k, d]); }
+      sel.innerHTML = [...groups].map(([g, it]) => `<optgroup label="${esc(g)}">${it.map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</optgroup>`).join("");
+    }
+  }
+  sel.value = hist ? S.hv : S.v;
+  $$("#pb-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
+}
+function setupCompare() {
+  $("#btn-compare").addEventListener("click", () => toggleCompare());
+  $$("#pb-mode button").forEach(b => b.addEventListener("click", () => { if (b.dataset.mode !== S.mode) setMode(b.dataset.mode); }));
+  $("#pb-var").addEventListener("change", e => {
+    const v = e.target.value;
+    if (S.mode === "hist") { $("#h-var").value = v; $("#h-var").dispatchEvent(new Event("change")); }
+    else setVar(v);
+  });
+  $("#pb-panel").addEventListener("click", () => $("#btn-panel").click());
+  syncPaneBar();
+  map.on("move zoomend", () => { if (!peerSync) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); });
+  map.on("mousemove", e => sendPeer({ t: "cursor", ll: e.latlng }));
+  map.on("mouseout", () => sendPeer({ t: "cursor", ll: null }));
+  addEventListener("message", e => {
+    const d = e.data;
+    if (e.origin !== location.origin || !d?.aragonwx || !peer || e.source !== peer) return;
+    if (d.t === "view") {
+      const c = map.getCenter();
+      if (Math.abs(c.lat - d.c.lat) < 1e-6 && Math.abs(c.lng - d.c.lng) < 1e-6 && map.getZoom() === d.z) return;
+      peerSync = true;
+      try { map.setView(d.c, d.z, { animate: false }); } finally { peerSync = false; }
+    } else if (d.t === "cursor") showGhost(d.ll);
+    else if (d.t === "theme") {
+      document.documentElement.dataset.theme = d.v;
+      onTheme();
+    }
+  });
+}
+
 /* ---------------------------------------------------------- arranque */
 // app instalable: service worker (código con red primero; los datos no se guardan)
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW", e)));
 
 (async function init() {
-  if (innerWidth < 820) map.fitBounds(ZONES["Aragón"], { padding: [4, 4] });
+  const c0 = (PANE.get("c") || "").split(",").map(Number);
+  if (EMBED && c0.length === 3 && c0.every(Number.isFinite)) map.setView([c0[0], c0[1]], c0[2], { animate: false });
+  else if (innerWidth < 820) map.fitBounds(ZONES["Aragón"], { padding: [4, 4] });
   setBase(S.base);
   buildControls();
+  setupCompare();
+  if (EMBED) {
+    for (const [p, id] of [["h0", "#h-start"], ["h1", "#h-end"]]) if (PANE.get(p)) $(id).value = PANE.get(p);
+  }
   setupSearch();
   const h = decodeURIComponent(location.hash.slice(1));
   let startPoint = null;
@@ -1637,6 +1740,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   await loadStatic().catch(e => console.warn(e));
   await loadNow(true);
   $("#loading").classList.add("done");
+  if (EMBED && PANE.get("mode") === "hist") setMode("hist");
   updateHiddenInfo();
   if (S.sel) openStation(S.sel);
   else if (startPoint) { map.setView(startPoint, 10); openPoint(...startPoint); }

@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/style.css?v=29">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 </head>
@@ -56,12 +56,21 @@
     </div>
     <span class="live-pill" id="live-pill" title="Hora de los datos"><i class="live-dot"></i><span id="updated">Cargando…</span></span>
     <button id="btn-panel" class="icon-btn" title="Mostrar / ocultar el panel de controles  ( P )" aria-label="Mostrar u ocultar controles" aria-controls="controls">☰</button>
+    <button id="btn-compare" class="icon-btn" title="Comparar: dividir la pantalla en dos mapas" aria-label="Comparar en dos mapas" aria-pressed="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.5v11" stroke="currentColor" stroke-width="1.4"/></svg></button>
     <button id="theme-toggle" class="icon-btn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">◐</button>
   </div>
 </header>
 
 <main class="mapapp">
   <div id="map" aria-label="Mapa de estaciones"></div>
+
+  <!-- selector reducido de cada mitad al comparar -->
+  <div class="pane-bar" id="pane-bar" role="group" aria-label="Qué se ve en este mapa">
+    <button class="icon-btn sm pb-embed" id="pb-panel" title="Panel de controles de este mapa  ( P )" aria-label="Panel de controles">☰</button>
+    <div class="seg seg-sm" id="pb-mode"><button data-mode="now">Ahora</button><button data-mode="hist">Histórico</button></div>
+    <select id="pb-var" aria-label="Variable"></select>
+    <div class="seg seg-sm pb-embed" id="pb-region"><button data-r="ar">Aragón</button><button data-r="es">España</button></div>
+  </div>
 
   <button id="dock-tab" class="dock-tab" title="Ocultar el panel  ( P )" aria-label="Ocultar el panel de controles" aria-controls="controls"><span>‹</span></button>
 
@@ -246,7 +255,7 @@
 <script src="js/scales.js?v=8"></script>
 <script src="js/kriging.js?v=7"></script>
 <script src="js/forecast.js?v=3"></script>
-<script src="js/app.js?v=38"></script>
+<script src="js/app.js?v=39"></script>
 <script src="js/arome.js?v=11"></script>
 <script src="js/radar.js?v=7"></script>
 <script src="js/aemethist.js?v=3"></script>

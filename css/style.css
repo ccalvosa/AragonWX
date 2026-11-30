@@ -626,3 +626,36 @@ body.page { overflow: auto; display: block; }
 .verif-t tbody th { font-weight: 700; white-space: nowrap; }
 .verif-t th small, .verif-t td small { display: block; color: var(--muted); font-weight: 500; }
 .vf-ok { color: #2f9e44; } .vf-mid { color: #e8590c; } .vf-bad { color: #c92a2a; }
+
+/* ---------- comparar: dos mapas (el segundo es esta misma web en un iframe, ?pane=2) */
+#btn-compare.on { border-color: var(--accent); color: var(--accent); }
+.pane-bar {
+  display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1005;
+  align-items: center; gap: 0.35rem; padding: 4px 6px; max-width: calc(100% - 24px);
+  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow);
+}
+body.compare .pane-bar { display: flex; }
+.pane-bar select { width: auto; min-width: 0; max-width: 15rem; padding-top: 0.25rem; padding-bottom: 0.25rem; font-size: 0.8rem; border-radius: 99px; }
+.pane-bar .pb-embed { display: none; }
+body.embed .pane-bar .pb-embed { display: inline-flex; }
+body.embed .pane-bar .icon-btn.pb-embed { display: grid; }
+body.embed .topbar { display: none; }
+body.compare .map-tools .tl-txt, body.compare .map-tools .tool-state, body.compare .map-tools .caret { display: none; }
+body.compare .map-tools { top: 58px; }
+body.compare:not(.embed) .mapapp { width: 50%; }
+#pane2 {
+  position: fixed; top: var(--top-h); right: 0; bottom: 0; width: 50%; z-index: 5;
+  border: 0; border-left: 2px solid var(--border); background: var(--bg);
+}
+@media (min-width: 821px) {
+  /* en la mitad con el panel abierto, el selector se centra en el hueco que deja */
+  body.compare:not(.controls-hidden) .pane-bar { left: calc(50% + 162px); }
+}
+@media (max-width: 820px) {
+  body.compare:not(.embed) .mapapp { width: 100%; flex: 0 0 calc((100% - var(--top-h)) / 2); }
+  #pane2 { top: auto; left: 0; width: 100%; height: calc((100% - var(--top-h)) / 2); border-left: 0; border-top: 2px solid var(--border); }
+  .pane-bar { top: 8px; }
+  .pane-bar select { max-width: 9.5rem; }
+  body.compare .map-tools { top: 52px; }
+}
