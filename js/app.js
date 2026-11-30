@@ -264,10 +264,16 @@ function buildControls() {
   const togglePanel = () => {
     if (innerWidth <= 820) return document.body.classList.toggle("controls-open");
     S.ctlHidden = !S.ctlHidden;
-    document.body.classList.toggle("controls-hidden", S.ctlHidden);
+    syncPanel();
     savePrefs();
   };
-  document.body.classList.toggle("controls-hidden", !!S.ctlHidden);
+  const syncPanel = () => {
+    document.body.classList.toggle("controls-hidden", !!S.ctlHidden);
+    const t = $("#dock-tab"), lbl = S.ctlHidden ? "Mostrar el panel de controles" : "Ocultar el panel de controles";
+    t.title = lbl + "  ( P )"; t.setAttribute("aria-label", lbl); t.setAttribute("aria-expanded", String(!S.ctlHidden));
+  };
+  syncPanel();
+  $("#dock-tab").addEventListener("click", togglePanel);
   $("#btn-panel").addEventListener("click", togglePanel);
   document.addEventListener("keydown", (e) => {
     if ((e.key !== "p" && e.key !== "P") || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;

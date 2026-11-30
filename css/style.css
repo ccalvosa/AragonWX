@@ -141,6 +141,7 @@ a:hover { text-decoration: underline; }
 #theme-toggle:hover { transform: rotate(-12deg); }
 .icon-btn.sm { width: 30px; height: 30px; font-size: 0.8rem; }
 .only-mobile { display: none; }
+.dock-tab { display: none; }
 
 /* ---------- formularios ---------- */
 input[type="text"], input[type="date"], select {
@@ -232,6 +233,17 @@ kbd { font-family: var(--font-mono); font-size: 0.7em; border: 1px solid var(--b
   body.controls-hidden .dock-left { transform: translateX(calc(-100% - 16px)); opacity: 0; visibility: hidden; transition: transform 0.25s ease, opacity 0.2s ease, visibility 0s linear 0.25s; }
   .legend { transition: left 0.25s ease; }
   body.controls-hidden .legend { left: 12px; max-width: min(620px, calc(100% - 400px)); }
+  .dock-tab {
+    position: absolute; top: 50%; left: 311px; z-index: 1001; width: 22px; height: 56px; margin-top: -28px; padding: 0;
+    display: grid; place-items: center; cursor: pointer; color: var(--muted); font-size: 1.15rem; line-height: 1;
+    background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-left: none; border-radius: 0 10px 10px 0; box-shadow: var(--shadow);
+    transition: left 0.25s ease, color 0.15s, border-color 0.15s;
+  }
+  .dock-tab:hover { color: var(--accent); border-color: var(--accent); }
+  .dock-tab span { transition: transform 0.25s ease; }
+  body.controls-hidden .dock-tab { left: 0; }
+  body.controls-hidden .dock-tab span { transform: rotate(180deg); }
   body.controls-hidden #btn-panel { border-color: var(--accent); color: var(--accent); }
 }
 @keyframes slide-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
