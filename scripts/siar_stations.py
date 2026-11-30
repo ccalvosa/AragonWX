@@ -103,20 +103,29 @@ def backfill(s, since, ids, history_dir, max_records):
     estación y hasta 100 días. Se puede repetir: salta los tramos que ya están completos."""
     d0 = date(*map(int, since.split("-")), 1)
     end = date.today() - timedelta(days=1)
+    periods = []                       # de lo más reciente a lo más antiguo
+    while end >= d0:
+        a = max(end - timedelta(days=99), d0)
+        periods.append((a, end))
+        end = a - timedelta(days=1)
     used = 0
-    for sid in sorted(ids):
-        a = d0
-        while a <= end:
-            b = min(a + timedelta(days=99), end)
+    for a, b in periods:
+        for sid in sorted(ids):
             days = [a + timedelta(days=k) for k in range((b - a).days + 1)]
             if all(_has(history_dir, sid, d) for d in days):
-                a = b + timedelta(days=1)
                 continue
             if used + len(days) > max_records:
-                log(f"parado por cupo ({used} registros); vuelve a lanzarlo mañana para seguir")
+                log(f"parado por cupo ({used} registros); vuelve a lanzarlo otro día para seguir")
                 return
-            rows = siar.get(s, "Datos/Diarios/ESTACION", {"Id": sid[5:], "FechaInicial": str(a), "FechaFinal": str(b)})
-            used += len(rows)
+            for k in range(4):   # la web comparte el cupo por minuto: si choca, se espera y se reintenta
+                try:
+                    rows = siar.get(s, "Datos/Diarios/ESTACION", {"Id": sid[5:], "FechaInicial": str(a), "FechaFinal": str(b)})
+                    break
+                except siar.QuotaError as e:
+                    if k == 3 or "día" in str(e) or "diari" in str(e):
+                        raise
+                    time.sleep(65)
+            used += len(days)
             patch = {}
             for r in rows:
                 v = {"tx": siar._f(r.get("TempMax")), "tn": siar._f(r.get("TempMin")), "pr": siar._f(r.get("Precipitacion"))}
@@ -124,9 +133,10 @@ def backfill(s, since, ids, history_dir, max_records):
                 v["gust"] = round(g * siar.WIND_FACTOR, 1) if g is not None else None
                 patch.setdefault(str(r["Fecha"])[:10], {})[sid] = {k: x for k, x in v.items() if x is not None}
             patch_history(patch, history_dir, str(date.today()))
+            _HIST.clear()
             log(f"  {sid} {a}…{b}: {len(rows)} días ({used} registros)")
-            a = b + timedelta(days=1)
             time.sleep(61)
+    log(f"histórico completo ({used} registros)")
 
 
 _HIST = {}
