@@ -144,18 +144,6 @@ const HVARS = {
   w_max:  { f: "w", agg: "max",  label: "Racha máxima", unit: "km/h", scale: "wind", q: 3, dec: 0 },
 };
 
-const FILTERS = {
-  temp: [["all", "Todas"], ["lte_-10", "≤ −10 °C"], ["lte_-5", "≤ −5 °C"], ["lte_0", "≤ 0 °C"], ["gte_20", "≥ 20 °C"],
-         ["gte_30", "≥ 30 °C"], ["gte_35", "≥ 35 °C"], ["gte_38", "≥ 38 °C"], ["gte_40", "≥ 40 °C"], ["gte_42", "≥ 42 °C"]],
-  prec: [["all", "Todas"], ["gt_0", "> 0 mm"], ["gte_1", "≥ 1 mm"], ["gte_5", "≥ 5 mm"], ["gte_10", "≥ 10 mm"],
-         ["gte_20", "≥ 20 mm"], ["gte_40", "≥ 40 mm"], ["gte_60", "≥ 60 mm"], ["gte_100", "≥ 100 mm"]],
-  wind: [["all", "Todas"], ["gte_50", "≥ 50 km/h"], ["gte_70", "≥ 70 km/h"], ["gte_90", "≥ 90 km/h"], ["gte_110", "≥ 110 km/h"]],
-  anom: [["all", "Todas"], ["gte_2", "≥ +2 °C"], ["gte_4", "≥ +4 °C"], ["gte_6", "≥ +6 °C"], ["gte_8", "≥ +8 °C"],
-         ["lte_-2", "≤ −2 °C"], ["lte_-4", "≤ −4 °C"], ["lte_-6", "≤ −6 °C"], ["lte_-8", "≤ −8 °C"]],
-  hum:  [["all", "Todas"], ["lte_20", "≤ 20 %"], ["lte_30", "≤ 30 %"], ["gte_90", "≥ 90 %"]],
-  days: [["all", "Todas"], ["gte_1", "≥ 1 día"], ["gte_5", "≥ 5 días"], ["gte_10", "≥ 10 días"], ["gte_20", "≥ 20 días"]],
-};
-
 const SOURCES = {
   AEMET:    { name: "AEMET", official: true, color: "#e8590c" },
   SAIH:     { name: "SAIH Ebro", official: true, color: "#1c7ed6" },

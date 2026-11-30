@@ -217,6 +217,11 @@ label.check.off { opacity: 0.45; }
 .sub-check { margin-left: 1.4rem; font-size: 0.8rem; }
 kbd { font-family: var(--font-mono); font-size: 0.7em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3em; margin-left: 0.3em; color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.76rem; margin-top: 0.3rem; }
+.flt-row { display: flex; align-items: center; gap: 0.4rem; }
+.flt-row input { width: 5.2rem; min-width: 0; text-align: center; }
+.flt-row input:disabled { opacity: 0.45; }
+.flt-unit { color: var(--muted); font-size: 0.8rem; min-width: 1.6rem; }
+.flt-row .link-btn { margin-left: auto; }
 .tag { font-size: 0.74rem; background: var(--card-2); border-radius: 99px; padding: 0.12rem 0.55rem; color: var(--fg); }
 
 /* ---------- distribución del mapa ---------- */

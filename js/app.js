@@ -24,15 +24,14 @@ const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 /* ---------------------------------------------------------- estado */
 const PREF_KEY = "aragonwx-prefs";
 const S = {
-  mode: "now", v: "ta", hv: "x_max", filter: "all", official: false, doubtful: false, cluster: true,
+  mode: "now", v: "ta", hv: "x_max", flt: {}, official: false, doubtful: false, cluster: true,
   netsOff: new Set(), base: "auto", layers: { prov: true, avisos: true }, sat: "ir",
   sel: null, side: null, anim: null, ftab: "obs", wide: false, onlyAr: true, avisosAr: false, rtab: "day",
-  hidden: new Set(),   // estaciones ocultadas con Supr (solo en este navegador)
+  hidden: new Set(),   // estaciones ocultadas con Supr (solo hasta recargar la página)
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "filter", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
-  if (p.hidden) S.hidden = new Set(p.hidden);
+  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
 } catch {}
@@ -40,8 +39,8 @@ if (!VARS[S.v]) S.v = "ta";
 function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
-      v: S.v, hv: S.hv, filter: S.filter, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, hidden: [...S.hidden], layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
+      v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -217,7 +216,19 @@ function buildControls() {
   $("#anim-btn").addEventListener("click", () => (S.anim === "obs10" ? stopTimebar() : startObs10Anim()));
 
   $$("#mode-seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
-  $("#filter").addEventListener("change", e => { S.filter = e.target.value; savePrefs(); render(); });
+  // filtro por valor: mínimo y/o máximo que pone el usuario, uno por variable (no se guarda entre visitas)
+  let fltT = 0;
+  const readFlt = () => {
+    const p = id => { const t = $(id).value.trim().replace(",", ".").replace("−", "-"); return t === "" || !Number.isFinite(+t) ? null : +t; };
+    const lo = p("#flt-min"), hi = p("#flt-max"), k = fltKey();
+    if (lo == null && hi == null) delete S.flt[k]; else S.flt[k] = [lo, hi];
+    $("#flt-clear").hidden = !S.flt[k];
+    clearTimeout(fltT);
+    fltT = setTimeout(() => { render(); if (S.side === "rank") openRanking(); }, 250);
+  };
+  $("#flt-min").addEventListener("input", readFlt);
+  $("#flt-max").addEventListener("input", readFlt);
+  $("#flt-clear").addEventListener("click", () => { $("#flt-min").value = $("#flt-max").value = ""; readFlt(); });
   $("#only-official").checked = S.official;
   $("#only-official").addEventListener("change", e => { S.official = e.target.checked; savePrefs(); render(); });
   $("#show-doubtful").checked = S.doubtful;
@@ -254,8 +265,6 @@ function buildControls() {
   }
   initToolMenus();
   $$("#base-seg button").forEach(b => b.addEventListener("click", () => { setBase(b.dataset.base); savePrefs(); }));
-  $("#zone").innerHTML = `<option value="">Ir a…</option>` + Object.keys(ZONES).map(z => `<option>${z}</option>`).join("");
-  $("#zone").addEventListener("change", e => { if (ZONES[e.target.value]) map.flyToBounds(ZONES[e.target.value], { duration: 0.8 }); e.target.value = ""; });
 
   // histórico
   const today = new Date(), iso = d => d.toISOString().slice(0, 10);
@@ -366,22 +375,20 @@ function currentDef() {
   return S.mode === "hist" ? HVARS[S.hv] : VARS[S.v];
 }
 
+const fltKey = () => (S.mode === "hist" ? "h:" + S.hv : S.v);
 function updateFilterOptions() {
-  const d = currentDef();
-  const key = d.hydro ? null : (d.filter || (d.scale === "temp" ? "temp" : d.scale?.startsWith("prec") ? "prec"
-    : d.scale === "wind" ? "wind" : d.scale === "hum" ? "hum" : "days"));
-  const opts = key ? FILTERS[key] : [["all", "Todas"]];
-  const sel = $("#filter");
-  sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
-  sel.value = opts.some(o => o[0] === S.filter) ? S.filter : "all";
-  S.filter = sel.value;
-  sel.disabled = !key;
+  const d = currentDef(), f = d.hydro ? null : S.flt[fltKey()];
+  $("#flt-min").value = f?.[0] ?? "";
+  $("#flt-max").value = f?.[1] ?? "";
+  $("#flt-min").disabled = $("#flt-max").disabled = !!d.hydro;
+  $("#flt-unit").textContent = d.hydro ? "" : d.unit || "";
+  $("#flt-clear").hidden = !f;
 }
 
 function passFilter(v) {
-  if (S.filter === "all" || v == null) return true;
-  const [op, th] = S.filter.split("_"); const t = parseFloat(th);
-  return op === "gte" ? v >= t : op === "gt" ? v > t : op === "lte" ? v <= t : true;
+  const f = S.flt[fltKey()];
+  if (!f || v == null) return true;
+  return (f[0] == null || v >= f[0]) && (f[1] == null || v <= f[1]);
 }
 
 /* ---------------------------------------------------------- capas de estaciones */
@@ -421,16 +428,16 @@ function stationVisible(s, def, val) {
 /* ---------- estaciones ocultadas a mano (Supr) */
 function hideStation(id) {
   const s = BYID.get(id);
-  S.hidden.add(id); savePrefs();
+  S.hidden.add(id);
   closeSide(); render(); updateHiddenInfo();
-  toast(`«${s?.name || id}» oculta en este navegador. Puedes volver a mostrarla en Filtro.`);
+  toast(`«${s?.name || id}» oculta hasta que recargues la página. Puedes volver a mostrarla en Filtro.`);
 }
 function updateHiddenInfo() {
   const el = $("#hidden-info");
   if (!S.hidden.size) { el.hidden = true; return; }
   el.hidden = false;
   el.innerHTML = `${S.hidden.size} ${S.hidden.size === 1 ? "estación oculta" : "estaciones ocultas"} a mano · <button class="link-btn small" id="unhide">volver a mostrar</button>`;
-  $("#unhide").addEventListener("click", () => { S.hidden.clear(); savePrefs(); render(); updateHiddenInfo(); });
+  $("#unhide").addEventListener("click", () => { S.hidden.clear(); render(); updateHiddenInfo(); });
 }
 
 /* ---------- ¿está la estación dentro de Aragón? (polígono provincial) */
@@ -1076,7 +1083,7 @@ function openStation(id, fly = true) {
     <div class="side-actions">
       ${st.link ? `<a class="btn" href="${esc(st.link)}" target="_blank" rel="noopener">Ver en ${esc(src.name)} ↗</a>` : ""}
       <button class="btn ghost" id="btn-share">Copiar enlace</button>
-      <button class="btn ghost" id="btn-hide" title="Ocultar esta estación del mapa en este navegador (tecla Supr)">Ocultar <kbd>Supr</kbd></button>
+      <button class="btn ghost" id="btn-hide" title="Ocultar esta estación del mapa hasta recargar la página (tecla Supr)">Ocultar <kbd>Supr</kbd></button>
     </div>`;
   openSide("station", html);
   $("#btn-share").addEventListener("click", () => {

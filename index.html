@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=27">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 </head>
@@ -113,7 +113,14 @@
 
       <section class="ctl">
         <h3>Filtro</h3>
-        <select id="filter" aria-label="Filtro por valor"></select>
+        <div class="flt-row">
+          <input type="text" id="flt-min" inputmode="decimal" placeholder="mín." aria-label="Valor mínimo" autocomplete="off">
+          <span class="muted">a</span>
+          <input type="text" id="flt-max" inputmode="decimal" placeholder="máx." aria-label="Valor máximo" autocomplete="off">
+          <span class="flt-unit" id="flt-unit"></span>
+          <button class="link-btn small" id="flt-clear" hidden>quitar</button>
+        </div>
+        <p class="hint">Solo las estaciones con valores entre ambos; deja uno en blanco para «desde» o «hasta».</p>
         <label class="check"><input type="checkbox" id="only-official"> Solo redes oficiales (AEMET, SAIH y SIAR)</label>
         <label class="check"><input type="checkbox" id="show-doubtful"> Mostrar datos de calidad dudosa</label>
         <label class="check"><input type="checkbox" id="cluster" checked> Agrupar estaciones cercanas</label>
@@ -143,8 +150,6 @@
           <button data-base="sat">Satélite</button>
           <button data-base="topo">Relieve</button>
         </div>
-        <h3 class="mt">Zona</h3>
-        <select id="zone" aria-label="Ir a una zona"></select>
       </section>
 
       <footer class="dock-foot" id="stats"></footer>
@@ -238,10 +243,10 @@
   <div class="loading" id="loading"><div class="spinner"></div><span>Cargando estaciones…</span></div>
 </main>
 
-<script src="js/scales.js?v=7"></script>
+<script src="js/scales.js?v=8"></script>
 <script src="js/kriging.js?v=5"></script>
 <script src="js/forecast.js?v=3"></script>
-<script src="js/app.js?v=34"></script>
+<script src="js/app.js?v=35"></script>
 <script src="js/arome.js?v=11"></script>
 <script src="js/radar.js?v=7"></script>
 <script src="js/aemethist.js?v=3"></script>

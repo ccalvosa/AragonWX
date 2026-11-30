@@ -81,7 +81,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   han medido (`snowGauges` en `js/app.js`): por encima de la cota de nieve más baja de AROME
   en el periodo (−100 m) o a ≤ 1 °C, y con menos de la mitad que sus vecinas a ≤ 30 km que
   no estaban en la nieve. Los de aficionado no son calefactados y dejaban «huevos fritos».
-- Filtros por umbral, por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
+- Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 
 ## Cómo funciona
