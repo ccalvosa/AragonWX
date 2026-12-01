@@ -1262,7 +1262,7 @@ IALBAR27,WU,Albarracín Casa Tío Alpargata,Teruel,40.36200,-1.75100,1170,https:
 IALBAR24,WU,Albarracín Polígono,Teruel,40.43700,-1.43900,1100,https://www.wunderground.com/dashboard/pws/IALBAR24,,,,,,,,,1
 IALBEN3,WU,Albentosa,Teruel,40.04800,-0.75300,1016,https://www.wunderground.com/dashboard/pws/IALBEN3,,,,,,,,,1
 IALCAI13,WU,Alcañiz Guadalope Norte,Teruel,41.05500,-0.13200,304,https://www.wunderground.com/dashboard/pws/IALCAI13,,Tambien en WC,,,,,,,1
-ITERUELA2,WU,Alcañiz Instituto,Teruel,41.05228,-0.12770,311,https://www.wunderground.com/dashboard/pws/ITERUELA2,,,Deficiente,Deficiente,,,,,1
+ITERUELA2,WU,Alcañiz Instituto,Teruel,41.05228,-0.12770,311,https://www.wunderground.com/dashboard/pws/ITERUELA2,,,,Deficiente,,,,,1
 IALCAI31,WU,Alcañiz Motorland,Teruel,41.07407,-0.18815,371,https://www.wunderground.com/dashboard/pws/IALCAI31,,,,,,,,,1
 ITEALCAN5,WU,Alcañiz Noroeste,Teruel,41.05438,-0.14195,339,https://www.wunderground.com/dashboard/pws/ITEALCAN5,,ERROR HORA WEB (+1h),,,Deficiente,,1,,1
 IALCAI25,WU,Alcañiz Norte,Teruel,41.09575,-0.14287,427,https://www.wunderground.com/dashboard/pws/IALCAI25,,,Deficiente,,,,,,1
@@ -1496,7 +1496,7 @@ ILUMPI13,WU,Lumpiaque,Zaragoza,41.63100,-1.30200,310,https://www.wunderground.co
 ILUMPI2,WU,Lumpiaque1,Zaragoza,41.62820,-1.29990,317,https://www.wunderground.com/dashboard/pws/ILUMPI2,,Tambien EW,,,,,,,1
 ILUMPI5,WU,Lumpiaque2,Zaragoza,41.63200,-1.30400,321,https://www.wunderground.com/dashboard/pws/ILUMPI5,,,,,,,,,1
 ILUNA4,WU,Luna,Zaragoza,42.16400,-0.93100,460,https://www.wunderground.com/dashboard/pws/ILUNA4,,Tambien en WC y EW,,,,,,,1
-IMAELL2,WU,Maella,Zaragoza,41.12400,0.14100,292,https://www.wunderground.com/dashboard/pws/IMAELL2,,Tambien en WC y EW,Deficiente,,,,,,1
+IMAELL2,WU,Maella,Zaragoza,41.12400,0.14100,292,https://www.wunderground.com/dashboard/pws/IMAELL2,,Tambien en WC y EW,,,,,,,1
 IMAELL4,WU,Maella Norte,Zaragoza,41.14710,0.13080,278,https://www.wunderground.com/dashboard/pws/IMAELL4,,,Deficiente,,,,,,1
 IMAELL15,WU,Maella Oeste,Zaragoza,41.10070,0.02530,381,https://www.wunderground.com/dashboard/pws/IMAELL15,,,,,,,,,1
 IMALAN56,WU,Malanquilla,Zaragoza,41.57600,-1.86400,1050,https://www.wunderground.com/dashboard/pws/IMALAN56,,Tambien en WC,,,,,,,1
