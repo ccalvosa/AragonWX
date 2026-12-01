@@ -453,6 +453,12 @@ body.side-open .leaflet-bottom.leaflet-right { margin-right: 392px; }
 .rank-table tr:hover td { background: var(--accent-soft); }
 .rank-table td:first-child { width: 1.8rem; text-align: right; }
 .rank-table .rv { text-align: right; }
+.rank-table .hide-td { width: 1.4rem; padding: 0 0 0 0.15rem; text-align: center; }
+.row-hide { border: 0; background: none; color: var(--muted); font: inherit; font-size: 1rem; line-height: 1; padding: 0.1rem 0.25rem; border-radius: 4px; cursor: pointer; opacity: 0; }
+.rank-table tr:hover .row-hide, .row-hide:focus-visible { opacity: 1; }
+.row-hide:hover { color: var(--fg); background: var(--card-2); }
+@media (hover: none) { .row-hide { opacity: 0.6; } }
+.qc-warn { color: #f08c00; font-size: 0.8em; cursor: help; }
 .rv-pill { display: inline-block; min-width: 3.1rem; text-align: center; border-radius: 6px; padding: 0.08rem 0.4rem; font-weight: 700; }
 
 /* ---------- previsión ---------- */

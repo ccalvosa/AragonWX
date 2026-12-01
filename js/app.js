@@ -461,10 +461,11 @@ function stationVisible(s, def, val) {
 }
 
 /* ---------- estaciones ocultadas a mano (Supr) */
-function hideStation(id) {
+function hideStation(id, keepSide = false) {
   const s = BYID.get(id);
   S.hidden.add(id);
-  closeSide(); render(); updateHiddenInfo();
+  if (!keepSide) closeSide();
+  render(); updateHiddenInfo();
   toast(`«${s?.name || id}» oculta hasta que recargues la página. Puedes volver a mostrarla en Filtro.`);
 }
 function updateHiddenInfo() {
@@ -473,6 +474,17 @@ function updateHiddenInfo() {
   el.hidden = false;
   el.innerHTML = `${S.hidden.size} ${S.hidden.size === 1 ? "estación oculta" : "estaciones ocultas"} a mano · <button class="link-btn small" id="unhide">volver a mostrar</button>`;
   $("#unhide").addEventListener("click", () => { S.hidden.clear(); render(); updateHiddenInfo(); });
+}
+
+/* ocultar desde las listas (ranking y resumen): clic derecho (o pulsación larga) en la fila, o la × */
+const HIDE_TD = `<td class="hide-td"><button class="row-hide" title="Ocultar esta estación (también con clic derecho en la fila)" aria-label="Ocultar">×</button></td>`;
+function bindRowHide(reopen) {
+  $$("#side-body tr[data-id]").forEach(tr => {
+    if (tr.dataset.kind || !BYID.has(tr.dataset.id)) return;
+    const hide = e => { e.preventDefault(); e.stopPropagation(); hideStation(tr.dataset.id, true); reopen(); };
+    tr.addEventListener("contextmenu", hide);
+    tr.querySelector(".row-hide")?.addEventListener("click", hide);
+  });
 }
 
 /* ---------- ¿está la estación dentro de Aragón? (polígono provincial) */
@@ -1569,11 +1581,11 @@ function openRanking() {
   items.sort((a, b) => b.v - a.v);
   const row = (it, i) => `<tr data-id="${esc(it.id)}" data-kind="${it.kind || ""}"><td class="muted num">${i + 1}</td>
     <td><span class="r-name">${esc(it.name)}</span>${it.src ? `<span class="r-meta">${SOURCES[it.src]?.name || it.src}${it.alt != null ? ` · ${it.alt} m` : ""}</span>` : ""}</td>
-    <td class="num rv"><span class="rv-pill" style="background:${def.hydro ? "var(--card-2)" : colorFor(def.scale, it.v)};color:${def.hydro ? "var(--fg)" : inkFor(colorFor(def.scale, it.v))}">${fmt(it.v, def.dec)}</span></td></tr>`;
+    <td class="num rv"><span class="rv-pill" style="background:${def.hydro ? "var(--card-2)" : colorFor(def.scale, it.v)};color:${def.hydro ? "var(--fg)" : inkFor(colorFor(def.scale, it.v))}">${fmt(it.v, def.dec)}</span></td>${it.kind ? "" : HIDE_TD}</tr>`;
   const top = items.slice(0, 15), low = items.slice(-15).reverse();
   const title = S.mode === "hist" && HIST.range ? `${def.label} · ${ddmm(HIST.range[0])} – ${ddmm(HIST.range[1])}` : def.label;
   openSide("rank", `<div class="eyebrow">Clasificación</div><h2 class="st-name">${esc(title)}</h2>
-    <p class="st-status">${items.length} estaciones en la zona visible del mapa con los filtros actuales</p>
+    <p class="st-status">${items.length} estaciones en la zona visible del mapa con los filtros actuales${def.hydro ? "" : ". Clic derecho (o ×) en una fila para ocultarla"}</p>
     <h3 class="block-title">Valores más altos</h3><table class="rank-table">${top.map(row).join("")}</table>
     ${items.length > 15 ? `<h3 class="block-title">Valores más bajos</h3><table class="rank-table">${low.map(row).join("")}</table>` : ""}`);
   $$("#side-body tr[data-id]").forEach(tr => tr.addEventListener("click", () => {
@@ -1581,6 +1593,7 @@ function openRanking() {
     if (k) { const c = HYDRO.meta[k].find(x => x.id === id); map.flyTo([+c.lat, +c.lon], 11); openHydro(k, id); }
     else { const s = BYID.get(id); map.flyTo([s.lat, s.lon], 12); openStation(id, false); }
   }));
+  if (!def.hydro) bindRowHide(openRanking);
 }
 
 /* ---------------------------------------------------------- búsqueda */

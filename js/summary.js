@@ -1,8 +1,10 @@
 /* ==========================================================
    Resumen del día en Aragón: extremos, ríos, embalses y avisos,
    con descarga como imagen (1080×1920) para redes sociales.
-   Excluye estaciones con calidad «Deficiente», ocultas a mano o
-   marcadas por el control de calidad en esa variable.
+   Usa todas las estaciones de Aragón (no solo las de la zona visible),
+   salvo las de calidad «Deficiente» y las ocultas a mano. Las marcadas
+   por el control de calidad automático salen con ⚠ (muchas son frías de
+   verdad: dolinas, valles); clic derecho o × en la fila para ocultarlas.
    ========================================================== */
 
 const Summary = (() => {
@@ -27,7 +29,7 @@ const Summary = (() => {
   }
   function top(c, n = 10) {
     return pool().filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min)
-        && !(s.q && s.q[c.q] === "D") && !(s.qc || []).some(code => code.startsWith(c.k + "_")))
+        && !(s.q && s.q[c.q] === "D"))
       .sort((a, b) => (a[c.k] - b[c.k]) * c.dir).slice(0, n);
   }
   function rivers() {
@@ -49,9 +51,10 @@ const Summary = (() => {
 
   function row(s, c, i) {
     const col = colorFor(c.scale, s[c.k]);
-    return `<tr data-id="${esc(s.id)}"><td class="muted num">${i + 1}</td><td><span class="r-name">${esc(s.name)}</span>
+    const qc = (s.qc || []).some(code => code.startsWith(c.k + "_"));
+    return `<tr data-id="${esc(s.id)}"><td class="muted num">${i + 1}</td><td><span class="r-name">${esc(s.name)}${qc ? ` <span class="qc-warn" title="El control de calidad automático duda de este valor">⚠</span>` : ""}</span>
       <span class="r-meta">${SOURCES[s.src]?.name || s.src}${s.alt != null ? ` · ${s.alt} m` : ""}</span></td>
-      <td class="num rv"><span class="rv-pill" style="background:${col};color:${inkFor(col)}">${fmt(s[c.k], c.dec)}</span></td></tr>`;
+      <td class="num rv"><span class="rv-pill" style="background:${col};color:${inkFor(col)}">${fmt(s[c.k], c.dec)}</span></td>${HIDE_TD}</tr>`;
   }
 
   function open() {
@@ -63,7 +66,7 @@ const Summary = (() => {
     };
     openSide("summary", `<div class="eyebrow">Resumen del día</div>
       <h2 class="st-name">${dateLong().replace(/^./, m => m.toUpperCase())}</h2>
-      <p class="st-status">Aragón · datos de las ${hhmm(NOW_TS())}. Sin estaciones dudosas ni ocultas.</p>
+      <p class="st-status">Aragón · datos de las ${hhmm(NOW_TS())}. Todas las estaciones de Aragón salvo las deficientes y las ocultas a mano. ⚠ = dudosa según el control automático. Clic derecho (o ×) en una fila para ocultarla.</p>
       <div class="seg seg-sm sum-seg" id="sum-seg"><button data-o="0" class="${official ? "" : "on"}">Todas las redes</button><button data-o="1" class="${official ? "on" : ""}">Solo redes oficiales</button></div>
       <div class="side-actions"><button class="btn" id="sum-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="sum-share">Compartir</button>` : ""}</div>
       ${CATS.map(block).join("")}
@@ -79,6 +82,7 @@ const Summary = (() => {
         ${esc(a.area)}: ${esc(Avisos.what(a))} <span class="muted">(${Avisos.range(a)})</span></p>`).join("") : `<p class="st-status">Sin avisos en Aragón.</p>`}`);
     $$("#sum-seg button").forEach(b => b.addEventListener("click", () => { official = b.dataset.o === "1"; open(); }));
     $$("#side-body tr[data-id]").forEach(tr => tr.addEventListener("click", () => { const s = BYID.get(tr.dataset.id); map.flyTo([s.lat, s.lon], 12); openStation(s.id, false); }));
+    bindRowHide(open);
     $$("#side-body tr[data-g]").forEach(tr => tr.addEventListener("click", () => { const g = HYDRO.meta.gauges.find(x => x.id === tr.dataset.g); map.flyTo([+g.lat, +g.lon], 11); openHydro("gauges", g.id); }));
     $("#sum-img").addEventListener("click", () => image().then(blob => download(blob)));
     $("#sum-share")?.addEventListener("click", () => image().then(blob => {
