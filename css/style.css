@@ -671,3 +671,15 @@ body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil 
   .pane-bar .seg-sm button { padding: 0.2rem 0.45rem; }
   body.compare .map-tools { top: 52px; }
 }
+
+/* ---------- visita guiada ---------- */
+.tour { position: fixed; inset: 0; z-index: 3000; }
+.tour-spot { position: fixed; border-radius: var(--radius-sm); box-shadow: 0 0 0 9999px rgba(10, 14, 22, 0.58); outline: 2px solid var(--accent);
+  transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s; pointer-events: none; }
+.tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); background: var(--card); color: var(--fg); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 0.9rem 1rem 0.8rem; transition: left 0.25s, top 0.25s; }
+.tour-card h3 { margin: 0.15rem 0 0.4rem; font-size: 1rem; }
+.tour-card p { margin: 0 0 0.8rem; font-size: 0.86rem; line-height: 1.45; }
+.tour-step { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em; }
+.tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.tour-btns > span { display: flex; gap: 0.4rem; }
