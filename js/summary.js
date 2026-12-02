@@ -69,6 +69,7 @@ const Summary = (() => {
       <p class="st-status">Aragón · datos de las ${hhmm(NOW_TS())}. Todas las estaciones de Aragón salvo las deficientes y las ocultas a mano. ⚠ = dudosa según el control automático. Clic derecho (o ×) en una fila para ocultarla.</p>
       <div class="seg seg-sm sum-seg" id="sum-seg"><button data-o="0" class="${official ? "" : "on"}">Todas las redes</button><button data-o="1" class="${official ? "on" : ""}">Solo redes oficiales</button></div>
       <div class="side-actions"><button class="btn" id="sum-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="sum-share">Compartir</button>` : ""}</div>
+      ${typeof Rarity !== "undefined" && Rarity.ready() ? Rarity.summaryHTML() : ""}
       ${CATS.map(block).join("")}
       ${NOWCATS.map(block).join("")}
       <h3 class="block-title">Ríos en aviso</h3>

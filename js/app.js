@@ -26,12 +26,12 @@ const PREF_KEY = "aragonwx-prefs";
 const S = {
   mode: "now", v: "ta", hv: "x_max", flt: {}, official: false, doubtful: false, cluster: true,
   netsOff: new Set(), base: "auto", layers: { prov: true, avisos: true }, sat: "ir",
-  sel: null, side: null, anim: null, ftab: "obs", wide: false, onlyAr: true, avisosAr: false, rtab: "day",
+  sel: null, side: null, anim: null, ftab: "obs", wide: false, onlyAr: true, avisosAr: false, interpHide: false, rtab: "day",
   hidden: new Set(),   // estaciones ocultadas con Supr (solo hasta recargar la página)
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
+  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "interpHide", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
 } catch {}
@@ -52,7 +52,7 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -196,6 +196,7 @@ async function loadNow(first) {
   OBS10_TS = 0;   // la serie de 24 h de AEMET (toda España, ~1 MB) se pide solo cuando hace falta
   render();
   if (typeof Avisos !== "undefined") Avisos.refresh();
+  if (typeof Rarity !== "undefined") Rarity.pill();
   if (S.side === "station" && S.sel) openStation(S.sel, false);
   if (S.side === "rank") openRanking();
 }
@@ -222,7 +223,7 @@ function applyNormals() {
 const signed = (v, d = 1) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d));
 
 async function loadStatic() {
-  getJSON("assets/normals.json", { cache: "default" }).then(d => { NORMALS = d; applyNormals(); render(); }).catch(e => console.warn("normales", e));
+  getJSON("assets/normals.json", { cache: "default" }).then(d => { NORMALS = d; applyNormals(); render(); if (typeof Rarity !== "undefined") Rarity.pill(); }).catch(e => console.warn("normales", e));
   PROV = await getJSON("assets/provincias.geojson", { cache: "default" });
   RINGS = [];
   for (const f of PROV.features) {
@@ -267,6 +268,8 @@ function buildControls() {
   $("#only-official").addEventListener("change", e => { S.official = e.target.checked; savePrefs(); render(); });
   $("#show-doubtful").checked = S.doubtful;
   $("#show-doubtful").addEventListener("change", e => { S.doubtful = e.target.checked; savePrefs(); render(); });
+  $("#interp-hide").checked = S.interpHide;
+  $("#interp-hide").addEventListener("change", e => setInterpHide(e.target.checked));
   $("#avisos-ar").checked = S.avisosAr;
   $("#avisos-ar").addEventListener("change", e => { S.avisosAr = e.target.checked; savePrefs(); if (typeof Avisos !== "undefined") Avisos.draw(); });
   // Aragón / España: fuera de «Aragón» se ven también las estaciones, los avisos y el krigeado del resto de España
@@ -467,6 +470,7 @@ function hideStation(id, keepSide = false) {
   S.hidden.add(id);
   if (!keepSide) closeSide();
   render(); updateHiddenInfo();
+  if (typeof Rarity !== "undefined") Rarity.pill();
   toast(`«${s?.name || id}» oculta hasta que recargues la página. Puedes volver a mostrarla en Filtro.`);
 }
 function updateHiddenInfo() {
@@ -474,7 +478,7 @@ function updateHiddenInfo() {
   if (!S.hidden.size) { el.hidden = true; return; }
   el.hidden = false;
   el.innerHTML = `${S.hidden.size} ${S.hidden.size === 1 ? "estación oculta" : "estaciones ocultas"} a mano · <button class="link-btn small" id="unhide">volver a mostrar</button>`;
-  $("#unhide").addEventListener("click", () => { S.hidden.clear(); render(); updateHiddenInfo(); });
+  $("#unhide").addEventListener("click", () => { S.hidden.clear(); render(); updateHiddenInfo(); if (typeof Rarity !== "undefined") Rarity.pill(); });
 }
 
 /* ocultar desde las listas (ranking y resumen): clic derecho (o pulsación larga) en la fila, o la × */
@@ -743,7 +747,9 @@ function drawInterp() {
   INTERP = null;
   interpNote("");
   $("#lg-export")?.remove();
+  $("#lg-hide")?.remove();
   const def = currentDef();
+  applyHide();
   if (!S.layers.interp || def.hydro || !RINGS) { if (S.side === "export") closeSide(); return; }
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations();
@@ -786,6 +792,14 @@ function drawInterp() {
       eb.title = "Descargar el mapa interpolado con su leyenda";
       eb.addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.open()));
       $("#legend").appendChild(eb);
+    }
+    if (!$("#lg-hide")) {
+      const hb = document.createElement("button");
+      hb.id = "lg-hide"; hb.className = "link-btn small lg-export";
+      hb.title = "Quitar los números de las estaciones y dejar solo la interpolación";
+      hb.addEventListener("click", () => setInterpHide(!S.interpHide));
+      $("#legend").appendChild(hb);
+      applyHide();
     }
     if (S.side === "export") MapExport.open();   // panel abierto: vista previa con los datos nuevos
     console.info(`krigeado: ${parts.map(p => `${p.key} ${p.mod.n} puntos`).join(", ")} en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
@@ -891,7 +905,16 @@ function camPopup(c) {
 /* ---------- menús de la barra superior: radar, satélite y modelos */
 function applyHide() {
   document.body.classList.toggle("hide-stations",
-    !!((S.layers.arome && $("#arome-hide").checked) || (S.layers.radar && $("#radar-hide").checked)));
+    !!((S.layers.arome && $("#arome-hide").checked) || (S.layers.radar && $("#radar-hide").checked)
+       || (S.layers.interp && S.interpHide && !currentDef().hydro)));
+  const b = $("#lg-hide");
+  if (b) b.textContent = S.interpHide ? "◉ Mostrar las estaciones" : "○ Ocultar las estaciones";
+}
+/* ocultar los números de las estaciones dejando solo la interpolación */
+function setInterpHide(on) {
+  S.interpHide = on; savePrefs();
+  $("#interp-hide").checked = on;
+  applyHide();
 }
 function setLayer(key, on) {
   if (!!S.layers[key] === on) return Promise.resolve();
@@ -1146,6 +1169,7 @@ function openStation(id, fly = true) {
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
     ${ok ? `<div class="tiles">${tiles}</div>` : ""}
+    ${ok && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
@@ -1760,6 +1784,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   if (S.sel) openStation(S.sel);
   else if (startPoint) { map.setView(startPoint, 10); openPoint(...startPoint); }
   for (const k of ["cams", "manual"]) if (S.layers[k]) toggleLayer(k);
+  if (typeof Rarity !== "undefined") Rarity.load().then(() => { Rarity.pill(); if (S.side === "station" && S.sel) openStation(S.sel, false); });
   if (!EMBED && !S.sel && !startPoint && typeof Tour !== "undefined") Tour.maybeStart();
   setInterval(() => { if (!document.hidden) loadNow(false); }, REFRESH_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && NOW && Date.now() / 1000 - NOW.ts > 11 * 60) loadNow(false); });

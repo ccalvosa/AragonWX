@@ -4,9 +4,9 @@
    - Librerías de CDN con versión fija y tipografías: primero la copia guardada.
    - Datos (rama data, APIs, teselas): siempre de la red, no se guardan. */
 
-const CACHE = "aragonwx-v11";
+const CACHE = "aragonwx-v12";
 const SHELL = ["./", "index.html", "estado.html", "acerca.html", "manifest.webmanifest", "css/style.css", "js/scales.js", "js/kriging.js",
-  "js/forecast.js", "js/app.js", "js/arome.js", "js/radar.js", "js/aemethist.js", "js/avisos.js", "js/summary.js", "js/export.js", "js/editor.js", "js/tour.js",
+  "js/forecast.js", "js/app.js", "js/arome.js", "js/radar.js", "js/aemethist.js", "js/avisos.js", "js/summary.js", "js/export.js", "js/editor.js", "js/tour.js", "js/rarity.js",
   "assets/provincias.geojson", "assets/icons/icon-192.png"];
 const CDN = ["unpkg.com", "cdn.plot.ly", "fonts.googleapis.com", "fonts.gstatic.com"];
 

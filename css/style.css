@@ -242,6 +242,10 @@ kbd { font-family: var(--font-mono); font-size: 0.7em; border: 1px solid var(--b
   body.controls-hidden .dock-left { transform: translateX(calc(-100% - 16px)); opacity: 0; visibility: hidden; transition: transform 0.25s ease, opacity 0.2s ease, visibility 0s linear 0.25s; }
   .legend { transition: left 0.25s ease; }
   body.controls-hidden .legend { left: 12px; max-width: min(620px, calc(100% - 400px)); }
+  /* la barra de botones no se mete bajo el panel izquierdo: si no cabe, pasa a dos filas */
+  .map-tools { left: 344px; flex-wrap: wrap; justify-content: flex-end; pointer-events: none; }
+  .map-tools > * { pointer-events: auto; }
+  body.controls-hidden .map-tools { left: 12px; }
   .dock-tab {
     position: absolute; top: 50%; left: 311px; z-index: 1001; width: 22px; height: 56px; margin-top: -28px; padding: 0;
     display: grid; place-items: center; cursor: pointer; color: var(--muted); font-size: 1.15rem; line-height: 1;
@@ -683,3 +687,13 @@ body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil 
 .tour-step { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em; }
 .tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .tour-btns > span { display: flex; gap: 0.4rem; }
+
+/* ---------- ¿cómo de raro es hoy? ---------- */
+.rare-pill { border-color: var(--c); }
+.rare-pill b { color: var(--c); }
+.rare-pill .tl-txt { max-width: 19rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rare-b { background: var(--c); color: #fff; white-space: nowrap; }
+.rare-box { margin-top: 0.6rem; }
+.rare-box p.small { margin: 0.45rem 0 0.15rem; }
+.rare-line { font-size: 0.82rem; line-height: 1.4; }
+.rare-box .hint { margin-top: 0.4rem; }
