@@ -285,6 +285,7 @@ function buildControls() {
     S.onlyAr = only;
     syncRegion(); savePrefs(); render(); syncProv();
     if (typeof Avisos !== "undefined") Avisos.draw();
+    if (typeof Rarity !== "undefined") Rarity.pill();
     map.flyToBounds(ZONES[only ? "Aragón" : "España (AEMET)"], { duration: 0.8 });
   }));
   $("#cluster").checked = S.cluster;

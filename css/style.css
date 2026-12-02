@@ -695,5 +695,6 @@ body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil 
 .rare-b { background: var(--c); color: #fff; white-space: nowrap; }
 .rare-box { margin-top: 0.6rem; }
 .rare-box p.small { margin: 0.45rem 0 0.15rem; }
-.rare-line { font-size: 0.82rem; line-height: 1.4; }
+.rare-line { font-size: 0.82rem; line-height: 1.4; margin-top: 0.2rem; }
+.rare-gen { margin: 0.3rem 0 0.7rem; font-size: 0.85rem; }
 .rare-box .hint { margin-top: 0.4rem; }
