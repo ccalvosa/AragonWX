@@ -18,7 +18,7 @@ from ..common import TZ, log, session
 
 API = "https://iot.arantec.com/api"
 EVERY = 1200
-LAST = {"temperature": "ta", "humidity": "hr", "wind_speed": "ws", "wind_gust": "wg"}
+LAST = {"temperature": "ta", "humidity": "hr", "wind_speed": "ws", "wind_gust": "wg", "depth": "snow"}
 SERIES = ("temperature", "rain", "wind_gust")
 
 

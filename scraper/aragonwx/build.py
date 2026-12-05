@@ -42,12 +42,12 @@ FETCHERS = {
 }
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
 LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1": (0, 200), "p24": (0, 800),
-          "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "hr": (0, 100), "pres": (500, 1100)}
+          "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "hr": (0, 100), "pres": (500, 1100), "snow": (0, 1500)}
 
 # AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último.
 # SIAR: un registro por hora (media de la hora) que llega con algo de retraso.

@@ -774,7 +774,8 @@ function drawInterp() {
   $("#lg-hide")?.remove();
   const def = currentDef();
   applyHide();
-  if (!S.layers.interp || def.hydro || !RINGS) { if (S.side === "export") closeSide(); return; }
+  if (def.nointerp && S.layers.interp && S.mode !== "hist") interpNote("Sin interpolación: muy pocas estaciones miden el espesor de nieve.");
+  if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) { if (S.side === "export") closeSide(); return; }
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
   const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s })));
@@ -1204,6 +1205,7 @@ function openStation(id, fly = true) {
     tile("Racha máx.", fmt(st.gust, 0), "km/h", st.gust != null && colorFor("wind", st.gust)),
     tile("Viento", fmt(st.ws, 0), "km/h", st.ws != null && colorFor("wind", st.ws), st.wg != null ? `racha ${fmt(st.wg, 0)}` : ""),
     tile("Humedad", fmt(st.hr, 0), "%", st.hr != null && colorFor("hum", st.hr)),
+    st.snow != null ? tile("Nieve", fmt(st.snow, 0), "cm", colorFor("snowDepth", st.snow)) : "",
   ].join("");
   const isRef = st.src === "REFUGIO";
   const status = isRef ? (st.t ? `Último parte: ${new Date(st.t * 1000).toLocaleDateString("es-ES")} (de las 10 h del día anterior a las 10 h)` : "Sin partes recientes")

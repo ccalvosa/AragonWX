@@ -92,6 +92,8 @@ def fetch(stations, ctx):
             continue
         last = max(d["partes"], key=lambda p: p["d"])
         res[st["id"]] = {"t": parse_local(last["d"] + " 10:00", "%Y-%m-%d %H:%M")}   # hora del parte
+        if last.get("nieve") is not None:   # espesor de nieve: medido a la hora del parte
+            res[st["id"]]["snow"] = last["nieve"]
         pub[st["id"]] = sorted(d["partes"], key=lambda p: p["d"], reverse=True)
         for p in d["partes"]:
             day = (datetime.strptime(p["d"], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")

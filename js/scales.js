@@ -36,6 +36,10 @@ const SCALES = {
     [100, "#3d0a5c"], [75, "#6a1b9a"], [50, "#9c3fc4"], [40, "#c86ee0"], [30, "#163c96"], [20, "#1f58b8"],
     [15, "#2f75d0"], [10, "#4a93e0"], [5, "#6aaeea"], [2, "#8cc2f0"], [1, "#a9d3f4"], [0.5, "#c2e0f7"],
     [0.2, "#d9ecfa"]] },
+  // espesor de nieve en el suelo (cm)
+  snowDepth: { below: "#c9cfd6", zero: true, stops: [
+    [300, "#3d0a5c"], [200, "#6a1b9a"], [150, "#9c3fc4"], [100, "#163c96"], [75, "#1f58b8"], [50, "#2f75d0"],
+    [30, "#4a93e0"], [20, "#6aaeea"], [10, "#8cc2f0"], [5, "#a9d3f4"], [1, "#d9ecfa"]] },
   // cota de nieve (m): más intenso cuanto más baja
   cota: { below: "#4a148c", stops: [
     [3500, "#f4e1d2"], [3000, "#f6c49a"], [2500, "#f3a86b"], [2200, "#e9d36a"], [1900, "#b9dd7a"],
@@ -125,6 +129,7 @@ const VARS = {
   p24:  { group: "Precipitación", short: "24 h", label: "Lluvia en las últimas 24 h", unit: "mm", scale: "prec", q: 2, dec: 1, filter: "prec" },
   gust: { group: "Viento y humedad", short: "Racha", label: "Racha máxima de hoy", unit: "km/h", scale: "wind", q: 3, dec: 0, filter: "wind" },
   hr:   { group: "Viento y humedad", short: "Humedad", label: "Humedad relativa", unit: "%", scale: "hum", dec: 0, filter: "hum" },
+  snow: { group: "Nieve", short: "Espesor", label: "Espesor de nieve (Aneto y refugios)", unit: "cm", scale: "snowDepth", dec: 0, filter: "snow", nointerp: true },
   q:    { group: "Agua", short: "Ríos", label: "Caudal de los ríos", unit: "m³/s", hydro: "gauges", dec: 1 },
   pct:  { group: "Agua", short: "Embalses", label: "Reserva de los embalses", unit: "%", hydro: "reservoirs", dec: 0 },
 };

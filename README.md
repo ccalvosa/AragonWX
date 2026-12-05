@@ -76,6 +76,8 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   fecha D cubre de las 10 h de D-1 a las 10 h de D: no hay dato «de hoy», así que en directo no se
   pintan y su ficha enseña los partes de los últimos 7 días (`refugios.json`); en el histórico se
   apuntan a D-1, como la red manual de AEMET, y entran en el modo Histórico y su krigeado.
+- **Espesor de nieve** (variable «Nieve · Espesor», columna `snow` de `now.json`): del Aneto (Arantec,
+  horario) y de los refugios (medido a la hora del parte, 10 h). Sin krigeado: son muy pocas estaciones.
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
   reflectividad de alta resolución (exploración Doppler, 500 m hasta 150 km), de
   baja resolución (largo alcance, 1 km hasta 250 km) y velocidad radial, de la
