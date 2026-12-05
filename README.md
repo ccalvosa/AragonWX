@@ -101,7 +101,11 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   todo el mapa: en cada punto se ajusta una regresión con la altitud ponderada por la
   distancia (~20 km) y por la diferencia de cota (~250 m), robusta y con un gradiente
   −6,5 °C/km como apoyo cuando faltan datos; así una inversión en el fondo del valle del
-  Ebro o en una cubeta pirenaica se ve aunque arriba haga más calor. Los residuos se
+  Ebro o en una cubeta pirenaica se ve aunque arriba haga más calor. La regresión lleva
+  también la posición en el relieve (altitud menos la media del terreno a ±3 km): con
+  inversión, los fondos de valle salen más fríos que las laderas de su misma altitud, píxel
+  a píxel (~250 m). Las estaciones se agrupan solo en celdas de ~2 km para no mezclar el
+  fondo del valle con la ladera. Los residuos se
   krigean en 3D (distancia horizontal + 50 × diferencia de altitud: una estación de valle
   no corrige la ladera de al lado), sin quitar como «atípicas» las estaciones de fondo
   frío. Todo se precalcula en una malla (lat, lon, cota cada 150 m) y cada píxel se

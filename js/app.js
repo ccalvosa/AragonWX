@@ -797,7 +797,7 @@ function drawInterp() {
     const parts = [];
     zone.forEach((z, i) => {
       const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
-      const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: dems[i] }) : null;
+      const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: dems[i], box: z.box }) : null;
       if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box });
       else if (!z.optional) parts.length = 0;
     });
