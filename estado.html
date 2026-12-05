@@ -55,7 +55,7 @@ const $ = s => document.querySelector(s);
 const NAMES = { AEMET: "AEMET", SAIH: "SAIH Ebro", WU: "Weather Underground", WC: "WeatherCloud", MC: "Meteoclimatic",
   IBERICAM: "Ibericam", HOLFUY: "Holfuy", AVAMET: "AVAMET", SIAR: "SIAR",
   CYNP: "Clima y Nieve Pirineos (solo krigeado)",
-  REFUGIO: "Refugios (partes diarios)" };
+  REFUGIO: "Refugios (partes diarios)", ARANTEC: "Arantec (Aneto)" };
 const ST = { ok: ["Funciona", "ok"], degraded: ["Degradada", "warn"], down: ["Caída", "bad"] };
 const get = u => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 60000)).then(r => r.ok ? r.json() : null).catch(() => null);
 const ago = ts => {

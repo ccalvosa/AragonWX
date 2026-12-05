@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
-from .sources import aemet, avisos, cynp, dgt, pws, refugios, saih, siar, wu
+from .sources import aemet, arantec, avisos, cynp, dgt, pws, refugios, saih, siar, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -36,8 +36,9 @@ FETCHERS = {
     "HOLFUY": pws.holfuy,
     "AVAMET": pws.avamet,
     "SIAR": siar.fetch,
-    "CYNP": cynp.fetch,
-    "REFUGIO": refugios.fetch,   # partes diarios de los refugios (solo histórico, ver refugios.py)   # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
+    "CYNP": cynp.fetch,         # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
+    "REFUGIO": refugios.fetch,  # partes diarios de los refugios (solo histórico, ver refugios.py)
+    "ARANTEC": arantec.fetch,   # Aneto, desde el panel público de Arantec (datos horarios)
 }
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
@@ -50,7 +51,7 @@ LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1
 
 # AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último.
 # SIAR: un registro por hora (media de la hora) que llega con algo de retraso.
-CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200}
+CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200, "ARANTEC": 4 * 3600}   # Aneto: horario, llega con 2-3 h de retraso
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
 OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400}
 

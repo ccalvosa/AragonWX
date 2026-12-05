@@ -321,7 +321,7 @@ id,source,name,prov,lat,lon,alt,link,model,notes,q_tmax,q_tmin,q_prec,q_wind,tz_
 9401A,AEMET,Villarroya de la Sierra,Zaragoza,41.46520,-1.79020,743,,,TERMOPLUVIOMETRICAS,Contrastada,Contrastada,Contrastada,,,termopluvio,0
 9495U,AEMET,Zuera,Zaragoza,41.87090,-0.76510,284,,,TERMOPLUVIOMETRICAS,Contrastada,Contrastada,Contrastada,,,termopluvio,0
 9496,AEMET,Zuera Casa Perez,Zaragoza,41.95080,-0.82400,377,,,PLUVIOMETRICAS,Contrastada,Contrastada,Contrastada,,,pluvio,0
-Aneto,ARANTEC,Aneto,Huesca,42.63600,0.66000,3044,https://iot.arantec.com/app/dashboards/public/dashboard/EfabJYe9MIktC9Qzxm6fHjpyqceeYfYRMJSDEWR4y0E?datePicker=true&embed=true,,,,,Deficiente,,,,0
+Aneto,ARANTEC,Aneto,Huesca,42.63632,0.659582,3044,https://iot.arantec.com/app/dashboards/public/dashboard/EfabJYe9MIktC9Qzxm6fHjpyqceeYfYRMJSDEWR4y0E?datePicker=true&embed=true,,tag=659fd8bbb612b6000ba20ef6,,,Deficiente,,,,1
 Valle de Izas,AVAMET,Valle de Izas,Huesca,42.74274,-0.41926,2076,https://www.avamet.org/mxo_i.php?id=c99m022e01,,,,,,,,,1
 Ariño,AVAMET,Ariño,Teruel,41.02587,-0.58762,478,https://www.avamet.org/mxo_i.php?id=c99m044e28,,,,,,,,,1
 Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123,-0.44100,1533,https://www.avamet.org/mxo_i.php?id=c99m044e30,,También EW,,,,,,,1

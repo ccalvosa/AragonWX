@@ -123,6 +123,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Ibericam, AVAMET | HTML de la ficha de cada estación |
 | Clima y Nieve Pirineos | Una petición: la portada de estaciones (marcadores de su mapa de Leaflet, con coordenadas y datos). Estaciones `cynp-<página>` en `config/stations.csv` |
 | Refugios | Una petición a la página de datos (tablas de 7 días por refugio); se corrige el histórico con `hist_patch_ref` |
+| Arantec (Aneto) | Panel público de Arantec Cloud (Ubidots): su clave pública de ~1 h, solo las variables del dispositivo del Aneto (`tag=` en `notes`), cada 20 min |
 | DGT | DATEX II de cámaras |
 
 No se usa Selenium: una pasada completa tarda unos 20 segundos.
