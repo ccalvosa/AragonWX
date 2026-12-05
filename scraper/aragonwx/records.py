@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import load_stations
+from .common import HIDDEN_SOURCES, load_stations
 
 KEYS = {  # nombre: (campo, ¿máximo?)
     "x_hi": ("x", True), "x_lo": ("x", False),
@@ -57,7 +57,7 @@ def compute(history_dir, today=None):
     if not days:
         return {}
     meta = {s["id"]: s for s in load_stations()}
-    ids = [sid for sid in cols if sid in meta]
+    ids = [sid for sid in cols if sid in meta and meta[sid]["source"] not in HIDDEN_SOURCES]   # sin récords de las ocultas
     nd, ns = len(days), len(ids)
     V = {f: np.full((nd, ns), np.nan, dtype=np.float32) for f in LIMITS}
     for j, sid in enumerate(ids):

@@ -748,7 +748,7 @@ async function runHistory() {
   HIST.result = res;
   HIST.range = [a, b, nDays];
   if (def.f === "p" && def.agg === "sum") def.scale = nDays > 100 ? "precYear" : nDays > 10 ? "precMonth" : "prec";
-  const n = Object.keys(res).length;
+  const n = Object.keys(res).filter(id => BYID.has(id)).length;   // sin las redes ocultas (solo krigeado)
   $("#h-status").textContent = n
     ? `${n} estaciones · ${nDays} días${allowGaps ? "" : " (solo con ≥ 90 % de días)"}. AEMET: series oficiales de aemet-explorer; Wunderground desde 2024; el resto, desde que se cierra cada día aquí.`
     : "No hay histórico para ese período.";

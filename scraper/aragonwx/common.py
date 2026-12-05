@@ -37,6 +37,9 @@ CURRENT_MAX_AGE = 3600        # la temperatura "actual" solo vale si tiene < 1 h
 #   gust  racha máxima del día (km/h)   wg   racha actual (km/h)   ws  viento medio (km/h)
 #   hr    humedad (%)                    pres presión (hPa)
 #   off   True si la fuente dice que la estación no transmite
+# redes cuyos datos no se publican: solo entran en el krigeado de la web (ver SOURCES.hidden en js/scales.js)
+HIDDEN_SOURCES = {"CYNP"}
+
 OBS_KEYS = ("ta", "tx", "tn", "pr", "gust", "wg", "ws", "hr", "pres")
 
 

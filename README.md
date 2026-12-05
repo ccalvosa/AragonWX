@@ -67,7 +67,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   el clic abre la página de cada una en climaynievepirineos.com. Sus datos se descargan pero no se
   enseñan (ni marcadores, ni fichas, ni búsqueda, ni listas, ni la imagen exportada): solo entran
   en el krigeado, con los mismos filtros que el resto (`SOURCES.CYNP.hidden` en `js/scales.js`,
-  `INTERP_ONLY` en `js/app.js`).
+  `INTERP_ONLY` en `js/app.js`). Lo mismo con su histórico: el cierre diario se guarda en
+  `history/` para el krigeado del modo Histórico, pero no se pinta, no cuenta en el resumen del
+  periodo y no tiene récords (`HIDDEN_SOURCES` en `common.py`).
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
   reflectividad de alta resolución (exploración Doppler, 500 m hasta 150 km), de
   baja resolución (largo alcance, 1 km hasta 250 km) y velocidad radial, de la
