@@ -44,7 +44,7 @@ const MapExport = (() => {
   /* poblaciones principales de Aragón: siempre en la imagen, con su estación oficial de AEMET
      (la primera de la lista que tenga dato) */
   const TOWNS = {
-    ar: [["Zaragoza", ["9434"]], ["Huesca", ["9901X", "9898"]], ["Teruel", ["8368U", "8368V"]],
+    ar: [["Zaragoza-Aeropuerto", ["9434"]], ["Huesca", ["9901X", "9898"]], ["Teruel", ["8368U", "8368V"]],
          ["Calatayud", ["9394X"]], ["Barbastro", ["9866C", "9866E"]],
          ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]]],
   };
