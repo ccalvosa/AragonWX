@@ -158,6 +158,7 @@ const SOURCES = {
   ARANTEC:  { name: "Arantec", color: "#495057" },
   // hidden: sus datos no se enseñan (ni marcadores, ni fichas, ni listas); solo entran en el krigeado
   CYNP:     { name: "Clima y Nieve Pirineos", color: "#0b7285", hidden: true },
+  REFUGIO:  { name: "Refugios (FAM)", color: "#5c940d" },   // parte diario manual: solo histórico (refugios.py)
 };
 
 const ZONES = {

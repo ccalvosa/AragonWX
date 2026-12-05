@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
-from .sources import aemet, avisos, cynp, dgt, pws, saih, siar, wu
+from .sources import aemet, avisos, cynp, dgt, pws, refugios, saih, siar, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -36,7 +36,8 @@ FETCHERS = {
     "HOLFUY": pws.holfuy,
     "AVAMET": pws.avamet,
     "SIAR": siar.fetch,
-    "CYNP": cynp.fetch,   # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
+    "CYNP": cynp.fetch,
+    "REFUGIO": refugios.fetch,   # partes diarios de los refugios (solo histórico, ver refugios.py)   # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
 }
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
@@ -50,6 +51,8 @@ LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1
 # AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último.
 # SIAR: un registro por hora (media de la hora) que llega con algo de retraso.
 CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200}
+# refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
+OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400}
 
 AEMET_LINK = "https://www.aemet.es/es/eltiempo/observacion/ultimosdatos?k=&l={}&w=1&datos=img"
 SMALL = {"de", "del", "la", "las", "el", "los", "y", "en"}
@@ -88,7 +91,7 @@ def process(st, o, state, now, today):
         return {"st": "off"}
     t = o.get("t")
     age = now - t if t else 0
-    if t and age > OFFLINE_AFTER:
+    if t and age > OFFLINE_BY_SOURCE.get(st["source"], OFFLINE_AFTER):
         return {"st": "off", "t": t}
     if t and age > CURRENT_AGE_BY_SOURCE.get(st["source"], CURRENT_MAX_AGE):
         for k in ("ta", "hr", "ws", "wg", "pres"):
@@ -303,8 +306,9 @@ def main():
         state["today"] = {}
     state["day"] = today
     snap = state.setdefault("today", {})
-    if ctx.get("hist_patch"):
-        closed += patch_history(ctx["hist_patch"], a.history_dir, today)
+    for key in ("hist_patch", "hist_patch_ref"):   # diarios oficiales del SIAR y partes de los refugios
+        if ctx.get(key):
+            closed += patch_history(ctx[key], a.history_dir, today)
 
     # ---- estaciones
     rows, stats = [], {}
@@ -373,6 +377,8 @@ def main():
     dump_json(out / "now.json", now_doc)
     if ctx.get("obs10"):
         dump_json(out / "obs10.json", ctx["obs10"])
+    if ctx.get("refugios"):   # partes de los refugios de los últimos 7 días (ficha y capa de la web)
+        dump_json(out / "refugios.json", {"generated": iso(now), "partes": ctx["refugios"]})
 
     # ---- hidrología
     if not only or "SAIH" in only:

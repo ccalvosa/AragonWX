@@ -52,7 +52,7 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, refugios: S.layers.refugios, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -301,7 +301,7 @@ function buildControls() {
   });
 
   for (const [id, key] of [["lyr-interp", "interp"], ["lyr-radar", "radar"], ["lyr-sat", "sat"], ["lyr-li", "li"], ["lyr-arome", "arome"], ["lyr-avisos", "avisos"],
-                           ["lyr-cams", "cams"], ["lyr-manual", "manual"], ["lyr-cynp", "cynp"], ["lyr-prov", "prov"]]) {
+                           ["lyr-cams", "cams"], ["lyr-manual", "manual"], ["lyr-cynp", "cynp"], ["lyr-refugios", "refugios"], ["lyr-prov", "prov"]]) {
     const el = $("#" + id);
     el.checked = !!S.layers[key];
     el.addEventListener("change", () => { S.layers[key] = el.checked; savePrefs(); toggleLayer(key); });
@@ -437,7 +437,7 @@ function passFilter(v) {
 }
 
 /* ---------------------------------------------------------- capas de estaciones */
-let stationsLayer = null, hydroLayer = null, manualLayer = null, cynpLayer = null, camsLayer = null, interpLayer = null;
+let stationsLayer = null, hydroLayer = null, manualLayer = null, cynpLayer = null, refLayer = null, camsLayer = null, interpLayer = null;
 let markersById = new Map();
 
 function makeCluster(scaleKey) {
@@ -580,6 +580,7 @@ function render() {
   if (S.layers.interp) drawInterp();
   if (S.layers.manual) toggleLayer("manual");
   if (S.layers.cynp) toggleLayer("cynp");
+  if (S.layers.refugios) toggleLayer("refugios");
   if (S.side === "rank") openRanking();
 }
 
@@ -913,6 +914,16 @@ async function toggleLayerInner(key) {
     cynpLayer.addTo(map);
     return;
   }
+  if (key === "refugios") {   // refugios con parte diario: el clic abre su ficha (último parte y serie diaria)
+    refLayer && map.removeLayer(refLayer);
+    if (!on) return;
+    refLayer = L.layerGroup(STATIONS.filter(s => s.src === "REFUGIO" && s.st !== "na").map(s =>
+      L.circleMarker([s.lat, s.lon], { radius: 5, weight: 1.5, color: "#2b8a3e", fillColor: s.st === "ok" ? "#94d82d" : "#ced4da", fillOpacity: 0.95 })
+        .bindTooltip(`${esc(s.name)}${s.alt != null ? ` (${s.alt} m)` : ""}${s.st === "ok" && s.t ? ` · parte del ${new Date(s.t * 1000).toLocaleDateString("es-ES", { day: "numeric", month: "numeric" })}` : " · sin parte reciente"}`)
+        .on("click", () => openStation(s.id))));
+    refLayer.addTo(map);
+    return;
+  }
   if (key === "radar") {
     if (!on) { Radar.stop(); refreshTimebar(); return; }
     try { await Radar.start(); }
@@ -1194,15 +1205,17 @@ function openStation(id, fly = true) {
     tile("Viento", fmt(st.ws, 0), "km/h", st.ws != null && colorFor("wind", st.ws), st.wg != null ? `racha ${fmt(st.wg, 0)}` : ""),
     tile("Humedad", fmt(st.hr, 0), "%", st.hr != null && colorFor("hum", st.hr)),
   ].join("");
-  const status = st.st === "ok" ? `Último dato ${ago(st.t)}` : st.st === "off" ? `<b class="bad-txt">Sin datos recientes</b>${st.t ? ` (último ${ago(st.t)})` : ""}` : "Esta red no se descarga ahora mismo";
+  const isRef = st.src === "REFUGIO";
+  const status = isRef ? (st.t ? `Último parte: ${new Date(st.t * 1000).toLocaleDateString("es-ES")} (de las 10 h del día anterior a las 10 h)` : "Sin partes recientes")
+    : st.st === "ok" ? `Último dato ${ago(st.t)}` : st.st === "off" ? `<b class="bad-txt">Sin datos recientes</b>${st.t ? ` (último ${ago(st.t)})` : ""}` : "Esta red no se descarga ahora mismo";
   const html = `
     <div class="eyebrow"><span class="src-dot" style="--c:${src.color || "#888"}"></span>${esc(src.name)}${st.prov ? ` · ${({ H: "Huesca", Z: "Zaragoza", T: "Teruel" })[st.prov] || ""}` : ""}</div>
     <h2 class="st-name">${esc(st.name)}</h2>
     <div class="st-meta">${st.alt != null ? `<span class="tag">${st.alt} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
-    ${ok ? `<div class="tiles">${tiles}</div>` : ""}
-    ${ok && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
+    ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
+    ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
@@ -1222,6 +1235,7 @@ function openStation(id, fly = true) {
   });
   $("#btn-hide").addEventListener("click", () => hideStation(id));
   if (st.qc?.length) showQC(id);
+  if (isRef) showRefugio(id);
   showRecords(st);
   setupForecast({ lat: st.lat, lon: st.lon, alt: st.alt, id, st });
   if (st.src === "AEMET") {
@@ -1229,6 +1243,24 @@ function openStation(id, fly = true) {
     ensureObs10().then(o => { if (S.sel !== id) return; const d = o?.data?.[id]; d ? plotObs10(id, d) : plotDaily(id); });
   } else plotDaily(id);
   if (typeof Editor !== "undefined" && Editor.on) Editor.stationForm(st);
+}
+
+/* ---------- partes de los refugios (out/refugios.json, de scraper/aragonwx/sources/refugios.py)
+   El parte con fecha D cubre de las 10 h de D-1 a las 10 h de D; en el histórico se apunta a D-1. */
+let REFS = null, REFS_TS = 0;
+async function showRefugio(id) {
+  if (!REFS || Date.now() - REFS_TS > 600e3) { REFS = await getJSON(DATA_URL + "refugios.json" + bust()).catch(() => REFS); REFS_TS = Date.now(); }
+  const box = $("#ref-box"), ps = REFS?.partes?.[id];
+  if (!box || S.sel !== id) return;
+  if (!ps?.length) { box.innerHTML = `<p class="muted small">No hay partes de los últimos días.</p>`; return; }
+  const d = s => { const [y, m, dd] = s.split("-"); return `${+dd}/${+m}`; };
+  const c = (v, scale, dec = 1) => v == null ? "–" : `<span class="tag" style="background:${colorFor(scale, v)};color:${inkFor(colorFor(scale, v))}">${fmt(v, dec)}</span>`;
+  box.innerHTML = `<table class="rank-table ref-table"><thead><tr><th>Parte</th><th>Máx.</th><th>Mín.</th><th>Precip.</th><th>Nieve</th></tr></thead><tbody>
+    ${ps.map(p => `<tr title="De las 10 h del ${d(new Date(Date.parse(p.d) - 864e5).toISOString().slice(0, 10))} a las 10 h del ${d(p.d)}${p.met ? " · " + esc(p.met) : ""}">
+      <td>${d(p.d)}</td><td>${c(p.tx, "temp")}</td><td>${c(p.tn, "temp")}</td>
+      <td>${c(p.pr, "prec")}${p.forma ? ` <span class="muted small">${esc(p.forma.toLowerCase())}</span>` : ""}</td>
+      <td>${p.nieve != null ? `${fmt(p.nieve, 0)} cm` : "–"}</td></tr>`).join("")}</tbody></table>
+    <p class="muted small">Parte manual del refugio: cada fecha recoge lo ocurrido desde las 10 h del día anterior. En el modo Histórico se apunta al día anterior (como la red manual de AEMET).</p>`;
 }
 
 /* ---------- récords de la estación */
@@ -1816,7 +1848,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   updateHiddenInfo();
   if (S.sel) openStation(S.sel);
   else if (startPoint) { map.setView(startPoint, 10); openPoint(...startPoint); }
-  for (const k of ["cams", "manual", "cynp"]) if (S.layers[k]) toggleLayer(k);
+  for (const k of ["cams", "manual", "cynp", "refugios"]) if (S.layers[k]) toggleLayer(k);
   if (typeof Rarity !== "undefined") Rarity.load().then(() => { Rarity.pill(); if (S.side === "station" && S.sel) openStation(S.sel, false); });
   if (!EMBED && !S.sel && !startPoint && typeof Tour !== "undefined") Tour.maybeStart();
   setInterval(() => { if (!document.hidden) loadNow(false); }, REFRESH_MS);

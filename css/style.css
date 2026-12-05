@@ -454,6 +454,8 @@ body.side-open .leaflet-bottom.leaflet-right { margin-right: 392px; }
 .rank-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
 .rank-table td { padding: 0.32rem 0.3rem; border-bottom: 1px solid var(--grid); vertical-align: middle; }
 .rank-table tr { cursor: pointer; }
+.ref-table th { text-align: left; font-weight: 600; font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0.3rem; }
+.ref-table tr { cursor: default; }
 .rank-table tr:hover td { background: var(--accent-soft); }
 .rank-table td:first-child { width: 1.8rem; text-align: right; }
 .rank-table .rv { text-align: right; }

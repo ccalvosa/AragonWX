@@ -70,6 +70,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   `INTERP_ONLY` en `js/app.js`). Lo mismo con su histórico: el cierre diario se guarda en
   `history/` para el krigeado del modo Histórico, pero no se pinta, no cuenta en el resumen del
   periodo y no tiene récords (`HIDDEN_SOURCES` en `common.py`).
+- **Refugios** (capa «Refugios (partes diarios)», red «Refugios (FAM)»): parte manual diario de los
+  refugios de [alberguesyrefugios.com](https://www.alberguesyrefugios.com/datosmeteo) (máxima,
+  mínima, precipitación y su forma, espesor de nieve), situados con OpenStreetMap. El parte con
+  fecha D cubre de las 10 h de D-1 a las 10 h de D: no hay dato «de hoy», así que en directo no se
+  pintan y su ficha enseña los partes de los últimos 7 días (`refugios.json`); en el histórico se
+  apuntan a D-1, como la red manual de AEMET, y entran en el modo Histórico y su krigeado.
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
   reflectividad de alta resolución (exploración Doppler, 500 m hasta 150 km), de
   baja resolución (largo alcance, 1 km hasta 250 km) y velocidad radial, de la
@@ -116,6 +122,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Meteoclimatic | feed XML de toda España (una petición; coordenadas del RSS cada 6 h); la ficha HTML solo si falta |
 | Ibericam, AVAMET | HTML de la ficha de cada estación |
 | Clima y Nieve Pirineos | Una petición: la portada de estaciones (marcadores de su mapa de Leaflet, con coordenadas y datos). Estaciones `cynp-<página>` en `config/stations.csv` |
+| Refugios | Una petición a la página de datos (tablas de 7 días por refugio); se corrige el histórico con `hist_patch_ref` |
 | DGT | DATEX II de cámaras |
 
 No se usa Selenium: una pasada completa tarda unos 20 segundos.
