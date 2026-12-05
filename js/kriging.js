@@ -325,7 +325,7 @@ const Interp = (() => {
     }
     const grid = { N0, W0, step, nx, ny, z0, dz: DZ, nl, T: TA, C: TC, vmin, vmax };
     return { grid, n: pts.length, kind: "temp", scale: opts.scale, dem: DEM, trend: true,
-             note: "perfil vertical local con el relieve (fondos de valle) y krigeado 3D" };
+             note: "perfil local, fondos de valle y krigeado 3D" };
   }
 
   /* krigeado ordinario de residuos con covarianza separable exp(−3(dh + KZ·dz)/R) */

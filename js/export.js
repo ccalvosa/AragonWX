@@ -2,9 +2,9 @@
    Exportar el mapa interpolado como imagen PNG: el krigeado que se ve
    (Aragón o España, con Canarias en un recuadro), recortado al contorno,
    con límites provinciales, leyenda del rango pintado, cabecera con la
-   variable y la hora, y opcionalmente unas pocas estaciones
-   representativas (oficiales repartidas, más la de valor más alto y la
-   de más bajo). Se dibuja en un lienzo aparte, sin el mapa de fondo.
+   variable y la hora, y opcionalmente las poblaciones principales (con
+   su estación de AEMET) y unas pocas estaciones representativas (la de
+   valor más alto, la de más bajo y oficiales repartidas). Se dibuja en un lienzo aparte, sin el mapa de fondo.
    ========================================================== */
 
 const MapExport = (() => {
@@ -41,16 +41,31 @@ const MapExport = (() => {
       lonAt: x => W0 + x / k, latAt: y => latOf(y0 - y / k) };
   }
 
-  /* estaciones representativas: extremos sin avisos de calidad y, después, oficiales repartidas
-     (punto más lejano a las ya elegidas) hasta N o hasta que queden muy juntas */
-  function pickStations(pts, xy, N, minPx) {
+  /* poblaciones principales de Aragón: siempre en la imagen, con su estación oficial de AEMET
+     (la primera de la lista que tenga dato; Monzón no tiene automática de AEMET: SAIH Ebro) */
+  const TOWNS = {
+    ar: [["Zaragoza", ["9434"]], ["Huesca", ["9901X", "9898"]], ["Teruel", ["8368U", "8368V"]],
+         ["Calatayud", ["9394X"]], ["Monzón", ["9872C", "9872I", "MONZÓN"]], ["Barbastro", ["9866C", "9866E"]],
+         ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]]],
+  };
+
+  /* estaciones de la imagen: las poblaciones principales; después, los extremos sin avisos de calidad
+     y, por último, oficiales repartidas (punto más lejano a las ya elegidas) hasta N o hasta que
+     queden muy juntas */
+  function pickStations(pts, xy, N, minPx, towns = []) {
     const good = pts.filter(p => !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
     if (!good.length || N < 1) return [];
     const chosen = [];
+    const byId = new Map(pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
+    for (const [town, ids] of towns) {
+      const p = ids.map(id => byId.get(id)).find(Boolean);
+      if (p) chosen.push({ ...p, xy: xy(p.lat, p.lon), label: town });
+    }
+    N += chosen.length;   // N: estaciones además de las poblaciones
     const far = q => chosen.reduce((m, c) => Math.min(m, Math.hypot(q.xy[0] - c.xy[0], q.xy[1] - c.xy[1])), Infinity);
     const hi = good.reduce((a, b) => (b.v > a.v ? b : a)), lo = good.reduce((a, b) => (b.v < a.v ? b : a));
-    chosen.push(hi);
-    if (N > 1 && far(lo) > minPx * 0.6) chosen.push(lo);
+    if (far(hi) > minPx * 0.6) chosen.push(hi);
+    if (chosen.length < N && far(lo) > minPx * 0.6) chosen.push(lo);
     const off = good.filter(p => SOURCES[p.s.src]?.official);
     const pool = off.length >= N ? off : good;
     while (chosen.length < N) {
@@ -134,17 +149,26 @@ const MapExport = (() => {
 
     // estaciones representativas
     if (withStations) {
+      const boxes = [];   // rectángulos ya ocupados por etiquetas
       for (const { part, fr, ox, oy } of placed) {
-        const N = part.key === "ic" ? 3 : es ? 24 : 14, minPx = part.key === "ic" ? 90 : es ? 120 : 110;
-        for (const p of pickStations(part.pts, fr.xy, N, minPx)) {
+        const N = part.key === "ic" ? 3 : es ? 24 : 7, minPx = part.key === "ic" ? 90 : es ? 120 : 110;
+        for (const p of pickStations(part.pts, fr.xy, N, minPx, TOWNS[part.key])) {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
-          x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
           x.font = F(800, 19); const tw = x.measureText(val).width + 16;
-          x.beginPath(); x.roundRect(X - tw / 2, Y - 36, tw, 26, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
-          text(val, X, Y - 16, F(800, 19), inkFor(col), "center");
+          x.font = F(700, 14);
+          let name = p.label || p.s.name; while (x.measureText(name).width > 170 && name.length > 4) name = name.slice(0, -2) + "…";
+          const nw = x.measureText(name).width + 6;
+          // colocación: valor encima y nombre debajo; si choca con otra etiqueta, valor debajo o a un lado
+          const lay = [[0, -36, 0, 21], [0, 10, 0, 52], [tw / 2 + 8, -13, nw / 2 + 8, 30], [-tw / 2 - 8, -13, -nw / 2 - 8, 30]].map(([vx, vy, tx, ty]) => ({
+            vx, vy, tx, ty, r: [[X + vx - tw / 2, Y + vy, tw, 26], [X + tx - nw / 2, Y + ty - 13, nw, 17]] }));
+          const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+          const L = lay.find(l => !l.r.some(a => boxes.some(b => hit(a, b)))) || lay[0];
+          boxes.push(...L.r, [X - 6, Y - 6, 12, 12]);
+          x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
+          x.beginPath(); x.roundRect(X + L.vx - tw / 2, Y + L.vy, tw, 26, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
+          text(val, X + L.vx, Y + L.vy + 20, F(800, 19), inkFor(col), "center");
           x.font = F(700, 14); x.lineWidth = 3.5; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
-          let name = p.s.name; while (x.measureText(name).width > 170 && name.length > 4) name = name.slice(0, -2) + "…";
-          x.strokeText(name, X, Y + 21); text(name, X, Y + 21, F(700, 14), "#111", "center");
+          x.strokeText(name, X + L.tx, Y + L.ty); text(name, X + L.tx, Y + L.ty, F(700, 14), "#111", "center");
         }
       }
     }

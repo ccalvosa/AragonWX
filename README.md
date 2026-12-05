@@ -54,7 +54,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Comparar** (botón de la barra superior): divide la pantalla en dos mapas que se mueven juntos;
   cada mitad tiene su selector de modo y variable arriba y su panel completo (el segundo mapa es la
   misma web en un iframe, `?pane=2`, que no guarda preferencias).
-- **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones representativas.
+- **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones: en Aragón, siempre las poblaciones principales (Zaragoza, Huesca, Teruel, Calatayud, Monzón, Barbastro, Ejea de los Caballeros, Alcañiz y Fraga) con su estación oficial de AEMET —Zaragoza, la del aeropuerto; Monzón, sin automática de AEMET, la del SAIH Ebro— (`TOWNS` en `js/export.js`), más la de valor más alto, la de más bajo y algunas oficiales repartidas; las etiquetas que chocan se recolocan.
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
 - **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade
   las estaciones de AEMET y Meteoclimatic del resto del país, sus avisos, el krigeado nacional
