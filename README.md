@@ -97,9 +97,17 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   límites, radar, hora y leyenda) con [gifenc](https://github.com/mattdesl/gifenc).
   Con ventanas largas se queda en 48 imágenes como mucho (una de cada 2, 3…).
 - **Krigeado** a resolución de pantalla en cada zoom. En temperatura (actual, máxima
-  y mínima) tiene en cuenta la altitud: se ajusta a las estaciones una recta con la
-  altitud, o dos tramos si hay inversión (la leyenda muestra el gradiente), se krigean
-  los residuos y en cada píxel se suma la tendencia con la altitud del terreno. El
+  y mínima) tiene en cuenta la altitud con un perfil vertical LOCAL, no uno único para
+  todo el mapa: en cada punto se ajusta una regresión con la altitud ponderada por la
+  distancia (~20 km) y por la diferencia de cota (~250 m), robusta y con un gradiente
+  −6,5 °C/km como apoyo cuando faltan datos; así una inversión en el fondo del valle del
+  Ebro o en una cubeta pirenaica se ve aunque arriba haga más calor. Los residuos se
+  krigean en 3D (distancia horizontal + 50 × diferencia de altitud: una estación de valle
+  no corrige la ladera de al lado), sin quitar como «atípicas» las estaciones de fondo
+  frío. Todo se precalcula en una malla (lat, lon, cota cada 150 m) y cada píxel se
+  interpola con la altitud del terreno. Validación cruzada (dejar una fuera, días de
+  todas las estaciones del año): error medio de la mínima un 6-10 % menor que con la recta/dos tramos
+  globales y un 16 % menor en días de inversión. El
   modelo del terreno (`assets/dem.png`, ~250 m) sale de AWS Terrain Tiles (EU-DEM de
   Copernicus y SRTM) con `scripts/make_dem.py`, una sola vez.
   En lluvia (en directo) se quitan los pluviómetros que han estado en la nieve y no la
