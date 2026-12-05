@@ -24,7 +24,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
-from .sources import aemet, avisos, dgt, pws, saih, siar, wu
+from .sources import aemet, avisos, cynp, dgt, pws, saih, siar, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -36,6 +36,7 @@ FETCHERS = {
     "HOLFUY": pws.holfuy,
     "AVAMET": pws.avamet,
     "SIAR": siar.fetch,
+    "CYNP": cynp.fetch,   # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
 }
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",

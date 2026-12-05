@@ -156,6 +156,8 @@ const SOURCES = {
   ECOWITT:  { name: "Ecowitt", color: "#495057" },
   SIAR:     { name: "SIAR", official: true, color: "#0c8599" },
   ARANTEC:  { name: "Arantec", color: "#495057" },
+  // hidden: sus datos no se enseñan (ni marcadores, ni fichas, ni listas); solo entran en el krigeado
+  CYNP:     { name: "Clima y Nieve Pirineos", color: "#0b7285", hidden: true },
 };
 
 const ZONES = {

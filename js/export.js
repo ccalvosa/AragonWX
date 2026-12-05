@@ -44,7 +44,7 @@ const MapExport = (() => {
   /* estaciones representativas: extremos sin avisos de calidad y, después, oficiales repartidas
      (punto más lejano a las ya elegidas) hasta N o hasta que queden muy juntas */
   function pickStations(pts, xy, N, minPx) {
-    const good = pts.filter(p => !p.s.qc && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
+    const good = pts.filter(p => !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
     if (!good.length || N < 1) return [];
     const chosen = [];
     const far = q => chosen.reduce((m, c) => Math.min(m, Math.hypot(q.xy[0] - c.xy[0], q.xy[1] - c.xy[1])), Infinity);

@@ -63,6 +63,11 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Capas**: interpolación por krigeado recortada a Aragón (o a toda España en «España»: península y Baleares por un lado y Canarias por otro), radar de Zaragoza,
   satélite MTG (infrarrojo, visible, GeoColor) y rayos MTG-LI de EUMETSAT, webcams
   (propias y de la DGT), red manual de AEMET y límites provinciales.
+- **Clima y Nieve Pirineos** (capa «Clima y Nieve Pirineos»): solo la situación de sus estaciones;
+  el clic abre la página de cada una en climaynievepirineos.com. Sus datos se descargan pero no se
+  enseñan (ni marcadores, ni fichas, ni búsqueda, ni listas, ni la imagen exportada): solo entran
+  en el krigeado, con los mismos filtros que el resto (`SOURCES.CYNP.hidden` en `js/scales.js`,
+  `INTERP_ONLY` en `js/app.js`).
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):
   reflectividad de alta resolución (exploración Doppler, 500 m hasta 150 km), de
   baja resolución (largo alcance, 1 km hasta 250 km) y velocidad radial, de la
@@ -108,6 +113,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Holfuy | JSON del widget |
 | Meteoclimatic | feed XML de toda España (una petición; coordenadas del RSS cada 6 h); la ficha HTML solo si falta |
 | Ibericam, AVAMET | HTML de la ficha de cada estación |
+| Clima y Nieve Pirineos | Una petición: la portada de estaciones (marcadores de su mapa de Leaflet, con coordenadas y datos). Estaciones `cynp-<página>` en `config/stations.csv` |
 | DGT | DATEX II de cámaras |
 
 No se usa Selenium: una pasada completa tarda unos 20 segundos.

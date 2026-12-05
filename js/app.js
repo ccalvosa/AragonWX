@@ -52,11 +52,14 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
 
+/* INTERP_ONLY: estaciones de redes con datos que no se enseñan (SOURCES[…].hidden, p. ej. Clima y Nieve Pirineos).
+   No están en STATIONS ni en BYID (ni marcadores, ni fichas, ni búsqueda, ni listas): solo entran en el krigeado. */
+let INTERP_ONLY = [];
 let NOW = null, STATIONS = [], BYID = new Map(), HYDRO = null, OBS10 = null, CAMS = null, RINGS = null, PROV = null;
 let INTERP = null;   // último krigeado dibujado {mod, pts, es, def} (para exportarlo)
 // contorno de España (IGN, sin Ceuta, Melilla ni Gibraltar) en dos piezas: {pen: península y Baleares, ic: Canarias}
@@ -180,7 +183,9 @@ async function loadNow(first) {
   try {
     const doc = await getJSON(DATA_URL + "now.json" + bust());
     NOW = doc;
-    STATIONS = doc.rows.map(r => Object.fromEntries(doc.cols.map((c, i) => [c, r[i]])));
+    const all = doc.rows.map(r => Object.fromEntries(doc.cols.map((c, i) => [c, r[i]])));
+    STATIONS = all.filter(s => !SOURCES[s.src]?.hidden);
+    INTERP_ONLY = all.filter(s => SOURCES[s.src]?.hidden);
     BYID = new Map(STATIONS.map(s => [s.id, s]));
     applyNormals();
     $("#updated").textContent = `Datos de las ${hhmm(doc.ts)}`;
@@ -296,7 +301,7 @@ function buildControls() {
   });
 
   for (const [id, key] of [["lyr-interp", "interp"], ["lyr-radar", "radar"], ["lyr-sat", "sat"], ["lyr-li", "li"], ["lyr-arome", "arome"], ["lyr-avisos", "avisos"],
-                           ["lyr-cams", "cams"], ["lyr-manual", "manual"], ["lyr-prov", "prov"]]) {
+                           ["lyr-cams", "cams"], ["lyr-manual", "manual"], ["lyr-cynp", "cynp"], ["lyr-prov", "prov"]]) {
     const el = $("#" + id);
     el.checked = !!S.layers[key];
     el.addEventListener("change", () => { S.layers[key] = el.checked; savePrefs(); toggleLayer(key); });
@@ -432,7 +437,7 @@ function passFilter(v) {
 }
 
 /* ---------------------------------------------------------- capas de estaciones */
-let stationsLayer = null, hydroLayer = null, manualLayer = null, camsLayer = null, interpLayer = null;
+let stationsLayer = null, hydroLayer = null, manualLayer = null, cynpLayer = null, camsLayer = null, interpLayer = null;
 let markersById = new Map();
 
 function makeCluster(scaleKey) {
@@ -526,6 +531,22 @@ function visibleStations() {
   return out;
 }
 
+/* estaciones de redes ocultas que pasan los mismos filtros (región, calidad, rango…): solo para el krigeado */
+function interpOnlyStations() {
+  const def = currentDef(), out = [];
+  if (def.hydro) return out;
+  for (const s of INTERP_ONLY) {
+    if (S.mode === "hist") {
+      const r = HIST.result?.[s.id];
+      if (r && stationVisible({ ...s, st: "ok" }, def, r.v)) out.push([s, r.v, r]);
+    } else {
+      const v = valueOf(s, S.v);
+      if (stationVisible(s, def, v)) out.push([s, v]);
+    }
+  }
+  return out;
+}
+
 function render() {
   if (!NOW) return;
   const def = currentDef();
@@ -558,6 +579,7 @@ function render() {
   if (S.anim === "arome") Arome.legend(); else renderLegend(def);
   if (S.layers.interp) drawInterp();
   if (S.layers.manual) toggleLayer("manual");
+  if (S.layers.cynp) toggleLayer("cynp");
   if (S.side === "rank") openRanking();
 }
 
@@ -753,7 +775,7 @@ function drawInterp() {
   applyHide();
   if (!S.layers.interp || def.hydro || !RINGS) { if (S.side === "export") closeSide(); return; }
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
-  const vis = visibleStations();
+  const vis = visibleStations().concat(interpOnlyStations());
   const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
@@ -785,7 +807,7 @@ function drawInterp() {
     interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
-      snowOut.map(p => `${p.s.name}${p.s.alt != null ? ` (${Math.round(p.s.alt)} m)` : ""}: ${fmt(p.v, 1)} mm`).join("\n"));
+      snowOut.map(p => `${p.s.name}${p.s.alt != null ? ` (${Math.round(p.s.alt)} m)` : ""}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
     let eb = $("#lg-export");
     if (!eb) {
       eb = document.createElement("button");
@@ -879,6 +901,16 @@ async function toggleLayerInner(key) {
       L.circleMarker([s.lat, s.lon], { radius: 3.5, weight: 1, color: "#5f3dc4", fillColor: "#9775fa", fillOpacity: 0.85 })
         .bindTooltip(`${esc(s.name)} · AEMET ${esc((s.notes || "").toLowerCase())} (${s.id})`)));
     manualLayer.addTo(map);
+    return;
+  }
+  if (key === "cynp") {   // Clima y Nieve Pirineos: solo la situación; el clic abre la página de la estación
+    cynpLayer && map.removeLayer(cynpLayer);
+    if (!on) return;
+    cynpLayer = L.layerGroup(INTERP_ONLY.filter(s => s.src === "CYNP" && s.st !== "na").map(s =>
+      L.circleMarker([s.lat, s.lon], { radius: 4, weight: 1, color: "#0b7285", fillColor: "#3bc9db", fillOpacity: 0.9 })
+        .bindTooltip(`${esc(s.name)}${s.alt != null ? ` (${s.alt} m)` : ""} · Clima y Nieve Pirineos`)
+        .on("click", () => s.link && window.open(s.link, "_blank", "noopener"))));
+    cynpLayer.addTo(map);
     return;
   }
   if (key === "radar") {
@@ -1784,7 +1816,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   updateHiddenInfo();
   if (S.sel) openStation(S.sel);
   else if (startPoint) { map.setView(startPoint, 10); openPoint(...startPoint); }
-  for (const k of ["cams", "manual"]) if (S.layers[k]) toggleLayer(k);
+  for (const k of ["cams", "manual", "cynp"]) if (S.layers[k]) toggleLayer(k);
   if (typeof Rarity !== "undefined") Rarity.load().then(() => { Rarity.pill(); if (S.side === "station" && S.sel) openStation(S.sel, false); });
   if (!EMBED && !S.sel && !startPoint && typeof Tour !== "undefined") Tour.maybeStart();
   setInterval(() => { if (!document.hidden) loadNow(false); }, REFRESH_MS);
