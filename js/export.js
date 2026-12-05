@@ -48,12 +48,15 @@ const MapExport = (() => {
          ["Calatayud", ["9394X"]], ["Barbastro", ["9866C", "9866E"]],
          ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]]],
   };
+  // zonas donde no se pone ninguna estación (Monzón se solapa con Barbastro): [lat, lon, radio en km]
+  const SKIP = { ar: [[41.91, 0.19, 7]] };
 
   /* estaciones de la imagen: las poblaciones principales; después, los extremos sin avisos de calidad
      y, por último, oficiales repartidas (punto más lejano a las ya elegidas) hasta N o hasta que
      queden muy juntas */
-  function pickStations(pts, xy, N, minPx, towns = []) {
-    const good = pts.filter(p => !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
+  function pickStations(pts, xy, N, minPx, towns = [], skip = []) {
+    const away = p => !skip.some(([la, lo, r]) => Math.hypot((p.lat - la) * 111, (p.lon - lo) * 83) < r);
+    const good = pts.filter(p => away(p) && !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
     if (!good.length || N < 1) return [];
     const chosen = [];
     const byId = new Map(pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
@@ -152,7 +155,7 @@ const MapExport = (() => {
       const boxes = [];   // rectángulos ya ocupados por etiquetas
       for (const { part, fr, ox, oy } of placed) {
         const N = part.key === "ic" ? 3 : es ? 24 : 7, minPx = part.key === "ic" ? 90 : es ? 120 : 110;
-        for (const p of pickStations(part.pts, fr.xy, N, minPx, TOWNS[part.key])) {
+        for (const p of pickStations(part.pts, fr.xy, N, minPx, TOWNS[part.key], SKIP[part.key])) {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
           x.font = F(800, 19); const tw = x.measureText(val).width + 16;
           x.font = F(700, 14);
