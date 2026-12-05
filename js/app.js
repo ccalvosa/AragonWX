@@ -1257,12 +1257,18 @@ async function showRefugio(id) {
   if (!ps?.length) { box.innerHTML = `<p class="muted small">No hay partes de los últimos días.</p>`; return; }
   const d = s => { const [y, m, dd] = s.split("-"); return `${+dd}/${+m}`; };
   const c = (v, scale, dec = 1) => v == null ? "–" : `<span class="tag" style="background:${colorFor(scale, v)};color:${inkFor(colorFor(scale, v))}">${fmt(v, dec)}</span>`;
+  // día natural al que se ha asignado cada extremo (refugios.py); «–»: el extremo de ese día está en otro parte
+  const used = (v, day, bad) => v == null || !("ax" in (ps[0] || {})) ? "" : bad
+    ? ` <span class="muted small" title="No se usa: la máxima es menor que la mínima (parte mal escrito)">✕</span>`
+    : day
+    ? ` <span class="muted small" title="Se usa como valor del ${d(day)}">→ ${d(day)}</span>`
+    : ` <span class="muted small" title="No se usa: según la temperatura horaria de referencia, el extremo de ese día cae en otro parte">✕</span>`;
   box.innerHTML = `<table class="rank-table ref-table"><thead><tr><th>Parte</th><th>Máx.</th><th>Mín.</th><th>Precip.</th><th>Nieve</th></tr></thead><tbody>
     ${ps.map(p => `<tr title="De las 10 h del ${d(new Date(Date.parse(p.d) - 864e5).toISOString().slice(0, 10))} a las 10 h del ${d(p.d)}${p.met ? " · " + esc(p.met) : ""}">
-      <td>${d(p.d)}</td><td>${c(p.tx, "temp")}</td><td>${c(p.tn, "temp")}</td>
+      <td>${d(p.d)}</td><td>${c(p.tx, "temp")}${used(p.tx, p.ax, p.bad)}</td><td>${c(p.tn, "temp")}${used(p.tn, p.an, p.bad)}</td>
       <td>${c(p.pr, "prec")}${p.forma ? ` <span class="muted small">${esc(p.forma.toLowerCase())}</span>` : ""}</td>
       <td>${p.nieve != null ? `${fmt(p.nieve, 0)} cm` : "–"}</td></tr>`).join("")}</tbody></table>
-    <p class="muted small">Parte manual del refugio: cada fecha recoge lo ocurrido desde las 10 h del día anterior. En el modo Histórico se apunta al día anterior (como la red manual de AEMET).</p>`;
+    <p class="muted small">Parte manual del refugio: cada fecha recoge lo ocurrido desde las 10 h del día anterior. La flecha indica el día natural al que se asigna la máxima o la mínima, según la hora a la que ocurrió (temperatura horaria de referencia en el refugio); ✕, que ese día tiene su extremo en otro parte. La precipitación se apunta al día anterior, como en la red manual de AEMET.</p>`;
 }
 
 /* ---------- récords de la estación */

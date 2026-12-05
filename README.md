@@ -73,9 +73,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Refugios** (capa «Refugios (partes diarios)», red «Refugios (FAM)»): parte manual diario de los
   refugios de [alberguesyrefugios.com](https://www.alberguesyrefugios.com/datosmeteo) (máxima,
   mínima, precipitación y su forma, espesor de nieve), situados con OpenStreetMap. El parte con
-  fecha D cubre de las 10 h de D-1 a las 10 h de D: no hay dato «de hoy», así que en directo no se
-  pintan y su ficha enseña los partes de los últimos 7 días (`refugios.json`); en el histórico se
-  apuntan a D-1, como la red manual de AEMET, y entran en el modo Histórico y su krigeado.
+  fecha D cubre de las 10 h de D-1 a las 10 h de D. Para saber a qué día natural pertenecen su
+  máxima y su mínima se mira, parte a parte, cuándo ocurrieron en una serie horaria de referencia
+  en el refugio (Open-Meteo y, donde hay una estación automática al lado —`tag=ref:<id>`—, su
+  temperatura observada); solo se aceptan si son también el extremo de ese día (tolerancia 0,5 °C).
+  Van al histórico (modo Histórico y su krigeado) y la mínima de esta madrugada sale como «mínima de
+  hoy». La precipitación se apunta a D-1, como en la red manual de AEMET. La ficha enseña los partes
+  de 7 días (`refugios.json`) con el día asignado a cada extremo. Detalles en `sources/refugios.py`.
 - **Espesor de nieve** (variable «Nieve · Espesor», columna `snow` de `now.json`): del Aneto (Arantec,
   horario) y de los refugios (medido a la hora del parte, 10 h). Sin krigeado: son muy pocas estaciones.
 - **Radar de Zaragoza** (AEMET, Perdiguera) desde EUMETNET OPERA (CC BY 4.0):

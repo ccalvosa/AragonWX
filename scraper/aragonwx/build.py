@@ -17,6 +17,7 @@ y, al cambiar de día, cierra el día anterior en history/AAAA-MM.json.
 
 import argparse
 import calendar
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -197,9 +198,10 @@ def close_day(day, snapshot, history_dir):
     return path
 
 
-def patch_history(patch, history_dir, today):
+def patch_history(patch, history_dir, today, clear=False):
     """Corrige días ya cerrados con datos que llegan después (diarios oficiales del SIAR).
-    patch = {día: {id: {tx, tn, pr, gust}}}. Devuelve los ficheros modificados."""
+    patch = {día: {id: {tx, tn, pr, gust}}}. Con clear=True, una clave con None borra el valor guardado
+    (partes de los refugios: asignaciones que se corrigen). Devuelve los ficheros modificados."""
     changed = []
     for mon in sorted({d[:7] for d in patch}):
         path = Path(history_dir) / f"{mon}.json"
@@ -214,7 +216,7 @@ def patch_history(patch, history_dir, today):
             for sid, v in recs.items():
                 row = doc["data"].setdefault(sid, {})
                 for key, src in (("x", "tx"), ("n", "tn"), ("p", "pr"), ("w", "gust")):
-                    if v.get(src) is None:
+                    if v.get(src) is None and not (clear and src in v and key in row):
                         continue
                     col = row.setdefault(key, [None] * len(days))
                     if col[k] != v[src]:
@@ -309,7 +311,7 @@ def main():
     snap = state.setdefault("today", {})
     for key in ("hist_patch", "hist_patch_ref"):   # diarios oficiales del SIAR y partes de los refugios
         if ctx.get(key):
-            closed += patch_history(ctx[key], a.history_dir, today)
+            closed += patch_history(ctx[key], a.history_dir, today, clear=key == "hist_patch_ref")
 
     # ---- estaciones
     rows, stats = [], {}
@@ -347,6 +349,21 @@ def main():
             if daily:
                 snap[st["id"]] = daily
         rows.append(base + [o.get("st"), o.get("t")] + [o.get(k) for k in COLS[15:]])
+    # temperatura observada de las estaciones de referencia de los refugios (tag=ref:<id> en sus notas):
+    # serie de ~60 h para saber a qué hora fueron la máxima y la mínima de cada parte (refugios.py)
+    tref = state.setdefault("tref", {})
+    want = {m.group(1) for st in stations if st["source"] == "REFUGIO"
+            for m in [re.search(r"tag=ref:(\S+)", st.get("notes") or "")] if m}
+    it, ita = COLS.index("t"), COLS.index("ta")
+    for r in rows:
+        if r[0] in want and r[ita] is not None and r[it]:
+            s = tref.setdefault(r[0], [])
+            if not s or r[it] > s[-1][0]:
+                s.append([r[it], r[ita]])
+    for k in list(tref):
+        tref[k] = [x for x in tref[k] if x[0] > now - 60 * 3600] if k in want else None
+        if not tref[k]:
+            del tref[k]
     # limpia estados de estaciones que ya no existen
     ids = {st["id"] for st in stations}
     for key in ("ext", "pinc", "pacc"):
