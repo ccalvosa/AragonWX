@@ -8,7 +8,8 @@ otros meteoros y espesor de nieve. El parte con fecha D cubre de las 10:00 de D-
 ¿A qué día natural pertenecen la máxima y la mínima del parte? Lo normal es máxima en la tarde
 de D-1 y mínima en la madrugada de D, pero con frentes, foehn o entradas frías no siempre. Se
 decide parte a parte con una serie horaria de referencia en el punto y a la altitud del refugio
-(temperatura de Open-Meteo, «best match»: AROME en el Pirineo; y, donde hay una estación automática al
+(temperatura de AROME de Météo-France vía Open-Meteo, «meteofrance_seamless»: AROME 1,3 km y, más
+allá, ARPEGE; y, donde hay una estación automática al
 lado y a la misma altitud —tag=ref:<id> en las notas—, su temperatura observada en las horas que la
 tenga), solo para saber CUÁNDO ocurrió:
 
@@ -110,7 +111,7 @@ def reference(stations, ctx, need_day):
             "latitude": ",".join(f"{st['lat']:.5f}" for st in stations),
             "longitude": ",".join(f"{st['lon']:.5f}" for st in stations),
             "elevation": ",".join(str(st["alt"] or "nan") for st in stations),
-            "hourly": "temperature_2m", "past_days": 14, "forecast_days": 2,
+            "hourly": "temperature_2m", "models": "meteofrance_seamless", "past_days": 14, "forecast_days": 2,
             "timezone": "Europe/Madrid", "timeformat": "unixtime"})
         r.raise_for_status()
         js = r.json()
