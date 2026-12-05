@@ -64,12 +64,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   satélite MTG (infrarrojo, visible, GeoColor) y rayos MTG-LI de EUMETSAT, webcams
   (propias y de la DGT), red manual de AEMET y límites provinciales.
 - **Clima y Nieve Pirineos** (capa «Clima y Nieve Pirineos»): solo la situación de sus estaciones;
-  el clic abre la página de cada una en climaynievepirineos.com. Sus datos se descargan pero no se
-  enseñan (ni marcadores, ni fichas, ni búsqueda, ni listas, ni la imagen exportada): solo entran
-  en el krigeado, con los mismos filtros que el resto (`SOURCES.CYNP.hidden` en `js/scales.js`,
-  `INTERP_ONLY` en `js/app.js`). Lo mismo con su histórico: el cierre diario se guarda en
-  `history/` para el krigeado del modo Histórico, pero no se pinta, no cuenta en el resumen del
-  periodo y no tiene récords (`HIDDEN_SOURCES` en `common.py`).
+  el clic abre la página de cada una en climaynievepirineos.com. 
 - **Refugios** (capa «Refugios (partes diarios)», red «Refugios (FAM)»): parte manual diario de los
   refugios de [alberguesyrefugios.com](https://www.alberguesyrefugios.com/datosmeteo) (máxima,
   mínima, precipitación y su forma, espesor de nieve), situados con OpenStreetMap. El parte con
