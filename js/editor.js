@@ -24,7 +24,8 @@ const Editor = (() => {
 
   let pw = null, csv = null, pending = [], tab = "changes", picking = null, sugg = null, suggLayer = null, pin = null;
   let done = {};   // "id:campo" -> hora en que se guardó (los avisos tardan ≤ 10 min en desaparecer)
-  try { pw = sessionStorage.getItem("aragonwx-pw"); pending = JSON.parse(localStorage.getItem(PEND_KEY) || "[]"); } catch {}
+  // «Recordar en este navegador» (opcional): localStorage; si no, solo durante la sesión
+  try { pw = sessionStorage.getItem("aragonwx-pw") || localStorage.getItem("aragonwx-pw-keep"); pending = JSON.parse(localStorage.getItem(PEND_KEY) || "[]"); } catch {}
   try {
     done = JSON.parse(localStorage.getItem(DONE_KEY) || "{}");
     for (const [k, t] of Object.entries(done)) if (Date.now() - t > 40 * 60e3) delete done[k];
@@ -164,9 +165,9 @@ const Editor = (() => {
     if (!canCred()) return;
     try { navigator.credentials.store(new PasswordCredential({ id: CRED_ID, password: pw, name: "Editor de la red (AragonWX)" })).catch(() => {}); } catch {}
   }
-  async function enter() {
+  async function enter(keep) {
     await loadCSV();
-    try { sessionStorage.setItem("aragonwx-pw", pw); } catch {}
+    try { sessionStorage.setItem("aragonwx-pw", pw); if (keep) localStorage.setItem("aragonwx-pw-keep", pw); } catch {}
     document.body.classList.add("editing"); updateBadge(); render();
   }
 
@@ -186,17 +187,18 @@ const Editor = (() => {
       <form id="ed-login" class="ed-form" action="#" method="post">
       <input type="text" name="username" autocomplete="username" value="${CRED_ID}" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       <label class="field">Contraseña<input type="password" name="password" id="ed-pw" autocomplete="current-password" required></label>
+      <label class="check small"><input type="checkbox" id="ed-keep"> Recordar en este navegador (no la vuelve a pedir hasta que pulses «salir»; solo en un ordenador tuyo)</label>
       ${msg ? `<p class="bad-txt small">${esc(msg)}</p>` : ""}<button class="btn" type="submit">Entrar</button></form>`);
     $("#ed-pw").focus();
     $("#ed-login").addEventListener("submit", async e => {
       e.preventDefault();
       pw = $("#ed-pw").value;
-      try { await enter(); credToBrowser(); }   // Chrome ofrece guardarla
+      try { await enter($("#ed-keep").checked); credToBrowser(); }   // Chrome ofrece guardarla
       catch (err) { pw = null; showLogin(err.status === 401 ? "Contraseña incorrecta." : "No se puede conectar con el editor: " + err.message); }
     });
   }
   function logout() {
-    pw = null; try { sessionStorage.removeItem("aragonwx-pw"); } catch {}
+    pw = null; try { sessionStorage.removeItem("aragonwx-pw"); localStorage.removeItem("aragonwx-pw-keep"); } catch {}
     try { navigator.credentials?.preventSilentAccess?.(); } catch {}   // al salir, no volver a entrar solo
     document.body.classList.remove("editing"); clearSugg(); closeSide(); updateBadge();
   }
