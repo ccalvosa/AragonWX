@@ -230,10 +230,16 @@ kbd { font-family: var(--font-mono); font-size: 0.7em; border: 1px solid var(--b
 
 .dock {
   position: absolute; top: 12px; bottom: 12px; z-index: 1000; width: 300px;
-  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg);
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex; flex-direction: column; overflow: hidden; isolation: isolate;
 }
+/* el cristal (backdrop-filter) va en una capa aparte: si está en el mismo elemento que la zona
+   con scroll, Chrome/Brave a veces deja esa zona congelada a medias (no pinta ni deja hacer scroll) */
+.dock::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.dock-scroll { position: relative; min-height: 0; will-change: scroll-position; }
 .dock-left { left: 12px; }
 .dock-right { right: 12px; width: 380px; animation: slide-in 0.2s ease both; }
 /* panel izquierdo plegable (escritorio) */

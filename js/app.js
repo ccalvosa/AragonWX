@@ -348,6 +348,12 @@ function buildControls() {
   };
   syncPanel();
   $("#dock-tab").addEventListener("click", togglePanel);
+  // Chrome/Brave: a veces la zona con scroll del panel se queda con el tamaño antiguo; se fuerza a recolocarla
+  const relayoutDock = () => $$(".dock-scroll").forEach(el => {
+    const top = el.scrollTop; el.style.display = "none"; void el.offsetHeight; el.style.display = ""; el.scrollTop = top;
+  });
+  $("#controls").addEventListener("transitionend", e => { if (e.target.id === "controls" && e.propertyName === "transform") relayoutDock(); });
+  let relayoutT; addEventListener("resize", () => { clearTimeout(relayoutT); relayoutT = setTimeout(relayoutDock, 200); });
   $("#btn-panel").addEventListener("click", togglePanel);
   document.addEventListener("keydown", (e) => {
     if ((e.key !== "p" && e.key !== "P") || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
