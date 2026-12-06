@@ -160,7 +160,7 @@ const Summary = (() => {
       text(sub, X + 22, Y2 + 108, F(500, 17), c("--muted"), "left", w3 - 44);
     });
     // pie
-    text("Datos: AEMET · SAIH Ebro · Weather Underground · WeatherCloud · Meteoclimatic · Ibericam · Holfuy · AVAMET", P, H - P - 20, F(500, 17), c("--muted"), "left", W - 2 * P);
+    text("Datos: AEMET · SAIH Ebro · Weather Underground · WeatherCloud · Meteoclimatic · Ibericam · Holfuy · AVAMET · WeatherLink", P, H - P - 20, F(500, 17), c("--muted"), "left", W - 2 * P);
     text("ccalvosa.github.io/AragonWX", P, H - P + 8, F(700, 24), c("--accent"));
     return new Promise(res => cv.toBlob(res, "image/png"));
   }

@@ -168,6 +168,29 @@ def _aragon_polys():
     return _POLYS
 
 
+def _in_ring(ring, lat, lon):
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def province_of(lat, lon):
+    """'Huesca', 'Teruel', 'Zaragoza' o '' si el punto cae fuera de Aragón."""
+    g = load_json(ROOT / "assets" / "provincias.geojson", {"features": []})
+    for f in g["features"]:
+        geom = f["geometry"]
+        parts = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        if any(_in_ring(p[0], lat, lon) for p in parts):
+            return f["properties"].get("name", "")
+    return ""
+
+
 def in_aragon(lat, lon, margin=0.0):
     """Punto dentro de Aragón (margin>0 acepta también una franja exterior, en grados)."""
     if lat is None or lon is None:

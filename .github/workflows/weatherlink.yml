@@ -1,0 +1,87 @@
+name: update-weatherlink
+
+# Estaciones Davis de WeatherLink en Aragón (mapa público de weatherlink.com).
+#
+# Va aparte de update-data a propósito: si WeatherLink cambia su web o nos bloquea,
+# solo se para esta red. Cada 10 min descarga las estaciones de Aragón
+# (python -m aragonwx.weatherlink) y publica weatherlink.json + wl_state.json en la
+# rama «weatherlink» (un único commit, push forzado), que lee update-data.
+# Mismo esquema que update-data: un bucle de ~5,5 h que al terminar se relanza a sí
+# mismo; el cron queda como red de seguridad y el watchdog lo relanza si se para.
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-weatherlink
+  cancel-in-progress: false
+
+jobs:
+  weatherlink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      LOOP_MINUTES: 330
+      EVERY: 600
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Recuperar el estado anterior
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin weatherlink 2>/dev/null; then
+            git show FETCH_HEAD:wl_state.json > out/wl_state.json 2>/dev/null || rm -f out/wl_state.json
+          fi
+
+      - name: Bucle de descarga y publicación
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          publish() {
+            rm -rf pub && mkdir pub
+            cp out/weatherlink.json out/wl_state.json pub/
+            (
+              cd pub
+              git init -q
+              git config user.name "aragonwx-bot"
+              git config user.email "actions@users.noreply.github.com"
+              git checkout -q -b weatherlink
+              git add .
+              git commit -q -m "weatherlink: $(date -u +%FT%TZ) [bot]"
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" weatherlink
+            )
+          }
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          while :; do
+            start=$(date +%s)
+            echo "::group::$(date -u +%FT%TZ)"
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" || echo "::warning::no se pudo actualizar el código"
+            rm -f out/weatherlink.json
+            (cd scraper && python -m aragonwx.weatherlink --out ../out/weatherlink.json --state ../out/wl_state.json) \
+              && { publish || echo "::warning::no se pudo publicar"; } \
+              || echo "::warning::la pasada ha fallado"
+            echo "::endgroup::"
+            now=$(date +%s)
+            [ $(( now + EVERY )) -lt $end ] || break
+            sleep $(( EVERY - (now - start) > 0 ? EVERY - (now - start) : 1 ))
+          done
+
+      - name: Relanzar la cadena
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run weatherlink.yml --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"

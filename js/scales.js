@@ -160,6 +160,7 @@ const SOURCES = {
   HOLFUY:   { name: "Holfuy", color: "#e64980" },
   AVAMET:   { name: "AVAMET", color: "#f08c00" },
   ECOWITT:  { name: "Ecowitt", color: "#495057" },
+  WL:       { name: "WeatherLink", color: "#3b5bdb" },
   SIAR:     { name: "SIAR", official: true, color: "#0c8599" },
   ARANTEC:  { name: "Arantec", color: "#495057" },
   // hidden: sus datos no se enseñan (ni marcadores, ni fichas, ni listas); solo entran en el krigeado

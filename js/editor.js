@@ -14,7 +14,7 @@ const Editor = (() => {
   const COLS = ["id", "source", "name", "prov", "lat", "lon", "alt", "link", "model", "notes",
                 "q_tmax", "q_tmin", "q_prec", "q_wind", "tz_shift", "kind", "active"];
   const NETS = { WU: "Weather Underground", WC: "WeatherCloud", MC: "Meteoclimatic", HOLFUY: "Holfuy",
-                 AVAMET: "AVAMET", IBERICAM: "Ibericam", SAIH: "SAIH Ebro", SIAR: "SIAR", AEMET: "AEMET" };
+                 AVAMET: "AVAMET", IBERICAM: "Ibericam", WL: "WeatherLink", SAIH: "SAIH Ebro", SIAR: "SIAR", AEMET: "AEMET" };
   const LINKS = { WU: id => `https://www.wunderground.com/dashboard/pws/${id}`, WC: id => `https://app.weathercloud.net/d${id}#current`,
                   MC: id => `https://www.meteoclimatic.net/perfil/${id}`, HOLFUY: id => `https://holfuy.com/es/weather/${id}`,
                   AVAMET: id => `https://www.avamet.org/mxo_i.php?id=${id}` };

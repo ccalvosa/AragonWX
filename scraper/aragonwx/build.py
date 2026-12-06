@@ -25,7 +25,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
-from .sources import aemet, arantec, avisos, cynp, dgt, pws, refugios, saih, siar, wu
+from .sources import aemet, arantec, avisos, cynp, dgt, pws, refugios, saih, siar, weatherlink, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -40,7 +40,9 @@ FETCHERS = {
     "CYNP": cynp.fetch,         # Clima y Nieve Pirineos: solo para el krigeado, la web no enseña sus datos
     "REFUGIO": refugios.fetch,  # partes diarios de los refugios (solo histórico, ver refugios.py)
     "ARANTEC": arantec.fetch,   # Aneto, desde el panel público de Arantec (datos horarios)
+    "WL": weatherlink.fetch,    # WeatherLink: lo descarga weatherlink.yml; sus estaciones no están en el CSV
 }
+NO_CSV = {"WL"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
         "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow"]
@@ -283,6 +285,9 @@ def main():
     for st in stations:
         if st["active"] and st["source"] in FETCHERS and (not only or st["source"] in only):
             groups.setdefault(st["source"], []).append(st)
+    for src in NO_CSV:
+        if not only or src in only:
+            groups.setdefault(src, [])
 
     results, timings = {}, {}
 
@@ -326,6 +331,12 @@ def main():
                          "lon": lon, "alt": None, "link": f"https://www.meteoclimatic.net/perfil/{sid}", "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
+    # WeatherLink: Aragón, con histórico (no son «extra»); si su JSON no se pudo leer, la lista anterior
+    for sid, m in (ctx.get("wl_extra") or state.get("wl_meta") or {}).items():
+        stations.append({"id": sid, "source": "WL", "name": m[0], "prov": m[5] if len(m) > 5 else "", "lat": m[1], "lon": m[2],
+                         "alt": None, "link": f"https://www.weatherlink.com/bulletin/{m[3]}", "model": "Davis",
+                         "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
+                         "kind": "", "active": True})
     for st in stations:
         src = st["source"]
         q = "".join(QMAP.get(st.get(k, ""), "-") for k in ("q_tmax", "q_tmin", "q_prec", "q_wind"))
