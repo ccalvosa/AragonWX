@@ -168,44 +168,50 @@ def process(st, o, state, now, today):
 
 
 def day_gap(st, o, state, now, today, src_alive):
-    """Lleva la cuenta de los cortes del día de cada estación (state["gaps"]) y devuelve el motivo
-    del primero si hoy ha tenido alguno; None si no.
+    """Lleva la cuenta de los cortes del día de cada estación (state["gaps"]) y devuelve
+    (motivo, alcance) si hoy ha tenido alguno, o (None, None).
 
-    Corte = la fuente marca huecos en su serie del día · la estación no llega o está offline
-    mientras su red sí responde · su último dato es más viejo de lo normal para su red · máximas y
-    mínimas calculadas con nuestras lecturas (sin dato propio de la estación) que dejaron de
-    actualizarse más de lo normal (también si el que se paró fue nuestro bucle)."""
+    Alcance "all" (corte de la propia estación: no se publica nada del día):
+      la fuente marca huecos en su serie del día · la estación no llega o está offline mientras
+      su red sí responde · su último dato es más viejo de lo normal para su red.
+    Alcance "derived" (corte en NUESTRAS lecturas, también si el que se paró fue nuestro bucle):
+      solo afecta a lo que calculamos nosotros (máxima, mínima y racha sin dato propio de la
+      estación, y la lluvia que reconstruimos sumando incrementos); lo que da la estación, como su
+      lluvia del día acumulada, sigue valiendo. Si después hay un corte de la estación, sube a "all"."""
     src, sid = st["source"], st["id"]
     if src in NO_GAP_CHECK:
-        return None
+        return None, None
     g = state.setdefault("gaps", {})
     if g.get("day") != today:
         g.clear()
         g.update(day=today, ids={})
     ids, seen = g["ids"], state.setdefault("seen", {})
-    if sid in ids:
-        return ids[sid]
+    prev = ids.get(sid)
+    if isinstance(prev, str):   # formato anterior: solo el motivo
+        prev = ids[sid] = [prev, "derived" if "sin lecturas" in prev else "all"]
+    if prev and prev[1] == "all":
+        return tuple(prev)
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     thr = SERIES_SOURCES[src] if src in SERIES_SOURCES else GAP_AGE.get(src, GAP_AGE_DEFAULT)
-    why = None
+    hit = None
     if o.get("st") != "ok":
         if src_alive:
-            why = "sin datos"
+            hit = ["sin datos", "all"]
     else:
         age = now - o["t"] if o.get("t") else 0
         if o.get("gap"):
-            why = "huecos en la serie del día"
+            hit = ["huecos en la serie del día", "all"]
         elif thr and age > thr:
-            why = f"último dato de hace {age // 60} min"
-        elif thr and any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust")):
+            hit = [f"último dato de hace {age // 60} min", "all"]
+        elif not prev and thr and (st.get("tz_shift") or any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust"))):
             ref = max(seen.get(sid, 0), midnight)
             if now - ref > thr:
-                why = f"{(now - ref) // 60} min sin lecturas"
+                hit = [f"{(now - ref) // 60} min sin lecturas nuestras", "derived"]
         if thr and age <= thr:
             seen[sid] = now
-    if why:
-        ids[sid] = why
-    return why
+    if hit:
+        ids[sid] = prev = hit
+    return tuple(prev) if prev else (None, None)
 
 
 def update_health(state, stats, results, now, ctx):
@@ -408,15 +414,19 @@ def main():
             o = process(st, results[src][st["id"]], state, now, today)
         else:
             o = {"st": "off"}
-        why = o["st"] != "na" and src in results and day_gap(st, o, state, now, today, bool(results[src]))
+        why, scope = (day_gap(st, o, state, now, today, bool(results[src]))
+                      if o["st"] != "na" and src in results else (None, None))
+        o.pop("gap", None)
         if why:
-            # día con cortes: sin máxima, mínima, lluvia ni racha del día (ni en el mapa ni en el histórico)
-            for k in DAILY_KEYS:
-                o.pop(k, None)
-            o["gap"] = why
-            snap.pop(st["id"], None)
-        else:
-            o.pop("gap", None)
+            # día con cortes (ni en el mapa ni en el histórico): de la estación -> nada del día;
+            # de nuestras lecturas -> solo lo que calculamos nosotros
+            drop = DAILY_KEYS if scope == "all" else \
+                [k for k in ("tx", "tn", "gust") if k in (o.get("derived") or [])] + (["pr"] if st["tz_shift"] else [])
+            if drop:
+                for k in drop:
+                    o.pop(k, None)
+                o["gap"] = why
+                snap.pop(st["id"], None)   # se rehace abajo con lo que quede
         s = stats.setdefault(src, {"n": 0, "ok": 0, "off": 0})
         s["n"] += 1
         s[o["st"]] = s.get(o["st"], 0) + 1

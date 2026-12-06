@@ -163,9 +163,13 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
     nunca se pide;
   · el resto: una pasada en la que su último dato tiene más de 45 min (60 en Meteoclimatic,
     SAIH y CYNP), o en la que no llega mientras su red sí responde;
-  · máximas y mínimas calculadas con nuestras lecturas (p. ej. SAIH): más de ese tiempo sin
-    lecturas, también si el que se paró fue nuestro bucle.
-  Una vez marcado, el día queda incompleto aunque la estación vuelva. Los diarios oficiales
+  · máximas y mínimas calculadas con nuestras lecturas (SAIH, Ecowitt, WeatherLink…): más de
+    ese tiempo sin lecturas, también si el que se paró fue nuestro bucle. Este corte es nuestro,
+    no de la estación: solo se ocultan la máxima, la mínima y la racha que calculamos nosotros
+    (y la lluvia de las estaciones con «lluvia recalculada»); la lluvia del día que acumula la
+    propia estación se sigue publicando.
+  Una vez marcado, el día queda incompleto aunque la estación vuelva (un corte nuestro pasa a
+  ser completo si después también falla la estación). Los diarios oficiales
   del SIAR siguen corrigiendo después el histórico.
 - Se descartan los valores imposibles.
 - Las columnas `q_*` de `config/stations.csv` (*Contrastada* / *Deficiente*) se ponen a
