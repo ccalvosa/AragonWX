@@ -56,7 +56,7 @@ LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1
 # SIAR: un registro por hora (media de la hora) que llega con algo de retraso.
 CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200, "ARANTEC": 4 * 3600}   # Aneto: horario, llega con 2-3 h de retraso
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
-OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400}
+OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400, "SIAR": 10 * 3600}   # SIAR: casi todas, solo 3 fotos al día (siar.py)
 
 AEMET_LINK = "https://www.aemet.es/es/eltiempo/observacion/ultimosdatos?k=&l={}&w=1&datos=img"
 SMALL = {"de", "del", "la", "las", "el", "los", "y", "en"}

@@ -16,8 +16,12 @@ entera si *podría* pasar de 100 registros, contando 48 por estación y día, y 
 pedir solo lo último (FechaUltModificacion ignora la hora). Por eso:
   · tiempo real solo para REALTIME_N estaciones repartidas por Aragón, 2 por pasada
     (una petición de 96 registros como máximo), cada una cada ~hora (~7 200 registros/día);
+  · el resto, tres «fotos» al día (SNAPSHOTS: 7:30, 16:30 y 22:30 hora local) para tener en
+    el mapa la mínima, la máxima y la lluvia del día; la temperatura actual solo dura 2 h.
+    En esas tandas se hacen hasta SNAP_REQ consultas más por pasada, separadas 61 s;
   · diarios oficiales de todas (máxima, mínima, lluvia y racha) de ayer y, otra vez,
     de anteayer (por las que descargan tarde), un día por pasada (48 registros), para corregir el histórico (ctx["hist_patch"]).
+Cuentas (invierno): 10 horarias ≈ 5 500 registros, 37 × 3 fotos ≈ 3 250, diarios ≈ 100: ~8 900 de 9 500.
 Con un cupo mayor, SIAR_FULL=1 pide todo Aragón en una sola consulta cada 30 min.
 
 Limitación: se pide el día UTC en curso, así que la máxima, la mínima y la lluvia del
@@ -27,6 +31,7 @@ queda bien porque se corrige con los diarios oficiales.
 
 import math
 import os
+import time
 from datetime import datetime, timedelta, timezone
 
 from ..common import TZ, log, num, session
@@ -34,7 +39,10 @@ from ..common import TZ, log, num, session
 BASE = "https://servicio.mapa.gob.es/siarapi/API/V1"
 CCAA = "ARA"
 FULL = os.environ.get("SIAR_FULL") == "1"
-REALTIME_N = int(os.environ.get("SIAR_REALTIME_N") or 12)
+REALTIME_N = int(os.environ.get("SIAR_REALTIME_N") or 10)
+SNAPSHOTS = [(7, 30), (16, 30), (22, 30)]   # hora local de las fotos del resto de estaciones
+SNAP_REQ = 2               # consultas extra por pasada mientras hay una foto pendiente
+GAP = 61                   # s entre consultas de una misma pasada (cupo por minuto)
 PER_REQUEST = 2            # estaciones por consulta horaria (48 registros/estación ≤ 100/min)
 REFRESH = 3300             # una estación en tiempo real se vuelve a pedir pasados ~55 min
 FULL_EVERY = 1800
@@ -149,6 +157,37 @@ def daily(s, day):
     return out
 
 
+def snapshot(s, stations, rt, mem, obs, now, utc_day, today_local, spend, n_req):
+    """Fotos del día de las estaciones que no van en tiempo real: la última tanda cuya hora
+    ya ha pasado, 2 estaciones por consulta y hasta SNAP_REQ consultas más en esta pasada."""
+    local = datetime.now(TZ)
+    passed = [i for i, (h, m) in enumerate(SNAPSHOTS) if (local.hour, local.minute) >= (h, m)]
+    if not passed:
+        return
+    key = f"{today_local}#{passed[-1]}"
+    snap = mem.get("snap") or {}
+    if snap.get("key") != key:                   # tanda nueva: las de la anterior que falten se abandonan
+        snap = mem["snap"] = {"key": key, "done": []}
+    rest = [c for c in (code_of(st) for st in stations) if c not in rt and c not in snap["done"]]
+    for _ in range(SNAP_REQ + (0 if n_req else 1)):
+        batch = rest[:PER_REQUEST]
+        if not batch:
+            break
+        if mem["used"] + 48 * len(batch) > DAY_BUDGET:
+            log(f"  SIAR: cupo diario casi agotado ({mem['used']} registros), sin foto de {key}")
+            break
+        if n_req:
+            time.sleep(GAP)
+        rows = get(s, "Datos/Horarios/ESTACION",
+                   [("Id", c) for c in batch] + [("FechaInicial", utc_day), ("FechaFinal", utc_day)])
+        spend(rows)
+        obs.update(summarize(rows, now))
+        snap["done"] += batch
+        rest = rest[len(batch):]
+        n_req += 1
+        log(f"  SIAR: foto {key} de {', '.join(batch)} ({len(rows)} registros; {mem['used']} hoy; faltan {len(rest)})")
+
+
 def fetch(stations, ctx):
     """None si no hay token (red sin configurar: no cuenta para la salud ni los avisos)."""
     try:
@@ -199,6 +238,7 @@ def fetch(stations, ctx):
                 ctx["hist_patch"] = {day: {ids[c]: v for c, v in d.items() if c in ids}}
                 done.append(key)
         else:
+            n_req = 0
             due = sorted((c for c in rt if now - last.get(c, 0) >= REFRESH), key=lambda c: last.get(c, 0))
             batch = due[:PER_REQUEST]
             if batch and mem["used"] + 48 * len(batch) <= DAY_BUDGET:
@@ -208,14 +248,17 @@ def fetch(stations, ctx):
                 obs.update(summarize(rows, now))
                 for c in batch:
                     last[c] = now
+                n_req += 1
                 log(f"  SIAR: tiempo real de {', '.join(batch)} ({len(rows)} registros; {mem['used']} hoy)")
             elif batch:
                 log(f"  SIAR: cupo diario casi agotado ({mem['used']} registros), sin tiempo real")
+            snapshot(s, stations, rt, mem, obs, now, utc_day, today_local, spend, n_req)
     except QuotaError as e:
         log(f"  SIAR: límite de la API: {e}")
     except Exception as e:
         log(f"  SIAR: ERROR {type(e).__name__}: {e}")
     mem["daily_done"] = done[-10:]
-    for c in [c for c in obs if c not in rt]:     # estaciones que ya no están en tiempo real
+    codes = {code_of(st) for st in stations}
+    for c in [c for c in obs if c not in codes or now - obs[c].get("t", 0) > 36 * 3600]:
         del obs[c]
     return {st["id"]: dict(obs[code_of(st)]) for st in stations if code_of(st) in obs}
