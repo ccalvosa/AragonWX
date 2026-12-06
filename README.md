@@ -146,6 +146,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Clima y Nieve Pirineos | Una petición: la portada de estaciones (marcadores de su mapa de Leaflet, con coordenadas y datos). Estaciones `cynp-<página>` en `config/stations.csv` |
 | Refugios | Una petición a la página de datos (tablas de 7 días por refugio); se corrige el histórico con `hist_patch_ref` |
 | Arantec (Aneto) | Panel público de Arantec Cloud (Ubidots): su clave pública de ~1 h, solo las variables del dispositivo del Aneto (`tag=` en `notes`), cada 20 min |
+| Ecowitt | Mapa de ecowitt.net con una cuenta (secretos `ECOWITT_USER` / `ECOWITT_PASS`; sin ellos no se descarga): `index/get_geojson_data` por cuadrantes (~10 peticiones), temperatura en cada pasada y lluvia del día y humedad cada 30 min. Máxima y mínima con nuestras lecturas (sin racha). Las del mapa que no están en la lista salen como «extra» |
 | DGT | DATEX II de cámaras |
 
 No se usa Selenium: una pasada completa tarda unos 20 segundos.

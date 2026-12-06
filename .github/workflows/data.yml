@@ -64,6 +64,8 @@ jobs:
           SAIH_PROXY_URL: ${{ secrets.SAIH_PROXY_URL }}
           SAIH_PROXY_TOKEN: ${{ secrets.SAIH_PROXY_TOKEN }}
           SIAR_TOKEN: ${{ secrets.SIAR_TOKEN }}
+          ECOWITT_USER: ${{ secrets.ECOWITT_USER }}
+          ECOWITT_PASS: ${{ secrets.ECOWITT_PASS }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "aragonwx-bot"
