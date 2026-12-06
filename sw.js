@@ -4,7 +4,7 @@
    - Librerías de CDN con versión fija y tipografías: primero la copia guardada.
    - Datos (rama data, APIs, teselas): siempre de la red, no se guardan. */
 
-const CACHE = "aragonwx-v15";
+const CACHE = "aragonwx-v16";
 const SHELL = ["./", "index.html", "estado.html", "acerca.html", "manifest.webmanifest", "css/style.css", "js/scales.js", "js/kriging.js",
   "js/forecast.js", "js/app.js", "js/arome.js", "js/radar.js", "js/aemethist.js", "js/avisos.js", "js/summary.js", "js/export.js", "js/editor.js", "js/tour.js", "js/rarity.js",
   "assets/provincias.geojson", "assets/icons/icon-192.png"];
@@ -24,7 +24,9 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin && !url.pathname.includes("/out/") && !url.pathname.includes("/history/")) {
-    e.respondWith(fetch(req).then(res => {
+    // cache: "no-cache": se pregunta siempre al servidor (si no ha cambiado, responde 304 sin descargar);
+    // sin esto el navegador reutilizaba hasta 10 min la copia de GitHub Pages y tras publicar seguía la versión vieja
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("index.html"))));
