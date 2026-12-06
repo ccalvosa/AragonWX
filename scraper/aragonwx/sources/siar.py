@@ -35,6 +35,7 @@ queda bien porque se corrige con los diarios oficiales.
 """
 
 import math
+import re
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -71,7 +72,7 @@ def tokens():
     f = os.environ.get("SIAR_TOKEN_FILE")
     if not raw.strip() and f and os.path.exists(f):
         raw = open(f).read()
-    toks = list(dict.fromkeys(raw.replace(",", " ").split()))
+    toks = list(dict.fromkeys(t for t in re.split(r"[\s,;|\"'\[\]]+", raw) if t))   # comas, ; | espacios, líneas o comillas
     if not toks:
         raise RuntimeError("falta SIAR_TOKEN")
     return toks
