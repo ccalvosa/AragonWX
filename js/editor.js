@@ -200,7 +200,7 @@ const Editor = (() => {
   function logout() {
     pw = null; try { sessionStorage.removeItem("aragonwx-pw"); localStorage.removeItem("aragonwx-pw-keep"); } catch {}
     try { navigator.credentials?.preventSilentAccess?.(); } catch {}   // al salir, no volver a entrar solo
-    document.body.classList.remove("editing"); clearSugg(); closeSide(); updateBadge();
+    document.body.classList.remove("editing"); clearSugg(); clearQC(); closeSide(); updateBadge();
   }
 
   /* ---------- panel del editor ---------- */
@@ -216,6 +216,7 @@ const Editor = (() => {
     $$("#ed-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.addEventListener("click", () => { tab = b.dataset.t; render(); }); });
     if (tab !== "sugg") clearSugg();
     ({ changes: renderChanges, qc: renderQC, rehab: renderRehab, add: () => renderAdd(), sugg: renderSugg })[tab]();
+    if (tab !== "qc") drawQC();   // los anillos se ven en cualquier pestaña mientras se edita
   }
 
   function renderChanges() {
@@ -349,74 +350,228 @@ const Editor = (() => {
     else addChange({ type: "update", id, label: "", fields: { notes: now } }, true);
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  let qcData = null;
+  /* Las sospechosas van con la variable del mapa: mientras se edita la red, el mapa marca con un anillo las
+     de la variable que se está viendo (rojo: por encima de sus vecinas; azul: por debajo). Clic en el anillo:
+     marcar Deficiente / Descartar, informe de 30 días frente a las vecinas y salto a la siguiente. */
+  let qcData = null, qcTs = 0, qcLayer = null, qcRings = new Map(), qcOrder = [];
+  const QVARS = ["tx", "tn", "ta", "pr", "gust", "hr"];
+  const QLAB = { tx: "Máxima", tn: "Mínima", ta: "Actual", pr: "Lluvia", gust: "Racha", hr: "Humedad" };
+  const MAPQ = { ta: "ta", tx: "tx", xa: "tx", tn: "tn", na: "tn", pr: "pr", p1: "pr", p24: "pr", gust: "gust", hr: "hr" };
+  const qVar = () => MAPQ[S.v] || null;
+  async function ensureQC(force = false) {
+    if (force || !qcData || Date.now() - qcTs > 9 * 60e3) {
+      try { qcData = await getJSON(DATA_URL + "qc.json" + bust()); qcTs = Date.now(); } catch { if (!qcData) return null; }
+    }
+    return qcData;
+  }
+  const devOf = f => (f.dev != null ? f.dev : f.value != null && f.ref != null ? f.value - f.ref : null);
+  const devTxt = (f, v) => { const d = devOf(f); return d == null ? "" : `${d > 0 ? "+" : ""}${fmt(d, v === "gust" || v === "hr" ? 0 : 1)} ${VARS[v]?.unit || ""}`; };
+  /* avisos abiertos (sin guardar todavía) de una variable, el más desviado primero */
+  function qcItems(v) {
+    const out = [];
+    for (const [id, e] of Object.entries(qcData?.stations || {}))
+      e.flags.forEach((f, i) => { if (f.var === v && flagState(id, f) !== "saved") out.push({ id, e, f, i }); });
+    return out.sort((a, b) => Math.abs(devOf(b.f) ?? 0) - Math.abs(devOf(a.f) ?? 0)
+      || (b.f.daily ? 1e4 + b.f.n : b.f.days * 100 + b.f.today) - (a.f.daily ? 1e4 + a.f.n : a.f.days * 100 + a.f.today));
+  }
+  function clearQC() { qcLayer && map.removeLayer(qcLayer); qcLayer = null; qcRings = new Map(); qcOrder = []; }
+
+  /* ---- informe: la estación frente a sus vecinas en los últimos 30 días cerrados (history/) ---- */
+  const HKEY = { tx: "x", tn: "n", pr: "p", gust: "w" }, QPOSV = { tx: 0, ta: 0, tn: 1, pr: 2, gust: 3 };
+  const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(a.lat * Math.PI / 180));
+  const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
+  function neighbours(s, v, n = 8) {
+    const q = QPOSV[v];
+    return STATIONS.filter(o => o.id !== s.id && o.st !== "na" && km(s, o) <= 25
+        && !(s.alt != null && o.alt != null && Math.abs(s.alt - o.alt) >= 300)
+        && !(q != null && o.q?.[q] === "D"))
+      .map(o => ({ o, d: km(s, o) })).sort((a, b) => a.d - b.d).slice(0, n * 3);
+  }
+  function spark(diffs, lim) {
+    const w = 6, h = 34, mid = h / 2, sc = mid / Math.max(lim, ...diffs.map(d => Math.abs(d ?? 0)));
+    return `<svg class="eq-spark" width="${diffs.length * w}" height="${h}" viewBox="0 0 ${diffs.length * w} ${h}">
+      <line x1="0" y1="${mid}" x2="${diffs.length * w}" y2="${mid}" stroke="currentColor" stroke-opacity=".3"/>
+      ${diffs.map((d, i) => d == null ? "" : `<rect x="${i * w + 1}" y="${d > 0 ? mid - d * sc : mid}" width="${w - 2}" height="${Math.max(1, Math.abs(d) * sc)}" fill="${d > 0 ? "#e03131" : "#1c7ed6"}"/>`).join("")}</svg>`;
+  }
+  async function report(id, v) {
+    const s = BYID.get(id);
+    if (!s) return `<p class="small">La estación no está ahora en el mapa.</p>`;
+    const nb = neighbours(s, v);
+    if (!HKEY[v]) {   // actual y humedad: no hay histórico, se compara con las vecinas ahora
+      const live = nb.filter(x => x.o.st === "ok" && x.o[v] != null).slice(0, 8);
+      if (!live.length) return `<p class="small">Sin vecinas con dato ahora (≤ 25 km, altitud parecida).</p>`;
+      const ref = median(live.map(x => x.o[v]));
+      return `<p class="small"><b>Ahora</b>: ${fmt(s[v], v === "hr" ? 0 : 1)} frente a la mediana de ${live.length} vecinas, ${fmt(ref, v === "hr" ? 0 : 1)} ${VARS[v].unit}.
+        Esta variable no se guarda en el histórico: para los últimos 30 días mira su máxima y su mínima.</p>
+        <table class="eq-nb">${live.slice(0, 6).map(x => `<tr><td>${esc(x.o.name)}</td><td>${fmt(x.d, 0)} km</td><td>${fmt(x.o[v], v === "hr" ? 0 : 1)}</td></tr>`).join("")}</table>`;
+    }
+    const key = HKEY[v], days = [];
+    for (let k = 30; k >= 1; k--) days.push(new Date(Date.now() - k * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }));
+    const docs = new Map();
+    for (const mon of [...new Set(days.map(d => d.slice(0, 7)))]) docs.set(mon, await loadMonth(mon));
+    const val = (sid, day) => { const d = docs.get(day.slice(0, 7)); const k = d?.days.indexOf(day); return k >= 0 ? d.data[sid]?.[key]?.[k] ?? null : null; };
+    const mine = days.map(d => val(id, d));
+    if (mine.filter(x => x != null).length < 5)
+      return `<p class="small">Pocos días en el histórico (${mine.filter(x => x != null).length} de 30)${s.src === "AEMET" ? ": AEMET se guarda aparte (aemet-explorer)" : ""}.</p>`;
+    const used = nb.filter(x => days.filter(d => val(x.o.id, d) != null).length >= 10).slice(0, 8);
+    if (used.length < 2) return `<p class="small">Menos de 2 vecinas con histórico suficiente (≤ 25 km, altitud parecida).</p>`;
+    const ref = days.map(d => { const vs = used.map(x => val(x.o.id, d)).filter(x => x != null); return vs.length >= 2 ? median(vs) : null; });
+    const pairs = days.map((d, i) => (mine[i] != null && ref[i] != null ? [mine[i], ref[i]] : null));
+    // tabla: cada una en los mismos días comparados (los que tiene la estación)
+    const cmp = days.filter((d, i) => pairs[i]);
+    const agg = sid => { const vs = cmp.map(d => val(sid, d)).filter(y => y != null);
+      return vs.length ? (v === "pr" ? vs.reduce((a, b) => a + b, 0) : vs.reduce((a, b) => a + b, 0) / vs.length) : null; };
+    const dec = v === "gust" ? 0 : 1;
+    const n = cmp.length, nbTxt = `<tr class="eq-me"><td>${esc(s.name)} (esta)</td><td></td><td>${s.alt != null ? s.alt + " m" : ""}</td><td>${fmt(agg(id), dec)}</td></tr>`
+      + used.slice(0, 6).map(x => `<tr><td>${esc(x.o.name)}</td><td>${fmt(x.d, 0)} km</td><td>${x.o.alt != null ? x.o.alt + " m" : ""}</td><td>${fmt(agg(x.o.id), dec)}</td></tr>`).join("");
+    let head;
+    if (v === "pr") {
+      const tot = pairs.reduce((a, p) => a + (p ? p[0] : 0), 0), tref = pairs.reduce((a, p) => a + (p ? p[1] : 0), 0);
+      const solo = pairs.filter(p => p && p[0] >= 1 && p[1] < 0.2).length, dry = pairs.filter(p => p && p[0] < 0.2 && p[1] >= 1).length;
+      head = `<p class="small"><b>${n} días</b> comparados con ${used.length} vecinas: ha acumulado <b>${fmt(tot)} mm</b> frente a ${fmt(tref)} mm de la mediana
+        (${tref > 0.5 ? `${fmt(100 * tot / tref, 0)} %` : "las vecinas casi sin lluvia"}).
+        ${solo ? `<b>${solo}</b> ${solo === 1 ? "día" : "días"} con lluvia que las vecinas no marcan. ` : ""}${dry ? `<b>${dry}</b> ${dry === 1 ? "día" : "días"} seca con las vecinas mojadas.` : ""}</p>
+        ${spark(pairs.map(p => (p ? p[0] - p[1] : null)), 5)}`;
+    } else {
+      const diffs = pairs.map(p => (p ? p[0] - p[1] : null)), dd = diffs.filter(x => x != null);
+      const lim = v === "gust" ? 20 : 2, mean = dd.reduce((a, b) => a + b, 0) / dd.length;
+      const over = dd.filter(x => x > lim).length, under = dd.filter(x => x < -lim).length, u = VARS[v].unit;
+      head = `<p class="small"><b>${n} días</b> comparados con la mediana de ${used.length} vecinas: de media <b>${mean > 0 ? "+" : ""}${fmt(mean, v === "gust" ? 0 : 1)} ${u}</b>.
+        ${over ? `<b>${over}</b> ${over === 1 ? "día" : "días"} más de ${lim} ${u} por encima. ` : ""}${under ? `<b>${under}</b> ${under === 1 ? "día" : "días"} más de ${lim} ${u} por debajo.` : ""}
+        ${Math.abs(mean) > lim && over + under >= n * 0.7 ? "<br>Desviación constante: apunta a sensor mal situado o mal calibrado." : ""}</p>
+        ${spark(diffs, lim)}`;
+    }
+    return `${head}<p class="r-meta">${days[0].slice(8)}/${days[0].slice(5, 7)} – ${days[29].slice(8)}/${days[29].slice(5, 7)} · barras: diferencia diaria con sus vecinas</p>
+      <table class="eq-nb"><tr><th>Vecina</th><th></th><th></th><th>${v === "pr" ? "Total" : "Media"}</th></tr>${nbTxt}</table>`;
+  }
+
+  /* ---- acciones sobre un aviso ---- */
+  function markBad(id, f) { addChange({ type: "update", id, label: "", fields: { [f.qcol]: "Deficiente" } }, true); }
+  function markSkip(id, f) { addChange({ type: "update", id, label: "", fields: { notes: withIgnore(notesOf(id), f.var) } }, true); }
+  const STXT = { bad: "Deficiente · sin guardar", skip: "Descartado · sin guardar", saved: "Guardado" };
+  function actionsHTML(id, f, withNext) {
+    const st = flagState(id, f);
+    return `<div class="ed-btns">${st
+      ? `<span class="badge ${st === "saved" ? "ok" : "warn"}">✓ ${STXT[st]}</span>${st !== "saved" ? `<button class="link-btn small" data-a="undo">deshacer</button>` : ""}`
+      : `${f.qcol ? `<button class="btn sm" data-a="bad">${cap(VNAME[f.var])} deficiente</button>` : ""}<button class="btn ghost sm" data-a="skip">Descartar</button>`}
+      <button class="btn ghost sm" data-a="rep">Informe 30 días</button><button class="link-btn small" data-a="card">ficha</button>
+      ${withNext ? `<button class="link-btn small" data-a="next">siguiente →</button>` : ""}</div><div class="eq-rep" hidden></div>`;
+  }
+  /* engancha los botones de un bloque (popup o fila de la lista) */
+  function bindActions(root, id, f, after) {
+    root.querySelector("[data-a=bad]")?.addEventListener("click", () => { markBad(id, f); after(true); });
+    root.querySelector("[data-a=skip]")?.addEventListener("click", () => { markSkip(id, f); after(true); });
+    root.querySelector("[data-a=undo]")?.addEventListener("click", () => { undoFlag(id, f, flagState(id, f)); after(false); });
+    root.querySelector("[data-a=card]")?.addEventListener("click", () => { if (BYID.get(id)) openStation(id, false); });
+    root.querySelector("[data-a=next]")?.addEventListener("click", () => goNext(id));
+    const rb = root.querySelector("[data-a=rep]"), box = root.querySelector(".eq-rep");
+    rb?.addEventListener("click", async () => {
+      if (!box.hidden) { box.hidden = true; return; }
+      box.hidden = false; box.innerHTML = `<p class="small">Calculando…</p>`;
+      try { box.innerHTML = await report(id, f.var); } catch (e) { box.innerHTML = `<p class="small">No se pudo calcular: ${esc(e.message)}</p>`; }
+      qcRings.get(id)?.getPopup()?.update();
+    });
+  }
+  function openRing(id, fly = true) {
+    const r = qcRings.get(id);
+    if (!r) return;
+    if (fly) map.flyTo(r.getLatLng(), Math.max(map.getZoom(), 11), { duration: 0.5 });
+    setTimeout(() => r.openPopup(), fly ? 550 : 0);
+  }
+  function goNext(id) {
+    const k = qcOrder.indexOf(id);
+    const nxt = qcOrder.slice(k + 1).concat(qcOrder.slice(0, k)).find(x => { const it = qcItems(qVar()).find(y => y.id === x); return it && !flagState(it.id, it.f); });
+    if (nxt) openRing(nxt); else toast("No quedan sospechosas sin revisar en esta variable.");
+  }
+  /* tras marcar: se repintan anillos y lista, y se pasa a la siguiente sin revisar */
+  async function afterAction(id, advance) {
+    map.closePopup();
+    if (S.side === "editor" && tab === "qc") await renderQC(false);   // repinta también los anillos
+    else await drawQC();
+    if (advance) goNext(id); else openRing(id, false);
+  }
+
+  /* ---- anillos en el mapa (siempre que se esté editando) ---- */
+  async function drawQC() {
+    if (!pw || !document.body.classList.contains("editing")) return clearQC();
+    await ensureQC();
+    clearQC();
+    const v = qVar();
+    if (!v || S.mode !== "now") return;
+    const items = qcItems(v);
+    qcLayer = L.layerGroup().addTo(map);
+    for (const { id, e, f } of items) {
+      const s = BYID.get(id);
+      if (!s) continue;
+      const st = flagState(id, f), d = devOf(f);
+      const col = st ? "#868e96" : d == null ? "#f08c00" : d > 0 ? "#e03131" : "#1c7ed6";
+      const r = L.circleMarker([s.lat, s.lon], { radius: 17, weight: 3, color: col, dashArray: st ? "4 4" : null,
+        fill: true, fillOpacity: 0, bubblingMouseEvents: false });
+      r.bindTooltip(`${esc(e.name)}${d != null ? ` · ${devTxt(f, v)}` : ""}`, { direction: "top", offset: [0, -14], opacity: 0.95 });
+      r.bindPopup(() => {
+        const div = document.createElement("div");
+        div.className = "eq-pop";
+        div.innerHTML = `<b>${esc(e.name)}</b> ${d != null ? `<span class="eq-dev ${d > 0 ? "up" : "down"}">${devTxt(f, v)}</span>` : ""}
+          <div class="r-meta">${NETS[e.src] || e.src} · ${esc(id)}${s.alt != null ? ` · ${s.alt} m` : ""}</div>
+          <p class="small">${esc(f.msg)}</p>
+          <div class="r-meta">${f.daily ? `<span class="eq-tag">Sesgo</span> ${esc(f.meta)}` : `${f.today} pasadas hoy · ${f.days} ${f.days === 1 ? "día" : "días"} esta semana`}</div>
+          ${actionsHTML(id, f, true)}`;
+        bindActions(div, id, f, adv => afterAction(id, adv));
+        return div;
+      }, { maxWidth: 360, minWidth: 280, autoPanPadding: [40, 40] });
+      r.on("click", () => {
+        const li = $(`#eq-list li[data-id="${CSS.escape(id)}"]`);
+        $$("#eq-list li.eq-hot").forEach(x => x.classList.remove("eq-hot"));
+        if (li) { li.classList.add("eq-hot"); li.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      });
+      qcLayer.addLayer(r); qcRings.set(id, r); qcOrder.push(id);
+    }
+  }
+
+  /* ---- pestaña «Sospechosas»: la lista de la variable del mapa ---- */
   async function renderQC(reload = true) {
     if (reload || !qcData) {
-      $("#ed-body").innerHTML = `<p class="hint">Estaciones que se apartan de sus vecinas de forma repetida: en directo (al menos
-        1 h hoy o varios días esta semana) o siempre hacia el mismo lado en los últimos 14 días cerrados (<b>sesgo</b>).
-        <b>Deficiente</b> oculta esa variable en el mapa; <b>Descartar</b> deja de avisar de esa variable en esta estación.
-        Ve marcando las que quieras y guárdalas todas juntas con «Guardar», abajo del panel.</p>
+      $("#ed-body").innerHTML = `<p class="hint">Estaciones que se apartan de sus vecinas de forma repetida (en directo o con
+        <b>sesgo</b> en los últimos 14 días cerrados). Van con la variable del mapa: cambia a mínimas, lluvia… y verás las
+        de esa variable con un anillo (<b style="color:#e03131">rojo</b>: por encima de sus vecinas; <b style="color:#1c7ed6">azul</b>: por debajo).
+        Clic en un anillo para marcarla, ver el <b>informe de 30 días</b> y saltar a la siguiente. Guárdalo todo junto con «Guardar».</p>
+        <div class="seg seg-sm seg-wrap" id="eq-vars"></div>
         <p class="st-status" id="eq-info">Cargando…</p><ul class="ed-sugg" id="eq-list"></ul>`;
-      try { qcData = await getJSON(DATA_URL + "qc.json" + bust()); }
-      catch { $("#eq-info").textContent = "Todavía no hay resultados del control de calidad."; return; }
+      if (!(await ensureQC(reload))) { $("#eq-info").textContent = "Todavía no hay resultados del control de calidad."; return; }
       if (tab !== "qc" || S.side !== "editor") return;
     }
-    const q = qcData;
-    // los de sesgo (14 días) van primero: son los más sólidos
-    const score = e => Math.max(...e.flags.map(f => (f.daily ? 1e4 + f.n : f.days * 100 + f.today)));
-    const all = Object.entries(q.stations).sort((a, b) => score(b[1]) - score(a[1]));
-    // las que ya se guardaron del todo no se vuelven a proponer (el bucle tarda ≤ 10 min en recogerlo)
-    const items = all.filter(([id, e]) => !e.flags.every(f => flagState(id, f) === "saved"));
-    const nSaved = all.length - items.length;
-    $("#eq-info").textContent = (items.length
-      ? `${items.length} estaciones sospechosas · ${new Date(q.generated).toLocaleString("es-ES", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}`
-      : "Ninguna estación sospechosa ahora mismo.") + (nSaved ? ` · ${nSaved} ya resueltas` : "");
-    const STXT = { bad: "Deficiente · sin guardar", skip: "Descartado · sin guardar", saved: "Guardado" };
-    $("#eq-list").innerHTML = items.map(([id, e]) => {
-      const open = e.flags.filter(f => f.qcol && !flagState(id, f));
-      return `<li data-id="${esc(id)}" class="eq-item"><div style="flex:1">
-        <span class="r-name">${esc(e.name)}</span><span class="r-meta">${NETS[e.src] || e.src} · ${esc(id)}</span>
-        ${e.flags.map((f, i) => {
-          const st = flagState(id, f);
-          return `<div class="eq-flag${st ? " eq-done" : ""}"><span class="small">⚠ ${esc(f.msg)}</span>
+    const v = qVar();
+    $("#eq-vars").innerHTML = QVARS.map(x => `<button data-v="${x}" class="${x === v ? "on" : ""}">${QLAB[x]} (${qcItems(x).filter(it => !flagState(it.id, it.f)).length})</button>`).join("");
+    $$("#eq-vars button").forEach(b => b.addEventListener("click", () => { if (S.mode !== "now") setMode("now"); setVar(b.dataset.v); }));
+    if (!v) {
+      $("#eq-info").textContent = "Pon en el mapa una de estas variables para ver sus sospechosas.";
+      $("#eq-list").innerHTML = ""; return;
+    }
+    const items = qcItems(v);
+    const left = items.filter(it => !flagState(it.id, it.f)).length;
+    $("#eq-info").textContent = items.length
+      ? `${left} por revisar en ${QLAB[v].toLowerCase()}${items.length > left ? ` · ${items.length - left} marcadas sin guardar` : ""} · ${new Date(qcData.generated).toLocaleString("es-ES", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}`
+      : `Ninguna sospechosa en ${QLAB[v].toLowerCase()}.`;
+    $("#eq-list").innerHTML = items.map(({ id, e, f, i }) => {
+      const d = devOf(f);
+      return `<li data-id="${esc(id)}" data-i="${i}" class="eq-item"><div style="flex:1">
+        <span class="r-name">${esc(e.name)}</span> ${d != null ? `<span class="eq-dev ${d > 0 ? "up" : "down"}">${devTxt(f, v)}</span>` : ""}
+        <span class="r-meta">${NETS[e.src] || e.src} · ${esc(id)}</span>
+        <div class="eq-flag${flagState(id, f) ? " eq-done" : ""}"><span class="small">${esc(f.msg)}</span>
           <span class="r-meta">${f.daily ? `<span class="eq-tag">Sesgo</span> ${esc(f.meta)}` : `${f.today} pasadas hoy · ${f.days} ${f.days === 1 ? "día" : "días"} esta semana`}</span>
-          <div class="ed-btns">${st
-            ? `<span class="badge ${st === "saved" ? "ok" : "warn"}">✓ ${STXT[st]}</span>${st !== "saved" ? `<button class="link-btn small" data-a="undo" data-i="${i}">deshacer</button>` : ""}`
-            : `${f.qcol ? `<button class="btn sm" data-a="bad" data-i="${i}">${cap(VNAME[f.var])} deficiente</button>` : ""}
-               <button class="btn ghost sm" data-a="skip" data-i="${i}">Descartar</button>`}</div></div>`;
-        }).join("")}
-        ${open.length > 1 ? `<div class="ed-btns eq-all"><button class="btn ghost sm" data-a="allbad">Todo deficiente (${open.map(f => VNAME[f.var]).join(", ")})</button></div>` : ""}
-      </div><button class="btn ghost sm" data-a="see">Ver</button></li>`;
+          ${actionsHTML(id, f, false)}</div>
+      </div><button class="btn ghost sm" data-a="see" title="Centrar el mapa en ella y sus vecinas">Ver</button></li>`;
     }).join("");
-    const keep = () => { const y = $("#side-body").scrollTop; renderQC(false); $("#side-body").scrollTop = y; };
     $$("#eq-list li").forEach(li => {
-      const id = li.dataset.id, e = q.stations[id];
+      const id = li.dataset.id, f = qcData.stations[id].flags[+li.dataset.i];
       li.querySelector("[data-a=see]").addEventListener("click", () => {
-        const s = BYID.get(id);
-        if (s) { map.flyTo([s.lat, s.lon], 12); openStation(id, false); }
+        if (!qcRings.has(id)) return toast("Esta estación no está ahora en el mapa.");
+        $$("#eq-list li.eq-hot").forEach(x => x.classList.remove("eq-hot"));
+        li.classList.add("eq-hot"); openRing(id);
       });
-      li.querySelectorAll("[data-a=bad]").forEach(b => b.addEventListener("click", () => {
-        const f = e.flags[+b.dataset.i];
-        addChange({ type: "update", id, label: "", fields: { [f.qcol]: "Deficiente" } }, true);
-        keep();
-      }));
-      li.querySelector("[data-a=allbad]")?.addEventListener("click", () => {
-        const fields = {};
-        for (const f of e.flags) if (f.qcol && !flagState(id, f)) fields[f.qcol] = "Deficiente";
-        addChange({ type: "update", id, label: "", fields }, true);
-        keep();
-      });
-      li.querySelectorAll("[data-a=skip]").forEach(b => b.addEventListener("click", () => {
-        const f = e.flags[+b.dataset.i];
-        addChange({ type: "update", id, label: "", fields: { notes: withIgnore(notesOf(id), f.var) } }, true);
-        keep();
-      }));
-      li.querySelectorAll("[data-a=undo]").forEach(b => b.addEventListener("click", () => {
-        const f = e.flags[+b.dataset.i];
-        undoFlag(id, f, flagState(id, f));
-        keep();
-      }));
+      bindActions(li, id, f, () => { const y = $("#side-body").scrollTop; renderQC(false).then(() => { $("#side-body").scrollTop = y; }); });
     });
+    await drawQC();
   }
 
   /* ---------- deficientes: ¿vuelven a dar datos buenos? (rehab.json, una vez al día) ---------- */
@@ -599,6 +754,8 @@ const Editor = (() => {
 
   return {
     open, stationForm, pointButton, bindPoint,
+    /* el mapa ha cambiado de variable o de datos: anillos (y lista) de la nueva */
+    varChanged() { if (!pw || !document.body.classList.contains("editing")) return; drawQC(); if (S.side === "editor" && tab === "qc") renderQC(false); },
     get on() { return !!pw; },
     pick(ll) { if (!picking) return false; const f = picking; picking = null; f(ll); return true; },
   };

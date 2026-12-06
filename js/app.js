@@ -410,12 +410,14 @@ function setMode(m) {
   if (S.anim === "obs10") stopTimebar();
   updateFilterOptions();
   if (m === "hist") runHistory(); else render();
+  if (typeof Editor !== "undefined") Editor.varChanged?.();
 }
 
 function setVar(v) {
   S.v = v;
   if (S.anim === "obs10") stopTimebar();
   savePrefs(); updateVarUI(); render();
+  if (typeof Editor !== "undefined") Editor.varChanged?.();
   if (S.side === "rank") openRanking();
 }
 

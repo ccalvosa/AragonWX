@@ -537,6 +537,15 @@ body.hide-stations .leaflet-marker-pane { display: none; }
 .ed-savebar span { flex: 1; }
 .eq-flag.eq-done { border-left-color: #2f9e44; opacity: 0.8; }
 .eq-all { margin-top: 0.4rem; }
+.eq-dev { display: inline-block; margin-left: 0.3em; padding: 0 0.45em; border-radius: 4px; font-size: 0.74rem; font-weight: 600; color: #fff; }
+.eq-dev.up { background: #e03131; } .eq-dev.down { background: #1c7ed6; }
+.ed-sugg li.eq-hot { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.eq-pop .small { margin: 0.35rem 0 0.2rem; } .eq-pop .ed-btns { margin-top: 0.45rem; flex-wrap: wrap; }
+.eq-rep { margin-top: 0.5rem; padding-top: 0.4rem; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
+.eq-spark { display: block; margin: 0.3rem 0 0.1rem; max-width: 100%; }
+.eq-nb .eq-me td { font-weight: 600; }
+.eq-nb { width: 100%; font-size: 0.74rem; border-collapse: collapse; margin-top: 0.3rem; }
+.eq-nb td, .eq-nb th { padding: 0.1rem 0.3rem; text-align: left; } .eq-nb td:nth-child(n+2), .eq-nb th:nth-child(n+2) { text-align: right; white-space: nowrap; }
 .ed-btns { display: flex; gap: 0.3rem; flex: none; flex-wrap: wrap; }
 .eq-item { align-items: flex-start !important; }
 .er-dots { display: flex; gap: 2px; margin: 0.1rem 0; }
