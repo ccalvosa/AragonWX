@@ -152,26 +152,52 @@ const Editor = (() => {
   }
 
   /* ---------- acceso ---------- */
-  function open(t) {
+  /* la contraseña, en el gestor de contraseñas del navegador (Chrome: Credential Management API).
+     Así no hay que escribirla cada vez y no se guarda en la web (ni en localStorage) */
+  const CRED_ID = "editor-aragonwx";
+  const canCred = () => "PasswordCredential" in window && !!navigator.credentials;
+  async function credFromBrowser() {
+    if (!canCred()) return null;
+    try { const c = await navigator.credentials.get({ password: true, mediation: "optional" }); return c?.password || null; } catch { return null; }
+  }
+  function credToBrowser() {
+    if (!canCred()) return;
+    try { navigator.credentials.store(new PasswordCredential({ id: CRED_ID, password: pw, name: "Editor de la red (AragonWX)" })).catch(() => {}); } catch {}
+  }
+  async function enter() {
+    await loadCSV();
+    try { sessionStorage.setItem("aragonwx-pw", pw); } catch {}
+    document.body.classList.add("editing"); updateBadge(); render();
+  }
+
+  async function open(t) {
     tab = t || tab;
-    if (!pw) return showLogin();
-    render();
+    if (pw) return render();
+    const saved = await credFromBrowser();   // guardada en el navegador: se entra sin escribirla
+    if (saved) {
+      pw = saved;
+      try { return await enter(); } catch (err) { pw = null; if (err.status !== 401) return showLogin("No se puede conectar con el editor: " + err.message); }
+    }
+    showLogin();
   }
   function showLogin(msg) {
     openSide("editor", `<div class="eyebrow">Editor de la red</div><h2 class="st-name">Acceso</h2>
       <p class="st-status">Altas, bajas y calidad de las estaciones. Los cambios se guardan en el repositorio.</p>
-      <form id="ed-login" class="ed-form"><label class="field">Contraseña<input type="password" id="ed-pw" autocomplete="current-password" required></label>
+      <form id="ed-login" class="ed-form" action="#" method="post">
+      <input type="text" name="username" autocomplete="username" value="${CRED_ID}" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+      <label class="field">Contraseña<input type="password" name="password" id="ed-pw" autocomplete="current-password" required></label>
       ${msg ? `<p class="bad-txt small">${esc(msg)}</p>` : ""}<button class="btn" type="submit">Entrar</button></form>`);
     $("#ed-pw").focus();
     $("#ed-login").addEventListener("submit", async e => {
       e.preventDefault();
       pw = $("#ed-pw").value;
-      try { await loadCSV(); try { sessionStorage.setItem("aragonwx-pw", pw); } catch {} document.body.classList.add("editing"); updateBadge(); render(); }
+      try { await enter(); credToBrowser(); }   // Chrome ofrece guardarla
       catch (err) { pw = null; showLogin(err.status === 401 ? "Contraseña incorrecta." : "No se puede conectar con el editor: " + err.message); }
     });
   }
   function logout() {
     pw = null; try { sessionStorage.removeItem("aragonwx-pw"); } catch {}
+    try { navigator.credentials?.preventSilentAccess?.(); } catch {}   // al salir, no volver a entrar solo
     document.body.classList.remove("editing"); clearSugg(); closeSide(); updateBadge();
   }
 
