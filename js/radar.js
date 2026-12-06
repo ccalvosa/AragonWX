@@ -22,7 +22,18 @@
 
 const Radar = (() => {
   const base = () => (LOCAL ? "out/radar_pub/" : `https://raw.githubusercontent.com/${REPO}/radar/`);
-  const ZMIN = 5;   // dBZ: por debajo, transparente
+  const ZMIN = -10;   // dBZ: por debajo, transparente
+  /* paleta de reflectividad de RadarSpain: [dBZ, r, g, b, alfa], interpolada grado a grado */
+  const RADAR_Z = [[-10, 110, 43, 207, 120], [0, 72, 24, 236, 190], [12, 0, 0, 252, 235], [18, 0, 147, 252, 238],
+    [24, 0, 252, 252, 240], [30, 67, 130, 35, 242], [36, 0, 191, 0, 245], [42, 0, 255, 0, 248], [48, 255, 255, 0, 250],
+    [54, 255, 187, 0, 252], [60, 255, 128, 0, 254], [66, 255, 0, 0, 255], [72, 255, 0, 90, 255], [80, 255, 255, 255, 255]];
+  function zColor(v) {
+    const d = Math.floor(v);   // como RadarSpain: un color por cada dBZ entero
+    if (d >= 80) return RADAR_Z[RADAR_Z.length - 1].slice(1);
+    let k = 1; while (RADAR_Z[k][0] <= d) k++;
+    const a = RADAR_Z[k - 1], b = RADAR_Z[k], f = (d - a[0]) / (b[0] - a[0]);
+    return [1, 2, 3, 4].map(i => Math.round(a[i] + (b[i] - a[i]) * f));
+  }
   const MODES = {
     zh: { label: "Reflectividad · alta resolución", unit: "dBZ", scale: "dbz", kind: "dop", q: "z", what: "exploración Doppler: 500 m hasta 150 km" },
     zl: { label: "Reflectividad · baja resolución", unit: "dBZ", scale: "dbz", kind: "lr", q: "z", what: "largo alcance: 1 km hasta 250 km" },
@@ -48,7 +59,7 @@ const Radar = (() => {
 
   const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
   const LUT = {
-    z: (() => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) { const v = c / 2 - 32; if (v >= ZMIN) t.set(rgb(colorFor("dbz", v)), c * 4); } return t; })(),
+    z: (() => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) { const v = c / 2 - 32; if (v >= ZMIN) t.set(zColor(v), c * 4); } return t; })(),
     v: (() => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) t.set(rgb(colorFor("vrad", (c - 128) / 3)), c * 4); return t; })(),
   };
   for (const [q, sc] of [["a1", "prec1h"], ["a24", "prec"]]) {   // lluvia: código = √mm · 16
@@ -133,7 +144,7 @@ const Radar = (() => {
         if (c <= 0) continue;
         const k = c * 4;
         if (!lut[k + 3]) continue;
-        out[o] = lut[k]; out[o + 1] = lut[k + 1]; out[o + 2] = lut[k + 2]; out[o + 3] = 255;
+        out[o] = lut[k]; out[o + 1] = lut[k + 1]; out[o + 2] = lut[k + 2]; out[o + 3] = lut[k + 3];
       }
     }
   }

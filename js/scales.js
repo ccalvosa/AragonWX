@@ -45,11 +45,12 @@ const SCALES = {
     [3500, "#f4e1d2"], [3000, "#f6c49a"], [2500, "#f3a86b"], [2200, "#e9d36a"], [1900, "#b9dd7a"],
     [1600, "#7fd0a8"], [1300, "#4fc3d9"], [1000, "#3b97e0"], [800, "#3a6fd8"], [600, "#4b4fc4"],
     [400, "#6a35b0"], [200, "#82269c"], [0, "#5e1a7e"]] },
-  // reflectividad del radar (dBZ); por debajo de 5, transparente
+  // reflectividad del radar (dBZ), la paleta de RadarSpain (radarspain.es): en el mapa se interpola
+  // grado a grado entre estos colores y los ecos débiles son semitransparentes (RADAR_Z en radar.js)
   dbz: { below: "#e9ecef", stops: [
-    [70, "#ffffff"], [65, "#9854c6"], [60, "#f800fd"], [55, "#bc0000"], [50, "#d40000"], [45, "#fd0000"],
-    [40, "#fd9500"], [35, "#e5bc00"], [30, "#fdf802"], [25, "#008e00"], [20, "#01c501"], [15, "#02fd02"],
-    [10, "#0300f4"], [5, "#019ff4"]] },
+    [80, "#ffffff"], [72, "#ff005a"], [66, "#ff0000"], [60, "#ff8000"], [54, "#ffbb00"], [48, "#ffff00"],
+    [42, "#00ff00"], [36, "#00bf00"], [30, "#438223"], [24, "#00fcfc"], [18, "#0093fc"], [12, "#0000fc"],
+    [0, "#4818ec"], [-10, "#6e2bcf"]] },
   // velocidad radial (m/s): verde se acerca, rojo se aleja
   vrad: { below: "#00381a", stops: [
     [30, "#67000d"], [24, "#a50f15"], [18, "#d7301f"], [12, "#fc6a4a"], [6, "#fcae91"], [2, "#fde0d2"],
