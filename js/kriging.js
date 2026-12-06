@@ -24,8 +24,8 @@
    mínimas y un 1-3 % en las máximas que el método anterior (una recta global), hasta un
    16 % en días de inversión.
 
-   Resto de variables: krigeado 2D en su forma dual (un sistema (n+1)×(n+1), O(n) por punto),
-   con las estaciones desagrupadas en celdas para que las ciudades no dominen.
+   Resto de variables (lluvia, racha, humedad…): krigeado ordinario 2D LOCAL, cada punto con sus
+   NB estaciones más cercanas (solo se juntan las que están en el mismo km).
    ========================================================== */
 
 const Interp = (() => {
@@ -93,39 +93,87 @@ const Interp = (() => {
     return x;
   }
 
+  /* krigeado ordinario LOCAL: cada punto con sus NB estaciones más cercanas (sin agrupar en celdas
+     grandes ni descartar estaciones: con miles de pluviómetros, la lluvia de una tormenta de 10 km
+     no se diluye). Covarianza exponencial normalizada (1 − nugget)·exp(−3h/R); los pesos del
+     krigeado ordinario no dependen de la meseta. */
+  const NB = 20, HCELL = 10, RANGE_PREC = 35, NUG_PREC = 0.08;   // vecinas por punto; celda del índice espacial (km)
   function train(pts, rangeKm, nuggetFrac) {
     const n = pts.length;
-    const xy = pts.map(p => proj(p.lat, p.lon));
-    const mean = pts.reduce((s, p) => s + p.v, 0) / n;
-    let sill = pts.reduce((s, p) => s + (p.v - mean) ** 2, 0) / n;
-    if (sill < 1e-6) sill = 1;
-    const nug = nuggetFrac * sill;
-    const cov = h => (h === 0 ? sill : (sill - nug) * Math.exp(-3 * h / rangeKm));
-    const A = [];
-    for (let i = 0; i <= n; i++) A.push(new Float64Array(n + 1));
+    if (n < 3) return null;
+    const X = Float64Array.from(pts, p => p.lon * KX), Y = Float64Array.from(pts, p => p.lat * KY);
+    const V = Float64Array.from(pts, p => p.v);
+    const hash = new Map();
     for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        A[i][j] = cov(Math.hypot(xy[i][0] - xy[j][0], xy[i][1] - xy[j][1]));
-      }
-      A[i][n] = 1; A[n][i] = 1;
+      const k = Math.floor(X[i] / HCELL) + ":" + Math.floor(Y[i] / HCELL);
+      if (!hash.has(k)) hash.set(k, []);
+      hash.get(k).push(i);
     }
-    A[n][n] = 0;
-    const b = pts.map(p => p.v); b.push(0);
-    const sol = solve(A.map(r => Array.from(r)), b);
-    if (!sol) return null;
-    const a = sol.slice(0, n);
-    // forma rápida para predecir: coordenadas planas y pesos ya multiplicados por la covarianza
-    const X = Float64Array.from(xy, p => p[0]), Y = Float64Array.from(xy, p => p[1]);
-    const Wc = Float64Array.from(a, v => v * (sill - nug)), W0 = Float64Array.from(a, v => v * sill);
-    return { xy, a, mu: sol[n], cov, X, Y, Wc, W0, k: -3 / rangeKm };
+    const nb = Math.min(NB, n), m1 = nb + 1;
+    return { X, Y, V, hash, n, nb, k: -3 / rangeKm, c1: 1 - nuggetFrac,
+             A: new Float64Array(m1 * m1), b: new Float64Array(m1), id: new Int32Array(nb), dd: new Float64Array(nb) };
+  }
+
+  /* las nb estaciones más cercanas a (x, y), buscando por anillos de celdas del índice */
+  function nearest(m, x, y) {
+    const cx = Math.floor(x / HCELL), cy = Math.floor(y / HCELL), { id, dd, nb } = m;
+    let found = 0;
+    for (let r = 0; r < 400; r++) {
+      for (let i = cx - r; i <= cx + r; i++) {
+        for (let j = cy - r; j <= cy + r; j++) {
+          if (r && i !== cx - r && i !== cx + r && j !== cy - r && j !== cy + r) continue;   // solo el borde del anillo
+          const L = m.hash.get(i + ":" + j);
+          if (!L) continue;
+          for (const q of L) {
+            const dx = m.X[q] - x, dy = m.Y[q] - y, d = dx * dx + dy * dy;
+            if (found < nb) { let p = found++; while (p && dd[p - 1] > d) { dd[p] = dd[p - 1]; id[p] = id[p - 1]; p--; } dd[p] = d; id[p] = q; }
+            else if (d < dd[nb - 1]) { let p = nb - 1; while (p && dd[p - 1] > d) { dd[p] = dd[p - 1]; id[p] = id[p - 1]; p--; } dd[p] = d; id[p] = q; }
+          }
+        }
+      }
+      // ya no puede haber nada más cerca que la última encontrada
+      if (found === nb && dd[nb - 1] <= (r * HCELL) ** 2) break;
+    }
+    return found;
   }
 
   function predict(m, lat, lon) {
-    const x = lon * KX, y = lat * KY, { X, Y, Wc, W0, k } = m, n = X.length;
-    let s = m.mu;
-    for (let i = 0; i < n; i++) {
-      const dx = x - X[i], dy = y - Y[i], d2 = dx * dx + dy * dy;
-      s += d2 === 0 ? W0[i] : Wc[i] * Math.exp(k * Math.sqrt(d2));
+    const x = lon * KX, y = lat * KY, nf = nearest(m, x, y);
+    if (!nf) return null;
+    const { A, b, id, X, Y, V, k, c1 } = m, N = nf + 1;
+    // sistema del krigeado ordinario (N × N, el último es el multiplicador de Lagrange)
+    for (let i = 0; i < nf; i++) {
+      const qi = id[i];
+      for (let j = 0; j < i; j++) {
+        const qj = id[j], c = c1 * Math.exp(k * Math.hypot(X[qi] - X[qj], Y[qi] - Y[qj]));
+        A[i * N + j] = c; A[j * N + i] = c;
+      }
+      A[i * N + i] = 1; A[i * N + nf] = 1; A[nf * N + i] = 1;
+      b[i] = c1 * Math.exp(k * Math.hypot(X[qi] - x, Y[qi] - y));
+    }
+    A[nf * N + nf] = 0; b[nf] = 1;
+    // eliminación gaussiana con pivoteo parcial, en el sitio
+    for (let c = 0; c < N; c++) {
+      let p = c;
+      for (let r = c + 1; r < N; r++) if (Math.abs(A[r * N + c]) > Math.abs(A[p * N + c])) p = r;
+      if (Math.abs(A[p * N + c]) < 1e-12) return V[id[0]];
+      if (p !== c) {
+        for (let q = 0; q < N; q++) { const t = A[c * N + q]; A[c * N + q] = A[p * N + q]; A[p * N + q] = t; }
+        const t = b[c]; b[c] = b[p]; b[p] = t;
+      }
+      for (let r = c + 1; r < N; r++) {
+        const f = A[r * N + c] / A[c * N + c];
+        if (!f) continue;
+        for (let q = c; q < N; q++) A[r * N + q] -= f * A[c * N + q];
+        b[r] -= f * b[c];
+      }
+    }
+    let s = 0;
+    for (let r = N - 1; r >= 0; r--) {
+      let t = b[r];
+      for (let q = r + 1; q < N; q++) t -= A[r * N + q] * b[q];
+      b[r] = t / A[r * N + r];
+      if (r < nf) s += b[r] * V[id[r]];
     }
     return s;
   }
@@ -187,13 +235,6 @@ const Interp = (() => {
     return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : D.t[r * D.cols + c];
   }
 
-  /* desagrupado con la celda que haga falta para no pasar de MAXPTS (toda España: ~0,15°) */
-  const MAXPTS = 420;   // límite para que el sistema se resuelva en < 1 s
-  function thin(pts, cell, max = MAXPTS) {
-    let out = decluster(pts, cell);
-    while (out.length > max * 0.9 && cell < 1) out = decluster(pts, (cell *= 1.2));
-    return { pts: out, cell };
-  }
 
   /* ---------- temperatura en 3D (ver la cabecera) */
   const LH = 20, LZ = 250, PRIOR = -6.5, RIDGE_Z = 0.05, RIDGE_T = 0.02, RANGE3 = 30, NUG3 = 0.15, KZ = 50, DZ = 150,
@@ -421,15 +462,11 @@ const Interp = (() => {
       const m3 = fit3D(pts, opts, DEM);
       if (m3) return m3;
     }
-    pts = thin(pts, opts.cell || 0.07).pts;
+    pts = decluster(pts, opts.cell || 0.01);   // solo junta las que están en el mismo sitio (~1 km)
     if (kind === "temp") pts = despike(pts, 25, 6);
     else if (kind === "wind") pts = despike(pts, 25, 35);
     if (pts.length < 5) return null;
-    if (pts.length > MAXPTS) {
-      pts.sort(() => Math.random() - 0.5);
-      pts = pts.slice(0, MAXPTS);
-    }
-    const m = train(pts, opts.rangeKm || (kind === "prec" ? 35 : 60), opts.nugget ?? 0.08);
+    const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" || kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08));
     return m ? { m, n: pts.length, kind, scale: opts.scale, trend: null, dem: null, note: "" } : null;
   }
 

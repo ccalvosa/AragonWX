@@ -117,6 +117,11 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   han medido (`snowGauges` en `js/app.js`): por encima de la cota de nieve más baja de AROME
   en el periodo (−100 m) o a ≤ 1 °C, y con menos de la mitad que sus vecinas a ≤ 30 km que
   no estaban en la nieve. Los de aficionado no son calefactados y dejaban «huevos fritos».
+  Lluvia, racha, humedad y el resto de variables sin altitud: krigeado ordinario LOCAL, cada
+  punto con sus 20 estaciones más cercanas, sin agrupar ni descartar estaciones (antes era un
+  único sistema de 420 puntos: en «España» las celdas medían ~25 km y una tormenta de
+  100 mm desaparecía). Dejando una fuera, lluvia de 24 h del 6/12/2026 en España: error medio
+  de 4,6 a 1,7 mm; racha y humedad, igual o algo mejor.
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 
