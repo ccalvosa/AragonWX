@@ -1475,7 +1475,7 @@ ILAALM2,WU,La Almunia,Zaragoza,41.47600,-1.37500,373,https://www.wunderground.co
 ILAMUE1,WU,La Muela,Zaragoza,41.58480,-1.11240,582,https://www.wunderground.com/dashboard/pws/ILAMUE1,,Tambien WC,Deficiente,,Deficiente,,1,,1
 ILAMUE11,WU,La Muela Alto,Zaragoza,41.57400,-1.05890,584,https://www.wunderground.com/dashboard/pws/ILAMUE11,,,,,,Deficiente,1,,1
 ILAMUE2,WU,La Muela2,Zaragoza,41.57870,-1.11890,596,https://www.wunderground.com/dashboard/pws/ILAMUE2,,,,,,,,,1
-IZARAG73,WU,La Paz Parquela Paz,Zaragoza,41.62850,-0.87920,244,https://www.wunderground.com/dashboard/pws/IZARAG73,AcuRite5-in-1,Datos precipitacion sobreestimados. WeatherCloud,,,,,,,1
+IZARAG73,WU,La Paz Parquela Paz,Zaragoza,41.62850,-0.87920,244,https://www.wunderground.com/dashboard/pws/IZARAG73,AcuRite5-in-1,Datos precipitacion sobreestimados. WeatherCloud,Deficiente,,,,,,1
 IZARAG159,WU,La Paz Rocio,Zaragoza,41.62280,-0.87830,254,https://www.wunderground.com/dashboard/pws/IZARAG159,,Datos erroneos de precipitacion infraestimados. Temperatura maxima sobreestimada. WeatherCloud,,,,,,,1
 IZARAG131,WU,La Paz Tenerife,Zaragoza,41.62820,-0.88210,253,https://www.wunderground.com/dashboard/pws/IZARAG131,,Tambien WC,,,,,,,1
 ILAPUE21,WU,La Puebla Alfinden Se,Zaragoza,41.62910,-0.74840,197,https://www.wunderground.com/dashboard/pws/ILAPUE21,,,,,,,,,1
