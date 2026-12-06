@@ -4,8 +4,8 @@
    con límites provinciales, leyenda del rango pintado, cabecera con la
    variable y la hora, y opcionalmente las poblaciones principales (con
    su estación de AEMET) más los valores destacados de ese momento (la
-   máxima ▲ y la mínima ▼ de cada provincia; en España, de cada zona) y,
-   en «Ahora», una tabla con los extremos del día a la derecha.
+   máxima ▲ y la mínima ▼ de cada provincia; en España, de cada zona) y
+   una tabla a la derecha con los valores más altos y más bajos de la variable del mapa.
    Se dibuja en un lienzo aparte, sin el mapa de fondo.
    ========================================================== */
 
@@ -80,7 +80,7 @@ const MapExport = (() => {
      sin solaparse (si la extrema queda encima de otra etiqueta, la siguiente de su provincia) */
   function pickStations(pts, xy, minPx, { towns = [], skip = [], key, extra, both }) {
     const away = p => !skip.some(([la, lo, r]) => Math.hypot((p.lat - la) * 111, (p.lon - lo) * 83) < r);
-    const good = pts.filter(p => away(p) && !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
+    const good = pts.filter(p => away(p) && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
     if (!good.length) return [];
     const chosen = [];
     const byId = new Map(pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
@@ -116,25 +116,19 @@ const MapExport = (() => {
     return chosen;
   }
 
-  /* tabla de extremos del día (como el Resumen) para la zona de la imagen: 3 por categoría,
-     sin estaciones de calidad «Deficiente» ni valores marcados por el control de calidad */
-  const XCATS = [
-    { k: "ta", title: "Ahora, la más cálida", scale: "temp", dir: -1, dec: 1, q: 0, unit: "°C" },
-    { k: "ta", title: "Ahora, la más fría", scale: "temp", dir: 1, dec: 1, q: 0, unit: "°C" },
-    { k: "tx", title: "Máxima más alta", scale: "temp", dir: -1, dec: 1, q: 0, unit: "°C" },
-    { k: "tx", title: "Máxima más baja", scale: "temp", dir: 1, dec: 1, q: 0, unit: "°C" },
-    { k: "tn", title: "Mínima más alta", scale: "temp", dir: -1, dec: 1, q: 1, unit: "°C" },
-    { k: "tn", title: "Mínima más baja", scale: "temp", dir: 1, dec: 1, q: 1, unit: "°C" },
-    { k: "pr", title: "Más lluvia hoy", scale: "prec", dir: -1, dec: 1, q: 2, unit: "mm", min: 0.1 },
-    { k: "gust", title: "Racha más fuerte", scale: "wind", dir: -1, dec: 0, q: 3, unit: "km/h" },
-  ];
-  function extremes(es) {
-    const pool = STATIONS.filter(s => s.st === "ok" && !S.hidden.has(s.id) && (es || inAragon(s)));
-    return XCATS.map(c => ({ c, rows: pool.filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min) && !(s.q && s.q[c.q] === "D")
-        && !(s.qc || []).some(code => code.startsWith(c.k + "_")))
-      .sort((a, b) => (a[c.k] - b[c.k]) * c.dir)
-      .filter((s, i, a) => a.findIndex(t => t.name.toLowerCase() === s.name.toLowerCase()) === i)   // la misma estación en dos redes
-      .slice(0, 3) })).filter(x => x.rows.length);
+  /* tabla de la variable del mapa: los valores más altos y (salvo lluvia y viento) los más bajos
+     de las estaciones que entran en la interpolación (las ocultas a mano ya no están) */
+  function tableData() {
+    const { parts, def } = INTERP, both = !/^prec|wind/.test(def.scale), n = both ? 10 : 18;
+    const seen = new Set(), pts = [];
+    for (const part of parts) for (const p of part.pts) {
+      if (SOURCES[p.s.src]?.hidden || !BYID.has(p.s.id) || !Number.isFinite(p.v) || seen.has(p.s.id)) continue;
+      seen.add(p.s.id); pts.push(p);
+    }
+    const uniq = arr => arr.filter((p, i, a) => a.findIndex(t => t.s.name.toLowerCase() === p.s.name.toLowerCase()) === i);   // la misma estación en dos redes
+    const out = [{ title: both ? "▲ Más altas" : "▲ Valores más altos", rows: uniq(pts.slice().sort((a, b) => b.v - a.v)).slice(0, n) }];
+    if (both) out.push({ title: "▼ Más bajas", rows: uniq(pts.slice().sort((a, b) => a.v - b.v)).slice(0, n) });
+    return out.filter(x => x.rows.length);
   }
 
   async function image() {
@@ -142,7 +136,7 @@ const MapExport = (() => {
     await document.fonts?.ready;
     const { parts, es, def } = INTERP;
     const prov = es ? await loadProvEs().catch(() => null) : null;
-    const table = withTable && S.mode !== "hist" ? extremes(es) : [];
+    const table = withTable ? tableData() : [];
     const TW = table.length ? 540 : 0, MW = es ? 1504 : 984, P = 48, W = MW + 2 * P + (TW ? TW + 40 : 0);
     const main = frame(BOX[es ? "es" : "ar"], MW);
     const headH = 170, legH = 150, footH = 86, H = P + headH + main.h + legH + footH;
@@ -239,29 +233,31 @@ const MapExport = (() => {
       }
     }
 
-    // tabla de extremos a la derecha del mapa
+    // tabla de la variable del mapa, a la derecha
     if (table.length) {
-      const TX = MX + MW + 40, rowH = Math.min(38, (main.h - table.length * 50) / (table.length * 3));
-      x.save(); x.beginPath(); x.roundRect(TX, MY, TW, main.h, 14); x.fillStyle = c("--card"); x.fill();
+      const TX = MX + MW + 40, nrows = table.reduce((a, t) => a + t.rows.length, 0);
+      const rowH = Math.min(40, (main.h - 80 - table.length * 46) / nrows);
+      const TH = Math.min(main.h, 84 + table.length * 40 + nrows * rowH + 24);   // el recuadro, del alto de lo que lleva
+      x.save(); x.beginPath(); x.roundRect(TX, MY, TW, TH, 14); x.fillStyle = c("--card"); x.fill();
       x.strokeStyle = c("--border"); x.lineWidth = 1.5; x.stroke(); x.restore();
-      text(es ? "Extremos de hoy en España" : "Extremos de hoy en Aragón", TX + 22, MY + 38, F(800, 22), c("--fg"), "left", TW - 44);
-      let y = MY + 58;
-      const gap = Math.max(0, (main.h - 70 - table.length * (36 + 3 * rowH)) / table.length);
-      for (const { c: cat, rows } of table) {
-        y += 26 + gap / 2;
-        text(`${cat.title} (${cat.unit})`, TX + 22, y, F(700, 17), c("--accent"), "left", TW - 44);
-        y += 10;
-        rows.forEach((s, i) => {
-          const yy = y + i * rowH + rowH * 0.68, v = fmt(s[cat.k], cat.dec), col = colorFor(cat.scale, s[cat.k]);
+      text(def.label, TX + 22, MY + 40, F(800, 24), c("--fg"), "left", TW - 44);
+      text(`${es ? "España" : "Aragón"} · ${def.unit}`, TX + 22, MY + 66, F(600, 16), c("--muted"), "left", TW - 44);
+      let y = MY + 84;
+      for (const t of table) {
+        y += 32;
+        text(t.title, TX + 22, y, F(700, 18), c("--accent"), "left", TW - 44);
+        y += 8;
+        t.rows.forEach((p, i) => {
+          const yy = y + i * rowH + rowH * 0.7, v = fmt(p.v, def.dec), col = colorFor(def.scale, p.v);
           text(String(i + 1), TX + 22, yy, F(600, 16), c("--muted"));
           x.font = F(800, 17); const vw = x.measureText(v).width + 16;
-          text(s.name, TX + 44, yy, F(i ? 600 : 700, 17), c("--fg"), "left", TW - 44 - 22 - vw - 90);
-          text(s.alt != null ? `${s.alt} m` : "", TX + TW - 22 - vw - 10, yy, F(500, 14), c("--muted"), "right");
-          x.beginPath(); x.roundRect(TX + TW - 22 - vw, yy - rowH * 0.62, vw, rowH * 0.8, 7); x.fillStyle = col; x.fill();
+          text(p.s.name, TX + 50, yy, F(i ? 600 : 700, 17), c("--fg"), "left", TW - 50 - 22 - vw - 80);
+          text(p.s.alt != null ? `${p.s.alt} m` : "", TX + TW - 22 - vw - 10, yy, F(500, 14), c("--muted"), "right");
+          x.beginPath(); x.roundRect(TX + TW - 22 - vw, yy - rowH * 0.6, vw, Math.min(28, rowH * 0.8), 7); x.fillStyle = col; x.fill();
           x.strokeStyle = "rgba(0,0,0,0.35)"; x.lineWidth = 1; x.stroke();
           text(v, TX + TW - 22 - vw / 2, yy, F(800, 17), inkFor(col), "center");
         });
-        y += 3 * rowH + gap / 2;
+        y += t.rows.length * rowH;
       }
     }
 
@@ -299,11 +295,21 @@ const MapExport = (() => {
       <h2 class="st-name">${esc(INTERP.def.label)}</h2>
       <p class="st-status">${area} · interpolación con su leyenda, como imagen PNG.</p>
       <div class="seg seg-sm sum-seg" id="exp-seg"><button data-s="0" class="${withStations ? "" : "on"}">Sin estaciones</button><button data-s="1" class="${withStations ? "on" : ""}">Estaciones representativas</button></div>
-      ${S.mode !== "hist" ? `<div class="seg seg-sm sum-seg" id="exp-tab"><button data-t="0" class="${withTable ? "" : "on"}">Sin tabla</button><button data-t="1" class="${withTable ? "on" : ""}">Tabla de extremos</button></div>` : ""}
+      <div class="seg seg-sm sum-seg" id="exp-tab"><button data-t="0" class="${withTable ? "" : "on"}">Sin tabla</button><button data-t="1" class="${withTable ? "on" : ""}">Tabla de valores</button></div>
       <div class="side-actions"><button class="btn" id="exp-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="exp-share">Compartir</button>` : ""}</div>
-      <div class="exp-preview" id="exp-preview"><span class="muted small">Generando vista previa…</span></div>`);
+      <div class="exp-preview" id="exp-preview"><span class="muted small">Generando vista previa…</span></div>
+      <p class="st-status">¿Algún valor erróneo? Clic derecho (o ×) en su fila para quitarlo del mapa, de la interpolación y de la imagen (hasta que recargues la página).</p>
+      ${tableData().map(t => `<h3 class="block-title">${t.title}</h3><table class="rank-table">${t.rows.map((p, i) => {
+        const col = colorFor(INTERP.def.scale, p.v), qc = (p.s.qc || []).length;
+        return `<tr data-id="${esc(p.s.id)}"><td class="muted num">${i + 1}</td><td><span class="r-name">${esc(p.s.name)}${qc ? ` <span class="qc-warn" title="El control de calidad automático duda de esta estación">⚠</span>` : ""}</span>
+          <span class="r-meta">${SOURCES[p.s.src]?.name || p.s.src}${p.s.alt != null ? ` · ${p.s.alt} m` : ""}</span></td>
+          <td class="num rv"><span class="rv-pill" style="background:${col};color:${inkFor(col)}">${fmt(p.v, INTERP.def.dec)}</span></td>${HIDE_TD}</tr>`;
+      }).join("")}</table>`).join("")}`);
     $$("#exp-seg button").forEach(b => b.addEventListener("click", () => { withStations = b.dataset.s === "1"; open(); }));
     $$("#exp-tab button").forEach(b => b.addEventListener("click", () => { withTable = b.dataset.t === "1"; open(); }));
+    $$("#side-body tr[data-id]").forEach(tr => tr.addEventListener("click", () => { const s = BYID.get(tr.dataset.id); if (s) map.flyTo([s.lat, s.lon], 12); }));
+    // al ocultar una estación se rehace la interpolación (asíncrona): se espera a que esté para rehacer la imagen
+    bindRowHide(() => { const again = (n = 0) => INTERP ? open() : n < 100 && setTimeout(() => again(n + 1), 150); again(); });
     const blobP = image();
     $("#exp-img").addEventListener("click", () => blobP.then(download).catch(fail));
     $("#exp-share")?.addEventListener("click", () => blobP.then(blob => {
