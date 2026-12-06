@@ -45,16 +45,27 @@ FETCHERS = {
 NO_CSV = {"WL"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
 LIMITS = {"ta": (-35, 50), "tx": (-35, 50), "tn": (-35, 50), "pr": (0, 600), "p1": (0, 200), "p24": (0, 800),
           "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "hr": (0, 100), "pres": (500, 1100), "snow": (0, 1500)}
 
-# AEMET publica con retraso: su dato horario puede tener ~80 min y sigue siendo el último.
-# SIAR: un registro por hora (media de la hora) que llega con algo de retraso.
-CURRENT_AGE_BY_SOURCE = {"AEMET": 5400, "SIAR": 7200, "ARANTEC": 4 * 3600}   # Aneto: horario, llega con 2-3 h de retraso
+# Temperatura actual: como mucho CURRENT_MAX_AGE (30 min) en todas las redes, sin excepciones.
+
+# ---- días con cortes: la máxima, la mínima, la lluvia y la racha del día solo se publican si la
+# estación no ha tenido ninguna interrupción desde la medianoche local.
+DAILY_KEYS = ("tx", "tn", "pr", "gust")
+# Redes con la serie del día completa en cada descarga: la propia fuente marca los huecos («gap»);
+# aquí solo se vigila que no deje de llegar (antigüedad máxima normal de su último dato; None: no
+# se vigila, p. ej. las fotos del SIAR, que llegan 3 veces al día con toda la serie).
+SERIES_SOURCES = {"AEMET": 7200, "SIAR": None, "ARANTEC": 4 * 3600}
+# Redes que solo dan el último dato: corte = una pasada en la que su dato tiene más de esto
+# (cada red publica a su ritmo; por encima es que la estación ha dejado de transmitir)
+GAP_AGE = {"MC": 3600, "SAIH": 3600, "CYNP": 3600}
+GAP_AGE_DEFAULT = 45 * 60
+NO_GAP_CHECK = {"REFUGIO"}   # partes diarios
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
 OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400, "SIAR": 10 * 3600}   # SIAR: casi todas, solo 3 fotos al día (siar.py)
 
@@ -97,7 +108,7 @@ def process(st, o, state, now, today):
     age = now - t if t else 0
     if t and age > OFFLINE_BY_SOURCE.get(st["source"], OFFLINE_AFTER):
         return {"st": "off", "t": t}
-    if t and age > CURRENT_AGE_BY_SOURCE.get(st["source"], CURRENT_MAX_AGE):
+    if t and age > CURRENT_MAX_AGE:
         for k in ("ta", "hr", "ws", "wg", "pres"):
             o.pop(k, None)
     if t and t < int(datetime.now(TZ).replace(hour=0, minute=0, second=0).timestamp()):
@@ -153,6 +164,47 @@ def process(st, o, state, now, today):
             o["p24"] = round(sum(x[1] for x in h["inc"]), 1)
     o["st"] = "ok"
     return o
+
+
+def day_gap(st, o, state, now, today, src_alive):
+    """Lleva la cuenta de los cortes del día de cada estación (state["gaps"]) y devuelve el motivo
+    del primero si hoy ha tenido alguno; None si no.
+
+    Corte = la fuente marca huecos en su serie del día · la estación no llega o está offline
+    mientras su red sí responde · su último dato es más viejo de lo normal para su red · máximas y
+    mínimas calculadas con nuestras lecturas (sin dato propio de la estación) que dejaron de
+    actualizarse más de lo normal (también si el que se paró fue nuestro bucle)."""
+    src, sid = st["source"], st["id"]
+    if src in NO_GAP_CHECK:
+        return None
+    g = state.setdefault("gaps", {})
+    if g.get("day") != today:
+        g.clear()
+        g.update(day=today, ids={})
+    ids, seen = g["ids"], state.setdefault("seen", {})
+    if sid in ids:
+        return ids[sid]
+    midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    thr = SERIES_SOURCES[src] if src in SERIES_SOURCES else GAP_AGE.get(src, GAP_AGE_DEFAULT)
+    why = None
+    if o.get("st") != "ok":
+        if src_alive:
+            why = "sin datos"
+    else:
+        age = now - o["t"] if o.get("t") else 0
+        if o.get("gap"):
+            why = "huecos en la serie del día"
+        elif thr and age > thr:
+            why = f"último dato de hace {age // 60} min"
+        elif thr and any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust")):
+            ref = max(seen.get(sid, 0), midnight)
+            if now - ref > thr:
+                why = f"{(now - ref) // 60} min sin lecturas"
+        if thr and age <= thr:
+            seen[sid] = now
+    if why:
+        ids[sid] = why
+    return why
 
 
 def update_health(state, stats, results, now, ctx):
@@ -350,6 +402,15 @@ def main():
             o = process(st, results[src][st["id"]], state, now, today)
         else:
             o = {"st": "off"}
+        why = o["st"] != "na" and src in results and day_gap(st, o, state, now, today, bool(results[src]))
+        if why:
+            # día con cortes: sin máxima, mínima, lluvia ni racha del día (ni en el mapa ni en el histórico)
+            for k in DAILY_KEYS:
+                o.pop(k, None)
+            o["gap"] = why
+            snap.pop(st["id"], None)
+        else:
+            o.pop("gap", None)
         s = stats.setdefault(src, {"n": 0, "ok": 0, "off": 0})
         s["n"] += 1
         s[o["st"]] = s.get(o["st"], 0) + 1
@@ -377,7 +438,7 @@ def main():
             del tref[k]
     # limpia estados de estaciones que ya no existen
     ids = {st["id"] for st in stations}
-    for key in ("ext", "pinc", "pacc"):
+    for key in ("ext", "pinc", "pacc", "seen"):
         for k in [k for k in state.get(key, {}) if k not in ids]:
             del state[key][k]
 

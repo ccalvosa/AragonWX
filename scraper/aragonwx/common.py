@@ -28,7 +28,7 @@ UA_BROWSER = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 UA_BOT = "AragonWX (+https://github.com/ccalvosa/AragonWX)"
 
 OFFLINE_AFTER = 6 * 3600      # sin datos en 6 h -> estación offline
-CURRENT_MAX_AGE = 3600        # la temperatura "actual" solo vale si tiene < 1 h
+CURRENT_MAX_AGE = 1800        # la temperatura "actual" solo vale si tiene ≤ 30 min (todas las redes)
 
 # Claves de una observación (todas opcionales):
 #   t     instante del dato (epoch UTC)
@@ -38,10 +38,22 @@ CURRENT_MAX_AGE = 3600        # la temperatura "actual" solo vale si tiene < 1 h
 #   hr    humedad (%)                    pres presión (hPa)
 #   snow  espesor de nieve (cm)
 #   off   True si la fuente dice que la estación no transmite
+#   gap   True si la serie del día que trae la propia fuente tiene huecos (AEMET, SIAR, Arantec):
+#         la máxima, la mínima, la lluvia y la racha del día no son completas y no se publican
 # redes cuyos datos no se publican: solo entran en el krigeado de la web (ver SOURCES.hidden en js/scales.js)
 HIDDEN_SOURCES = {"CYNP"}
 
 OBS_KEYS = ("ta", "tx", "tn", "pr", "gust", "wg", "ws", "hr", "pres", "snow")
+
+
+def series_gap(times, start, step, tol=0.5):
+    """True si a la serie `times` (epoch, de la medianoche local en adelante) le falta algún registro:
+    el primero llega más de un paso después de `start` o hay dos seguidos separados más de un paso."""
+    ts = sorted(set(times))
+    if not ts:
+        return False
+    lim = step * (1 + tol)
+    return ts[0] - start > lim or any(b - a > lim for a, b in zip(ts, ts[1:]))
 
 
 def log(msg):

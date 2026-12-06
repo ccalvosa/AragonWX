@@ -191,6 +191,18 @@ def obs_from_obs10(o):
         hk_mid = max(0, -(-(midnight + 3600 - h0) // 3600))   # horas que terminan tras medianoche
         hx = [x for x in (d.get("tamax") or [])[hk_mid:] if x is not None]
         hn = [x for x in (d.get("tamin") or [])[hk_mid:] if x is not None]
+        # huecos: cada 10 min desde la medianoche hasta el último dato debe tener su diezminutal
+        # o, si no, la máxima y la mínima horarias de su hora (que cubren esos 10 min)
+        if last_k is not None:
+            tmx, tmn = d.get("tamax") or [], d.get("tamin") or []
+
+            def hourly_ok(tk):
+                hk = (-(-tk // 3600) * 3600 - h0) // 3600   # hora que termina en el siguiente :00
+                return 0 <= hk < len(tmx) and hk < len(tmn) and tmx[hk] is not None and tmn[hk] is not None
+
+            if any(ta[k] is None and not hourly_ok(t0 + k * STEP) for k in range(k_mid, last_k + 1)) \
+                    or (t0 + k_mid * STEP - midnight > STEP and not hourly_ok(midnight + STEP)):
+                r["gap"] = True
         if vals or hx:
             r["tx"] = max(vals + hx)
         if vals or hn:

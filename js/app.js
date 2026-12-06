@@ -1229,6 +1229,7 @@ function openStation(id, fly = true) {
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
+      ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): la máxima, la mínima, la lluvia y la racha del día no estarían completas y no se muestran">Día incompleto</span>` : ""}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
     ${st.notes && !/^tag=/.test(st.notes) ? `<p class="note">${esc(st.notes.replace(/\s*tag=\S+/, ""))}</p>` : ""}

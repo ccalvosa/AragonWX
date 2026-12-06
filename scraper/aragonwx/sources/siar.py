@@ -22,7 +22,7 @@ pedir solo lo último (FechaUltModificacion ignora la hora). Por eso:
   · tiempo real solo para REALTIME_N estaciones repartidas por Aragón, 2 por pasada
     (una petición de 96 registros como máximo), cada una cada ~hora (~7 200 registros/día);
   · el resto, tres «fotos» al día (SNAPSHOTS: 7:30, 16:30 y 22:30 hora local) para tener en
-    el mapa la mínima, la máxima y la lluvia del día; la temperatura actual solo dura 2 h.
+    el mapa la mínima, la máxima y la lluvia del día; la temperatura actual solo dura 30 min.
     En esas tandas se hacen hasta SNAP_REQ consultas más por pasada, separadas 61 s;
   · diarios oficiales de todas (máxima, mínima, lluvia y racha) de ayer y, otra vez,
     de anteayer (por las que descargan tarde), un día por pasada (48 registros), para corregir el histórico (ctx["hist_patch"]).
@@ -40,7 +40,7 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 
-from ..common import TZ, log, num, session
+from ..common import TZ, log, num, series_gap, session
 
 BASE = "https://servicio.mapa.gob.es/siarapi/API/V1"
 CCAA = "ARA"
@@ -134,6 +134,7 @@ def summarize(rows, now):
             series.setdefault(r.get("Estacion"), []).append(
                 (t, _f(r.get("TempMedia")), _f(r.get("HumedadMedia")), _f(r.get("VelViento")), _f(r.get("Precipitacion"))))
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    utc_midnight = int(datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     out = {}
     for code, ser in series.items():
         ser.sort()
@@ -147,6 +148,11 @@ def summarize(rows, now):
             o["ws"] = round(ws * WIND_FACTOR, 1)
         day = [x for x in ser if x[0] > midnight]
         temps = [x[1] for x in day if x[1] is not None]
+        # huecos en la serie semihoraria del día (solo se pide el día UTC: la primera hora local
+        # nunca está y no cuenta como corte; el histórico se corrige con los diarios oficiales)
+        start = max(midnight, utc_midnight)
+        if series_gap([x[0] for x in day if x[1] is not None], start, 1800) or (day and not temps):
+            o["gap"] = True
         if temps:
             o["tx"], o["tn"] = max(temps), min(temps)
         if any(x[4] is not None for x in day):

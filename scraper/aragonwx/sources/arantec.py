@@ -14,7 +14,7 @@ import re
 import time
 from datetime import datetime
 
-from ..common import TZ, log, session
+from ..common import TZ, log, series_gap, session
 
 API = "https://iot.arantec.com/api"
 EVERY = 1200
@@ -58,6 +58,8 @@ def one(s, st):
     if vals.get("temperature"):
         ts = [v for _, v in vals["temperature"]]
         o["tx"], o["tn"] = round(max(ts), 1), round(min(ts), 1)
+        if series_gap([x for x, _ in vals["temperature"]], midnight // 1000, 3600):   # serie horaria con huecos
+            o["gap"] = True
         t = max(t, max(x for x, _ in vals["temperature"]))
     if vals.get("rain"):   # lluvia de cada hora
         o["pr"] = round(sum(v for _, v in vals["rain"]), 1)

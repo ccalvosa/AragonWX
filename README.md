@@ -152,8 +152,20 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
 
 **Reglas de calidad** (las mismas de antes):
 - Sin datos en 6 h, la estación sale como *offline*.
-- La temperatura actual se descarta si tiene más de 1 h (90 min en AEMET) o si queda
+- La temperatura actual se descarta si tiene más de 30 min (en todas las redes) o si queda
   fuera de la máxima y la mínima.
+- **Días con cortes**: si una estación ha tenido hoy cualquier interrupción, no se publican
+  su máxima, mínima, lluvia ni racha del día (ni en el mapa ni en el histórico; la ficha
+  dice «Día incompleto» y el motivo). Cuenta como corte (`day_gap` en `build.py`):
+  · AEMET, SIAR y Arantec, que dan la serie del día: un hueco en ella (en AEMET, 10 min sin
+    diezminutal ni máxima/mínima horaria); en el SIAR no cuenta la primera hora local, que
+    nunca se pide;
+  · el resto: una pasada en la que su último dato tiene más de 45 min (60 en Meteoclimatic,
+    SAIH y CYNP), o en la que no llega mientras su red sí responde;
+  · máximas y mínimas calculadas con nuestras lecturas (p. ej. SAIH): más de ese tiempo sin
+    lecturas, también si el que se paró fue nuestro bucle.
+  Una vez marcado, el día queda incompleto aunque la estación vuelva. Los diarios oficiales
+  del SIAR siguen corrigiendo después el histórico.
 - Se descartan los valores imposibles.
 - Las columnas `q_*` de `config/stations.csv` (*Contrastada* / *Deficiente*) se ponen a
   mano. Los datos deficientes se ocultan salvo que se active «Mostrar datos de calidad
