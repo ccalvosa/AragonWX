@@ -1032,7 +1032,7 @@ IALERR1,WU,Alerre,Huesca,42.16210,-0.46149,504,https://www.wunderground.com/dash
 IALMUDVA4,WU,Almudevar,Huesca,42.04382,-0.58356,441,https://www.wunderground.com/dashboard/pws/IALMUDVA4,,,,,,,,,1
 IALMUN3,WU,Almunia de San Juan,Huesca,41.93600,0.24700,358,https://www.wunderground.com/dashboard/pws/IALMUN3,,,,,,,,,1
 ILASOT3,WU,Anies,Huesca,42.30424,-0.57768,766,https://www.wunderground.com/dashboard/pws/ILASOT3,,,,,,,,,1
-IHUESC39,WU,Apiés,Huesca,42.22440,-0.40370,684,https://www.wunderground.com/dashboard/pws/IHUESC39,,,,,,,1,,1
+IHUESC39,WU,Apiés,Huesca,42.22440,-0.40370,684,https://www.wunderground.com/dashboard/pws/IHUESC39,,,Deficiente,,,,1,,1
 IANSAS6,WU,Arcusa,Huesca,42.32106,0.07557,861,https://www.wunderground.com/dashboard/pws/IANSAS6,,,,,,,,,1
 IARGUI2,WU,Arguis,Huesca,42.31571,-0.43648,1046,https://www.wunderground.com/dashboard/pws/IARGUI2,,Tambien WC,,,,,,,1
 ISABIN31,WU,Arguisal,Huesca,42.58900,-0.32900,820,https://www.wunderground.com/dashboard/pws/ISABIN31,,,,,Deficiente,,,,1
@@ -1685,7 +1685,7 @@ ILITAG3,WU,Litago,Zaragoza,41.81416,-1.75228,240,https://www.wunderground.com/da
 IGRISE5,WU,Grisel,Zaragoza,41.86208,-1.72723,206,https://www.wunderground.com/dashboard/pws/IGRISE5,,,,,,,,,1
 ISIERR11,WU,Sierra de Luna,Zaragoza,42.04832,-0.90913,458,https://www.wunderground.com/dashboard/pws/ISIERR11,,,,,,,,,1
 IHUESC40,WU,Huesca,Huesca,42.08892,-0.41660,126,https://www.wunderground.com/dashboard/pws/IHUESC40,,,,,,,,,1
-ISITAM1,WU,Siétamo,Huesca,42.12480,-0.28188,163,https://www.wunderground.com/dashboard/pws/ISITAM1,,,,,,,,,1
+ISITAM1,WU,Siétamo,Huesca,42.12480,-0.28188,163,https://www.wunderground.com/dashboard/pws/ISITAM1,,,Deficiente,,,,,,1
 ITIERZ1,WU,Tierz,Huesca,42.13767,-0.35523,140,https://www.wunderground.com/dashboard/pws/ITIERZ1,,,,,,,,,1
 IHUESC47,WU,Bellestar del Flumen,Huesca,42.10933,-0.36367,137,https://www.wunderground.com/dashboard/pws/IHUESC47,,,,,,,,,1
 ESARA2200000022141A,MC,Casbas de Huesca,Huesca,42.16000,-0.14000,557,https://www.meteoclimatic.net/perfil/ESARA2200000022141A,,,,,,,,,1
