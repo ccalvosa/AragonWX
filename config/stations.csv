@@ -872,7 +872,7 @@ VIRG.DE LA SIERRA,SAIH,Virg.De la Sierra,Zaragoza,41.53930,-1.74344,1388,https:/
 6205068355,WC,Arguis,Huesca,42.31390,-0.43580,1026,https://app.weathercloud.net/d6205068355#current,,,,,,,,,1
 1727891814,WC,Artasona del Llano,Huesca,42.00280,-0.57690,386,https://app.weathercloud.net/d1727891814#current,,,,,Deficiente,Deficiente,,,1
 116961689,WC,Aso de Sobremonte,Huesca,42.63140,-0.36420,1262,https://app.weathercloud.net/d0116961689#current,,,,,,,,,1
-8379796250,WC,Barbastro Norte,Huesca,42.05000,0.12330,353,https://app.weathercloud.net/d8379796250#current,,,,,,,,,1
+8379796250,WC,Barbastro Norte,Huesca,42.05000,0.12330,353,https://app.weathercloud.net/d8379796250#current,,,Deficiente,,,,,,1
 3763052871,WC,Barbastro Rio Vero,Huesca,42.03810,0.12110,336,https://app.weathercloud.net/d3763052871#current,,,,,,,,,1
 763140166,WC,Barluenga,Huesca,42.20030,-0.34000,683,https://app.weathercloud.net/d0763140166#current,,,,,,,,,1
 9070692185,WC,Boltaña,Huesca,42.44080,0.07140,590,https://app.weathercloud.net/d9070692185#current,,,,,,,,,1
@@ -1098,7 +1098,7 @@ ICHIMI5,WU,Chimillas,Huesca,42.17269,-0.45304,523,https://www.wunderground.com/d
 IELGRA4,WU,Coscojuela de Fantova,Huesca,42.14209,0.16856,629,https://www.wunderground.com/dashboard/pws/IELGRA4,,Tambien EW,,,,,,,1
 IANSAS21,WU,Coscojuela de Sobrarbe,Huesca,42.36037,0.16097,659,https://www.wunderground.com/dashboard/pws/IANSAS21,,Tambien EW,,,,,,,1
 IELGRA6,WU,El Grado,Huesca,42.14579,0.22656,385,https://www.wunderground.com/dashboard/pws/IELGRA6,,,Deficiente,,,,,,1
-IELGRA7,WU,El Grado,Huesca,42.15200,0.22300,467,https://www.wunderground.com/dashboard/pws/IELGRA7,,,,,,,,,1
+IELGRA7,WU,El Grado,Huesca,42.15200,0.22300,467,https://www.wunderground.com/dashboard/pws/IELGRA7,,,Deficiente,,,,,,1
 IELPUE77,WU,El Pueyo de Araguas,Huesca,42.44064,0.16210,690,https://www.wunderground.com/dashboard/pws/IELPUE77,,,,,,,,,1
 ISAHN1,WU,Eresue,Huesca,42.55159,0.48278,1308,https://www.wunderground.com/dashboard/pws/ISAHN1,,Tambien en WC,,,,,,,1
 ISAHN4,WU,Eresue2,Huesca,42.55152,0.48537,1367,https://www.wunderground.com/dashboard/pws/ISAHN4,,Tambien en WC,,,,,,,1
