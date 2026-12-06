@@ -192,7 +192,7 @@ async function loadNow(first) {
     $("#live-pill").classList.toggle("stale", Date.now() / 1000 - doc.ts > 40 * 60);
     $("#live-pill").title = `Generado ${new Date(doc.ts * 1000).toLocaleString("es-ES")} (${ago(doc.ts)})`;
     renderStats();
-    if (first) buildNets();
+    buildNets();   // recuentos al día en cada recarga
   } catch (e) {
     console.error(e);
     toast("No se han podido cargar los datos. Se reintentará en unos minutos.");
@@ -235,6 +235,7 @@ async function loadStatic() {
     const g = f.geometry;
     for (const poly of (g.type === "MultiPolygon" ? g.coordinates : [g.coordinates])) RINGS.push(poly[0]);
   }
+  if (NOW) { buildNets(); renderStats(); }   // con el polígono ya se sabe qué estaciones son de Aragón
   provLayer = L.geoJSON(PROV, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#555", weight: 1.4, fill: false, opacity: 0.75 }) });
   syncProv();
 }
@@ -288,7 +289,7 @@ function buildControls() {
     const only = b.dataset.r === "ar";
     if (only === S.onlyAr) return;
     S.onlyAr = only;
-    syncRegion(); savePrefs(); render(); syncProv();
+    syncRegion(); savePrefs(); render(); syncProv(); buildNets(); renderStats();
     if (typeof Avisos !== "undefined") Avisos.draw();
     if (typeof Rarity !== "undefined") Rarity.pill();
     map.flyToBounds(ZONES[only ? "Aragón" : "España (AEMET)"], { duration: 0.8 });
@@ -360,14 +361,18 @@ function buildControls() {
   updateVarUI();
 }
 
+/* estaciones de la vista actual (Aragón o toda España) para los recuentos */
+const inView = s => s.st !== "na" && (!S.onlyAr || inAragon(s));
+const viewName = () => (S.onlyAr ? "en Aragón" : "en España");
+
 function buildNets() {
   const counts = {};
-  for (const s of STATIONS) if (s.st !== "na") {
+  for (const s of STATIONS) if (inView(s)) {
     const c = (counts[s.src] ||= { n: 0, ok: 0 });
     c.n++; if (s.st === "ok") c.ok++;
   }
   $("#nets").innerHTML = Object.entries(SOURCES).filter(([k]) => counts[k]).map(([k, s]) => `
-    <label class="net ${S.netsOff.has(k) ? "" : "on"}" style="--c:${s.color}" title="${counts[k].ok} de ${counts[k].n} con datos ahora">
+    <label class="net ${S.netsOff.has(k) ? "" : "on"}" style="--c:${s.color}" title="${counts[k].ok} de ${counts[k].n} con datos ahora ${viewName()}">
       <input type="checkbox" value="${k}" ${S.netsOff.has(k) ? "" : "checked"}>
       <span class="net-name">${s.name}</span><span class="net-n">${counts[k].ok}</span>
     </label>`).join("");
@@ -380,10 +385,9 @@ function buildNets() {
 
 function renderStats() {
   if (!NOW) return;
-  const st = NOW.stats || {};
   let ok = 0, n = 0;
-  for (const s of Object.values(st)) { ok += s.ok || 0; n += (s.n || 0) - (s.na || 0); }
-  $("#stats").innerHTML = `<b>${ok}</b> de ${n} estaciones con datos · ${ago(NOW.ts)}<br>
+  for (const s of STATIONS) if (inView(s)) { n++; if (s.st === "ok") ok++; }
+  $("#stats").innerHTML = `<b>${ok}</b> de ${n} estaciones con datos ${viewName()} · ${ago(NOW.ts)}<br>
     <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Código y datos</a> ·
     Radar <a href="https://www.eumetnet.eu/observations/opera/" target="_blank" rel="noopener">EUMETNET OPERA</a> (AEMET) ·
     Satélite <a href="https://view.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a><br>
