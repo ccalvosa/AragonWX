@@ -33,6 +33,7 @@ jobs:
     env:
       LOOP_MINUTES: 330
       EVERY: 600
+      PASS_TIMEOUT: 500       # s; una pasada normal tarda 70-200 s (más con las fotos del SIAR)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +78,7 @@ jobs:
               git checkout -q -b data
               git add .
               git commit -q -m "data: $(date -u +%FT%TZ) [bot]"
-              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+              timeout 120 git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
             )
           }
           save_history() {
@@ -86,7 +87,7 @@ jobs:
             git diff --cached --quiet && return 0
             git commit -q -m "history: cierre de $(sed -n 's#.*/##p' out/closed_days.txt | tr '\n' ' ')[bot]"
             for i in 1 2 3; do
-              git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
+              timeout 120 git pull -q --rebase origin "${GITHUB_REF_NAME}" && timeout 120 git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
               sleep 10
             done
             rm -f out/closed_days.txt
@@ -99,14 +100,20 @@ jobs:
             start=$(date +%s)
             echo "::group::$(date -u +%FT%TZ)"
             # código al día sin relanzar el bucle (los cambios del propio workflow sí necesitan relanzarlo)
-            git pull -q --rebase origin "${GITHUB_REF_NAME}" || echo "::warning::no se pudo actualizar el código"
+            # cada paso con su límite: una descarga colgada no debe parar el bucle (pasó el 6-12-2026: 3 h sin datos)
+            timeout 120 git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null; echo "::warning::no se pudo actualizar el código"; }
             git log -1 --format='código: %h %s'
-            pip install -q -r scraper/requirements.txt || echo "::warning::no se pudieron instalar las dependencias"
-            (cd scraper && python -m aragonwx.build --out ../out --history-dir ../history) \
-              || echo "::warning::la pasada ha fallado"
+            timeout 180 pip install -q -r scraper/requirements.txt || echo "::warning::no se pudieron instalar las dependencias"
+            rc=0   # el paso corre con bash -e: el fallo de la pasada no debe tumbar el bucle
+            (cd scraper && timeout -k 30 "${PASS_TIMEOUT}" python -m aragonwx.build --out ../out --history-dir ../history) || rc=$?
+            if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then
+              echo "::warning::la pasada se ha cortado tras ${PASS_TIMEOUT} s (alguna descarga colgada)"
+            elif [ $rc -ne 0 ]; then
+              echo "::warning::la pasada ha fallado ($rc)"
+            fi
             [ -f out/closed_days.txt ] && { save_history || echo "::warning::no se pudo guardar el histórico"; }
             [ -f out/now.json ] && { publish || echo "::warning::no se pudo publicar"; }
-            [ -f out/health.json ] && (cd scraper && python -m aragonwx.alerts --health ../out/health.json)
+            [ -f out/health.json ] && { (cd scraper && timeout 120 python -m aragonwx.alerts --health ../out/health.json) || true; }
             echo "::endgroup::"
             now=$(date +%s)
             [ $(( now + EVERY )) -lt $end ] || break

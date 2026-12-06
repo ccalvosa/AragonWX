@@ -95,6 +95,30 @@ def radar_ts(doc):
     return dt.datetime.strptime(doc["frames"][-1]["t"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc).timestamp()
 
 
+FRESH_RUN = 15 * 60   # una ejecución más joven puede estar todavía en su primera pasada: se respeta
+
+
+def stop_stuck(s, repo, wf, now):
+    """Cancela las ejecuciones de `wf` en marcha o en cola que llevan más de FRESH_RUN (si los datos
+    no se actualizan, están colgadas y, con cancel-in-progress: false, la nueva esperaría detrás).
+    Devuelve False si hay una recién lanzada: entonces no se relanza nada."""
+    fresh, stopped = False, []
+    for status in ("in_progress", "queued"):
+        r = s.get(f"{API}/repos/{repo}/actions/workflows/{wf}/runs", params={"status": status, "per_page": 20}, timeout=30)
+        for run in (r.json().get("workflow_runs") or []) if r.ok else []:
+            started = dt.datetime.strptime(run["run_started_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+            if now - started < FRESH_RUN:
+                fresh = True
+                continue
+            c = s.post(f"{API}/repos/{repo}/actions/runs/{run['id']}/cancel", timeout=30)
+            if c.status_code == 409:   # no se deja cancelar: a la fuerza
+                c = s.post(f"{API}/repos/{repo}/actions/runs/{run['id']}/force-cancel", timeout=30)
+            stopped.append(f"{run['id']} ({c.status_code})")
+    if stopped:
+        log(f"  {wf}: canceladas las ejecuciones colgadas {', '.join(stopped)}")
+    return not fresh, stopped
+
+
 def watchdog():
     s, repo = gh()
     existing = open_alerts(s, repo)
@@ -120,8 +144,13 @@ def watchdog():
             continue
         age = now - ts
         if age > max_age:
+            go, stopped = stop_stuck(s, repo, wf, now)
+            if not go:
+                log(f"  {key}: {age / 60:.0f} min sin datos, pero hay una ejecución recién lanzada: se espera")
+                continue
             r = s.post(f"{API}/repos/{repo}/actions/workflows/{wf}/dispatches", json={"ref": "main"}, timeout=30)
-            relaunched = "se ha relanzado automáticamente" if r.status_code == 204 else f"no se pudo relanzar ({r.status_code})"
+            relaunched = ("se ha relanzado automáticamente" if r.status_code == 204 else f"no se pudo relanzar ({r.status_code})") \
+                + (f" (antes se cancelaron las ejecuciones colgadas {', '.join(stopped)})" if stopped else "")
             raise_alert(s, repo, existing, key, what.lower(), (
                 f"{what} desde hace {age / 3600:.1f} h (último dato: {hhmm(ts)}, hora peninsular).\n\n"
                 f"El workflow **{wf}** {relaunched}. Si sigue sin funcionar, revisa su log en Actions. "
