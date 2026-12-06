@@ -104,7 +104,11 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   krigean en 3D (distancia horizontal + 50 × diferencia de altitud: una estación de valle
   no corrige la ladera de al lado), sin quitar como «atípicas» las estaciones de fondo
   frío. Todo se precalcula en una malla (lat, lon, cota cada 150 m) y cada píxel se
-  interpola con la altitud del terreno. Validación cruzada (dejar una fuera, días de
+  interpola con la altitud del terreno. Al final, lo que le falte al modelo en cada
+  estación (medida − modelo) se corrige solo a su alrededor (~1,5 km y ~120 m de
+  desnivel), para que el mapa dé en cada estación lo que mide (p. ej. la charca fría de
+  Llanos del Hospital) sin arrastrar las laderas; una estación más fría que su entorno en un
+  fondo de valle no se trata como averiada. Validación cruzada (dejar una fuera, días de
   todas las estaciones del año): error medio de la mínima un 6-10 % menor que con la recta/dos tramos
   globales y un 16 % menor en días de inversión. El
   modelo del terreno (`assets/dem.png`, ~250 m) sale de AWS Terrain Tiles (EU-DEM de

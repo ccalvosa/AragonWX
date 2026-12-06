@@ -17,6 +17,9 @@
         coeficiente del relieve); cada píxel interpola en esa rejilla a la altitud del terreno
         (assets/dem*.png) y suma el efecto de su posición topográfica: las heladas de fondo de
         valle salen aunque el valle mida 1 km de ancho.
+     4. corrección local: lo que le falta al modelo en cada estación se reparte solo a su
+        alrededor (~1,5 km, ~120 m de desnivel), así el mapa da en cada estación lo que mide.
+        Una estación más fría que su entorno en un fondo de valle no se trata como averiada.
    Validación cruzada con el histórico (2025-2026): error medio un 6-10 % menor en las
    mínimas y un 1-3 % en las máximas que el método anterior (una recta global), hasta un
    16 % en días de inversión.
@@ -175,6 +178,10 @@ const Interp = (() => {
     const c = demCol(D, lon), r = demRow(D, lat);
     return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? null : D.z[r * D.cols + c];
   }
+  function corrAt(g, D, lat, lon) {
+    const c = demCol(D, lon), r = demRow(D, lat);
+    return !g.corr || c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : g.corr[r * D.cols + c];
+  }
   function tpiAt(D, lat, lon) {
     const c = demCol(D, lon), r = demRow(D, lat);
     return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : D.t[r * D.cols + c];
@@ -253,7 +260,12 @@ const Interp = (() => {
     const n = pts.length, r0 = new Float64Array(n);
     for (let i = 0; i < n; i++) r0[i] = P.V[i] - (profileFit(P, P.X[i], P.Y[i], P.Z[i], P.T[i], Lh, Lz, i) ?? P.V[i]);
     const s = 1.4826 * median(Array.from(r0, Math.abs)) + 0.3;
-    for (let i = 0; i < n; i++) { const u = r0[i] / (4.685 * s); P.rw[i] = Math.abs(u) < 1 ? (1 - u * u) ** 2 : 0; }
+    // una estación más fría que su entorno en un fondo de valle (charca de aire frío) es lo esperable,
+    // no una avería: su margen es el triple
+    for (let i = 0; i < n; i++) {
+      const u = r0[i] / (4.685 * s * (r0[i] < 0 && P.T[i] < -0.1 ? 3 : 1));
+      P.rw[i] = Math.abs(u) < 1 ? (1 - u * u) ** 2 : 0;
+    }
     // residuos frente al perfil y krigeado 3D de los residuos (fuera los que difieren > 6 °C de sus vecinas)
     let res = pts.map((p, i) => ({ ...p, v: P.V[i] - (profileFit(P, P.X[i], P.Y[i], P.Z[i], P.T[i], Lh, Lz) ?? P.V[i]) }));
     res = despike(res, 15, 6);
@@ -324,8 +336,43 @@ const Interp = (() => {
       }
     }
     const grid = { N0, W0, step, nx, ny, z0, dz: DZ, nl, T: TA, C: TC, vmin, vmax };
+    grid.corr = localCorrection(pts, P.rw, grid, DEM);
+    let cmin = 0, cmax = 0;   // la escala de color también tiene que abarcar lo corregido
+    for (const v of grid.corr) { if (v < cmin) cmin = v; else if (v > cmax) cmax = v; }
+    grid.vmin += cmin; grid.vmax += cmax;
     return { grid, n: pts.length, kind: "temp", scale: opts.scale, dem: DEM, trend: true,
              note: "perfil local, fondos de valle y krigeado 3D" };
+  }
+
+  /* corrección local: lo que le falta al modelo en cada estación (medida − modelo) se reparte solo
+     a su alrededor (núcleo gaussiano de CH km y CZ m de desnivel, en la malla del modelo del terreno),
+     para que el mapa dé en cada estación lo que mide sin arrastrar las laderas ni los valles vecinos.
+     Pesa según la pasada robusta: una estación que no casa con nada apenas corrige. */
+  const CH = 1.5, CZ = 120;
+  function localCorrection(pts, rw, g, D) {
+    const { cols, rows, step } = D, c = new Float32Array(cols * rows), wsum = new Float32Array(cols * rows);
+    const lat0 = (D.bbox[0] + D.bbox[2]) / 2, kx = 111.32 * Math.cos(lat0 * Math.PI / 180), ky = 110.57;
+    const h = Math.max(CH, 1.2 * step * ky), rr = 3 * h;   // con la malla de 1 km (España), al menos una celda
+    const ri = Math.ceil(rr / (step * ky)), ci = Math.ceil(rr / (step * kx));
+    pts.forEach((p, k) => {
+      if (rw[k] < 0.05) return;
+      const r = demRow(D, p.lat), q = demCol(D, p.lon);
+      if (r < 0 || q < 0 || r >= rows || q >= cols) return;
+      const e = p.v - value3(g, p.lat, p.lon, D.z[r * cols + q], D.t[r * cols + q]);
+      if (!Number.isFinite(e) || Math.abs(e) < 0.05) return;
+      for (let i = Math.max(0, r - ri); i <= Math.min(rows - 1, r + ri); i++) {
+        const dy = (i - r) * step * ky;
+        for (let j = Math.max(0, q - ci); j <= Math.min(cols - 1, q + ci); j++) {
+          const dx = (j - q) * step * kx, d2 = dx * dx + dy * dy;
+          if (d2 > rr * rr) continue;
+          const o = i * cols + j, dz = D.z[o] - p.z, w = rw[k] * Math.exp(-d2 / (2 * h * h) - dz * dz / (2 * CZ * CZ));
+          if (w < 0.01) continue;
+          c[o] += w * e; wsum[o] += w;
+        }
+      }
+    });
+    for (let o = 0; o < c.length; o++) if (wsum[o] > 1) c[o] /= wsum[o];
+    return c;
   }
 
   /* krigeado ordinario de residuos con covarianza separable exp(−3(dh + KZ·dz)/R) */
@@ -433,7 +480,7 @@ const Interp = (() => {
       let v, alt = "";
       if (grid) {
         const z = demAt(DEM, lat, lng);
-        v = z == null ? null : value3(grid, lat, lng, z, tpiAt(DEM, lat, lng));
+        v = z == null ? null : value3(grid, lat, lng, z, tpiAt(DEM, lat, lng)) + corrAt(grid, DEM, lat, lng);
         if (v == null) { tip.hidden = true; return; }
         alt = ` · ${Math.round(z).toLocaleString("es-ES")} m`;
       } else {
@@ -525,7 +572,7 @@ const Interp = (() => {
         dcol[x] = c >= 0 && c < D.cols ? c : -1;
         if (fx >= 0 && fx <= g.nx - 1) { gi[x] = Math.min(g.nx - 2, Math.floor(fx)); gtx[x] = fx - gi[x]; }
       }
-      const { T, C, nl, nx, z0, dz } = g, img = ctx.createImageData(cw, ch), out = img.data;
+      const { T, C, nl, nx, z0, dz, corr } = g, img = ctx.createImageData(cw, ch), out = img.data;
       for (let y = ya; y < yb; y++) {
         const lat = map.containerPointToLatLng([0, (y + 0.5) / dpr - py]).lat, r = demRow(D, lat), fy = (g.N0 - lat) / g.step;
         if (r < 0 || r >= D.rows || fy < 0 || fy > g.ny - 1) continue;
@@ -539,7 +586,7 @@ const Interp = (() => {
           const p00 = (row0 + i0) * nl + l0, p10 = p00 + nl, p01 = (row1 + i0) * nl + l0, p11 = p01 + nl;
           const f = p => T[p] + (T[p + 1] - T[p]) * tl + tk * (C[p] + (C[p + 1] - C[p]) * tl);
           const a = f(p00), b = f(p10), c = f(p01), d = f(p11);
-          const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+          const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty + (corr ? corr[rb + cc] : 0);
           const k = Math.max(0, Math.min(NL - 1, Math.round((v - vmin) / span * (NL - 1)))) * 4;
           out[o] = lut[k]; out[o + 1] = lut[k + 1]; out[o + 2] = lut[k + 2]; out[o + 3] = 255;
         }
@@ -608,6 +655,7 @@ const Interp = (() => {
           if (dcol[x] < 0 || drow[y] < 0) continue;
           v = value3(grid, o.latAt(y + 0.5), o.lonAt(x + 0.5), D.z[drow[y] + dcol[x]], D.t[drow[y] + dcol[x]]);
           if (v == null) continue;
+          if (grid.corr) v += grid.corr[drow[y] + dcol[x]];
         } else {
           const fx = (x + 0.5) / CELL, i0 = Math.floor(fx), tx = fx - i0;
           const a = G[j0 * nx + i0], b = G[j0 * nx + i0 + 1], c = G[(j0 + 1) * nx + i0], d = G[(j0 + 1) * nx + i0 + 1];
@@ -631,7 +679,11 @@ const Interp = (() => {
 
   /* valor del modelo en un punto (a la altitud del terreno, si el modelo es 3D) */
   function valueAt(mod, lat, lon) {
-    if (mod.grid) { const z = demAt(mod.dem, lat, lon); return z == null ? null : value3(mod.grid, lat, lon, z, tpiAt(mod.dem, lat, lon)); }
+    if (mod.grid) {
+      const z = demAt(mod.dem, lat, lon);
+      const v = z == null ? null : value3(mod.grid, lat, lon, z, tpiAt(mod.dem, lat, lon));
+      return v == null ? null : v + corrAt(mod.grid, mod.dem, lat, lon);
+    }
     return predict(mod.m, lat, lon);
   }
 
