@@ -3,12 +3,14 @@
    (Aragón o España, con Canarias en un recuadro), recortado al contorno,
    con límites provinciales, leyenda del rango pintado, cabecera con la
    variable y la hora, y opcionalmente las poblaciones principales (con
-   su estación de AEMET) y unas pocas estaciones representativas (la de
-   valor más alto, la de más bajo y oficiales repartidas). Se dibuja en un lienzo aparte, sin el mapa de fondo.
+   su estación de AEMET) más los valores destacados de ese momento (la
+   máxima ▲ y la mínima ▼ de cada provincia; en España, de cada zona) y,
+   en «Ahora», una tabla con los extremos del día a la derecha.
+   Se dibuja en un lienzo aparte, sin el mapa de fondo.
    ========================================================== */
 
 const MapExport = (() => {
-  let withStations = true;
+  let withStations = true, withTable = true;
   // caja del mapa principal (la de España deja sitio abajo a la izquierda para Canarias)
   const BOX = { ar: [[39.82, -2.2], [42.97, 0.8]], es: [[35.2, -9.45], [43.85, 4.35]] };
   const IC_SCALE = 0.62;
@@ -51,33 +53,88 @@ const MapExport = (() => {
   // zonas donde no se pone ninguna estación (Monzón se solapa con Barbastro): [lat, lon, radio en km]
   const SKIP = { ar: [[41.91, 0.19, 7]] };
 
-  /* estaciones de la imagen: las poblaciones principales; después, los extremos sin avisos de calidad
-     y, por último, oficiales repartidas (punto más lejano a las ya elegidas) hasta N o hasta que
-     queden muy juntas */
-  function pickStations(pts, xy, N, minPx, towns = [], skip = []) {
+  /* provincia de una estación de Aragón (las del CSV la traen; el resto, por el polígono) */
+  const PROVS = { Huesca: "H", Zaragoza: "Z", Teruel: "T" };
+  function provOf(s) {
+    if (s.prov) return s.prov;
+    if (s._pv !== undefined) return s._pv;
+    s._pv = "";
+    for (const f of PROV?.features || []) {
+      for (const poly of f.geometry.coordinates) {
+        const ring = poly[0];
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i], [xj, yj] = ring[j];
+          if ((yi > s.lat) !== (yj > s.lat) && s.lon < (xj - xi) * (s.lat - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        if (inside) return (s._pv = PROVS[f.properties.name] || "");
+      }
+    }
+    return s._pv;
+  }
+  const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+
+  /* estaciones de la imagen: las poblaciones principales y después los valores destacados de este
+     momento: en cada provincia (en España, en cada zona de 1,5°) la más alta ▲ y, salvo en lluvia y
+     viento, la más baja ▼; se ponen primero las más alejadas de lo normal (la mediana), hasta «extra»,
+     sin solaparse (si la extrema queda encima de otra etiqueta, la siguiente de su provincia) */
+  function pickStations(pts, xy, minPx, { towns = [], skip = [], key, extra, both }) {
     const away = p => !skip.some(([la, lo, r]) => Math.hypot((p.lat - la) * 111, (p.lon - lo) * 83) < r);
     const good = pts.filter(p => away(p) && !p.s.qc && !SOURCES[p.s.src]?.hidden && Number.isFinite(p.v)).map(p => ({ ...p, xy: xy(p.lat, p.lon) }));
-    if (!good.length || N < 1) return [];
+    if (!good.length) return [];
     const chosen = [];
     const byId = new Map(pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
     for (const [town, ids] of towns) {
       const p = ids.map(id => byId.get(id)).find(Boolean);
       if (p) chosen.push({ ...p, xy: xy(p.lat, p.lon), label: town });
     }
-    N += chosen.length;   // N: estaciones además de las poblaciones
     const far = q => chosen.reduce((m, c) => Math.min(m, Math.hypot(q.xy[0] - c.xy[0], q.xy[1] - c.xy[1])), Infinity);
-    const hi = good.reduce((a, b) => (b.v > a.v ? b : a)), lo = good.reduce((a, b) => (b.v < a.v ? b : a));
-    if (far(hi) > minPx * 0.6) chosen.push(hi);
-    if (chosen.length < N && far(lo) > minPx * 0.6) chosen.push(lo);
-    const off = good.filter(p => SOURCES[p.s.src]?.official);
-    const pool = off.length >= N ? off : good;
-    while (chosen.length < N) {
-      let best = null, bd = 0;
-      for (const q of pool) { const d = far(q); if (d > bd) { bd = d; best = q; } }
-      if (!best || bd < minPx) break;
-      chosen.push(best);
+    const groups = new Map();
+    for (const p of good) {
+      const g = key === "ar" ? provOf(p.s) : Math.floor(p.lat / 1.5) + ":" + Math.floor(p.lon / 1.5);
+      if (g === "") continue;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(p);
+    }
+    const cands = [];
+    for (const arr of groups.values()) {
+      arr.sort((a, b) => b.v - a.v);
+      cands.push({ list: arr.slice(0, 8), mark: "▲" });
+      if (both) cands.push({ list: arr.slice(-8).reverse(), mark: "▼" });
+    }
+    const med = median(good.map(p => p.v));
+    cands.sort((a, b) => Math.abs(b.list[0].v - med) - Math.abs(a.list[0].v - med));
+    let n = 0;
+    for (const c of cands) {
+      if (n >= extra) break;
+      for (const q of c.list) {
+        const same = chosen.find(x => x.s.id === q.s.id);
+        if (same) { if (!same.mark) { same.mark = c.mark; n++; } break; }   // la extrema es una de las poblaciones
+        if (far(q) > minPx * 0.6) { chosen.push({ ...q, mark: c.mark }); n++; break; }
+      }
     }
     return chosen;
+  }
+
+  /* tabla de extremos del día (como el Resumen) para la zona de la imagen: 3 por categoría,
+     sin estaciones de calidad «Deficiente» ni valores marcados por el control de calidad */
+  const XCATS = [
+    { k: "ta", title: "Ahora, la más cálida", scale: "temp", dir: -1, dec: 1, q: 0, unit: "°C" },
+    { k: "ta", title: "Ahora, la más fría", scale: "temp", dir: 1, dec: 1, q: 0, unit: "°C" },
+    { k: "tx", title: "Máxima más alta", scale: "temp", dir: -1, dec: 1, q: 0, unit: "°C" },
+    { k: "tx", title: "Máxima más baja", scale: "temp", dir: 1, dec: 1, q: 0, unit: "°C" },
+    { k: "tn", title: "Mínima más alta", scale: "temp", dir: -1, dec: 1, q: 1, unit: "°C" },
+    { k: "tn", title: "Mínima más baja", scale: "temp", dir: 1, dec: 1, q: 1, unit: "°C" },
+    { k: "pr", title: "Más lluvia hoy", scale: "prec", dir: -1, dec: 1, q: 2, unit: "mm", min: 0.1 },
+    { k: "gust", title: "Racha más fuerte", scale: "wind", dir: -1, dec: 0, q: 3, unit: "km/h" },
+  ];
+  function extremes(es) {
+    const pool = STATIONS.filter(s => s.st === "ok" && !S.hidden.has(s.id) && (es || inAragon(s)));
+    return XCATS.map(c => ({ c, rows: pool.filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min) && !(s.q && s.q[c.q] === "D")
+        && !(s.qc || []).some(code => code.startsWith(c.k + "_")))
+      .sort((a, b) => (a[c.k] - b[c.k]) * c.dir)
+      .filter((s, i, a) => a.findIndex(t => t.name.toLowerCase() === s.name.toLowerCase()) === i)   // la misma estación en dos redes
+      .slice(0, 3) })).filter(x => x.rows.length);
   }
 
   async function image() {
@@ -85,8 +142,9 @@ const MapExport = (() => {
     await document.fonts?.ready;
     const { parts, es, def } = INTERP;
     const prov = es ? await loadProvEs().catch(() => null) : null;
-    const W = es ? 1600 : 1080, P = 48;
-    const main = frame(BOX[es ? "es" : "ar"], W - 2 * P);
+    const table = withTable && S.mode !== "hist" ? extremes(es) : [];
+    const TW = table.length ? 540 : 0, MW = es ? 1504 : 984, P = 48, W = MW + 2 * P + (TW ? TW + 40 : 0);
+    const main = frame(BOX[es ? "es" : "ar"], MW);
     const headH = 170, legH = 150, footH = 86, H = P + headH + main.h + legH + footH;
     const MX = P, MY = P + headH;
 
@@ -147,25 +205,30 @@ const MapExport = (() => {
       }
       if (es && part.key === "pen" && RINGS) { trace(x, RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = 1.8; x.stroke(); }
       trace(x, part.rings, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = es ? 1.3 : 2; x.stroke();
-      placed.push({ part, fr, ox, oy });
+      placed.push({ part, fr, ox, oy, mask });
     }
 
     // estaciones representativas
     if (withStations) {
       const boxes = [];   // rectángulos ya ocupados por etiquetas
-      for (const { part, fr, ox, oy } of placed) {
-        const N = part.key === "ic" ? 3 : es ? 24 : 7, minPx = part.key === "ic" ? 90 : es ? 120 : 110;
-        for (const p of pickStations(part.pts, fr.xy, N, minPx, TOWNS[part.key], SKIP[part.key])) {
+      for (const { part, fr, ox, oy, mask } of placed) {
+        const extra = part.key === "ic" ? 3 : es ? 22 : 6, minPx = part.key === "ic" ? 90 : es ? 120 : 110;
+        const both = !/^prec|wind/.test(def.scale);
+        // solo estaciones que caen dentro del contorno pintado (alguna trae mal las coordenadas)
+        const onMap = p => { const [px, py] = fr.xy(p.lat, p.lon), i = Math.round(py) * fr.w + Math.round(px);
+          return px >= 0 && py >= 0 && px < fr.w && py < fr.h && mask[i * 4 + 3] > 0; };
+        for (const p of pickStations(part.pts.filter(onMap), fr.xy, minPx, { towns: TOWNS[part.key], skip: SKIP[part.key], key: part.key, extra, both })) {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
           x.font = F(800, 19); const tw = x.measureText(val).width + 16;
           x.font = F(700, 14);
-          let name = p.label || p.s.name; while (x.measureText(name).width > 170 && name.length > 4) name = name.slice(0, -2) + "…";
+          let name = (p.mark ? p.mark + " " : "") + (p.label || p.s.name); while (x.measureText(name).width > 170 && name.length > 4) name = name.slice(0, -2) + "…";
           const nw = x.measureText(name).width + 6;
           // colocación: valor encima y nombre debajo; si choca con otra etiqueta, valor debajo o a un lado
           const lay = [[0, -36, 0, 21], [0, 10, 0, 52], [tw / 2 + 8, -13, nw / 2 + 8, 30], [-tw / 2 - 8, -13, -nw / 2 - 8, 30]].map(([vx, vy, tx, ty]) => ({
             vx, vy, tx, ty, r: [[X + vx - tw / 2, Y + vy, tw, 26], [X + tx - nw / 2, Y + ty - 13, nw, 17]] }));
           const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-          const L = lay.find(l => !l.r.some(a => boxes.some(b => hit(a, b)))) || lay[0];
+          const inCanvas = a => a[0] >= 4 && a[0] + a[2] <= W - 4;
+          const L = lay.find(l => l.r.every(inCanvas) && !l.r.some(a => boxes.some(b => hit(a, b)))) || lay.find(l => l.r.every(inCanvas)) || lay[0];
           boxes.push(...L.r, [X - 6, Y - 6, 12, 12]);
           x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
           x.beginPath(); x.roundRect(X + L.vx - tw / 2, Y + L.vy, tw, 26, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
@@ -173,6 +236,32 @@ const MapExport = (() => {
           x.font = F(700, 14); x.lineWidth = 3.5; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
           x.strokeText(name, X + L.tx, Y + L.ty); text(name, X + L.tx, Y + L.ty, F(700, 14), "#111", "center");
         }
+      }
+    }
+
+    // tabla de extremos a la derecha del mapa
+    if (table.length) {
+      const TX = MX + MW + 40, rowH = Math.min(38, (main.h - table.length * 50) / (table.length * 3));
+      x.save(); x.beginPath(); x.roundRect(TX, MY, TW, main.h, 14); x.fillStyle = c("--card"); x.fill();
+      x.strokeStyle = c("--border"); x.lineWidth = 1.5; x.stroke(); x.restore();
+      text(es ? "Extremos de hoy en España" : "Extremos de hoy en Aragón", TX + 22, MY + 38, F(800, 22), c("--fg"), "left", TW - 44);
+      let y = MY + 58;
+      const gap = Math.max(0, (main.h - 70 - table.length * (36 + 3 * rowH)) / table.length);
+      for (const { c: cat, rows } of table) {
+        y += 26 + gap / 2;
+        text(`${cat.title} (${cat.unit})`, TX + 22, y, F(700, 17), c("--accent"), "left", TW - 44);
+        y += 10;
+        rows.forEach((s, i) => {
+          const yy = y + i * rowH + rowH * 0.68, v = fmt(s[cat.k], cat.dec), col = colorFor(cat.scale, s[cat.k]);
+          text(String(i + 1), TX + 22, yy, F(600, 16), c("--muted"));
+          x.font = F(800, 17); const vw = x.measureText(v).width + 16;
+          text(s.name, TX + 44, yy, F(i ? 600 : 700, 17), c("--fg"), "left", TW - 44 - 22 - vw - 90);
+          text(s.alt != null ? `${s.alt} m` : "", TX + TW - 22 - vw - 10, yy, F(500, 14), c("--muted"), "right");
+          x.beginPath(); x.roundRect(TX + TW - 22 - vw, yy - rowH * 0.62, vw, rowH * 0.8, 7); x.fillStyle = col; x.fill();
+          x.strokeStyle = "rgba(0,0,0,0.35)"; x.lineWidth = 1; x.stroke();
+          text(v, TX + TW - 22 - vw / 2, yy, F(800, 17), inkFor(col), "center");
+        });
+        y += 3 * rowH + gap / 2;
       }
     }
 
@@ -194,6 +283,8 @@ const MapExport = (() => {
     }
 
     // pie
+    if (withStations) text(/^prec|wind/.test(def.scale) ? `▲ la más alta de cada ${es ? "zona" : "provincia"} en este momento`
+      : `▲ ▼ más alta y más baja de cada ${es ? "zona" : "provincia"} en este momento`, W - P, LY, F(600, 17), c("--muted"), "right");
     text(`Interpolación orientativa entre estaciones · datos de AEMET, SAIH Ebro, SIAR y redes de aficionados${es ? " · límites: IGN" : ""}`,
       P, H - P - 26, F(500, 17), c("--muted"), "left", W - 2 * P);
     text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 24), c("--accent"));
@@ -208,9 +299,11 @@ const MapExport = (() => {
       <h2 class="st-name">${esc(INTERP.def.label)}</h2>
       <p class="st-status">${area} · interpolación con su leyenda, como imagen PNG.</p>
       <div class="seg seg-sm sum-seg" id="exp-seg"><button data-s="0" class="${withStations ? "" : "on"}">Sin estaciones</button><button data-s="1" class="${withStations ? "on" : ""}">Estaciones representativas</button></div>
+      ${S.mode !== "hist" ? `<div class="seg seg-sm sum-seg" id="exp-tab"><button data-t="0" class="${withTable ? "" : "on"}">Sin tabla</button><button data-t="1" class="${withTable ? "on" : ""}">Tabla de extremos</button></div>` : ""}
       <div class="side-actions"><button class="btn" id="exp-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="exp-share">Compartir</button>` : ""}</div>
       <div class="exp-preview" id="exp-preview"><span class="muted small">Generando vista previa…</span></div>`);
     $$("#exp-seg button").forEach(b => b.addEventListener("click", () => { withStations = b.dataset.s === "1"; open(); }));
+    $$("#exp-tab button").forEach(b => b.addEventListener("click", () => { withTable = b.dataset.t === "1"; open(); }));
     const blobP = image();
     $("#exp-img").addEventListener("click", () => blobP.then(download).catch(fail));
     $("#exp-share")?.addEventListener("click", () => blobP.then(blob => {
