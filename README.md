@@ -168,6 +168,10 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
     no de la estación: solo se ocultan la máxima, la mínima y la racha que calculamos nosotros
     (y la lluvia de las estaciones con «lluvia recalculada»); la lluvia del día que acumula la
     propia estación se sigue publicando.
+  En AEMET, SIAR y Aneto (que dan la serie del día) un dato atrasado no marca el día: se oculta
+  mientras tanto y vuelve al llegar la serie; los cortes los marcan sus huecos. El Aneto (Arantec
+  publica con 2-5 h de retraso) nunca sale en temperatura actual, pero sí su máxima, mínima, racha
+  y lluvia hasta la hora de su último dato (si este tiene menos de 6 h).
   Una vez marcado, el día queda incompleto aunque la estación vuelva (un corte nuestro pasa a
   ser completo si después también falla la estación). Los diarios oficiales
   del SIAR siguen corrigiendo después el histórico.

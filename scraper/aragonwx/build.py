@@ -61,14 +61,19 @@ DAILY_KEYS = ("tx", "tn", "pr", "gust")
 # Redes con la serie del día completa en cada descarga: la propia fuente marca los huecos («gap»);
 # aquí solo se vigila que no deje de llegar (antigüedad máxima normal de su último dato; None: no
 # se vigila, p. ej. las fotos del SIAR, que llegan 3 veces al día con toda la serie).
-SERIES_SOURCES = {"AEMET": 7200, "SIAR": None, "ARANTEC": 4 * 3600}
+SERIES_SOURCES = {"AEMET": 7200, "SIAR": None, "ARANTEC": 6 * 3600}
+# En estas redes el retraso no es un corte (la serie del día llega completa cuando llega): si el
+# último dato es más viejo de lo normal se ocultan los datos del día mientras tanto, pero no queda
+# marcado el día entero; los huecos de verdad los marca la propia serie («gap»).
+# Aneto (ARANTEC): Arantec publica con 2-5 h de retraso. Nunca sale en temperatura actual (regla de
+# 30 min), pero sí su máxima, mínima, racha y lluvia hasta la hora de su último dato.
 # Redes que solo dan el último dato: corte = una pasada en la que su dato tiene más de esto
 # (cada red publica a su ritmo; por encima es que la estación ha dejado de transmitir)
 GAP_AGE = {"MC": 3600, "SAIH": 3600, "CYNP": 3600}
 GAP_AGE_DEFAULT = 45 * 60
 NO_GAP_CHECK = {"REFUGIO"}   # partes diarios
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
-OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400, "SIAR": 10 * 3600}   # SIAR: casi todas, solo 3 fotos al día (siar.py)
+OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400, "SIAR": 10 * 3600, "ARANTEC": 8 * 3600}   # SIAR: casi todas, solo 3 fotos al día (siar.py)
 
 AEMET_LINK = "https://www.aemet.es/es/eltiempo/observacion/ultimosdatos?k=&l={}&w=1&datos=img"
 SMALL = {"de", "del", "la", "las", "el", "los", "y", "en"}
@@ -189,6 +194,9 @@ def day_gap(st, o, state, now, today, src_alive):
     prev = ids.get(sid)
     if isinstance(prev, str):   # formato anterior: solo el motivo
         prev = ids[sid] = [prev, "derived" if "sin lecturas" in prev else "all"]
+    if prev and src in SERIES_SOURCES and prev[0].startswith("último dato"):   # retraso: no se arrastra
+        del ids[sid]
+        prev = None
     if prev and prev[1] == "all":
         return tuple(prev)
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
@@ -202,6 +210,8 @@ def day_gap(st, o, state, now, today, src_alive):
         if o.get("gap"):
             hit = ["huecos en la serie del día", "all"]
         elif thr and age > thr:
+            if src in SERIES_SOURCES:   # retraso, no corte: se oculta en esta pasada, sin marcar el día
+                return f"último dato de hace {age // 60} min", "all"
             hit = [f"último dato de hace {age // 60} min", "all"]
         elif not prev and thr and (st.get("tz_shift") or any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust"))):
             ref = max(seen.get(sid, 0), midnight)
