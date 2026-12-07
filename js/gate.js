@@ -11,9 +11,9 @@
    ========================================================== */
 (() => {
   const GATE = {
-    salt: "",
+    salt: "8958a358ea10cdbc5985f541c0d24324",
     iter: 200000,
-    hash: "",
+    hash: "78a7dd6cc847c84004ca7e63c7c9becab469d8ea000bf9e42c9e86adb8c17acf",
   };
   if (!GATE.hash) return;
   const KEY = "aragonwx-gate";
