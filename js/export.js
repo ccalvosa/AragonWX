@@ -137,7 +137,7 @@ const MapExport = (() => {
     const { parts, es, def } = INTERP;
     const prov = es ? await loadProvEs().catch(() => null) : null;
     const table = withTable ? tableData() : [];
-    const TW = table.length ? 540 : 0, MW = es ? 1504 : 984, P = 48, W = MW + 2 * P + (TW ? TW + 40 : 0);
+    const TW = table.length ? 580 : 0, MW = es ? 1504 : 984, P = 48, W = MW + 2 * P + (TW ? TW + 40 : 0);
     const main = frame(BOX[es ? "es" : "ar"], MW);
     const headH = 170, legH = 150, footH = 86, H = P + headH + main.h + legH + footH;
     const MX = P, MY = P + headH;
@@ -164,9 +164,9 @@ const MapExport = (() => {
     ["#1c7ed6", "#74c0fc", "#ffd8a8", "#ff8787", "#e03131"].forEach((col, i) => { x.fillStyle = col; x.fillRect(P + i * 11, P, 12, 56); });
     text(es ? "ESTACIONES DE ARAGÓN · ESPAÑA" : "ESTACIONES DE ARAGÓN", P + 76, P + 22, F(700, 20), c("--accent"));
     text(def.label, P + 76, P + 58, F(800, 40), c("--fg"), "left", W - 2 * P - 76);
-    text(when(), P, P + 108, F(600, 24), c("--muted"), "left", W - 2 * P);
+    text(when(), P, P + 108, F(600, 26), c("--muted"), "left", W - 2 * P);
     const m0 = parts[0].mod;
-    text(`Interpolación por krigeado de ${INTERP.n} puntos${m0.trend ? ` · con la altitud (${m0.note})` : ""}`, P, P + 140, F(500, 20), c("--muted"), "left", W - 2 * P);
+    text(`Interpolación por krigeado de ${INTERP.n} puntos${m0.trend ? ` · con la altitud (${m0.note})` : ""}`, P, P + 142, F(500, 22), c("--muted"), "left", W - 2 * P);
 
     // cada pieza en su marco: la principal ocupa el mapa; Canarias, en un recuadro abajo a la izquierda
     let vmin = Infinity, vmax = -Infinity;
@@ -179,7 +179,7 @@ const MapExport = (() => {
         ox = MX + 10; oy = MY + main.h - fr.h - 10;
         x.save(); x.beginPath(); x.roundRect(ox - 8, oy - 8, fr.w + 16, fr.h + 16, 10);
         x.fillStyle = c("--card"); x.fill(); x.strokeStyle = c("--border"); x.lineWidth = 1.5; x.stroke(); x.restore();
-        text("Canarias", ox, oy + 14, F(700, 15), c("--muted"));
+        text("Canarias", ox, oy + 14, F(700, 17), c("--muted"));
       }
       const mcv = document.createElement("canvas");
       mcv.width = fr.w; mcv.height = fr.h;
@@ -213,22 +213,22 @@ const MapExport = (() => {
           return px >= 0 && py >= 0 && px < fr.w && py < fr.h && mask[i * 4 + 3] > 0; };
         for (const p of pickStations(part.pts.filter(onMap), fr.xy, minPx, { towns: TOWNS[part.key], skip: SKIP[part.key], key: part.key, extra, both })) {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
-          x.font = F(800, 19); const tw = x.measureText(val).width + 16;
-          x.font = F(700, 14);
-          let name = (p.mark ? p.mark + " " : "") + (p.label || p.s.name); while (x.measureText(name).width > 170 && name.length > 4) name = name.slice(0, -2) + "…";
+          x.font = F(800, 22); const tw = x.measureText(val).width + 18;
+          x.font = F(700, 17);
+          let name = (p.mark ? p.mark + " " : "") + (p.label || p.s.name); while (x.measureText(name).width > 200 && name.length > 4) name = name.slice(0, -2) + "…";
           const nw = x.measureText(name).width + 6;
           // colocación: valor encima y nombre debajo; si choca con otra etiqueta, valor debajo o a un lado
-          const lay = [[0, -36, 0, 21], [0, 10, 0, 52], [tw / 2 + 8, -13, nw / 2 + 8, 30], [-tw / 2 - 8, -13, -nw / 2 - 8, 30]].map(([vx, vy, tx, ty]) => ({
-            vx, vy, tx, ty, r: [[X + vx - tw / 2, Y + vy, tw, 26], [X + tx - nw / 2, Y + ty - 13, nw, 17]] }));
+          const lay = [[0, -41, 0, 25], [0, 10, 0, 59], [tw / 2 + 8, -15, nw / 2 + 8, 35], [-tw / 2 - 8, -15, -nw / 2 - 8, 35]].map(([vx, vy, tx, ty]) => ({
+            vx, vy, tx, ty, r: [[X + vx - tw / 2, Y + vy, tw, 30], [X + tx - nw / 2, Y + ty - 15, nw, 20]] }));
           const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
           const inCanvas = a => a[0] >= 4 && a[0] + a[2] <= W - 4;
           const L = lay.find(l => l.r.every(inCanvas) && !l.r.some(a => boxes.some(b => hit(a, b)))) || lay.find(l => l.r.every(inCanvas)) || lay[0];
           boxes.push(...L.r, [X - 6, Y - 6, 12, 12]);
           x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
-          x.beginPath(); x.roundRect(X + L.vx - tw / 2, Y + L.vy, tw, 26, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
-          text(val, X + L.vx, Y + L.vy + 20, F(800, 19), inkFor(col), "center");
-          x.font = F(700, 14); x.lineWidth = 3.5; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
-          x.strokeText(name, X + L.tx, Y + L.ty); text(name, X + L.tx, Y + L.ty, F(700, 14), "#111", "center");
+          x.beginPath(); x.roundRect(X + L.vx - tw / 2, Y + L.vy, tw, 30, 9); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
+          text(val, X + L.vx, Y + L.vy + 23, F(800, 22), inkFor(col), "center");
+          x.font = F(700, 17); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
+          x.strokeText(name, X + L.tx, Y + L.ty); text(name, X + L.tx, Y + L.ty, F(700, 17), "#111", "center");
         }
       }
     }
@@ -240,22 +240,22 @@ const MapExport = (() => {
       const TH = Math.min(main.h, 84 + table.length * 40 + nrows * rowH + 24);   // el recuadro, del alto de lo que lleva
       x.save(); x.beginPath(); x.roundRect(TX, MY, TW, TH, 14); x.fillStyle = c("--card"); x.fill();
       x.strokeStyle = c("--border"); x.lineWidth = 1.5; x.stroke(); x.restore();
-      text(def.label, TX + 22, MY + 40, F(800, 24), c("--fg"), "left", TW - 44);
-      text(`${es ? "España" : "Aragón"} · ${def.unit}`, TX + 22, MY + 66, F(600, 16), c("--muted"), "left", TW - 44);
+      text(def.label, TX + 22, MY + 40, F(800, 26), c("--fg"), "left", TW - 44);
+      text(`${es ? "España" : "Aragón"} · ${def.unit}`, TX + 22, MY + 68, F(600, 18), c("--muted"), "left", TW - 44);
       let y = MY + 84;
       for (const t of table) {
         y += 32;
-        text(t.title, TX + 22, y, F(700, 18), c("--accent"), "left", TW - 44);
+        text(t.title, TX + 22, y, F(700, 20), c("--accent"), "left", TW - 44);
         y += 8;
         t.rows.forEach((p, i) => {
           const yy = y + i * rowH + rowH * 0.7, v = fmt(p.v, def.dec), col = colorFor(def.scale, p.v);
-          text(String(i + 1), TX + 22, yy, F(600, 16), c("--muted"));
-          x.font = F(800, 17); const vw = x.measureText(v).width + 16;
-          text(p.s.name, TX + 50, yy, F(i ? 600 : 700, 17), c("--fg"), "left", TW - 50 - 22 - vw - 80);
-          text(p.s.alt != null ? `${p.s.alt} m` : "", TX + TW - 22 - vw - 10, yy, F(500, 14), c("--muted"), "right");
-          x.beginPath(); x.roundRect(TX + TW - 22 - vw, yy - rowH * 0.6, vw, Math.min(28, rowH * 0.8), 7); x.fillStyle = col; x.fill();
+          text(String(i + 1), TX + 22, yy, F(600, 18), c("--muted"));
+          x.font = F(800, 20); const vw = x.measureText(v).width + 18;
+          text(p.s.name, TX + 52, yy, F(i ? 600 : 700, 20), c("--fg"), "left", TW - 50 - 22 - vw - 80);
+          text(p.s.alt != null ? `${p.s.alt} m` : "", TX + TW - 22 - vw - 10, yy, F(500, 16), c("--muted"), "right");
+          x.beginPath(); x.roundRect(TX + TW - 22 - vw, yy - rowH * 0.6, vw, Math.min(31, rowH * 0.82), 7); x.fillStyle = col; x.fill();
           x.strokeStyle = "rgba(0,0,0,0.35)"; x.lineWidth = 1; x.stroke();
-          text(v, TX + TW - 22 - vw / 2, yy, F(800, 17), inkFor(col), "center");
+          text(v, TX + TW - 22 - vw / 2, yy, F(800, 20), inkFor(col), "center");
         });
         y += t.rows.length * rowH;
       }
@@ -268,22 +268,22 @@ const MapExport = (() => {
       if (vmin < asc[0][0] && !(sc.zero && def.scale.startsWith("prec"))) cells.push([null, sc.below]);
       asc.forEach(([t, col], i) => { const nxt = asc[i + 1]?.[0] ?? Infinity; if (t <= vmax && nxt > vmin) cells.push([t, col]); });
     }
-    text(`${def.label} (${def.unit})`, P, LY, F(700, 20), c("--fg"));
+    text(`${def.label} (${def.unit})`, P, LY, F(700, 22), c("--fg"));
     if (cells.length) {
       const cw = Math.min(90, (W - 2 * P) / cells.length), by = LY + 16, every = Math.ceil(cells.length / (es ? 18 : 12));
       cells.forEach(([t, col], i) => {
         x.fillStyle = col; x.fillRect(P + i * cw, by, cw, 30);
-        if (t != null && i % every === 0) text(String(t).replace(".", ","), P + i * cw, by + 56, F(600, 17), c("--muted"), i ? "center" : "left");
+        if (t != null && i % every === 0) text(String(t).replace(".", ","), P + i * cw, by + 57, F(600, 19), c("--muted"), i ? "center" : "left");
       });
       x.strokeStyle = c("--border"); x.lineWidth = 1; x.strokeRect(P, by, cw * cells.length, 30);
     }
 
     // pie
     if (withStations) text(/^prec|wind/.test(def.scale) ? `▲ la más alta de cada ${es ? "zona" : "provincia"} en este momento`
-      : `▲ ▼ más alta y más baja de cada ${es ? "zona" : "provincia"} en este momento`, W - P, LY, F(600, 17), c("--muted"), "right");
+      : `▲ ▼ más alta y más baja de cada ${es ? "zona" : "provincia"} en este momento`, W - P, LY, F(600, 19), c("--muted"), "right");
     text(`Interpolación orientativa entre estaciones · datos de AEMET, SAIH Ebro, SIAR y redes de aficionados${es ? " · límites: IGN" : ""}`,
-      P, H - P - 26, F(500, 17), c("--muted"), "left", W - 2 * P);
-    text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 24), c("--accent"));
+      P, H - P - 28, F(500, 19), c("--muted"), "left", W - 2 * P);
+    text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 26), c("--accent"));
     return new Promise(res => cv.toBlob(res, "image/png"));
   }
 

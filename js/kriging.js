@@ -17,8 +17,9 @@
         coeficiente del relieve); cada píxel interpola en esa rejilla a la altitud del terreno
         (assets/dem*.png) y suma el efecto de su posición topográfica: las heladas de fondo de
         valle salen aunque el valle mida 1 km de ancho.
-     4. corrección local: lo que le falta al modelo en cada estación se reparte solo a su
-        alrededor (~1,5 km, ~120 m de desnivel), así el mapa da en cada estación lo que mide.
+     4. corrección local: parte de lo que le falta al modelo en cada estación (el 30 %, como
+        mucho ±1 °C) se reparte solo a su alrededor (~1,5 km, ~120 m de desnivel): el mapa se
+        acerca a lo que mide cada estación sin que una sola dibuje su propia «isla» de color.
         Una estación más fría que su entorno en un fondo de valle no se trata como averiada.
    Validación cruzada con el histórico (2025-2026): error medio un 6-10 % menor en las
    mínimas y un 1-3 % en las máximas que el método anterior (una recta global), hasta un
@@ -390,6 +391,7 @@ const Interp = (() => {
      para que el mapa dé en cada estación lo que mide sin arrastrar las laderas ni los valles vecinos.
      Pesa según la pasada robusta: una estación que no casa con nada apenas corrige. */
   const CH = 1.5, CZ = 120;
+  const CFRAC = 0.3, CMAX = 1.0;   // parte de la diferencia que se corrige y tope (°C): sin islas de una sola estación
   function localCorrection(pts, rw, g, D) {
     const { cols, rows, step } = D, c = new Float32Array(cols * rows), wsum = new Float32Array(cols * rows);
     const lat0 = (D.bbox[0] + D.bbox[2]) / 2, kx = 111.32 * Math.cos(lat0 * Math.PI / 180), ky = 110.57;
@@ -399,8 +401,10 @@ const Interp = (() => {
       if (rw[k] < 0.05) return;
       const r = demRow(D, p.lat), q = demCol(D, p.lon);
       if (r < 0 || q < 0 || r >= rows || q >= cols) return;
-      const e = p.v - value3(g, p.lat, p.lon, D.z[r * cols + q], D.t[r * cols + q]);
-      if (!Number.isFinite(e) || Math.abs(e) < 0.05) return;
+      const e0 = p.v - value3(g, p.lat, p.lon, D.z[r * cols + q], D.t[r * cols + q]);
+      if (!Number.isFinite(e0)) return;
+      const e = Math.max(-CMAX, Math.min(CMAX, CFRAC * e0));
+      if (Math.abs(e) < 0.05) return;
       for (let i = Math.max(0, r - ri); i <= Math.min(rows - 1, r + ri); i++) {
         const dy = (i - r) * step * ky;
         for (let j = Math.max(0, q - ci); j <= Math.min(cols - 1, q + ci); j++) {

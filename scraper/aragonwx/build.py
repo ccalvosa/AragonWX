@@ -379,18 +379,25 @@ def main():
 
     # ---- estaciones
     rows, stats = [], {}
-    extra = ctx.get("aemet_extra") or {}
+    # estaciones que no están en config/stations.csv; las que sí están (aunque estén desactivadas o
+    # marcadas como deficientes) nunca entran por aquí: se respeta lo decidido en la lista
+    known = {st["id"] for st in stations}
+    extra = {k: v for k, v in (ctx.get("aemet_extra") or {}).items() if k not in known}
     for sid, m in extra.items():   # AEMET del resto de España (y altas nuevas en Aragón)
         stations.append({"id": sid, "source": "AEMET", "name": nice_name(m[0]), "prov": "", "lat": m[1],
                          "lon": m[2], "alt": m[3], "link": AEMET_LINK.format(sid), "model": "", "notes": "",
                          "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
     for sid, (name, lat, lon) in (ctx.get("mc_extra") or {}).items():   # Meteoclimatic fuera de la lista
+        if sid in known:
+            continue
         stations.append({"id": sid, "source": "MC", "name": " ".join(name.split()) or sid, "prov": "", "lat": lat,
                          "lon": lon, "alt": None, "link": f"https://www.meteoclimatic.net/perfil/{sid}", "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
     for sid, (name, lat, lon) in (ctx.get("ecowitt_extra") or {}).items():   # Ecowitt fuera de la lista
+        if sid in known:
+            continue
         stations.append({"id": sid, "source": "ECOWITT", "name": name or sid, "prov": "", "lat": lat, "lon": lon,
                          "alt": None, "link": f"https://www.ecowitt.net/home/index?id={sid}", "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
