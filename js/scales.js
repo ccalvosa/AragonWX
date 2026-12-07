@@ -117,10 +117,18 @@ function inkFor(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff";
 }
 
+/* calidad de la estación para la(s) posición(es) q: "D" si alguna es deficiente,
+   "C" si todas están contrastadas (la temperatura actual depende de la máxima y de la mínima) */
+function qFlag(sq, q) {
+  if (q == null || !sq) return "";
+  const k = Array.isArray(q) ? q : [q];
+  return k.some(i => sq[i] === "D") ? "D" : k.every(i => sq[i] === "C") ? "C" : "";
+}
+
 /* ----- variables del modo «Ahora» -----
-   q: posición de la bandera de calidad (0 máx, 1 mín, 2 lluvia, 3 viento) */
+   q: posición de la bandera de calidad (0 máx, 1 mín, 2 lluvia, 3 viento), o varias */
 const VARS = {
-  ta:   { group: "Temperatura", short: "Actual", label: "Temperatura actual", unit: "°C", scale: "temp", q: 0, dec: 1, filter: "temp" },
+  ta:   { group: "Temperatura", short: "Actual", label: "Temperatura actual", unit: "°C", scale: "temp", q: [0, 1], dec: 1, filter: "temp" },
   tx:   { group: "Temperatura", short: "Máxima", label: "Máxima de hoy", unit: "°C", scale: "temp", q: 0, dec: 1, filter: "temp" },
   tn:   { group: "Temperatura", short: "Mínima", label: "Mínima de hoy", unit: "°C", scale: "temp", q: 1, dec: 1, filter: "temp" },
   xa:   { group: "Temperatura", short: "Anomalía máx.", label: "Máxima de hoy respecto a lo normal (AEMET)", unit: "°C", scale: "anom", q: 0, dec: 1, filter: "anom", signed: true },

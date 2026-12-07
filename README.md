@@ -182,7 +182,8 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
   aviso sigue saliendo en el editor por si se quiere marcar como Deficiente.
 - Las columnas `q_*` de `config/stations.csv` (*Contrastada* / *Deficiente*) se ponen a
   mano. Los datos deficientes se ocultan salvo que se active «Mostrar datos de calidad
-  dudosa».
+  dudosa». La temperatura actual se oculta si la máxima **o** la mínima es deficiente
+  (es el mismo sensor).
 
 **Lluvia**:
 - Las estaciones con `tz_shift=1` reinician el contador a otra hora. Para ellas, la lluvia

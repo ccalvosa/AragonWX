@@ -377,14 +377,14 @@ const Editor = (() => {
   function clearQC() { qcLayer && map.removeLayer(qcLayer); qcLayer = null; qcRings = new Map(); qcOrder = []; }
 
   /* ---- informe: la estación frente a sus vecinas en los últimos 30 días cerrados (history/) ---- */
-  const HKEY = { tx: "x", tn: "n", pr: "p", gust: "w" }, QPOSV = { tx: 0, ta: 0, tn: 1, pr: 2, gust: 3 };
+  const HKEY = { tx: "x", tn: "n", pr: "p", gust: "w" }, QPOSV = { tx: 0, ta: [0, 1], tn: 1, pr: 2, gust: 3 };
   const km = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(a.lat * Math.PI / 180));
   const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   function neighbours(s, v, n = 8) {
     const q = QPOSV[v];
     return STATIONS.filter(o => o.id !== s.id && o.st !== "na" && km(s, o) <= 25
         && !(s.alt != null && o.alt != null && Math.abs(s.alt - o.alt) >= 300)
-        && !(q != null && o.q?.[q] === "D"))
+        && qFlag(o.q, q) !== "D")
       .map(o => ({ o, d: km(s, o) })).sort((a, b) => a.d - b.d).slice(0, n * 3);
   }
   function spark(diffs, lim) {

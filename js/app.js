@@ -478,7 +478,7 @@ function stationVisible(s, def, val) {
   if (S.onlyAr && !inAragon(s)) return false;
   if (S.official && !SOURCES[s.src]?.official) return false;
   if (val == null) return false;
-  if (def.q != null && s.q && s.q[def.q] === "D" && !S.doubtful) return false;
+  if (qFlag(s.q, def.q) === "D" && !S.doubtful) return false;
   return passFilter(val);
 }
 
@@ -574,8 +574,8 @@ function render() {
     const ms = [];
     for (const [s, v, extra] of visibleStations()) {
       const c = colorFor(def.scale, v);
-      const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", s.q?.[def.q] === "C" ? "checked" : "",
-                   s.q?.[def.q] === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : ""].join(" ");
+      const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
+                   qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : ""].join(" ");
       const m = L.marker([s.lat, s.lon], {
         v, dec: def.dec, keyboard: false, riseOnHover: true,
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan

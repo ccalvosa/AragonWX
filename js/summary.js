@@ -20,8 +20,8 @@ const Summary = (() => {
   // orden en la imagen (3 filas × 2): los extremos de titular arriba
   const IMG_ORDER = ["txh", "tnl", "txl", "tnh", "pr", "gust"];
   const NOWCATS = [
-    { k: "ta", title: "Ahora, la más cálida", unit: "°C", scale: "temp", dir: -1, dec: 1, q: 0 },
-    { k: "ta", title: "Ahora, la más fría", unit: "°C", scale: "temp", dir: 1, dec: 1, q: 0 },
+    { k: "ta", title: "Ahora, la más cálida", unit: "°C", scale: "temp", dir: -1, dec: 1, q: [0, 1] },
+    { k: "ta", title: "Ahora, la más fría", unit: "°C", scale: "temp", dir: 1, dec: 1, q: [0, 1] },
   ];
 
   function pool() {
@@ -29,7 +29,7 @@ const Summary = (() => {
   }
   function top(c, n = 10) {
     return pool().filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min)
-        && !(s.q && s.q[c.q] === "D"))
+        && qFlag(s.q, c.q) !== "D")
       .sort((a, b) => (a[c.k] - b[c.k]) * c.dir).slice(0, n);
   }
   function rivers() {
