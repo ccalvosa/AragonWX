@@ -71,7 +71,8 @@ SERIES_SOURCES = {"AEMET": 7200, "SIAR": None, "ARANTEC": 6 * 3600}
 # (cada red publica a su ritmo; por encima es que la estación ha dejado de transmitir)
 GAP_AGE = {"MC": 3600, "SAIH": 3600, "CYNP": 3600}
 GAP_AGE_DEFAULT = 45 * 60
-NO_GAP_CHECK = {"REFUGIO"}   # partes diarios
+NO_GAP_CHECK = {"REFUGIO"}
+NO_CURRENT = {"ARANTEC"}     # redes que no salen en temperatura actual (Aneto: datos horarios con retraso)   # partes diarios
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
 OFFLINE_BY_SOURCE = {"REFUGIO": 2 * 86400, "SIAR": 10 * 3600, "ARANTEC": 8 * 3600}   # SIAR: casi todas, solo 3 fotos al día (siar.py)
 
@@ -117,6 +118,8 @@ def process(st, o, state, now, today):
     if t and age > CURRENT_MAX_AGE:
         for k in ("ta", "hr", "ws", "wg", "pres"):
             o.pop(k, None)
+    if st["source"] in NO_CURRENT:   # Aneto: nunca en temperatura actual (aunque llegue a tiempo)
+        o.pop("ta", None)
     if t and t < int(datetime.now(TZ).replace(hour=0, minute=0, second=0).timestamp()):
         # último dato de ayer: los valores "del día" no son de hoy
         for k in ("tx", "tn", "pr", "gust"):
