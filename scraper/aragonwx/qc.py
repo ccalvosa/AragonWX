@@ -9,7 +9,9 @@ Pruebas
   ta/tx/tn  «buddy check»: diferencia con la mediana de las vecinas (≤ 20 km, ≤ 12 más
             cercanas y con altitud parecida, |Δz| < 300 m), sin corregir por altitud; aviso si
             supera max(umbral, 3·σ robusta de las vecinas)
-  ta        valor congelado: igual durante ≥ 6 h mientras las vecinas cambian ≥ 1,5 °C
+  ta        valor congelado: igual durante ≥ 6 h mientras las vecinas cambian ≥ 1,5 °C. Este no
+            espera al editor: build.py deja de publicar su temperatura actual mientras siga
+            congelada y la máxima y la mínima de todo ese día (también en el histórico)
   pr        lluvia que solo marca ella, pluviómetro muerto (0 mm con las vecinas mojadas) y
             acumulados desproporcionados
   gust      rachas muy por encima de las vecinas
@@ -102,6 +104,8 @@ def run(rows, state, now, today):
                     f"de la mediana de sus vecinas ({_f(ref)} °C){hint}", float(v[i]), round(ref, 1), round(float(dev), 1))
 
     # ---------- temperatura congelada (necesita el histórico de las pasadas)
+    # Además de sugerirse, se aplica sola (build.py): state["qc_frozen"] = ids congeladas en esta pasada.
+    frozen = state["qc_frozen"] = []
     hist = state.setdefault("qc_ta", {})
     vta = vals("ta")
     for i, r in enumerate(ok):
@@ -116,6 +120,7 @@ def run(rows, state, now, today):
             own = [x[1] for x in h]
             refs = [x[2] for x in h if x[2] is not None]
             if max(own) == min(own) and refs and max(refs) - min(refs) >= 1.5:
+                frozen.append(r["id"])
                 add(i, "ta_stuck", "ta", f"La temperatura lleva más de 6 h congelada en {_f(own[-1])} °C "
                     f"mientras sus vecinas varían {_f(max(refs) - min(refs))} °C", own[-1])
     ids_ok = {r["id"] for r in ok}

@@ -461,6 +461,7 @@ def main():
     # ---- control de calidad automático (sugerencias para el editor)
     iq = COLS.index("qc")
     qc_rows = [d for d in (dict(zip(COLS, r)) for r in rows) if d["ar"]]   # Aragón y su franja exterior
+    state["qc_frozen"] = []   # si el control de calidad falla, no se arrastra la lista anterior
     try:
         from . import qc   # aquí y no arriba: si falla (p. ej. falta numpy) no tumba la pasada
         qc_doc, qc_flags = qc.run(qc_rows, state, now, today)
@@ -469,6 +470,27 @@ def main():
         qc_doc, qc_flags = {"n": 0, "stations": {}}, {}
     for r in rows:
         r[iq] = qc_flags.get(r[0])
+    # temperatura congelada: fuera la actual mientras lo esté y la máxima y la mínima de todo el día
+    fz = state.get("frozen") or {}
+    if fz.get("day") != today:
+        fz = state["frozen"] = {"day": today, "ids": []}
+    now_frozen = set(state.get("qc_frozen") or [])
+    fz["ids"] = sorted(set(fz["ids"]) | now_frozen)
+    ifz = set(fz["ids"])
+    ita_, itx, itn, igap = COLS.index("ta"), COLS.index("tx"), COLS.index("tn"), COLS.index("gap")
+    for r in rows:
+        if r[0] in ifz:
+            if r[0] in now_frozen:
+                r[ita_] = None
+            r[itx] = r[itn] = None
+            r[igap] = r[igap] or "temperatura congelada"
+            if r[0] in snap:
+                for k in ("tx", "tn"):
+                    snap[r[0]].pop(k, None)
+                if not snap[r[0]]:
+                    del snap[r[0]]
+    if ifz:
+        log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
     qc_doc["generated"] = iso(now)
     dump_json(out / "qc.json", qc_doc)
     log(f"  QC: {qc_doc['n']} estaciones sospechosas")

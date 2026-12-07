@@ -172,6 +172,10 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
   ser completo si después también falla la estación). Los diarios oficiales
   del SIAR siguen corrigiendo después el histórico.
 - Se descartan los valores imposibles.
+- **Temperatura congelada** (el mismo valor durante 6 h mientras sus vecinas varían ≥ 1,5 °C):
+  no se publica su temperatura actual mientras siga así, ni su máxima y su mínima de todo ese
+  día (tampoco en el histórico); la ficha dice «Día incompleto (temperatura congelada)». El
+  aviso sigue saliendo en el editor por si se quiere marcar como Deficiente.
 - Las columnas `q_*` de `config/stations.csv` (*Contrastada* / *Deficiente*) se ponen a
   mano. Los datos deficientes se ocultan salvo que se active «Mostrar datos de calidad
   dudosa».
