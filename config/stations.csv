@@ -567,7 +567,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 41965,ECOWITT,Tenor Fleta Agustinos,,41.64058,-0.88136,235,https://www.ecowitt.net/home/index?id=41965,,,Deficiente,,Deficiente,,,,1
 140024,ECOWITT,Terrer,,41.32798,-1.72568,560,https://www.ecowitt.net/home/index?id=140024,,,,,,,,,1
 268204,ECOWITT,Teruel CerrodelosAlcaldes,,40.34009,-1.09970,960,https://www.ecowitt.net/home/index?id=268204,,,,,,,,,1
-203808,ECOWITT,Teruel Hospital,,40.36054,-1.09961,920,https://www.ecowitt.net/home/index?id=203808,,,Deficiente,,Deficiente,,,,1
+203808,ECOWITT,Teruel Hospital,,40.36054,-1.09961,920,https://www.ecowitt.net/home/index?id=203808,,,Deficiente,Deficiente,Deficiente,,,,1
 69621,ECOWITT,Teruel LaEscalinata,,40.34205,-1.10973,875,https://www.ecowitt.net/home/index?id=69621,,,,,,,,,1
 211876,ECOWITT,Teruel NE,,40.35300,-1.11557,890,https://www.ecowitt.net/home/index?id=211876,,,Deficiente,,,,,,1
 230648,ECOWITT,Teruel ParqueLabrador,,40.34608,-1.10200,915,https://www.ecowitt.net/home/index?id=230648,,,,,,,,,1
@@ -1829,3 +1829,4 @@ IZARAG225,WU,Delicias,Zaragoza,41.64900,-0.91700,68,https://www.wunderground.com
 151057,ECOWITT,EasyWeather-WIFID6FA-TORRE,,41.63660,-0.94340,,https://www.ecowitt.net/home/index?id=151057,,,Deficiente,Deficiente,Deficiente,Deficiente,,,0
 361349,ECOWITT,EasyWeatherPro-747CEC,,41.6948,-0.8999,,https://www.ecowitt.net/home/index?id=361349,,,Deficiente,Deficiente,,,,,1
 362664,ECOWITT,Arens de Lledó,,40.99248,0.27092,,https://www.ecowitt.net/home/index?id=362664,,,,,,,,,1
+307385,ECOWITT,Teruel-Norte_EW,,40.37059,-1.10792,,https://www.ecowitt.net/home/index?id=307385,,,,,,,,,1
