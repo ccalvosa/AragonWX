@@ -539,8 +539,20 @@ def main():
     dump_json(out / "health.json", {"generated": iso(now), "ts": now, "sources": health,
                                     "timings": timings, "qc": qc_doc["n"]})
 
+    # ---- estaciones repetidas (la misma en varias redes): una vez al día con el histórico
+    if closed or state.get("dupes", {}).get("day") != today:
+        try:
+            from . import dupes
+            ix = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "q", "st")}
+            meta = {r[ix["id"]]: {"src": r[ix["src"]], "lat": r[ix["lat"]], "lon": r[ix["lon"]], "q": r[ix["q"]]}
+                    for r in rows if r[ix["st"]] != "na"}
+            dp = dupes.compute(a.history_dir, today, meta)
+            state["dupes"] = {"day": today, "groups": dp["groups"], "pairs": dp["pairs"]}
+            log(f"  Repetidas: {len(dp['groups'])} grupos ({sum(len(g) - 1 for g in dp['groups'])} estaciones ocultas)")
+        except Exception as e:
+            log(f"  Repetidas: ERROR {type(e).__name__}: {e}")
     now_doc = {"generated": iso(now), "ts": now, "day": today, "cols": COLS, "stats": stats,
-               "timings": timings, "rows": rows}
+               "timings": timings, "rows": rows, "dup": state.get("dupes", {}).get("groups", [])}
     dump_json(out / "now.json", now_doc)
     if ctx.get("obs10"):
         dump_json(out / "obs10.json", ctx["obs10"])

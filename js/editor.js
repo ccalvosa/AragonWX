@@ -382,7 +382,8 @@ const Editor = (() => {
   const median = a => { const s = a.filter(x => x != null).sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   function neighbours(s, v, n = 8) {
     const q = QPOSV[v];
-    return STATIONS.filter(o => o.id !== s.id && o.st !== "na" && km(s, o) <= 25
+    const twins = new Set(DUP.get(s.id)?.[2] || []);   // la misma estación en otra red no es una vecina
+    return STATIONS.filter(o => o.id !== s.id && !twins.has(o.id) && o.st !== "na" && km(s, o) <= 25
         && !(s.alt != null && o.alt != null && Math.abs(s.alt - o.alt) >= 300)
         && qFlag(o.q, q) !== "D")
       .map(o => ({ o, d: km(s, o) })).sort((a, b) => a.d - b.d).slice(0, n * 3);

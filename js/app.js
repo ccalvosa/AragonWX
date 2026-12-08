@@ -185,6 +185,8 @@ async function loadNow(first) {
     NOW = doc;
     const all = doc.rows.map(r => Object.fromEntries(doc.cols.map((c, i) => [c, r[i]])));
     for (const s of all) { s.base = s.name; s.name = stationLabel(s); }   // «Nombre (RED, 1234 m)»
+    DUP = new Map();   // estaciones repetidas en varias redes: id -> [grupo, puesto] (dupes.py)
+    (doc.dup || []).forEach((g, gi) => g.forEach((id, r) => DUP.set(id, [gi, r, g])));
     STATIONS = all.filter(s => !SOURCES[s.src]?.hidden);
     INTERP_ONLY = all.filter(s => SOURCES[s.src]?.hidden);
     BYID = new Map(STATIONS.map(s => [s.id, s]));
@@ -526,6 +528,21 @@ function inAragon(s) {
   return (s._ar = inside);
 }
 
+/* Estaciones repetidas (la misma en varias redes, ver scraper/aragonwx/dupes.py): de cada grupo
+   se queda solo la primera en orden de preferencia de las que hay en la lista. `key` saca la
+   estación de cada elemento. Así se enseña una y el krigeado usa una. */
+var DUP = new Map();   // var: loadNow puede ejecutarse antes de llegar aquí
+function dedupe(list, key = x => x) {
+  if (!DUP.size) return list;
+  const best = new Map();
+  for (const it of list) {
+    const d = DUP.get(key(it).id);
+    if (d && (!best.has(d[0]) || d[1] < best.get(d[0]))) best.set(d[0], d[1]);
+  }
+  return list.filter(it => { const d = DUP.get(key(it).id); return !d || best.get(d[0]) === d[1]; });
+}
+const dupOthers = s => (DUP.get(s.id)?.[2] || []).filter(id => id !== s.id).map(id => BYID.get(id)).filter(Boolean);
+
 function visibleStations() {
   const def = currentDef();
   const out = [];
@@ -541,7 +558,7 @@ function visibleStations() {
       if (stationVisible(s, def, v)) out.push([s, v]);
     }
   }
-  return out;
+  return dedupe(out, x => x[0]);
 }
 
 /* estaciones de redes ocultas que pasan los mismos filtros (región, calidad, rango…): solo para el krigeado */
@@ -1229,6 +1246,8 @@ function openStation(id, fly = true) {
     <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>${st.n0 ? `<span class="tag" title="Nombre en la red">${esc(st.n0)}</span>` : ""}
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
+    ${dupOthers(st).length ? `<p class="hint">Es la misma estación que ${dupOthers(st).map(o => `<button class="link-btn small" data-goto="${esc(o.id)}">${esc(o.name)}</button>`).join(", ")}
+      (coinciden la máxima, la mínima y la lluvia día a día): en el mapa y en la interpolación solo se usa una.</p>` : ""}
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
@@ -1246,6 +1265,7 @@ function openStation(id, fly = true) {
       <button class="btn ghost" id="btn-hide" title="Ocultar esta estación del mapa hasta recargar la página (tecla Supr)">Ocultar <kbd>Supr</kbd></button>
     </div>`;
   openSide("station", html);
+  $$("#side-body [data-goto]").forEach(b => b.addEventListener("click", () => openStation(b.dataset.goto)));
   $("#btn-share").addEventListener("click", () => {
     navigator.clipboard?.writeText(location.href).then(() => toast("Enlace copiado."));
   });
@@ -1489,7 +1509,7 @@ async function drawVerification(ctx) {
 /* ---------- cualquier punto del mapa */
 function nearestStations(lat, lon, n = 4) {
   const k = Math.cos(lat * Math.PI / 180);
-  return STATIONS.filter(s => s.st === "ok")
+  return dedupe(STATIONS.filter(s => s.st === "ok"))
     .map(s => [s, Math.hypot((s.lat - lat) * 111.2, (s.lon - lon) * 111.2 * k)])
     .sort((a, b) => a[1] - b[1]).slice(0, n);
 }

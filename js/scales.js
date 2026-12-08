@@ -183,6 +183,7 @@ function stationLabel(s) {
   let base = String(s.base ?? s.name ?? s.id).trim();
   const tail = new RegExp("[\\s(·-]+(" + short + "|" + s.src + ")\\)?$", "i");   // códigos alfanuméricos
   if (tail.test(base) && base.replace(tail, "").trim()) base = base.replace(tail, "").trim();
+  base = base.replace(/\s*\(([^()]+)\)$/, ", $1");   // sin doble paréntesis: «Latas (Sabiñánigo)» -> «Latas, Sabiñánigo»
   const alt = s.alt != null ? `${s.ae ? "≈" : ""}${Math.round(s.alt)} m` : "";
   return `${base} (${short}${alt ? ", " + alt : ""})`;
 }

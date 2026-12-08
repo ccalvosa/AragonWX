@@ -28,8 +28,8 @@ const Summary = (() => {
     return STATIONS.filter(s => s.st === "ok" && !S.hidden.has(s.id) && inAragon(s) && (!official || SOURCES[s.src]?.official));
   }
   function top(c, n = 10) {
-    return pool().filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min)
-        && qFlag(s.q, c.q) !== "D")
+    return dedupe(pool().filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min)
+        && qFlag(s.q, c.q) !== "D"))
       .sort((a, b) => (a[c.k] - b[c.k]) * c.dir).slice(0, n);
   }
   function rivers() {
