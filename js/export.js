@@ -125,7 +125,7 @@ const MapExport = (() => {
       if (SOURCES[p.s.src]?.hidden || !BYID.has(p.s.id) || !Number.isFinite(p.v) || seen.has(p.s.id)) continue;
       seen.add(p.s.id); pts.push(p);
     }
-    const uniq = arr => arr.filter((p, i, a) => a.findIndex(t => t.s.name.toLowerCase() === p.s.name.toLowerCase()) === i);   // la misma estación en dos redes
+    const uniq = arr => arr.filter((p, i, a) => a.findIndex(t => (t.s.base ?? t.s.name).toLowerCase() === (p.s.base ?? p.s.name).toLowerCase()) === i);   // la misma estación en dos redes
     const out = [{ title: both ? "▲ Más altas" : "▲ Valores más altos", rows: uniq(pts.slice().sort((a, b) => b.v - a.v)).slice(0, n) }];
     if (both) out.push({ title: "▼ Más bajas", rows: uniq(pts.slice().sort((a, b) => a.v - b.v)).slice(0, n) });
     return out.filter(x => x.rows.length);
@@ -215,7 +215,13 @@ const MapExport = (() => {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
           x.font = F(800, 22); const tw = x.measureText(val).width + 18;
           x.font = F(700, 17);
-          let name = (p.mark ? p.mark + " " : "") + (p.label || p.s.name); while (x.measureText(name).width > 200 && name.length > 4) name = name.slice(0, -2) + "…";
+          // «Nombre (RED, 1234 m)»: si no cabe se recorta el nombre, nunca la red ni la altitud
+          const full = (p.mark ? p.mark + " " : "") + (p.label || p.s.name), cut = p.label ? -1 : full.lastIndexOf(" (");
+          const tail = cut > 0 ? full.slice(cut) : "";
+          let name = cut > 0 ? full.slice(0, cut) : full;
+          const room = Math.max(90, 250 - x.measureText(tail).width);
+          while (x.measureText(name).width > room && name.length > 4) name = name.slice(0, -2) + "…";
+          name += tail;
           const nw = x.measureText(name).width + 6;
           // colocación: valor encima y nombre debajo; si choca con otra etiqueta, valor debajo o a un lado
           const lay = [[0, -41, 0, 25], [0, 10, 0, 59], [tw / 2 + 8, -15, nw / 2 + 8, 35], [-tw / 2 - 8, -15, -nw / 2 - 8, 35]].map(([vx, vy, tx, ty]) => ({
@@ -302,7 +308,7 @@ const MapExport = (() => {
       ${tableData().map(t => `<h3 class="block-title">${t.title}</h3><table class="rank-table">${t.rows.map((p, i) => {
         const col = colorFor(INTERP.def.scale, p.v), qc = (p.s.qc || []).length;
         return `<tr data-id="${esc(p.s.id)}"><td class="muted num">${i + 1}</td><td><span class="r-name">${esc(p.s.name)}${qc ? ` <span class="qc-warn" title="El control de calidad automático duda de esta estación">⚠</span>` : ""}</span>
-          <span class="r-meta">${SOURCES[p.s.src]?.name || p.s.src}${p.s.alt != null ? ` · ${p.s.alt} m` : ""}</span></td>
+          <span class="r-meta">${SOURCES[p.s.src]?.name || p.s.src}</span></td>
           <td class="num rv"><span class="rv-pill" style="background:${col};color:${inkFor(col)}">${fmt(p.v, INTERP.def.dec)}</span></td>${HIDE_TD}</tr>`;
       }).join("")}</table>`).join("")}`);
     $$("#exp-seg button").forEach(b => b.addEventListener("click", () => { withStations = b.dataset.s === "1"; open(); }));

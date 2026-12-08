@@ -85,7 +85,7 @@ const Editor = (() => {
   /* texto de un cambio (lista y mensaje del commit), sacado de los campos para que siga valiendo al deshacer */
   function describe(p) {
     if (p.type !== "update") return p.label;
-    const row = rowOf(p.id) || {}, name = BYID.get(p.id)?.name || row.name || p.id;
+    const row = rowOf(p.id) || {}, name = BYID.get(p.id)?.base || row.name || p.id;
     const parts = Object.entries(p.fields).map(([k, v]) => {
       if (QNAME[k]) return `${QNAME[k]} ${v === "Deficiente" ? "deficiente" : v === "Contrastada" ? "contrastada" : "sin marca"}`;
       if (k === "active") return v === "0" ? "baja" : "reactivación";
@@ -112,7 +112,7 @@ const Editor = (() => {
           const s = BYID.get(ch.id);
           if (!s) throw new Error(`no encuentro ${ch.id}`);
           r = Object.fromEntries(COLS.map(c => [c, ""]));
-          Object.assign(r, { id: s.id, source: s.src, name: s.name, lat: s.lat.toFixed(5), lon: s.lon.toFixed(5), alt: s.alt ?? "", link: s.link || "", active: "1" });
+          Object.assign(r, { id: s.id, source: s.src, name: s.base ?? s.name, lat: s.lat.toFixed(5), lon: s.lon.toFixed(5), alt: s.ae ? "" : s.alt ?? "", link: s.link || "", active: "1" });
           rows.push(r); byId.set(ch.id, r);
         }
         Object.assign(r, ch.fields);
@@ -512,7 +512,7 @@ const Editor = (() => {
         const div = document.createElement("div");
         div.className = "eq-pop";
         div.innerHTML = `<b>${esc(e.name)}</b> ${d != null ? `<span class="eq-dev ${d > 0 ? "up" : "down"}">${devTxt(f, v)}</span>` : ""}
-          <div class="r-meta">${NETS[e.src] || e.src} · ${esc(id)}${s.alt != null ? ` · ${s.alt} m` : ""}</div>
+          <div class="r-meta">${NETS[e.src] || e.src} · ${esc(id)}</div>
           <p class="small">${esc(f.msg)}</p>
           <div class="r-meta">${f.daily ? `<span class="eq-tag">Sesgo</span> ${esc(f.meta)}` : `${f.today} pasadas hoy · ${f.days} ${f.days === 1 ? "día" : "días"} esta semana`}</div>
           ${actionsHTML(id, f, true)}`;
@@ -689,7 +689,7 @@ const Editor = (() => {
     box.className = "ed-box";
     box.innerHTML = `<h3 class="block-title">Editar ${pend && Object.keys(pend).length ? `<span class="badge warn">cambios sin guardar</span>` : ""}</h3>
       <form class="ed-form" id="es-form">
-      <label class="field">Nombre<input data-k="name" value="${esc(val("name") || st.name)}"></label>
+      <label class="field">Nombre<input data-k="name" value="${esc(val("name") || st.base || st.name)}"></label>
       <div class="ed-row">${qsel("q_tmax", "Calidad máx.")}${qsel("q_tmin", "Calidad mín.")}</div>
       <div class="ed-row">${qsel("q_prec", "Calidad lluvia")}${qsel("q_wind", "Calidad viento")}</div>
       <label class="check"><input type="checkbox" data-k="tz_shift" ${val("tz_shift") === "1" || (!row.id && st.tzs) ? "checked" : ""}> Problema de hora (contador de lluvia desfasado)</label>
@@ -697,7 +697,7 @@ const Editor = (() => {
         <label class="field">Notas<input data-k="notes" value="${esc(val("notes"))}"></label></div>
       <div class="ed-row"><label class="field">Latitud<input data-k="lat" value="${esc(val("lat") || st.lat)}"></label>
         <label class="field">Longitud<input data-k="lon" value="${esc(val("lon") || st.lon)}"></label>
-        <label class="field">Altitud<input data-k="alt" value="${esc(val("alt") || (st.alt ?? ""))}"></label></div>
+        <label class="field">Altitud<input data-k="alt" value="${esc(val("alt") || (st.ae ? "" : st.alt ?? ""))}"${st.ae && st.alt != null ? ` placeholder="≈ ${Math.round(st.alt)} (MDT)"` : ""}></label></div>
       <div class="side-actions"><button class="btn" type="submit">Anotar el cambio</button>
         <button class="btn ghost" type="button" id="es-active">${active ? "Dar de baja" : "Reactivar"}</button></div></form>`;
     $("#side-body").appendChild(box);

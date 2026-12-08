@@ -184,6 +184,9 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
   mano. Los datos deficientes se ocultan salvo que se active «Mostrar datos de calidad
   dudosa». La temperatura actual se oculta si la máxima **o** la mínima es deficiente
   (es el mismo sensor).
+- **Nombres:** la web enseña «Nombre (RED, 1234 m)». Si la fuente no da la altitud, se toma la
+  del modelo digital del terreno en sus coordenadas (`scraper/aragonwx/elev.py`, mismos
+  `assets/dem*.png` que el krigeado) y se marca con «≈» (columna `ae` de now.json).
 
 **Lluvia**:
 - Las estaciones con `tz_shift=1` reinician el contador a otra hora. Para ellas, la lluvia

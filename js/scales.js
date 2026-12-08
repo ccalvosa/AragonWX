@@ -159,22 +159,33 @@ const HVARS = {
 };
 
 const SOURCES = {
-  AEMET:    { name: "AEMET", official: true, color: "#e8590c" },
-  SAIH:     { name: "SAIH Ebro", official: true, color: "#1c7ed6" },
-  WU:       { name: "Weather Underground", color: "#868e96" },
-  WC:       { name: "WeatherCloud", color: "#4dabf7" },
-  MC:       { name: "Meteoclimatic", color: "#2b8a3e" },
-  IBERICAM: { name: "Ibericam", color: "#9c36b5" },
-  HOLFUY:   { name: "Holfuy", color: "#e64980" },
-  AVAMET:   { name: "AVAMET", color: "#f08c00" },
-  ECOWITT:  { name: "Ecowitt", color: "#495057" },
-  WL:       { name: "WeatherLink", color: "#3b5bdb" },
-  SIAR:     { name: "SIAR", official: true, color: "#0c8599" },
-  ARANTEC:  { name: "Arantec", color: "#495057" },
+  AEMET:    { name: "AEMET", short: "AEMET", official: true, color: "#e8590c" },
+  SAIH:     { name: "SAIH Ebro", short: "SAIH", official: true, color: "#1c7ed6" },
+  WU:       { name: "Weather Underground", short: "WU", color: "#868e96" },
+  WC:       { name: "WeatherCloud", short: "WC", color: "#4dabf7" },
+  MC:       { name: "Meteoclimatic", short: "MC", color: "#2b8a3e" },
+  IBERICAM: { name: "Ibericam", short: "Ibericam", color: "#9c36b5" },
+  HOLFUY:   { name: "Holfuy", short: "Holfuy", color: "#e64980" },
+  AVAMET:   { name: "AVAMET", short: "AVAMET", color: "#f08c00" },
+  ECOWITT:  { name: "Ecowitt", short: "EW", color: "#495057" },
+  WL:       { name: "WeatherLink", short: "WL", color: "#3b5bdb" },
+  SIAR:     { name: "SIAR", short: "SIAR", official: true, color: "#0c8599" },
+  ARANTEC:  { name: "Arantec", short: "Arantec", color: "#495057" },
   // hidden: sus datos no se enseñan (ni marcadores, ni fichas, ni listas); solo entran en el krigeado
-  CYNP:     { name: "Clima y Nieve Pirineos", color: "#0b7285", hidden: true },
-  REFUGIO:  { name: "Refugios (FAM)", color: "#5c940d" },   // parte diario manual: solo histórico (refugios.py)
+  CYNP:     { name: "Clima y Nieve Pirineos", short: "CyNP", color: "#0b7285", hidden: true },
+  REFUGIO:  { name: "Refugios (FAM)", short: "Refugio", color: "#5c940d" },   // parte diario manual: solo histórico (refugios.py)
 };
+
+/* nombre que se enseña: «Nombre (RED, 1234 m)». El de la lista se guarda en s.base (editor).
+   Se quita la coletilla de la red que ya traen algunos nombres («Zuera Wc», «Ejea WU»…). */
+function stationLabel(s) {
+  const short = SOURCES[s.src]?.short || s.src;
+  let base = String(s.base ?? s.name ?? s.id).trim();
+  const tail = new RegExp("[\\s(·-]+(" + short + "|" + s.src + ")\\)?$", "i");   // códigos alfanuméricos
+  if (tail.test(base) && base.replace(tail, "").trim()) base = base.replace(tail, "").trim();
+  const alt = s.alt != null ? `${s.ae ? "≈" : ""}${Math.round(s.alt)} m` : "";
+  return `${base} (${short}${alt ? ", " + alt : ""})`;
+}
 
 const ZONES = {
   "Aragón": [[39.8, -2.2], [43.1, 0.8]],

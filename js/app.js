@@ -184,6 +184,7 @@ async function loadNow(first) {
     const doc = await getJSON(DATA_URL + "now.json" + bust());
     NOW = doc;
     const all = doc.rows.map(r => Object.fromEntries(doc.cols.map((c, i) => [c, r[i]])));
+    for (const s of all) { s.base = s.name; s.name = stationLabel(s); }   // «Nombre (RED, 1234 m)»
     STATIONS = all.filter(s => !SOURCES[s.src]?.hidden);
     INTERP_ONLY = all.filter(s => SOURCES[s.src]?.hidden);
     BYID = new Map(STATIONS.map(s => [s.id, s]));
@@ -582,7 +583,7 @@ function render() {
         icon: L.divIcon({ className: "vm-wrap", iconSize: null, html: `<span class="${cls}" style="background:${c};color:${inkFor(c)}">${def.signed ? signed(v, def.dec) : fmt(v, def.dec)}</span>` }),
       });
       m.on("click", () => openStation(s.id));
-      m.bindTooltip(`${esc(s.name)} · ${SOURCES[s.src]?.name || s.src}`, { direction: "top", offset: [0, -8], opacity: 0.95 });
+      m.bindTooltip(`${esc(s.name)}`, { direction: "top", offset: [0, -8], opacity: 0.95 });
       ms.push(m); markersById.set(s.id, m);
     }
     if (S.cluster) stationsLayer.addLayers(ms); else ms.forEach(m => stationsLayer.addLayer(m));
@@ -821,7 +822,7 @@ function drawInterp() {
     interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
-      snowOut.map(p => `${p.s.name}${p.s.alt != null ? ` (${Math.round(p.s.alt)} m)` : ""}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
+      snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
     let eb = $("#lg-export");
     if (!eb) {
       eb = document.createElement("button");
@@ -1225,7 +1226,7 @@ function openStation(id, fly = true) {
   const html = `
     <div class="eyebrow"><span class="src-dot" style="--c:${src.color || "#888"}"></span>${esc(src.name)}${st.prov ? ` · ${({ H: "Huesca", Z: "Zaragoza", T: "Teruel" })[st.prov] || ""}` : ""}</div>
     <h2 class="st-name">${esc(st.name)}</h2>
-    <div class="st-meta">${st.alt != null ? `<span class="tag">${st.alt} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>
+    <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
@@ -1503,7 +1504,7 @@ function openPoint(lat, lon) {
   const near = nearestStations(lat, lon).map(([s, d]) => {
     const v = s[vkey], c = v != null ? colorFor(def.scale, v) : "var(--card-2)";
     return `<li data-id="${esc(s.id)}"><div><span class="r-name">${esc(s.name)}</span>
-      <span class="r-meta">${SOURCES[s.src]?.name || s.src} · ${fmt(d, d < 10 ? 1 : 0)} km${s.alt != null ? ` · ${s.alt} m` : ""}</span></div>
+      <span class="r-meta">${SOURCES[s.src]?.name || s.src} · ${fmt(d, d < 10 ? 1 : 0)} km</span></div>
       <span class="rv-pill" style="background:${c};color:${v != null ? inkFor(c) : "var(--muted)"}">${fmt(v, def.dec)}</span></li>`;
   }).join("");
   const deg = (v, p, n) => `${fmt(Math.abs(v), 3)}° ${v >= 0 ? p : n}`;
@@ -1691,7 +1692,7 @@ function openRanking() {
   }
   items.sort((a, b) => b.v - a.v);
   const row = (it, i) => `<tr data-id="${esc(it.id)}" data-kind="${it.kind || ""}"><td class="muted num">${i + 1}</td>
-    <td><span class="r-name">${esc(it.name)}</span>${it.src ? `<span class="r-meta">${SOURCES[it.src]?.name || it.src}${it.alt != null ? ` · ${it.alt} m` : ""}</span>` : ""}</td>
+    <td><span class="r-name">${esc(it.name)}</span>${it.src ? `<span class="r-meta">${SOURCES[it.src]?.name || it.src}</span>` : ""}</td>
     <td class="num rv"><span class="rv-pill" style="background:${def.hydro ? "var(--card-2)" : colorFor(def.scale, it.v)};color:${def.hydro ? "var(--fg)" : inkFor(colorFor(def.scale, it.v))}">${fmt(it.v, def.dec)}</span></td>${it.kind ? "" : HIDE_TD}</tr>`;
   const top = items.slice(0, 15), low = items.slice(-15).reverse();
   const title = S.mode === "hist" && HIST.range ? `${def.label} · ${ddmm(HIST.range[0])} – ${ddmm(HIST.range[1])}` : def.label;
@@ -1722,7 +1723,7 @@ function setupSearch() {
     sel = -1;
     ul.innerHTML = items.map((it, i) => it.zone ? `<li data-i="${i}"><span class="r-name">${esc(it.zone)}</span><span class="r-meta">Zona</span></li>`
       : it.kind ? `<li data-i="${i}"><span class="r-name">${esc(it.name)}</span><span class="r-meta">${it.kind === "gauges" ? "Aforo" : "Embalse"} · SAIH Ebro</span></li>`
-      : `<li data-i="${i}"><span class="r-name">${esc(it.name)}</span><span class="r-meta">${SOURCES[it.src]?.name || it.src}${it.alt != null ? ` · ${it.alt} m` : ""}${it.st !== "ok" ? " · sin datos" : ""}</span></li>`).join("")
+      : `<li data-i="${i}"><span class="r-name">${esc(it.name)}</span><span class="r-meta">${SOURCES[it.src]?.name || it.src}${it.st !== "ok" ? " · sin datos" : ""}</span></li>`).join("")
       || `<li class="empty">Sin resultados</li>`;
     ul.hidden = false;
   };

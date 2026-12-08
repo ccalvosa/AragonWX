@@ -200,7 +200,7 @@ const Rarity = (() => {
     } else {
       b.style.setProperty("--c", LV[top.level].col);
       b.dataset.id = top.s.id;
-      b.querySelector(".tl-txt").textContent = `Lo más raro hoy: ${top.word} de ${top.s.name.replace(/,.*$/, "")}, ${fmt(top.v)} °C`;
+      b.querySelector(".tl-txt").textContent = `Lo más raro hoy: ${top.word} de ${(top.s.base ?? top.s.name).replace(/,.*$/, "")}, ${fmt(top.v)} °C`;
       b.title = `${top.s.name}: ${top.text}`;
     }
   }

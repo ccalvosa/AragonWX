@@ -25,6 +25,7 @@ from pathlib import Path
 
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
+from . import elev
 from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, siar, weatherlink, wu
 
 FETCHERS = {
@@ -46,7 +47,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -432,6 +433,10 @@ def main():
     for st in stations:
         src = st["source"]
         q = "".join(QMAP.get(st.get(k, ""), "-") for k in ("q_tmax", "q_tmin", "q_prec", "q_wind"))
+        alt_est = st["alt"] is None and st["active"]
+        if alt_est:   # sin altitud en la fuente: la del MDT en sus coordenadas («ae» = altitud estimada)
+            st["alt"] = elev.alt_at(st["lat"], st["lon"])
+            alt_est = st["alt"] is not None
         base = [st["id"], src, st["name"], PROV.get(st["prov"], ""), round(st["lat"], 5), round(st["lon"], 5),
                 st["alt"], st["link"] or None, q, 1 if st["tz_shift"] else 0, st.get("model") or None,
                 st.get("notes") or None,
@@ -464,6 +469,8 @@ def main():
             daily = {k: o[k] for k in ("tx", "tn", "pr", "gust") if o.get(k) is not None}
             if daily:
                 snap[st["id"]] = daily
+        if alt_est:
+            o["ae"] = 1
         rows.append(base + [o.get("st"), o.get("t")] + [o.get(k) for k in COLS[15:]])
     # temperatura observada de las estaciones de referencia de los refugios (tag=ref:<id> en sus notas):
     # serie de ~60 h para saber a qué hora fueron la máxima y la mínima de cada parte (refugios.py)
