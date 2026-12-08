@@ -1624,7 +1624,7 @@ ICALAC3,WU,Calaceite,Teruel,40.99614,0.22173,400,https://www.wunderground.com/da
 IARENS3,WU,Arens de Lledó,Teruel,41.00412,0.25729,459,https://www.wunderground.com/dashboard/pws/IARENS3,,,,,,,,,1
 IMIRAM50,WU,Mirambel,Teruel,40.58686,-0.34255,925,https://www.wunderground.com/dashboard/pws/IMIRAM50,,,,,,,,,1
 IMORAD3,WU,Mora de Rubielos,Teruel,40.21600,-0.78300,971,https://www.wunderground.com/dashboard/pws/IMORAD3,,,Deficiente,,,,,,1
-IALCAL258,WU,Sol y Nieve,Teruel,40.37000,-0.69100,1434,https://www.wunderground.com/dashboard/pws/IALCAL258,,,,,,,,,1
+IALCAL258,WU,Virgen de la Vega (Alcalá de la Selva),Teruel,40.37000,-0.69100,1434,https://www.wunderground.com/dashboard/pws/IALCAL258,,,,,,,,,1
 ICEDRI6,WU,Cedrillas,Teruel,40.43614,-0.83042,1368,https://www.wunderground.com/dashboard/pws/ICEDRI6,,,,,,,,,1
 IMOSQU10,WU,Mosqueruela,Teruel,40.35408,-0.43659,1409,https://www.wunderground.com/dashboard/pws/IMOSQU10,,,,,,,,,1
 ESARA4400000044412B,MC,Castelvispal,Teruel,40.28000,-0.52000,1184,https://www.meteoclimatic.net/perfil/ESARA4400000044412B,,,,,,,,,1
@@ -1700,7 +1700,7 @@ IBINAC6,WU,Binaced,Huesca,41.83429,0.23068,282,https://www.wunderground.com/dash
 IBINFA7,WU,Binéfar,Huesca,41.82214,0.31759,247,https://www.wunderground.com/dashboard/pws/IBINFA7,,,,,,,,,1
 ITAMAR22,WU,Tamarite de Litera,Huesca,41.87844,0.38200,413,https://www.wunderground.com/dashboard/pws/ITAMAR22,,,,,,,,,1
 IAZARA1,WU,Azara,Huesca,42.05942,-0.05138,515,https://www.wunderground.com/dashboard/pws/IAZARA1,,,,,,,,,1
-ILAPERDI2,WU,Nearby the Pyrenees mountains,Huesca,41.99303,-0.04295,450,https://www.wunderground.com/dashboard/pws/ILAPERDI2,,,,,,,,,1
+ILAPERDI2,WU,Laperdiguera,Huesca,41.99303,-0.04295,450,https://www.wunderground.com/dashboard/pws/ILAPERDI2,,,,,,,,,1
 IBARBA100,WU,Barbastro,Huesca,42.03366,0.12230,381,https://www.wunderground.com/dashboard/pws/IBARBA100,,,Deficiente,,,,,,1
 IZAIDN31,WU,Zaidín,Huesca,41.66442,0.25868,246,https://www.wunderground.com/dashboard/pws/IZAIDN31,,,,,,,,,1
 ITORRE510,WU,Torrente de Cinca,Huesca,41.47700,0.33600,27,https://www.wunderground.com/dashboard/pws/ITORRE510,,,,,,,,,1
@@ -1834,8 +1834,100 @@ IZARAG225,WU,Delicias,Zaragoza,41.64900,-0.91700,223,https://www.wunderground.co
 WL_508324d4c2f8,WL,Escarrilla,,42.73403,-0.31292,,https://www.weatherlink.com/bulletin/508324d4-c2f8-4277-85bd-5994803f067b,,,Deficiente,,,,,,1
 WL_5086ca146415,WL,La Almunia EW,,41.48493,-1.37148,,https://www.weatherlink.com/bulletin/5086ca14-6415-4ae0-ae0a-297cfa3c156a,,,,,,,,,1
 288540,ECOWITT,Proteccion Civil Utebo,,41.71157,-0.99734,,https://www.ecowitt.net/home/index?id=288540,,,Deficiente,Deficiente,,,,,1
-WL_839716fb869b,WL,UCO Estadio Temporal,,41.68323,-0.89554,,https://www.weatherlink.com/bulletin/839716fb-869b-4744-a1ac-f86d1697dd31,,,Deficiente,,,,,,1
+WL_839716fb869b,WL,Zaragoza (Actur),,41.68323,-0.89554,,https://www.weatherlink.com/bulletin/839716fb-869b-4744-a1ac-f86d1697dd31,,,Deficiente,,,,,,1
 370794,ECOWITT,EasyWeatherPro-7487EA,,41.6627,-0.8728,,https://www.ecowitt.net/home/index?id=370794,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 303190,ECOWITT,Trallero WS6210A-8A38C8,,41.66995,-0.83096,,https://www.ecowitt.net/home/index?id=303190,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 312152,ECOWITT,GW3000A-F8643B,,41.63721,-0.94949,,https://www.ecowitt.net/home/index?id=312152,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 356774,ECOWITT,Ecowitt_Pineta,,42.62956,-0.55099,,https://www.ecowitt.net/home/index?id=356774,,,Deficiente,,,,,,1
+5431,ECOWITT,Selas,,40.95177,-2.10107,,https://www.ecowitt.net/home/index?id=5431,,,,,,,,,1
+7253,ECOWITT,Villalba de la Sierra,,40.23282,-2.08899,,https://www.ecowitt.net/home/index?id=7253,,,,,,,,,1
+54005,ECOWITT,Arcos de Jalón,,41.21484,-2.28380,,https://www.ecowitt.net/home/index?id=54005,,,,,,,,,1
+54837,ECOWITT,Anadón,,40.97956,-0.96011,,https://www.ecowitt.net/home/index?id=54837,,,,,,,,,1
+241041,ECOWITT,Villar del Arzobispo,,39.71171,-0.81978,,https://www.ecowitt.net/home/index?id=241041,,,,,,,,,1
+8967,ECOWITT,Latas (Sabiñánigo),,42.52609,-0.33136,,https://www.ecowitt.net/home/index?id=8967,,,,,,,,,1
+11800,ECOWITT,Lleida,,41.61670,0.62220,,https://www.ecowitt.net/home/index?id=11800,,,,,,,,,1
+16943,ECOWITT,Rosselló,,41.69258,0.59573,,https://www.ecowitt.net/home/index?id=16943,,,,,,,,,1
+37954,ECOWITT,Lleida,,41.60062,0.64667,,https://www.ecowitt.net/home/index?id=37954,,,,,,,,,1
+38795,ECOWITT,Barbastro,,42.03720,0.13125,,https://www.ecowitt.net/home/index?id=38795,,,,,,,,,1
+42125,ECOWITT,Rosselló,,41.70096,0.60841,,https://www.ecowitt.net/home/index?id=42125,,,,,,,,,1
+71863,ECOWITT,Almenar,,41.79738,0.57032,,https://www.ecowitt.net/home/index?id=71863,,,,,,,,,1
+73688,ECOWITT,Juneda,,41.54944,0.82434,,https://www.ecowitt.net/home/index?id=73688,,,,,,,,,1
+99712,ECOWITT,Monzón,,41.90229,0.18861,,https://www.ecowitt.net/home/index?id=99712,,,,,,,,,1
+143079,ECOWITT,Coscojuela de Fantova (El Grado),,42.14207,0.16864,,https://www.ecowitt.net/home/index?id=143079,,,,,,,,,1
+169035,ECOWITT,Torregrossa,,41.58239,0.82287,,https://www.ecowitt.net/home/index?id=169035,,,,,,,,,1
+212113,ECOWITT,Sunyer,,41.52173,0.59122,,https://www.ecowitt.net/home/index?id=212113,,,,,,,,,1
+231548,ECOWITT,Tamarite de Litera,,41.86948,0.42487,,https://www.ecowitt.net/home/index?id=231548,,,,,,,,,1
+232049,ECOWITT,Torres de Segre,,41.53441,0.51890,,https://www.ecowitt.net/home/index?id=232049,,,,,,,,,1
+244334,ECOWITT,Almacelles,,41.74636,0.44105,,https://www.ecowitt.net/home/index?id=244334,,,,,,,,,1
+259589,ECOWITT,Barbastro,,42.03900,0.14100,,https://www.ecowitt.net/home/index?id=259589,,,,,,,,,1
+272136,ECOWITT,Torregrossa,,41.57871,0.82733,,https://www.ecowitt.net/home/index?id=272136,,,,,,,,,1
+279244,ECOWITT,Rosselló,,41.70011,0.60843,,https://www.ecowitt.net/home/index?id=279244,,,,,,,,,1
+299620,ECOWITT,Guàrdia de Noguera (Castell de Mur),,42.09214,0.87842,,https://www.ecowitt.net/home/index?id=299620,,,,,,,,,1
+322759,ECOWITT,Sástago,,41.32217,-0.34957,,https://www.ecowitt.net/home/index?id=322759,,,,,,,,,1
+350740,ECOWITT,Vallmanya (Fraga),,41.57580,0.35552,,https://www.ecowitt.net/home/index?id=350740,,,,,,,,,1
+2492,ECOWITT,Serra,,39.65249,-0.51247,,https://www.ecowitt.net/home/index?id=2492,,,,,,,,,1
+32109,ECOWITT,Algimia de Almonacid,,39.91335,-0.44435,,https://www.ecowitt.net/home/index?id=32109,,,,,,,,,1
+46448,ECOWITT,Navajas (Segorbe),,39.87107,-0.51067,,https://www.ecowitt.net/home/index?id=46448,,,,,,,,,1
+64582,ECOWITT,el Pla de Lluch (Sant Joan de Moró),,40.06464,-0.11917,,https://www.ecowitt.net/home/index?id=64582,,,,,,,,,1
+116341,ECOWITT,Mas de Brusca (Albocàsser),,40.38111,0.01718,,https://www.ecowitt.net/home/index?id=116341,,,,,,,,,1
+163665,ECOWITT,Vilafamés,,40.12367,-0.05529,,https://www.ecowitt.net/home/index?id=163665,,,,,,,,,1
+235075,ECOWITT,la Pobla de Vallbona,,39.63186,-0.52018,,https://www.ecowitt.net/home/index?id=235075,,,,,,,,,1
+322603,ECOWITT,Llíria,,39.63547,-0.61601,,https://www.ecowitt.net/home/index?id=322603,,,,,,,,,1
+7560,ECOWITT,Vinaròs,,40.47682,0.47549,,https://www.ecowitt.net/home/index?id=7560,,,,,,,,,1
+27399,ECOWITT,Roquetes (Tortosa),,40.81765,0.51223,,https://www.ecowitt.net/home/index?id=27399,,,,,,,,,1
+35418,ECOWITT,Móra la Nova,,41.10395,0.64838,,https://www.ecowitt.net/home/index?id=35418,,,,,,,,,1
+39186,ECOWITT,Vinaròs,,40.46875,0.47227,,https://www.ecowitt.net/home/index?id=39186,,,,,,,,,1
+44999,ECOWITT,Cabacés,,41.24815,0.73621,,https://www.ecowitt.net/home/index?id=44999,,,,,,,,,1
+52166,ECOWITT,la Fatarella,,41.16317,0.47323,,https://www.ecowitt.net/home/index?id=52166,,,,,,,,,1
+70170,ECOWITT,la Fatarella,,41.16544,0.47374,,https://www.ecowitt.net/home/index?id=70170,,,,,,,,,1
+71530,ECOWITT,el Castell (la Sénia),,40.61212,0.32665,,https://www.ecowitt.net/home/index?id=71530,,,,,,,,,1
+73469,ECOWITT,Tortosa,,40.79167,0.53834,,https://www.ecowitt.net/home/index?id=73469,,,,,,,,,1
+77678,ECOWITT,Alcanar,,40.55006,0.48325,,https://www.ecowitt.net/home/index?id=77678,,,,,,,,,1
+81322,ECOWITT,els Reguers (Tortosa),,40.84431,0.44137,,https://www.ecowitt.net/home/index?id=81322,,,,,,,,,1
+215584,ECOWITT,Roquetes,,40.81980,0.50233,,https://www.ecowitt.net/home/index?id=215584,,,,,,,,,1
+218838,ECOWITT,la Fatarella,,41.16484,0.47168,,https://www.ecowitt.net/home/index?id=218838,,,,,,,,,1
+230344,ECOWITT,Raval de Crist (Roquetes),,40.80339,0.48574,,https://www.ecowitt.net/home/index?id=230344,,,,,,,,,1
+232362,ECOWITT,Santa Bàrbara,,40.73076,0.48113,,https://www.ecowitt.net/home/index?id=232362,,,,,,,,,1
+239176,ECOWITT,Càlig,,40.48744,0.37000,,https://www.ecowitt.net/home/index?id=239176,,,,,,,,,1
+305224,ECOWITT,Vinaròs,,40.48278,0.48649,,https://www.ecowitt.net/home/index?id=305224,,,,,,,,,1
+308665,ECOWITT,Tortosa,,40.79422,0.52665,,https://www.ecowitt.net/home/index?id=308665,,,,,,,,,1
+309862,ECOWITT,el Castell (Ulldecona),,40.62719,0.36582,,https://www.ecowitt.net/home/index?id=309862,,,,,,,,,1
+311705,ECOWITT,Alcanar,,40.54413,0.47753,,https://www.ecowitt.net/home/index?id=311705,,,,,,,,,1
+321672,ECOWITT,Fabara,,41.17703,0.17250,,https://www.ecowitt.net/home/index?id=321672,,,,,,,,,1
+321967,ECOWITT,Móra d'Ebre,,41.08705,0.63616,,https://www.ecowitt.net/home/index?id=321967,,,,,,,,,1
+326741,ECOWITT,Roquetes (Tortosa),,40.83080,0.52240,,https://www.ecowitt.net/home/index?id=326741,,,,,,,,,1
+367602,ECOWITT,la Selleta (Alcanar),,40.55930,0.53344,,https://www.ecowitt.net/home/index?id=367602,,,,,,,,,1
+367957,ECOWITT,Benifallet,,40.96797,0.52541,,https://www.ecowitt.net/home/index?id=367957,,,,,,,,,1
+3685,ECOWITT,Cunchillos (Tarazona),,41.89727,-1.68795,,https://www.ecowitt.net/home/index?id=3685,,,,,,,,,1
+199845,ECOWITT,Ojuel (Cabrejas del Campo),,41.71663,-2.27608,,https://www.ecowitt.net/home/index?id=199845,,,,,,,,,1
+44866,ECOWITT,Garrapinillos (Zaragoza),,41.69649,-1.06845,,https://www.ecowitt.net/home/index?id=44866,,,,,,,,,1
+315789,ECOWITT,Zaragoza (Miralbueno),,41.65660,-0.93003,,https://www.ecowitt.net/home/index?id=315789,,,,,,,,,1
+349486,ECOWITT,Zaragoza (San Juan de Mozarrifar),,41.73793,-0.85735,,https://www.ecowitt.net/home/index?id=349486,,,,,,,,,1
+46306,ECOWITT,Garínoain (Barásoain),,42.60203,-1.64543,,https://www.ecowitt.net/home/index?id=46306,,,,,,,,,1
+167886,ECOWITT,San Martín de Unx,,42.52297,-1.56517,,https://www.ecowitt.net/home/index?id=167886,,,,,,,,,1
+169359,ECOWITT,San Martín de Unx,,42.52359,-1.56159,,https://www.ecowitt.net/home/index?id=169359,,,,,,,,,1
+244686,ECOWITT,Gorráiz (Valle de Egüés),,42.81739,-1.56883,,https://www.ecowitt.net/home/index?id=244686,,,,,,,,,1
+121971,ECOWITT,Urroz Villa,,42.77811,-1.45721,,https://www.ecowitt.net/home/index?id=121971,,,,,,,,,1
+204098,ECOWITT,Urroz Villa,,42.77812,-1.45721,,https://www.ecowitt.net/home/index?id=204098,,,,,,,,,1
+WL_a49db5bbd220,WL,Barranco de Valdabra (Huesca),Huesca,42.09231,-0.47719,,https://www.weatherlink.com/bulletin/a49db5bb-d220-452e-aed3-c7cc186f7001,Davis,,,,,,,,1
+WL_7ed55e18b148,WL,Alfajarín,Zaragoza,41.62300,-0.67500,,https://www.weatherlink.com/bulletin/7ed55e18-b148-4d0d-95e3-f1bded3d5822,Davis,,,,,,,,1
+WL_8800c2cf24f1,WL,Almudévar (barrio San Juan),Huesca,42.03697,-0.58071,,https://www.weatherlink.com/bulletin/8800c2cf-24f1-4352-aa44-2585fb073c9f,Davis,,,,,,,,1
+WL_d0c434004486,WL,Zaragoza (Garrapinillos),Zaragoza,41.66452,-0.97863,,https://www.weatherlink.com/bulletin/d0c43400-4486-4ffa-ad5c-8b649e7070e2,Davis,,,,,,,,1
+WL_ae3ac70b43d6,WL,Zaragoza (Garrapinillos),Zaragoza,41.65970,-0.98122,,https://www.weatherlink.com/bulletin/ae3ac70b-43d6-473d-88d3-1af96ef5fd08,Davis,,,,,,,,1
+WL_1c6cc5ecb2b8,WL,Sabiñán,Zaragoza,41.44440,-1.56567,,https://www.weatherlink.com/bulletin/1c6cc5ec-b2b8-4f63-9bca-7cf15ca73461,Davis,,,,,,,,1
+WL_994c03848dd0,WL,Sofuentes (Sos del Rey Católico),Zaragoza,42.42685,-1.31485,,https://www.weatherlink.com/bulletin/994c0384-8dd0-451f-8e83-9572f0c93017,Davis,,,,,,,,1
+WL_a187256c155d,WL,Mequinenza,Zaragoza,41.34318,0.35164,,https://www.weatherlink.com/bulletin/a187256c-155d-4c3e-a9a4-7c12b1d7fe01,Davis,,,,,,,,1
+WL_8eba26e0a951,WL,Villamayor de Gállego,Zaragoza,41.69587,-0.77403,,https://www.weatherlink.com/bulletin/8eba26e0-a951-468e-9912-9f981c33e89b,Davis,,,,,,,,1
+WL_b1cb94955e9f,WL,Escucha,Teruel,40.80482,-0.80892,,https://www.weatherlink.com/bulletin/b1cb9495-5e9f-4f6e-b1ef-e4961bd78b54,Davis,,,,,,,,1
+WL_02328e69800a,WL,Mequinenza,Zaragoza,41.33998,0.27592,,https://www.weatherlink.com/bulletin/02328e69-800a-425d-93bd-74654bce04ec,Davis,,,,,,,,1
+WL_80b1edcc149e,WL,Barbastro,Huesca,42.03689,0.12808,,https://www.weatherlink.com/bulletin/80b1edcc-149e-448f-8253-ec5f4001e36e,Davis,,,,,,,,1
+WL_63919e14022f,WL,La Almunia de Doña Godina,Zaragoza,41.48506,-1.29822,,https://www.weatherlink.com/bulletin/63919e14-022f-429f-92ef-219495ed0fc7,Davis,,,,,,,,1
+WL_d62c13e0c7dc,WL,Zaragoza (Garrapinillos),Zaragoza,41.65971,-0.98124,,https://www.weatherlink.com/bulletin/d62c13e0-c7dc-4cad-9421-508feaf78d5d,Davis,,,,,,,,1
+WL_04e110a196bf,WL,Zaragoza (Valdespartera),Zaragoza,41.60952,-0.90100,,https://www.weatherlink.com/bulletin/04e110a1-96bf-4416-b46d-1cc42af923f7,Davis,,,,,,,,1
+WL_b6b4449a6f22,WL,Zapatierno (Bielsa),Huesca,42.63802,0.18224,,https://www.weatherlink.com/bulletin/b6b4449a-6f22-4e9f-beb2-ff98f9ff8e0e,Davis,,,,,,,,1
+WL_83c5e6a0287e,WL,Casa Bernat (Arén),Huesca,42.27246,0.72487,,https://www.weatherlink.com/bulletin/83c5e6a0-287e-47f6-991a-b88eba139335,Davis,,,,,,,,1
+WL_3826d46ef307,WL,Erla (Luna),Zaragoza,42.10536,-0.93483,,https://www.weatherlink.com/bulletin/3826d46e-f307-4f0c-aeaf-c6930ac1cb27,Davis,,,,,,,,1
+WL_e29f232988aa,WL,Zaragoza,Zaragoza,41.60993,-0.90100,,https://www.weatherlink.com/bulletin/e29f2329-88aa-4fe8-8854-1472adbfc11a,Davis,,,,,,,,1
+WL_d6a742a109ce,WL,Marivella (Calatayud),Zaragoza,41.36641,-1.56584,,https://www.weatherlink.com/bulletin/d6a742a1-09ce-49d2-9726-f78195b2132c,Davis,,,,,,,,1
+WL_872dcb8c99c2,WL,Granja del Pepito Bernardo (Fraga),Huesca,41.52463,0.41614,,https://www.weatherlink.com/bulletin/872dcb8c-99c2-4be3-b20c-61be23bd63eb,Davis,,,,,,,,1
+WL_fe68bf1a552d,WL,Cañizar del Olivar,Teruel,40.81120,-0.65039,,https://www.weatherlink.com/bulletin/fe68bf1a-552d-4f93-ae76-28d4639aaaa4,Davis,,,,,,,,1
