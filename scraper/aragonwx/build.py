@@ -416,7 +416,15 @@ def main():
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
     # WeatherLink: Aragón, con histórico (no son «extra»); si su JSON no se pudo leer, la lista anterior
+    # una WeatherLink editada en el editor ya tiene fila en la lista: manda esa (calidad, nombre…), sin duplicarla
+    by_id = {st["id"]: st for st in stations}
     for sid, m in (ctx.get("wl_extra") or state.get("wl_meta") or {}).items():
+        if sid in known:
+            st = by_id[sid]
+            if not st.get("prov") and len(m) > 5:
+                st["prov"] = m[5]
+            st["model"] = st.get("model") or "Davis"
+            continue
         stations.append({"id": sid, "source": "WL", "name": m[0], "prov": m[5] if len(m) > 5 else "", "lat": m[1], "lon": m[2],
                          "alt": None, "link": f"https://www.weatherlink.com/bulletin/{m[3]}", "model": "Davis",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
