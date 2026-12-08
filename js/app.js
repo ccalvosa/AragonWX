@@ -1226,7 +1226,7 @@ function openStation(id, fly = true) {
   const html = `
     <div class="eyebrow"><span class="src-dot" style="--c:${src.color || "#888"}"></span>${esc(src.name)}${st.prov ? ` · ${({ H: "Huesca", Z: "Zaragoza", T: "Teruel" })[st.prov] || ""}` : ""}</div>
     <h2 class="st-name">${esc(st.name)}</h2>
-    <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>
+    <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>${st.n0 ? `<span class="tag" title="Nombre en la red">${esc(st.n0)}</span>` : ""}
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}

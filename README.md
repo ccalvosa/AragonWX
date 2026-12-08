@@ -187,6 +187,11 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
 - **Nombres:** la web enseña «Nombre (RED, 1234 m)». Si la fuente no da la altitud, se toma la
   del modelo digital del terreno en sus coordenadas (`scraper/aragonwx/elev.py`, mismos
   `assets/dem*.png` que el krigeado) y se marca con «≈» (columna `ae` de now.json).
+- **Nombres de aparato** («EasyWeatherPro-C27EBF», «GW3000A-431ECF»…, sobre todo en Ecowitt):
+  `scraper/aragonwx/names.py` quita el modelo, la MAC y la versión; si queda algo con sentido se
+  usa eso y, si no, la población más cercana (`config/places.csv`: núcleos de OpenStreetMap,
+  descargados una vez). El nombre original va en la columna `n0` y sale en la ficha. Un nombre
+  normal (por ejemplo, el puesto a mano en el editor) no se toca.
 
 **Lluvia**:
 - Las estaciones con `tz_shift=1` reinician el contador a otra hora. Para ellas, la lluvia
