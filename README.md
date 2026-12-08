@@ -187,6 +187,9 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
 - **Nombres:** la web enseña «Nombre (RED, 1234 m)». Si la fuente no da la altitud, se toma la
   del modelo digital del terreno en sus coordenadas (`scraper/aragonwx/elev.py`, mismos
   `assets/dem*.png` que el krigeado) y se marca con «≈» (columna `ae` de now.json).
+- **Clic derecho en el mapa** (pulsación larga en el móvil), con cualquier mapa base: altitud del
+  punto con el MDT de Copernicus a 90 m (API de elevación de Open-Meteo) o, si no responde,
+  con el MDT de la web (`Interp.altAt`, ≈ 250 m).
 - **Estaciones repetidas** (la misma en varias redes, `scraper/aragonwx/dupes.py`, una vez al
   día con el histórico de los últimos 45 días): a ≤ 10 km, máxima y mínima casi iguales
   (≥ 85 % de los días a ≤ 0,35 °C, mediana ≤ 0,15 °C, ≥ 7 días) y la misma lluvia los días

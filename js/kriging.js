@@ -728,5 +728,13 @@ const Interp = (() => {
     return predict(mod.m, lat, lon);
   }
 
-  return { fit, Layer, loadDEM, paint, ringsBox, valueAt };
+  /* altitud del MDT en un punto (Aragón a 0,0025°; si no, península o Canarias) o null */
+  async function altAt(lat, lon) {
+    for (const z of ["", "es", "ic"]) {
+      const D = await loadDEM(z).catch(() => null), v = demAt(D, lat, lon);
+      if (v != null) return v;
+    }
+    return null;
+  }
+  return { fit, Layer, loadDEM, paint, ringsBox, valueAt, altAt };
 })();

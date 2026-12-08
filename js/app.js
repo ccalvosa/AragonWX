@@ -1569,6 +1569,36 @@ map.on("click", e => {
   });
 });
 
+// Clic derecho (o pulsación larga en el móvil), con cualquier mapa base: altitud de ese punto.
+// Primero la del MDT de Copernicus a 90 m (Open-Meteo); si no responde, la del MDT de la web (≈ 250 m).
+map.on("contextmenu", async e => {
+  const { lat, lng } = e.latlng;
+  const deg = (v, p, n) => `${fmt(Math.abs(v), 3)}° ${v >= 0 ? p : n}`;
+  const id = "pt-alt-" + Date.now();   // cada globo el suyo: si se abre otro antes de la respuesta, no se mezclan
+  L.popup({ className: "pt-pop", closeButton: true, autoPan: false, offset: [0, -2] })
+    .setLatLng(e.latlng)
+    .setContent(`<div class="pt-pop-body"><b id="${id}">Altitud…</b>
+      <span class="muted small">${deg(lat, "N", "S")} · ${deg(lng, "E", "O")}</span>
+      <button class="btn sm" id="pt-go2">Ver la previsión aquí</button></div>`)
+    .openOn(map);
+  $("#pt-go2")?.addEventListener("click", () => { map.closePopup(); openPoint(lat, lng); });
+  let alt = null, src = "";
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    const d = await (await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(5)}&longitude=${lng.toFixed(5)}`, { signal: ctl.signal })).json();
+    clearTimeout(to);
+    if (Number.isFinite(d.elevation?.[0])) { alt = d.elevation[0]; src = "MDT de Copernicus (90 m)"; }
+  } catch {}
+  if (alt == null) {
+    const v = typeof Interp !== "undefined" ? await Interp.altAt(lat, lng).catch(() => null) : null;
+    if (v != null) { alt = v; src = "MDT de la web (≈ 250 m), aproximada"; }
+  }
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = alt == null ? "Altitud no disponible" : `Altitud: ${alt < 0.5 && alt > -0.5 ? 0 : Math.round(alt)} m`;
+  if (src) el.title = src;
+});
+
 /* ---------- gráficos (Plotly bajo demanda) */
 let plotlyP = null;
 function plotly() {
