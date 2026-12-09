@@ -193,7 +193,8 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
 - **Clic derecho** (pulsación larga en el móvil): medir distancias. Cada clic derecho añade un
   punto (dos puntos, línea recta; más, un trayecto con la distancia acumulada en cada punto). Los
   puntos se arrastran; un clic sobre uno lo quita. «Deshacer», «Borrar» o Esc (`Measure` en
-  `js/app.js`).
+  `js/app.js`). La medición va por encima de las estaciones; se ignoran los clics derechos al
+  mover el mapa y los que caen a menos de 12 px del punto anterior (pulsación larga doble).
 - **Estaciones repetidas** (la misma en varias redes, `scraper/aragonwx/dupes.py`, una vez al
   día con el histórico de los últimos 45 días): a ≤ 10 km, máxima y mínima casi iguales
   (≥ 85 % de los días a ≤ 0,35 °C, mediana ≤ 0,15 °C, ≥ 7 días) y la misma lluvia los días

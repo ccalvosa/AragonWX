@@ -1595,6 +1595,7 @@ map.on("click", async e => {
 // Esc o «Borrar» terminan la medición.
 const Measure = (() => {
   let pts = [], line = null, box = null;
+  map.createPane("measure").style.zIndex = 640;   // por encima de las estaciones, para que se vea
   const layer = L.layerGroup().addTo(map);
   const km = m => m < 1000 ? `${Math.round(m)} m` : `${fmt(m / 1000, m < 10000 ? 2 : 1)} km`;
   const dist = (a, b) => map.distance(a.getLatLng(), b.getLatLng());
@@ -1605,7 +1606,7 @@ const Measure = (() => {
   function draw() {
     if (!pts.length) return clear();
     const ll = pts.map(p => p.getLatLng());
-    if (!line) line = L.polyline(ll, { color: "#e8590c", weight: 3, dashArray: "6 5", interactive: false }).addTo(layer);
+    if (!line) line = L.polyline(ll, { pane: "measure", color: "#e8590c", weight: 3, dashArray: "6 5", interactive: false }).addTo(layer);
     else line.setLatLngs(ll);
     let acc = 0;
     pts.forEach((p, i) => {
@@ -1627,12 +1628,12 @@ const Measure = (() => {
     const n = pts.length - 1;
     box.innerHTML = n
       ? `<b>${km(acc)}</b><span class="muted small">${n === 1 ? "en línea recta" : `trayecto de ${n} tramos`}</span>`
-      : `<b>Medir distancia</b><span class="muted small">Clic derecho en otro punto</span>`;
+      : `<b>Medir distancia</b><span class="muted small">Clic derecho (pulsación larga) en otro punto</span>`;
     box.innerHTML += `<span class="ms-btns"><button class="btn sm" data-ms="undo">Deshacer</button><button class="btn sm" data-ms="clear">Borrar</button></span>`;
   }
   function add(latlng) {
     const m = L.marker(latlng, {
-      draggable: true, keyboard: false,
+      pane: "measure", draggable: true, keyboard: false,
       icon: L.divIcon({ className: "ms-pt", iconSize: [12, 12], iconAnchor: [6, 6] }),
     }).addTo(layer);
     m.on("drag", draw);
@@ -1640,7 +1641,14 @@ const Measure = (() => {
     m.on("contextmenu", ev => L.DomEvent.stop(ev));
     pts.push(m); draw();
   }
-  map.on("contextmenu", e => { map.closePopup(); add(e.latlng); });
+  // Se ignoran los clics derechos al mover el mapa (en el móvil, una pulsación larga al arrastrar)
+  // y los que caen casi encima del punto anterior (la pulsación larga a veces llega dos veces).
+  map.on("contextmenu", e => {
+    if (Date.now() - lastMove < 500) return;
+    const last = pts[pts.length - 1];
+    if (last && map.latLngToContainerPoint(last.getLatLng()).distanceTo(e.containerPoint) < 12) return;
+    map.closePopup(); add(e.latlng);
+  });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && pts.length) clear(); });
   return { clear };
 })();
