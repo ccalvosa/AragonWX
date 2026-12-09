@@ -103,6 +103,17 @@ const MapExport = (() => {
     return s._pv;
   }
   const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  /* población sin dato oficial: mediana de las estaciones de la misma localidad (mismo municipio y a
+     menos de TOWN_KM de la oficial, para no mezclar pedanías lejanas); null si no hay ninguna */
+  const TOWN_KM = 6, STAR_NOTE = "* sin dato oficial: mediana de las estaciones de la localidad";
+  function townMedian(pts, s) {
+    if (!s?.mun) return null;
+    const v = pts.filter(p => p.s.mun === s.mun && Number.isFinite(p.v) && !SOURCES[p.s.src]?.hidden
+      && Math.hypot((p.lat - s.lat) * 111, (p.lon - s.lon) * 83) <= TOWN_KM).map(p => p.v);
+    if (!v.length) return null;
+    const b = v.sort((x, y) => x - y), m = b.length >> 1;
+    return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+  }
 
   /* estaciones de la imagen: las poblaciones principales y después los valores destacados de este
      momento: en cada provincia (en España, en cada zona de 1,5°) la más alta ▲ y, salvo en lluvia y
@@ -117,8 +128,10 @@ const MapExport = (() => {
     for (const [town, ids] of towns) {
       const p = ids.map(id => byId.get(id)).find(Boolean);
       if (p) { chosen.push({ ...p, xy: xy(p.lat, p.lon), label: town }); continue; }
-      const s = ids.map(id => BYID.get(id)).find(Boolean);   // sin dato hoy (p. ej. huecos en la serie): solo el nombre
-      if (s) chosen.push({ s, lat: s.lat, lon: s.lon, v: null, xy: xy(s.lat, s.lon), label: town });
+      const s = ids.map(id => BYID.get(id)).find(Boolean);   // sin dato oficial hoy (p. ej. huecos en la serie)
+      if (!s) continue;
+      const m = townMedian(pts, s);   // la mediana de la localidad, con asterisco; si no hay, solo el nombre
+      chosen.push({ s, lat: s.lat, lon: s.lon, v: m, star: m != null, xy: xy(s.lat, s.lon), label: town });
     }
     const far = q => chosen.reduce((m, c) => Math.min(m, Math.hypot(q.xy[0] - c.xy[0], q.xy[1] - c.xy[1])), Infinity);
     const groups = new Map();
@@ -231,6 +244,7 @@ const MapExport = (() => {
     }
 
     // estaciones representativas
+    let starred = false;
     if (withStations) {
       const boxes = [];   // rectángulos ya ocupados por etiquetas
       for (const { part, fr, ox, oy, mask } of placed) {
@@ -250,7 +264,8 @@ const MapExport = (() => {
             x.strokeText(p.label, X, Y + 25); text(p.label, X, Y + 25, F(700, 17), "#111", "center");
             continue;
           }
-          const col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
+          const col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec) + (p.star ? "*" : "");
+          if (p.star) starred = true;
           x.font = F(800, 22); const tw = x.measureText(val).width + 18;
           x.font = F(700, 17);
           // solo el municipio (los nombres de las estaciones a veces son muy largos)
@@ -316,6 +331,7 @@ const MapExport = (() => {
     // pie
     if (withStations) text(/^prec|wind/.test(def.scale) ? `▲ la más alta de cada ${es ? "zona" : "provincia"} en este momento`
       : `▲ ▼ más alta y más baja de cada ${es ? "zona" : "provincia"} en este momento`, W - P, LY, F(600, 19), c("--muted"), "right");
+    if (starred) text(STAR_NOTE, W - P, LY + 26, F(600, 19), c("--muted"), "right");
     text(`Interpolación orientativa entre estaciones · datos de AEMET, SAIH Ebro, SIAR y redes de aficionados${es ? " · límites: IGN" : ""}`,
       P, H - P - 28, F(500, 19), c("--muted"), "left", W - 2 * P);
     text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 26), c("--accent"));
@@ -426,8 +442,9 @@ const MapExport = (() => {
         if (top.radar) { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }
         const p = ids.map(id => byId.get(id) || (INTERP && INTERP.parts[0].pts.find(q => q.s.id === id))).find(q => q && Number.isFinite(q.v));
         if (p) return { name, lat: p.lat, lon: p.lon, v: p.v };
-        const s = town(ids);   // sin dato hoy: solo el nombre
-        return s && { name, lat: s.lat, lon: s.lon, v: null };
+        const s = town(ids);   // sin dato oficial hoy: mediana de la localidad (*) o solo el nombre
+        const m = s && townMedian(INTERP ? INTERP.parts[0].pts : pts, s);
+        return s && { name, lat: s.lat, lon: s.lon, v: m, star: m != null };
       }).filter(Boolean);
     } else if (!es && !def.hydro) {   // mapas sin valores (satélite, rayos…): solo el nombre, para orientarse
       towns = TOWNS.ar.map(([name, ids]) => { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }).filter(Boolean);
@@ -458,7 +475,7 @@ const MapExport = (() => {
       if (A.lscale && A.lscale === B.lscale) { const lo = Math.min(A.vmin, B.vmin), hi = Math.max(A.vmax, B.vmax); for (const d of list) { d.vmin = lo; d.vmax = hi; } }
     }
     const prov = es ? await loadProvEs().catch(() => null) : null;
-    const headH = two ? 110 : 20, colH = 104, legH = 130, footH = 80;
+    const headH = two ? 110 : 20, colH = 104, legH = 156, footH = 80;
     const W = list.length * MW + (list.length - 1) * G + 2 * P, H = P + headH + colH + fr.h + legH + footH;
     const cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
@@ -515,7 +532,7 @@ const MapExport = (() => {
           placed.push([px, py]);
           if (t.v == null) { label({ name: t.name, val: null }, ox + px, oy + py); continue; }
           const col = colorFor(d.scale, t.v);
-          label({ name: t.name, val: fmt(t.v, d.dec) }, ox + px, oy + py, col, inkFor(col), t.mark);
+          label({ name: t.name, val: fmt(t.v, d.dec) + (t.star ? "*" : "") }, ox + px, oy + py, col, inkFor(col), t.mark);
         }
       }
       // leyenda: solo sus tramos
@@ -530,6 +547,7 @@ const MapExport = (() => {
         x.strokeStyle = c("--border"); x.lineWidth = 1; x.strokeRect(ox, by, cw * cells.length, 26);
       }
       if (d.note) text(d.note, ox, LY + 98, F(500, 17), c("--muted"), "left", MW);
+      if (d.towns.some(t => t.star)) text(STAR_NOTE, ox, LY + (d.note ? 124 : 98), F(500, 17), c("--muted"), "left", MW);
     });
     text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 26), c("--accent"));
     const blob = await new Promise(res => cv.toBlob(res, "image/png"));

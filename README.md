@@ -187,8 +187,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   visibles sobre interpolación, radar, satélite o relieve; también en las imágenes exportadas (en
   Aragón, el contorno de sus tres provincias).
 - **Poblaciones fijas de las imágenes**: Zaragoza, Huesca, Teruel, Calatayud, Barbastro, Ejea, Alcañiz,
-  Fraga, Jaca (AEMET 9201X) y Tarazona (9299X). Salen siempre: si su estación no tiene dato (p. ej.
-  máxima/mínima ocultas por huecos en la serie del día), solo con el nombre.
+  Fraga, Jaca (AEMET 9201X) y Tarazona (9299X). Salen siempre: si su estación oficial no tiene dato
+  (p. ej. máxima/mínima ocultas por huecos en la serie del día), la mediana de las estaciones de la
+  localidad (mismo municipio y a menos de 6 km) con un asterisco explicado al pie; si no hay ninguna,
+  solo el nombre.
 - **Controles en la leyenda** (junto a «Exportar imagen»): *Interpolación* (sí/no), *Ocultar
   estaciones* (el de la capa que se ve: interpolación, radar, satélite o AROME) y *Ocultar imagen*
   (quita la interpolación, el radar, el satélite o el modelo para ver solo las estaciones).
