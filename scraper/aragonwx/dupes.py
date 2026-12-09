@@ -133,3 +133,93 @@ def compute(history_dir, today, meta):
 
     return {"groups": sorted([sorted(g, key=rank) for g in groups.values()], key=lambda g: g[0]),
             "pairs": pairs, "days": [days[0], days[-1]]}
+
+
+# ---- en directo: estaciones nuevas (p. ej. una de Ecowitt que ya estaba en WU) sin días de histórico.
+# Cada pasada se comparan las parejas a ≤ LIVE_KM con dato reciente casi a la misma hora: si
+# temperatura, máxima, mínima y humedad coinciden a la décima es una coincidencia; si la temperatura
+# difiere más de 0,4 °C, un fallo. Repetida con ≥ LIVE_OK coincidencias en temperaturas distintas
+# (no vale la misma lectura parada) y como mucho 1 fallo por cada 5.
+LIVE_KM, LIVE_OK, LIVE_DT = 3.0, 4, 15 * 60
+
+
+def live(rows, cols, prev, now):
+    """prev: {"a|b": [[temperaturas coincidentes], fallos, último ts]} (se actualiza y se devuelve)."""
+    ix = {c: cols.index(c) for c in ("id", "lat", "lon", "st", "t", "ta", "tx", "tn", "hr", "ar")}
+    st = [r for r in rows if r[ix["st"]] == "ok" and r[ix["ta"]] is not None and r[ix["lat"]] is not None
+          and r[ix["t"]] and now - r[ix["t"]] < 3600]
+    cells = {}
+    for r in st:
+        cells.setdefault((int(r[ix["lat"]] * 20), int(r[ix["lon"]] * 20)), []).append(r)
+    seen = set()
+    for r in st:
+        a = r[ix["id"]]
+        ca, co = int(r[ix["lat"]] * 20), int(r[ix["lon"]] * 20)
+        k = math.cos(math.radians(r[ix["lat"]]))
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                for q in cells.get((ca + dy, co + dx), []):
+                    b = q[ix["id"]]
+                    if b <= a:
+                        continue
+                    km = math.hypot((r[ix["lat"]] - q[ix["lat"]]) * 111.2, (r[ix["lon"]] - q[ix["lon"]]) * 111.2 * k)
+                    if km > LIVE_KM or abs(r[ix["t"]] - q[ix["t"]]) > LIVE_DT:
+                        continue
+                    key = a + "|" + b
+                    seen.add(key)
+                    dta = abs(r[ix["ta"]] - q[ix["ta"]])
+                    same = dta <= 0.1 and all(
+                        r[ix[f]] is None or q[ix[f]] is None or abs(r[ix[f]] - q[ix[f]]) <= (1 if f == "hr" else 0.1)
+                        for f in ("tx", "tn", "hr"))
+                    if key not in prev and not same:
+                        continue   # solo se vigilan las que han coincidido alguna vez
+                    e = prev.setdefault(key, [[], 0, 0])
+                    t = max(r[ix["t"]], q[ix["t"]])
+                    if t <= e[2]:
+                        continue   # sin lectura nueva
+                    e[2] = t
+                    if same:
+                        v = round(r[ix["ta"]], 1)
+                        if v not in e[0]:
+                            e[0] = (e[0] + [v])[-12:]
+                    elif dta > 0.4:
+                        e[1] += 1
+    for key in list(prev):   # parejas que ya no se ven (una ha dejado de transmitir): fuera
+        if key not in seen and now - prev[key][2] > 3 * 86400:
+            del prev[key]
+    return prev
+
+
+def live_pairs(prev):
+    return [k.split("|") for k, (ok, bad, _) in prev.items() if len(ok) >= LIVE_OK and bad * 5 <= len(ok)]
+
+
+def merge(groups, pairs, meta):
+    """Une los grupos del histórico con las parejas en directo; orden: oficiales, sin calidad
+    deficiente, el orden que ya traía el grupo del histórico y la red (PREF)."""
+    parent = {}
+
+    def find(x):
+        while parent.get(x, x) != x:
+            x = parent[x]
+        return x
+
+    pos = {}
+    for g in groups:
+        for i, x in enumerate(g):
+            pos[x] = i
+            parent[find(x)] = find(g[0])
+    for a, b in pairs:
+        if a in meta and b in meta:
+            parent[find(a)] = find(b)
+    out = {}
+    for x in set(parent) | {y for g in groups for y in g}:
+        out.setdefault(find(x), set()).add(x)
+
+    def rank(i):
+        m = meta.get(i, {})
+        q = m.get("q") or "----"
+        src = m.get("src")
+        return (src not in OFFICIAL, "D" in q[:2], pos.get(i, 50), PREF.index(src) if src in PREF else 99, i)
+
+    return sorted([sorted(g, key=rank) for g in out.values() if len(g) > 1], key=lambda g: g[0])

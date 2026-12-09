@@ -696,6 +696,19 @@ def main():
             log(f"  Repetidas: {len(dp['groups'])} grupos ({sum(len(g) - 1 for g in dp['groups'])} estaciones ocultas)")
         except Exception as e:
             log(f"  Repetidas: ERROR {type(e).__name__}: {e}")
+    # en directo: las nuevas que todavía no tienen histórico (cada pasada)
+    groups = state.get("dupes", {}).get("groups", [])
+    try:
+        from . import dupes
+        dl = state["dup_live"] = dupes.live(rows, COLS, state.get("dup_live") or {}, now)
+        lp = dupes.live_pairs(dl)
+        if lp:
+            ix = {k: COLS.index(k) for k in ("id", "src", "q")}
+            meta = {r[ix["id"]]: {"src": r[ix["src"]], "q": r[ix["q"]]} for r in rows}
+            groups = dupes.merge(groups, lp, meta)
+            log(f"  Repetidas en directo: {len(lp)} parejas ({len(dl)} vigiladas)")
+    except Exception as e:   # noqa: BLE001
+        log(f"  Repetidas en directo: ERROR {type(e).__name__}: {e}")
     # ---- normal de hoy en las estaciones no oficiales (anomalías): una vez al día
     if state.get("anoms", {}).get("day") != today:
         try:
@@ -713,7 +726,7 @@ def main():
             if v:
                 r[ixn:ixn + 4] = v
     now_doc = {"generated": iso(now), "ts": now, "day": today, "cols": COLS, "stats": stats,
-               "timings": timings, "rows": rows, "dup": state.get("dupes", {}).get("groups", [])}
+               "timings": timings, "rows": rows, "dup": groups}
     dump_json(out / "now.json", now_doc)
     if ctx.get("obs10"):
         dump_json(out / "obs10.json", ctx["obs10"])

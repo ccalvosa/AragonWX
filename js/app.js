@@ -31,7 +31,7 @@ const S = {
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "interpHide", "rtab", "ctlHidden", "folds", "compare"]) if (p[k] != null) S[k] = p[k];
+  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "interpHide", "rtab", "ctlHidden", "folds", "compare", "novar"]) if (p[k] != null) S[k] = p[k];
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
 } catch {}
@@ -52,7 +52,7 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, folds: S.folds || {}, compare: !!S.compare, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, refugios: S.layers.refugios, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, folds: S.folds || {}, compare: !!S.compare, novar: !!S.novar, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, refugios: S.layers.refugios, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -280,7 +280,9 @@ function buildControls() {
   $("#var-groups").innerHTML = Object.entries(groups).map(([g, items]) => `
     <div class="var-group"><span class="var-g">${g}</span>
       <div class="chips-row">${items.map(([k, v]) => `<button class="chip var-chip" data-v="${k}" title="${esc(v.label)}">${v.short}</button>`).join("")}</div>
-    </div>`).join("") + `<button class="link-btn small anim-btn" id="anim-btn" hidden>▶ Animar las últimas 24 h de AEMET</button>`;
+    </div>`).join("") + `<div class="var-group"><span class="var-g">Mapa limpio</span><div class="chips-row">
+      <button class="chip var-chip" data-v="none" title="Sin estaciones ni interpolación: para ver bien los avisos, el radar, el satélite o el modelo">Ninguna variable</button></div></div>`
+      + `<button class="link-btn small anim-btn" id="anim-btn" hidden>▶ Animar las últimas 24 h de AEMET</button>`;
   $("#var-groups").addEventListener("click", e => {
     const b = e.target.closest(".var-chip");
     if (b) setVar(b.dataset.v);
@@ -445,8 +447,12 @@ function setMode(m) {
   if (typeof Editor !== "undefined") Editor.varChanged?.();
 }
 
+/* sin variable (S.novar): ni estaciones ni interpolación en «Ahora»; se guarda la variable de antes */
+const noVar = () => !!S.novar && S.mode !== "hist";
 function setVar(v) {
-  S.v = v;
+  S.novar = v === "none";
+  if (!S.novar) S.v = v;
+  document.body.classList.toggle("novar", noVar());
   if (S.anim === "obs10") stopTimebar();
   savePrefs(); updateVarUI(); render();
   if (typeof Editor !== "undefined") Editor.varChanged?.();
@@ -454,7 +460,8 @@ function setVar(v) {
 }
 
 function updateVarUI() {
-  $$(".var-chip").forEach(b => b.classList.toggle("on", b.dataset.v === S.v));
+  $$(".var-chip").forEach(b => b.classList.toggle("on", S.novar ? b.dataset.v === "none" : b.dataset.v === S.v));
+  document.body.classList.toggle("novar", noVar());
   $("#anim-btn").hidden = !["ta", "hr", "gust", "p1"].includes(S.v);
   updateFilterOptions();
 }
@@ -608,12 +615,21 @@ function interpOnlyStations() {
 
 function render() {
   if (!NOW) return;
+  document.body.classList.toggle("novar", noVar());
   const def = currentDef();
   if (S.anim === "obs10") { renderLegend(def); showObs10Frame(TB.i); return; }
   stationsLayer && map.removeLayer(stationsLayer);
   hydroLayer && map.removeLayer(hydroLayer);
   stationsLayer = hydroLayer = null;
   markersById = new Map();
+  if (noVar()) {   // mapa limpio: solo las capas (avisos, radar, satélite, modelo…)
+    interpLayer && map.removeLayer(interpLayer); interpLayer = null; INTERP = null;
+    if (S.anim === "arome") Arome.legend(); else $("#legend").innerHTML = "";
+    if (S.layers.manual) toggleLayer("manual");
+    if (S.layers.cynp) toggleLayer("cynp");
+    if (S.layers.refugios) toggleLayer("refugios");
+    return;
+  }
   if (def.hydro) {
     renderHydro(def);
   } else {
@@ -881,6 +897,7 @@ function drawInterp() {
   interpLayer && map.removeLayer(interpLayer);
   interpLayer = null;
   INTERP = null;
+  if (noVar()) return;
   interpNote("");
   const def = currentDef();
   applyHide();

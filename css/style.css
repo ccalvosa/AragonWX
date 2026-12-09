@@ -528,6 +528,7 @@ body.side-wide .leaflet-bottom.leaflet-right { margin-right: calc(min(920px, 100
 .lg-ticks.abs { position: relative; height: 1.1em; margin: 0 0.4rem; }
 .lg-ticks.abs span { position: absolute; transform: translateX(-50%); flex: none; }
 body.hide-stations .leaflet-marker-pane { display: none; }
+body.novar .legend:empty { display: none; }
 
 /* ---------- editor de la red ---------- */
 .ed-tabs { display: flex; margin: 0.2rem 0 0.8rem; }
