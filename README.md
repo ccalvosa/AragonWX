@@ -183,8 +183,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   cada 30 min en 12 y 24 h), recordada en el navegador.
 - **Filtros del radar** (reflectividad; recordados en el navegador): *quitar los dBZ negativos* (< 0
   dBZ) y *quitar ecos fijos y píxeles sueltos*: las celdas con eco más del 40 % del tiempo en ~2 días
-  (parques eólicos, montañas; `clutter.png` de radar.py) y las celdas con eco sin ninguna vecina con
-  eco. También en el GIF y en la imagen exportada.
+  (parques eólicos, montañas; `clutter.png` de radar.py); las manchas de menos de 60 km² sobre celdas
+  con eco al menos un 8 % del tiempo; las manchas sueltas de menos de 12 km² (salvo núcleo ≥ 35 dBZ y
+  más de 4 km²), y las rayas finas a lo largo de un rayo o arcos de una celda (interferencias). También en el GIF y en la imagen exportada.
 - **Ocultar las estaciones** también con el satélite y, en el radar, siempre visible en su menú.
 - **Cortes de nuestras lecturas** (redes como el SAIH, que solo dan el dato del momento y cuya
   máxima y mínima calculamos nosotros): si el bucle se queda > 1 h sin leerlas, la máxima (mínima)
