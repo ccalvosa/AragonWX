@@ -47,7 +47,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -241,6 +241,64 @@ def day_gap(st, o, state, now, today, src_alive):
             hit = [f"{prev[0]}; {hit[0]}", f"{prev[1]},{hit[1]}"]
         ids[sid] = prev = hit
     return tuple(prev) if prev else (None, None)
+
+
+def rain_qc(rows, snap, state, history_dir, now, today):
+    """Oculta la lluvia groseramente errónea (ver rainqc.py): pluviómetros muertos (lista diaria con el
+    histórico, hasta que vuelvan a recoger) y valores de hoy muy altos o secos frente a los vecinos y
+    al radar. Lo marcado hoy sigue oculto todo el día y no llega al histórico. Columna «rq»: el motivo."""
+    from . import rainqc
+    from .common import session as _ses
+    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st", "pr", "p1", "p24", "rq")}
+    rq = state.get("rainqc") or {}
+    if rq.get("day") != today:
+        rq = state["rainqc"] = {"day": today, "ids": {}, "p24": {}}
+    dead = state.setdefault("rain_dead", {})
+    if state.get("rain_dead_day") != today:
+        meta = {r[I["id"]]: (r[I["lat"]], r[I["lon"]]) for r in rows if r[I["ar"]] and r[I["src"]] != "REFUGIO"}
+        new = rainqc.dead_gauges(history_dir, meta, today)
+        for k, why in new.items():
+            dead.setdefault(k, why)
+        state["rain_dead_day"] = today
+        log(f"  Lluvia QC: {len(dead)} pluviómetros muertos ({len(new)} vistos en el histórico)")
+    live = [r for r in rows if r[I["ar"]] and r[I["st"]] == "ok"]
+    for r in live:   # vuelve a recoger: deja de estar muerto
+        if r[I["id"]] in dead and (r[I["pr"]] or 0) >= 0.5 and r[I["id"]] not in rq["ids"]:
+            del dead[r[I["id"]]]
+    ses = _ses()
+    loc = datetime.now(TZ)
+    h_day = loc.hour + loc.minute / 60
+    period = next(h for h in (1, 3, 6, 12, 24) if h >= h_day)
+    month = loc.month
+    judge = lambda sid: not sid.startswith("ref-")   # partes de los refugios: a mano, no se tocan
+    by = {r[I["id"]]: r for r in live}
+    pts = lambda key: [{"id": r[I["id"]], "lat": r[I["lat"]], "lon": r[I["lon"]], "v": r[I[key]]}
+                       for r in live if r[I[key]] is not None]
+    fl = rainqc.flags(pts("pr"), rainqc.radar_sampler(ses, hours=period), month, skip=dead, judge=judge)
+    for k, (code, why) in fl.items():
+        rq["ids"].setdefault(k, why)
+    hide = set(rq["ids"]) | set(dead)
+    fl24 = rainqc.flags(pts("p24"), rainqc.radar_sampler(ses, hours=24), month, skip=hide, judge=judge)
+    for k, (code, why) in fl24.items():
+        rq["p24"].setdefault(k, why)
+    n = 0
+    for sid in hide | set(rq["p24"]):
+        r = by.get(sid)
+        if not r:
+            continue
+        whole = sid in hide
+        keys = ("pr", "p1", "p24") if whole else ("p24",)
+        if any(r[I[k]] is not None for k in keys):
+            n += 1
+        for k in keys:
+            r[I[k]] = None
+        r[I["rq"]] = (rq["ids"].get(sid) or dead.get(sid)) if whole else "24 h: " + rq["p24"][sid]
+        if whole and sid in snap:
+            snap[sid].pop("pr", None)
+            if not snap[sid]:
+                del snap[sid]
+    log(f"  Lluvia QC: {n} estaciones con la lluvia oculta ({len(rq['ids'])} hoy, {len(dead)} muertos, "
+        f"{len(rq['p24'])} en 24 h)")
 
 
 def update_health(state, stats, results, now, ctx):
@@ -555,6 +613,11 @@ def main():
                     del snap[r[0]]
     if ifz:
         log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
+    # ---- lluvia groseramente errónea (rainqc): se oculta, en directo y en el histórico
+    try:
+        rain_qc(rows, snap, state, a.history_dir, now, today)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Lluvia QC: ERROR {type(e).__name__}: {e}")
     qc_doc["generated"] = iso(now)
     dump_json(out / "qc.json", qc_doc)
     log(f"  QC: {qc_doc['n']} estaciones sospechosas")
