@@ -1255,15 +1255,41 @@ map.on("moveend", () => {
   if (S.side === "rank") openRanking();
 });
 $("#tb-range").addEventListener("input", e => { clearInterval(TB.timer); TB.timer = null; $("#tb-play").textContent = "▶"; showFrame(e.target.value); });
-$("#tb-play").addEventListener("click", () => {
-  if (TB.timer) { clearInterval(TB.timer); TB.timer = null; $("#tb-play").textContent = "▶"; return; }
+/* velocidad de la animación (×0,25 … ×4; se recuerda en este navegador) */
+const TB_SPEEDS = [0.25, 0.5, 1, 2, 4], TB_SPEED_KEY = "aragonwx-tb-speed";
+let tbSpeed = 1;
+try { tbSpeed = TB_SPEEDS.includes(+localStorage.getItem(TB_SPEED_KEY)) ? +localStorage.getItem(TB_SPEED_KEY) : 1; } catch {}
+function tbSpeedLabel() { $("#tb-speed").textContent = "×" + String(tbSpeed).replace(".", ","); }
+function tbPlay() {
+  clearInterval(TB.timer);
   $("#tb-play").textContent = "⏸";
+  const base = S.anim === "obs10" ? 350 : S.anim === "arome" ? 650 : Math.max(150, Math.min(700, 12600 / TB.frames.length));   // radar: ~13 s la vuelta si hay muchas
   TB.timer = setInterval(() => {
     const n = TB.frames.length;
     TB.i = (TB.i + 1) % n;
     $("#tb-range").value = TB.i;
     showFrame(TB.i);
-  }, S.anim === "obs10" ? 350 : S.anim === "arome" ? 650 : Math.max(150, Math.min(700, 12600 / TB.frames.length)));   // radar: ~13 s la vuelta si hay muchas
+  }, Math.max(40, base / tbSpeed));
+}
+$("#tb-play").addEventListener("click", () => {
+  if (TB.timer) { clearInterval(TB.timer); TB.timer = null; $("#tb-play").textContent = "▶"; return; }
+  tbPlay();
+});
+tbSpeedLabel();
+$("#tb-speed").addEventListener("click", e => {   // clic: más rápido; Mayús+clic o clic derecho: más lento
+  const i = TB_SPEEDS.indexOf(tbSpeed), slower = e.shiftKey;
+  tbSpeed = TB_SPEEDS[(i + (slower ? TB_SPEEDS.length - 1 : 1)) % TB_SPEEDS.length];
+  try { localStorage.setItem(TB_SPEED_KEY, tbSpeed); } catch {}
+  tbSpeedLabel();
+  if (TB.timer) tbPlay();
+});
+$("#tb-speed").addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const i = TB_SPEEDS.indexOf(tbSpeed);
+  tbSpeed = TB_SPEEDS[Math.max(0, i - 1)];
+  try { localStorage.setItem(TB_SPEED_KEY, tbSpeed); } catch {}
+  tbSpeedLabel();
+  if (TB.timer) tbPlay();
 });
 
 /* animación de las observaciones diezminutales de AEMET */

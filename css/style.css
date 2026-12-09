@@ -369,6 +369,8 @@ body.hide-img .leaflet-interp-pane, body.hide-img .leaflet-radar-pane, body.hide
 .timebar input[type="range"] { flex: 1; accent-color: var(--accent); }
 .tb-label { font-weight: 700; font-size: 0.85rem; min-width: 4.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tb-what { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.tb-speed { font: inherit; font-weight: 700; font-size: 0.78rem; font-variant-numeric: tabular-nums; min-width: 3rem; padding: 0.2rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: inherit; cursor: pointer; }
+.tb-speed:hover { border-color: var(--accent); color: var(--accent); }
 
 .toast {
   position: absolute; left: 50%; transform: translateX(-50%); top: 14px; z-index: 1300; background: var(--fg); color: var(--bg);

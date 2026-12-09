@@ -250,6 +250,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   interpolación de la anomalía pesan menos (error propio 1 o 3 veces la meseta).
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
+- **Velocidad de la animación en el mapa:** el botón «×1» de la barra de tiempo (radar, satélite, AEMET 24 h y AROME) cambia la velocidad entre ×0,25 y ×4; clic: más rápida, clic derecho o Mayús+clic: más lenta. Se recuerda en el navegador.
 
 ## Cómo funciona
 
