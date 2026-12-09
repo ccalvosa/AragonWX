@@ -8,7 +8,6 @@ Dos casos, comparando cada pluviómetro con sus vecinos y, si lo hay, con el rad
            excusa posible (el radar no distingue a esa escala). Con vecinos a ≤ 20 km: más de 3 veces
            el máximo de ellos + 10 mm, salvo que el radar vea ahí al menos el 40 % de lo que marca
            (un chubasco que solo ha pillado a esa estación); sin radar, más de 5 veces + 20 mm.
-           Más de 300 mm en un día: imposible salvo que algún vecino a ≤ 20 km tenga la mitad.
   «seca»   0 mm (≤ 0,2) con los vecinos (≤ 15 km) mojados: mediana ≥ 3 mm y ≥ 80 % de ellos con
            ≥ 1 mm, y ninguno a ≤ 3 km seco; y el radar ve ahí al menos 1 mm (y la quinta parte de
            esa mediana): si no, se deja, puede ser un chubasco que no ha pasado por ahí. Sin radar
@@ -25,7 +24,6 @@ import math
 import numpy as np
 
 NEAR_KM, RING_KM, DRY_KM = 3.0, 20.0, 15.0
-IMPOSSIBLE = 300.0
 WARM = {5, 6, 7, 8, 9, 10}
 RADAR_URL = "https://raw.githubusercontent.com/ccalvosa/AragonWX/radar/"
 
@@ -77,9 +75,7 @@ def flags(pts, radar=None, month=None, skip=(), judge=None):
         m3 = v[near].max() if near.any() else None
         m20 = v[ring].max() if ring.any() else None
         why = None
-        if v[i] > IMPOSSIBLE and (m20 is None or m20 < v[i] / 2):
-            why = f"{v[i]:.1f} mm: imposible en un día"
-        elif (m3 is not None and v[i] > 4 * m3 + 8 and ring.sum() >= 2
+        if (m3 is not None and v[i] > 4 * m3 + 8 and ring.sum() >= 2
               and (ring.sum() < 4 or v[i] > 2.5 * np.percentile(v[ring], 75) + 8)):   # y la zona, seca
             why = f"{v[i]:.1f} mm con {m3:.1f} mm como mucho en los pluviómetros a menos de {NEAR_KM:.0f} km"
         elif m20 is not None and ring.sum() >= 4 and v[i] > 3 * m20 + 10:
@@ -129,6 +125,8 @@ def dead_gauges(history_dir, meta, today, days=60):
     t1 = date.fromisoformat(today)
     want = [(t1 - timedelta(days=k)).isoformat() for k in range(days, 0, -1)]
     cols = {}
+    hid = Path(history_dir) / "lluvia_qc.json"   # lo ocultado cuenta con su valor real
+    hid = json.loads(hid.read_text()) if hid.exists() else {}
     for mon in sorted({d[:7] for d in want}):
         f = Path(history_dir) / f"{mon}.json"
         if not f.exists():
@@ -141,6 +139,9 @@ def dead_gauges(history_dir, meta, today, days=60):
                 p = r.get("p")
                 if sid in meta and p and p[k] is not None:
                     cols.setdefault(day, {})[sid] = p[k]
+            for sid, (val, _) in hid.get(day, {}).items():
+                if sid in meta and val is not None:
+                    cols.setdefault(day, {}).setdefault(sid, val)
     ds = sorted(cols)
     ids = sorted({s for c in cols.values() for s in c})
     if len(ids) < 5 or not ds:
@@ -166,6 +167,17 @@ def dead_gauges(history_dir, meta, today, days=60):
             out[s] = (f"pluviómetro sin funcionar: 0 mm en {int(wet.sum())} días de lluvia de los últimos {days} "
                       f"(sus vecinos, {np.sum(med[wet]):.0f} mm en esos días)")
     return out
+
+
+def log_hidden(history_dir, day, raw):
+    """Apunta en history/lluvia_qc.json la lluvia ocultada un día ({id: [valor, motivo]})."""
+    import json
+    from pathlib import Path
+    path = Path(history_dir) / "lluvia_qc.json"
+    doc = json.loads(path.read_text()) if path.exists() else {}
+    doc.setdefault(day, {}).update(raw)
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=0, sort_keys=True))
+    return path
 
 
 def polar_index(geo, site, lat, lon):

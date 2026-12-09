@@ -282,11 +282,14 @@ def rain_qc(rows, snap, state, history_dir, now, today):
     for k, (code, why) in fl24.items():
         rq["p24"].setdefault(k, why)
     n = 0
+    raw = rq.setdefault("raw", {})
     for sid in hide | set(rq["p24"]):
         r = by.get(sid)
         if not r:
             continue
         whole = sid in hide
+        if whole and r[I["pr"]] is not None:
+            raw[sid] = [r[I["pr"]], rq["ids"].get(sid) or dead.get(sid)]
         keys = ("pr", "p1", "p24") if whole else ("p24",)
         if any(r[I[k]] is not None for k in keys):
             n += 1
@@ -458,6 +461,13 @@ def main():
     if prev_day and prev_day != today and state.get("today"):
         closed.append(str(close_day(prev_day, state["today"], a.history_dir)))
         state["today"] = {}
+        rq = state.get("rainqc") or {}
+        if rq.get("day") == prev_day and rq.get("raw"):   # lluvia oculta ese día: su valor real, aparte
+            try:
+                from . import rainqc
+                closed.append(str(rainqc.log_hidden(a.history_dir, prev_day, rq["raw"])))
+            except Exception as e:   # noqa: BLE001
+                log(f"  Lluvia QC: no se pudo apuntar lo oculto ({e})")
     state["day"] = today
     snap = state.setdefault("today", {})
     for key in ("hist_patch", "hist_patch_ref"):   # diarios oficiales del SIAR y partes de los refugios

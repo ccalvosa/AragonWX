@@ -156,15 +156,17 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   vecinos y con la lluvia del radar de Zaragoza en el mismo periodo:
   - *muy alta*: más de 4 veces el máximo de los pluviómetros a ≤ 3 km + 8 mm (con la zona seca), o
     más de 3 veces el de los de ≤ 20 km + 10 mm si el radar no ve ahí ni el 40 % (un chubasco que
-    solo ha pillado a esa estación se queda); más de 300 mm en un día, imposible;
+    solo ha pillado a esa estación se queda); no hay tope absoluto: solo cuenta la comparación;
   - *seca*: 0 mm con los vecinos (≤ 15 km) mojados (mediana ≥ 3 mm, ≥ 80 % con ≥ 1 mm, ninguno seco
     a ≤ 3 km) y el radar viendo lluvia ahí; sin radar, mediana ≥ 5 mm (6 en mayo-octubre) y ≥ 90 %;
   - *pluviómetro muerto*: una vez al día, con el histórico de 60 días, las que dan 0 mm en ≥ 3 días
     de lluvia de sus vecinos; quedan ocultas hasta que vuelvan a recoger (≥ 0,5 mm).
   Lo marcado sigue oculto el resto del día y no llega al histórico. La lluvia de 24 h se revisa
   aparte. Los partes de los refugios no se tocan. El histórico anterior se limpió con
-  `scripts/limpia_lluvia.py` (sin radar; 2911 de ~506 000 valores, 0,6 %); lo quitado está en
-  `history/lluvia_qc.json` y `python3 scripts/limpia_lluvia.py --deshacer` lo repone.
+  `scripts/limpia_lluvia.py` (sin radar; ~0,6 % de ~506 000 valores); lo quitado está en
+  `history/lluvia_qc.json` (donde el bucle apunta también, al cerrar cada día, lo que ha ocultado,
+  con su valor real: lo usa la detección de pluviómetros muertos) y
+  `python3 scripts/limpia_lluvia.py --deshacer` lo repone. (2907 valores tras quitar el tope de 300 mm.)
 - **Termómetro cortado**: si una estación sigue transmitiendo pero sin temperatura más de 20 min
   (con máxima o mínima del día de la fuente, p. ej. Weather Underground), ese día no se publican su
   máxima ni su mínima (corte de alcance «temp» en `day_gap`), como con cualquier otra interrupción.
