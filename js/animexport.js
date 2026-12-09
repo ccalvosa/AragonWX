@@ -19,7 +19,10 @@ const AnimExport = (() => {
   try { opt = { ...opt, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
   let src = "radar", result = null, busy = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch {} };
-  const mp4able = () => typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
+  if (!opt.v2) { opt.fmt = "mp4"; opt.v2 = 1; save(); }   // el GIF sale fijo en WhatsApp: se vuelve al vídeo una vez
+  const REC_TYPES = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"];
+  const recType = () => typeof MediaRecorder !== "undefined" && REC_TYPES.find(t => MediaRecorder.isTypeSupported?.(t));
+  const mp4able = () => (typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined") || !!recType();
   const pad = n => String(n).padStart(2, "0");
 
   /* ---------- qué se anima */
@@ -53,19 +56,21 @@ const AnimExport = (() => {
       ${both ? `<div class="tm-sub">Animar</div>${seg("ax-src", { radar: "Radar", sat: "Satélite" }, src)}` : ""}
       <div class="tm-sub">Velocidad</div>${seg("ax-speed", SPEEDS, opt.speed, v => v[1])}
       <div class="tm-sub">Estaciones de AEMET en cada momento</div>${seg("ax-st", STV, opt.st)}
-      <div class="tm-sub">Formato</div>${seg("ax-fmt", { mp4: "Vídeo MP4 (WhatsApp)", gif: "GIF" }, mp4able() ? opt.fmt : "gif")}
+      <div class="tm-sub">Formato</div>${seg("ax-fmt", { mp4: "Vídeo MP4 · para WhatsApp", gif: "GIF · webs y foros" }, mp4able() ? opt.fmt : "gif")}
+      <p class="hint" id="ax-gifwarn" ${opt.fmt === "gif" ? "" : "hidden"}>WhatsApp envía los archivos GIF como imagen fija (solo el primer fotograma): para WhatsApp, usa el vídeo MP4.</p>
       <button class="btn" id="ax-go" style="margin-top:.9rem">Crear animación</button>
       <div class="exp-preview" id="ax-prev" hidden></div>
       <div class="chips-row" id="ax-act" hidden style="margin-top:.6rem">
         <button class="btn" id="ax-share" hidden>Compartir… (WhatsApp)</button>
         <button class="btn ghost" id="ax-dl">Descargar</button>
       </div>
-      <p class="hint" id="ax-note">${mp4able() ? "" : "Este navegador no sabe crear vídeo: se hará un GIF. "}En el móvil, «Compartir» lo manda a WhatsApp; en el ordenador, descárgalo y arrástralo al chat de WhatsApp. Un navegador no puede copiar un vídeo ni un GIF al portapapeles.</p>`);
+      <p class="hint" id="ax-note">${mp4able() ? "" : "Este navegador no sabe crear vídeo: se hará un GIF. "}En el móvil, «Compartir» lo manda a WhatsApp; en el ordenador, descarga el vídeo y arrástralo al chat (se reproduce como vídeo; en el móvil, al enviarlo se puede marcar «GIF» para que se repita solo). Un navegador no puede copiar un vídeo ni un GIF al portapapeles.</p>`);
     const pick = (id, k, again) => $$(`#${id} button`).forEach(b => b.addEventListener("click", () => {
       if (k === "fmt" && b.dataset.v === "mp4" && !mp4able()) return toast("Este navegador no puede crear vídeo MP4.");
       if (k === "src") { src = b.dataset.v; return open(src); }
       opt[k] = b.dataset.v; if (k === "st") opt.touched = true; save();
       $$(`#${id} button`).forEach(x => x.classList.toggle("on", x === b));
+      if (k === "fmt") $("#ax-gifwarn").hidden = b.dataset.v !== "gif";
       if (again) clearResult();
     }));
     pick("ax-src", "src"); pick("ax-speed", "speed", 1); pick("ax-st", "st", 1); pick("ax-fmt", "fmt", 1);
@@ -137,6 +142,29 @@ const AnimExport = (() => {
         }
       },
       async done() { await enc.flush(); if (err) throw err; muxer.finalize(); return new Blob([muxer.target.buffer], { type: "video/mp4" }); },
+    };
+  }
+  /* segunda vía para el MP4 (navegadores sin codificador H.264 en WebCodecs): grabar el lienzo con
+     MediaRecorder; va a tiempo real (tarda lo que dura la animación) */
+  function recEncoder(cv) {
+    const type = recType();
+    if (!type) return null;
+    const stream = cv.captureStream(0), track = stream.getVideoTracks()[0], chunks = [];
+    const cx = cv.getContext("2d");
+    let flip = 0;
+    const touch = () => { cx.fillStyle = (flip ^= 1) ? "#fefefe" : "#fff"; cx.fillRect(cv.width - 1, cv.height - 1, 1, 1); };
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2.5e6 });
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.start();
+    return {
+      type: "video/mp4", ext: "mp4",
+      async add(_, ms) {   // el mismo fotograma cada 100 ms mientras dure (si no, se pierde la pausa del final)
+        // (Chrome no graba un fotograma si el lienzo no ha cambiado: se toca un píxel de la esquina)
+        for (let r = Math.max(1, Math.round(ms / 100)); r > 0; r--) { touch(); track.requestFrame(); await new Promise(res => setTimeout(res, 100)); }
+      },
+      async done() {   // un último fotograma para que cuente lo que dura el anterior
+        touch(); track.requestFrame(); await new Promise(r => setTimeout(r, 80));
+        const end = new Promise(r => (rec.onstop = r)); rec.stop(); await end; track.stop(); return new Blob(chunks, { type: "video/mp4" }); },
     };
   }
   async function gifEncoder(W, H) {
@@ -239,10 +267,11 @@ const AnimExport = (() => {
         t0k = Math.round((fr[0].t - Date.parse(OBS10.t0)) / (OBS10.step * 1000));
       }
     }
-    const enc = kind === "mp4" ? await mp4Encoder(W, HH) : null;
-    const E = enc || await gifEncoder(W, HH);
-    if (kind === "mp4" && !enc) toast("Este navegador no puede crear vídeo MP4: se hace un GIF.");
     const cv = document.createElement("canvas"); cv.width = W; cv.height = HH;
+    let enc = null;
+    if (kind === "mp4") enc = (typeof VideoEncoder !== "undefined" && await mp4Encoder(W, HH).catch(() => null)) || recEncoder(cv);
+    const E = enc || await gifEncoder(W, HH);
+    if (kind === "mp4" && !enc) toast("Este navegador no puede crear vídeo MP4: se hace un GIF (en WhatsApp saldrá fijo).");
     const ctx = cv.getContext("2d", { willReadFrequently: !enc });
     const delay = SPEEDS[opt.speed]?.[0] || 450;
     const stops = info ? SCALES[info.scale].stops.slice().reverse() : null;

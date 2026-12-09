@@ -185,7 +185,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   mismo momento de cada imagen (temperatura, humedad, racha, lluvia en 1 h o acumulada desde el inicio;
   de obs10.json, cada 10 min, últimas 24 h). «Compartir» abre el menú del sistema (WhatsApp) donde el
   navegador lo permite; si no, se descarga y se arrastra al chat. Un navegador no puede copiar un vídeo
-  ni un GIF al portapapeles. Las opciones se recuerdan.
+  ni un GIF al portapapeles. Las opciones se recuerdan. **WhatsApp envía los archivos GIF como imagen
+  fija**: para WhatsApp, siempre el MP4 (si el navegador no tiene H.264 en WebCodecs, se graba el lienzo
+  con MediaRecorder en MP4).
 - **Botones de radar, satélite y modelos**: un clic enciende con la última opción usada (la primera vez:
   radar en baja resolución, satélite GeoColor, modelo temperatura) y abre su menú; otro clic apaga. La
   flecha ▾ solo abre el menú.
