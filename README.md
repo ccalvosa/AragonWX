@@ -151,6 +151,17 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   del entorno y nunca por debajo de 0. Histórico oct-dic 2026 (109 días, dejando una fuera): las
   rachas suben de mediana 3 km/h por 1000 m (8 en días de viento); error en las oficiales de 3,88 a
   3,75 km/h; la mejora de verdad está en cumbres y crestas sin estación.
+- **Anomalía de la máxima y la mínima** también en las estaciones no oficiales
+  (`scraper/aragonwx/anoms.py`, una vez al día; columnas `xn`/`nn` y `xq`/`nq` de now.json): las
+  normales diarias de AEMET (`assets/normals.json`) se interpolan a cada estación con el relieve
+  (altitud y posición topográfica a 3 y 10 km, regresión local y residuos) y se corrigen con el
+  histórico de la estación: la mediana, en los últimos ~120 días, de lo medido menos lo esperado
+  (normal interpolada + anomalía del día de las estaciones de AEMET cercanas, de `recent.json` de
+  aemet-explorer); con ≥ 30 días y estable. Probado con las estaciones de AEMET como si fueran de
+  aficionado (82 de Aragón, 9/12/2026): error de la normal de la máxima 0,65 → 0,56 °C y de la
+  mínima 0,98 → 0,51 °C (las inversiones salen en el desfase de cada sitio). En el mapa, las que
+  solo tienen la normal interpolada llevan borde punteado y en la ficha «normal ≈ … ?»; en la
+  interpolación de la anomalía pesan menos (error propio 1 o 3 veces la meseta).
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 
