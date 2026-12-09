@@ -711,12 +711,12 @@ def main():
     except Exception as e:   # noqa: BLE001
         log(f"  Repetidas en directo: ERROR {type(e).__name__}: {e}")
     # ---- normal de hoy en las estaciones no oficiales (anomalías): una vez al día
-    if state.get("anoms", {}).get("day") != today:
+    if state.get("anoms", {}).get("day") != today or state["anoms"].get("v") != 2:   # v: se recalcula al cambiar el método
         try:
             from . import anoms
             ix = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st")}
             meta = {r[ix["id"]]: {k: r[ix[k]] for k in ("src", "lat", "lon", "ar", "st")} for r in rows}
-            state["anoms"] = {"day": today, "st": anoms.compute(meta, a.history_dir, today)}
+            state["anoms"] = {"day": today, "v": 2, "st": anoms.compute(meta, a.history_dir, today)}
         except Exception as e:   # noqa: BLE001
             log(f"  Anomalías: ERROR {type(e).__name__}: {e}")
     an = state.get("anoms", {}).get("st") or {}

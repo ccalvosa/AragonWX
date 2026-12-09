@@ -5,7 +5,8 @@ Normal de hoy (máxima y mínima) en las estaciones NO oficiales, para su anomal
    anuales por estación) se interpolan a cada estación con el relieve. En cada estación, regresión
    ponderada por distancia (gaussiana de L km) de los 7 coeficientes frente a la altitud y la
    posición topográfica a ±3 y ±10 km (MDT de Aragón), con cresta; lo que no explica se reparte
-   por inverso de la distancia al cuadrado. Es lineal en los coeficientes: da la normal de
+   por inverso de la distancia al cuadrado. Por encima de la más alta de sus referencias no se
+   extrapola: se baja con un gradiente fijo (6 °C/km la máxima, 4 °C/km la mínima). Es lineal en los coeficientes: da la normal de
    cualquier día. Dejando una fuera (84 estaciones de AEMET de Aragón y franja): error medio
    0,7 °C en la máxima y 1 °C en la mínima de diciembre; 0,9 en julio.
 2) Corrección con su histórico: cada día de los últimos ~120, lo esperado en la estación es su
@@ -28,6 +29,11 @@ from .common import ROOT, UA_BOT, log, session
 RECENT = "https://ccalvosa.github.io/aemet-explorer/data/recent.json"
 L_KM, RIDGE, L_ANOM = 30.0, 0.05, 40.0
 MIN_DAYS, MAX_DRIFT, MAX_SPREAD = 30, 1.5, 3.0
+# por encima de las estaciones de AEMET de referencia (en el Pirineo no hay ninguna con normal por
+# encima de ~1300 m) la regresión no extrapola: se evalúa a la altitud de la más alta de las cercanas
+# y se baja con un gradiente fijo (°C/km; máxima, mínima). Sin esto, La Renclusa (2134 m) salía con
+# una máxima normal de diciembre de 10,4 °C, la de los valles.
+LAPSE_X, LAPSE_N, NEAR_G = 6.0, 4.0, 0.05
 KX, KY = 83.5, 110.57
 
 
@@ -151,7 +157,18 @@ def compute(meta_rows, history_dir, today):
         C = np.linalg.solve(M + lam, (AF * g[:, None]).T @ AV)   # 4 × 14
         w = 1 / (d ** 2 + 1)
         w /= w.sum()
+        near = g > NEAR_G
+        top = float(AF[near, 1].max()) if near.any() else float(AF[:, 1].max())
+        dz = 0.0
+        if f[1] > top:   # más alta que todas sus referencias: sin extrapolar (altitud y TPI acotados)
+            dz = f[1] - top
+            ref = AF[near] if near.any() else AF
+            f = f.copy()
+            f[1] = top
+            f[2:] = np.clip(f[2:], ref[:, 2:].min(0), ref[:, 2:].max(0))
         coef = f @ C + w @ (AV - AF @ C)                         # 14 coeficientes en la estación
+        coef[0] -= LAPSE_X * dz
+        coef[7] -= LAPSE_N * dz
         res = []
         for k, key in enumerate(("x", "n")):
             c7 = coef[7 * k:7 * k + 7]

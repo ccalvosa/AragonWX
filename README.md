@@ -240,7 +240,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Anomalía de la máxima y la mínima** también en las estaciones no oficiales
   (`scraper/aragonwx/anoms.py`, una vez al día; columnas `xn`/`nn` y `xq`/`nq` de now.json): las
   normales diarias de AEMET (`assets/normals.json`) se interpolan a cada estación con el relieve
-  (altitud y posición topográfica a 3 y 10 km, regresión local y residuos) y se corrigen con el
+  (altitud y posición topográfica a 3 y 10 km, regresión local y residuos; por encima de la más
+  alta de las estaciones de AEMET cercanas no se extrapola, se baja con 6 °C/km la máxima y 4 °C/km
+  la mínima: en el Pirineo no hay normales de AEMET por encima de ~1300 m) y se corrigen con el
   histórico de la estación: la mediana, en los últimos ~120 días, de lo medido menos lo esperado
   (normal interpolada + anomalía del día de las estaciones de AEMET cercanas, de `recent.json` de
   aemet-explorer); con ≥ 30 días y estable. Probado con las estaciones de AEMET como si fueran de
