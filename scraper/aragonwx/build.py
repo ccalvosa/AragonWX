@@ -75,6 +75,9 @@ GAP_AGE_DEFAULT = 45 * 60
 # Estación que transmite pero sin temperatura (sensor cortado: p. ej. Víu, WU, 9/12/2026): si dura más
 # de esto, su máxima y su mínima del día no se publican (alcance "temp")
 TEMP_MISS_MAX = 20 * 60
+# corte de nuestras lecturas: la máxima/mínima calculada se publica si queda al menos esto por encima/
+# debajo de la temperatura de antes y de después del corte (en ~1 h no se sale tanto de ese tramo)
+GAP_TMARGIN = 1.5
 NO_GAP_CHECK = {"REFUGIO"}
 NO_CURRENT = {"ARANTEC"}     # redes que no salen en temperatura actual (Aneto: datos horarios con retraso)   # partes diarios
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
@@ -136,6 +139,7 @@ def process(st, o, state, now, today):
     if not e or e.get("day") != today:
         e = ext[sid] = {"day": today}
     if o.get("ta") is not None:
+        e["pt"], e["lt"] = e.get("lt"), o["ta"]   # lectura anterior y actual (para acotar los cortes)
         e["tx"] = max(e.get("tx", o["ta"]), o["ta"])
         e["tn"] = min(e.get("tn", o["ta"]), o["ta"])
     if o.get("wg") is not None:
@@ -221,10 +225,14 @@ def day_gap(st, o, state, now, today, src_alive):
             if src in SERIES_SOURCES:   # retraso, no corte: se oculta en esta pasada, sin marcar el día
                 return f"último dato de hace {age // 60} min", "all"
             hit = [f"último dato de hace {age // 60} min", "all"]
-        elif not prev and thr and (st.get("tz_shift") or any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust"))):
+        elif (not prev or prev[1] == "derived") and thr and (st.get("tz_shift") or any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust"))):
             ref = max(seen.get(sid, 0), midnight)
             if now - ref > thr:
                 hit = [f"{(now - ref) // 60} min sin lecturas nuestras", "derived"]
+                # temperatura justo antes y justo después del corte: acota lo que pudo pasar en medio
+                ex = state.get("ext", {}).get(sid) or {}
+                g.setdefault("bounds", {}).setdefault(sid, []).append(
+                    [ex.get("pt"), o.get("ta")] if ref > midnight else [None, None])
         if thr and age <= thr:
             seen[sid] = now
         # llega, pero sin temperatura (y con máxima o mínima del día): corte del termómetro
@@ -577,6 +585,15 @@ def main():
             drop = DAILY_KEYS if "all" in scopes else \
                 ([k for k in ("tx", "tn", "gust") if k in (o.get("derived") or [])] + (["pr"] if st["tz_shift"] else [])
                  if "derived" in scopes else []) + (["tx", "tn"] if "temp" in scopes else [])
+            if "all" not in scopes and "temp" not in scopes:
+                # corte nuestro: la máxima (mínima) calculada vale si queda ≥ GAP_TMARGIN por encima (debajo)
+                # de la temperatura de antes y de después de cada corte: el extremo no pudo estar en medio
+                bd = (state.get("gaps") or {}).get("bounds", {}).get(st["id"]) or []
+                okb = bd and all(a is not None and b is not None for a, b in bd)
+                if okb and o.get("tx") is not None and all(o["tx"] >= max(a, b) + GAP_TMARGIN for a, b in bd):
+                    drop = [k for k in drop if k != "tx"]
+                if okb and o.get("tn") is not None and all(o["tn"] <= min(a, b) - GAP_TMARGIN for a, b in bd):
+                    drop = [k for k in drop if k != "tn"]
             if drop:
                 for k in drop:
                     o.pop(k, None)

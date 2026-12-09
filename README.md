@@ -174,6 +174,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   `history/lluvia_qc.json` (donde el bucle apunta también, al cerrar cada día, lo que ha ocultado,
   con su valor real: lo usa la detección de pluviómetros muertos) y
   `python3 scripts/limpia_lluvia.py --deshacer` lo repone. (2907 valores tras quitar el tope de 300 mm.)
+- **Cortes de nuestras lecturas** (redes como el SAIH, que solo dan el dato del momento y cuya
+  máxima y mínima calculamos nosotros): si el bucle se queda > 1 h sin leerlas, la máxima (mínima)
+  se sigue publicando si queda al menos 1,5 °C por encima (debajo) de la temperatura de justo antes
+  y justo después de cada corte: el extremo no pudo estar en ese tramo. Si no, se oculta como antes.
 - **Termómetro cortado**: si una estación sigue transmitiendo pero sin temperatura más de 20 min
   (con máxima o mínima del día de la fuente, p. ej. Weather Underground), ese día no se publican su
   máxima ni su mínima (corte de alcance «temp» en `day_gap`), como con cualquier otra interrupción.
