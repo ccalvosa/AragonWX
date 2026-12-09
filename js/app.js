@@ -243,7 +243,7 @@ function normTxt(s, k) {
   const q = s[k + "q"], why = q === "c"
     ? "Normal estimada: normales de AEMET interpoladas con el relieve y corregidas con el histórico de esta estación (su desfase habitual)"
     : "Normal estimada solo con las normales de AEMET interpoladas con el relieve (sin histórico suficiente para corregirla): menos fiable, error típico de 1 °C y más en valles con inversión";
-  return `<span title="${why}">normal ≈ ${fmt(v)}${q === "c" ? "" : " ?"}</span>`;
+  return `<span title="${why}">normal ≈ ${fmt(Math.round(v * 10) / 10 + 0)}${q === "c" ? "" : " ?"}</span>`;
 }
 const signed = (v, d = 1) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d));
 
@@ -1290,7 +1290,7 @@ function openStation(id, fly = true) {
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
-      ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): la máxima, la mínima, la lluvia y la racha del día no estarían completas y no se muestran">Día incompleto</span>` : ""}
+      ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): los datos del día afectados —máxima y mínima si se cortó el termómetro; también lluvia y racha si se cortó la estación— no estarían completos y no se muestran">Día incompleto</span>` : ""}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
     ${st.notes && !/^tag=/.test(st.notes) ? `<p class="note">${esc(st.notes.replace(/\s*tag=\S+/, ""))}</p>` : ""}

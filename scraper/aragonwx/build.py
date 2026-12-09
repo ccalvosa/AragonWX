@@ -72,6 +72,9 @@ SERIES_SOURCES = {"AEMET": 7200, "SIAR": None, "ARANTEC": 6 * 3600}
 # (cada red publica a su ritmo; por encima es que la estación ha dejado de transmitir)
 GAP_AGE = {"MC": 3600, "SAIH": 3600, "CYNP": 3600}
 GAP_AGE_DEFAULT = 45 * 60
+# Estación que transmite pero sin temperatura (sensor cortado: p. ej. Víu, WU, 9/12/2026): si dura más
+# de esto, su máxima y su mínima del día no se publican (alcance "temp")
+TEMP_MISS_MAX = 20 * 60
 NO_GAP_CHECK = {"REFUGIO"}
 NO_CURRENT = {"ARANTEC"}     # redes que no salen en temperatura actual (Aneto: datos horarios con retraso)   # partes diarios
 # refugios: un parte al día (a las 10:00); sigue siendo el último hasta el del día siguiente
@@ -203,6 +206,7 @@ def day_gap(st, o, state, now, today, src_alive):
         prev = None
     if prev and prev[1] == "all":
         return tuple(prev)
+    tmiss = g.setdefault("tmiss", {})
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     thr = SERIES_SOURCES[src] if src in SERIES_SOURCES else GAP_AGE.get(src, GAP_AGE_DEFAULT)
     hit = None
@@ -223,7 +227,18 @@ def day_gap(st, o, state, now, today, src_alive):
                 hit = [f"{(now - ref) // 60} min sin lecturas nuestras", "derived"]
         if thr and age <= thr:
             seen[sid] = now
+        # llega, pero sin temperatura (y con máxima o mínima del día): corte del termómetro
+        if (src not in SERIES_SOURCES and src not in NO_CURRENT and age <= CURRENT_MAX_AGE
+                and o.get("ta") is None and (o.get("tx") is not None or o.get("tn") is not None)):
+            t0 = tmiss.setdefault(sid, now)
+            if now - t0 >= TEMP_MISS_MAX and not (prev and "temp" in prev[1]):
+                why = f"sin temperatura durante {(now - t0) // 60} min"
+                hit = [why, "temp"] if not hit else hit
+        elif o.get("ta") is not None:
+            tmiss.pop(sid, None)
     if hit:
+        if prev and hit[1] != "all" and hit[1] not in prev[1].split(","):   # se suman los alcances parciales
+            hit = [f"{prev[0]}; {hit[0]}", f"{prev[1]},{hit[1]}"]
         ids[sid] = prev = hit
     return tuple(prev) if prev else (None, None)
 
@@ -461,8 +476,10 @@ def main():
         if why:
             # día con cortes (ni en el mapa ni en el histórico): de la estación -> nada del día;
             # de nuestras lecturas -> solo lo que calculamos nosotros
-            drop = DAILY_KEYS if scope == "all" else \
-                [k for k in ("tx", "tn", "gust") if k in (o.get("derived") or [])] + (["pr"] if st["tz_shift"] else [])
+            scopes = scope.split(",")
+            drop = DAILY_KEYS if "all" in scopes else \
+                ([k for k in ("tx", "tn", "gust") if k in (o.get("derived") or [])] + (["pr"] if st["tz_shift"] else [])
+                 if "derived" in scopes else []) + (["tx", "tn"] if "temp" in scopes else [])
             if drop:
                 for k in drop:
                     o.pop(k, None)

@@ -151,6 +151,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   del entorno y nunca por debajo de 0. Histórico oct-dic 2026 (109 días, dejando una fuera): las
   rachas suben de mediana 3 km/h por 1000 m (8 en días de viento); error en las oficiales de 3,88 a
   3,75 km/h; la mejora de verdad está en cumbres y crestas sin estación.
+- **Termómetro cortado**: si una estación sigue transmitiendo pero sin temperatura más de 20 min
+  (con máxima o mínima del día de la fuente, p. ej. Weather Underground), ese día no se publican su
+  máxima ni su mínima (corte de alcance «temp» en `day_gap`), como con cualquier otra interrupción.
 - **Lluvia que puede haber sido nieve** (interpolación en directo): los pluviómetros calefactados
   (AEMET, Clima y Nieve Pirineos y SAIH) no se quitan nunca y, si algún pluviómetro ha estado por
   encima de la cota de nieve de AROME, pesan mucho más: los demás llevan un error de medida propio
