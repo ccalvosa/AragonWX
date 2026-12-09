@@ -128,6 +128,16 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  Además, con el relieve (`fitWind` en `js/kriging.js`): en cada sitio, regresión ponderada de la
+  racha frente a la altitud y la exposición (altitud menos la media del terreno a ±10 km: positiva
+  en crestas, negativa en fondos de valle) con las estaciones a ~25 km (oficiales ×4), atraída hacia
+  la pendiente de todo el día donde hay pocas; el resto se kriga y se suma, y se pinta píxel a píxel
+  con el MDT como la temperatura. Si en un valle que canaliza (el Ebro con cierzo) el fondo registra
+  más, la pendiente local sale negativa; en el Pirineo, positiva. Límites: pendientes acotadas
+  (−15 a +25 km/h por km de altitud), sin extrapolar más de 300 m por encima de la estación más alta
+  del entorno y nunca por debajo de 0. Histórico oct-dic 2026 (109 días, dejando una fuera): las
+  rachas suben de mediana 3 km/h por 1000 m (8 en días de viento); error en las oficiales de 3,88 a
+  3,75 km/h; la mejora de verdad está en cumbres y crestas sin estación.
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 

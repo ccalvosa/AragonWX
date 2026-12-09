@@ -811,13 +811,13 @@ function drawInterp() {
   const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
-  // temperatura: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
+  // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
   // lluvia en directo: fuera los pluviómetros que han estado en la nieve (ver snowGauges)
   let snowOut = [];
   const dems = zone.map(() => null);
   const ready = Promise.all([
     es ? loadSpain() : null,
-    ...(kind === "temp" ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e)))
+    ...(kind === "temp" || kind === "wind" ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e)))
       : kind === "prec" && S.mode !== "hist" ? [snowGauges(groups.flat(), S.v).then(o => { snowOut = o; }).catch(e => console.warn("cota de nieve", e))]
       : []),
   ]);

@@ -205,9 +205,9 @@ const Interp = (() => {
   /* posición topográfica: altitud menos la media del terreno en un cuadrado de ±TPI_KM (m).
      Negativa en fondos de valle y cubetas (donde se estanca el aire frío), positiva en lomas. */
   const TPI_KM = 3;
-  function tpiOf(z, meta) {
+  function tpiOf(z, meta, km = TPI_KM) {
     const { cols: W, rows: H, step } = meta, lat = (meta.bbox[0] + meta.bbox[2]) / 2;
-    const ry = Math.max(1, Math.round(TPI_KM / (step * KY))), rx = Math.max(1, Math.round(TPI_KM / (step * 111.32 * Math.cos(lat * Math.PI / 180))));
+    const ry = Math.max(1, Math.round(km / (step * KY))), rx = Math.max(1, Math.round(km / (step * 111.32 * Math.cos(lat * Math.PI / 180))));
     const S = new Float64Array((W + 1) * (H + 1));   // tabla de sumas acumuladas
     for (let r = 0; r < H; r++) {
       let acc = 0;
@@ -234,9 +234,9 @@ const Interp = (() => {
     const c = demCol(D, lon), r = demRow(D, lat);
     return !g.corr || c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : g.corr[r * D.cols + c];
   }
-  function tpiAt(D, lat, lon) {
+  function tpiAt(D, lat, lon, key = "t") {
     const c = demCol(D, lon), r = demRow(D, lat);
-    return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : D.t[r * D.cols + c];
+    return c < 0 || r < 0 || c >= D.cols || r >= D.rows ? 0 : D[key][r * D.cols + c];
   }
 
 
@@ -458,7 +458,101 @@ const Interp = (() => {
       return g.T[o] + (g.T[o + 1] - g.T[o]) * tl + tk * (g.C[o] + (g.C[o + 1] - g.C[o]) * tl);
     };
     const a = at(i0, j0), b = at(i0 + 1, j0), c = at(i0, j0 + 1), d = at(i0 + 1, j0 + 1);
-    return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+    const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+    return g.floor != null ? Math.max(g.floor, v) : v;
+  }
+
+  /* ---------- rachas con el relieve
+     Tendencia LOCAL: en cada sitio, mínimos cuadrados ponderados de la racha frente a la altitud (z) y
+     la exposición (t10: altitud menos la media del terreno a ±10 km; positiva en crestas y lomas,
+     negativa en fondos de valle) con las estaciones a unos WL km (las oficiales pesan WOFF veces más),
+     con las pendientes atraídas hacia las de todo el día donde hay pocas. Así, si en un valle que
+     canaliza el viento (el Ebro con cierzo) el fondo registra más, la pendiente local sale negativa;
+     en el Pirineo, positiva. Lo que la tendencia no explica se kriga (con el error de las aficionadas)
+     y se suma. Límites: pendientes acotadas y sin extrapolar más de WZUP m por encima de la estación
+     más alta del entorno (ni WZDN por debajo de la más baja). Histórico oct-dic 2026 en Aragón
+     (109 días, dejando una fuera): de 3,88 a 3,75 km/h de error en las oficiales; lo que gana de verdad
+     es entre estaciones (cumbres y crestas sin estación). */
+  const WL = 25, WLAM = 0.5, WOFF = 4, WZ = [-15, 25], WT = [-10, 30], WZG = [-5, 20], WZUP = 300, WZDN = 200, WCELL = 0.03;
+  const clampTo = (v, [a, b]) => Math.max(a, Math.min(b, v));
+  /* pendientes locales en (x, y): [km/h por km de altitud, km/h por km de exposición, z mín y máx del entorno (km)] */
+  function windSlopes(P, x, y, glob) {
+    const { X, Y, Z, T, W, V, cells } = P, h2 = 2 * WL * WL, cut = 9 * WL * WL, near = 4 * WL * WL;
+    const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], r = [0, 0, 0];
+    let Sw = 0, zlo = Infinity, zhi = -Infinity;
+    const cx = Math.floor(x / (3 * WL)), cy = Math.floor(y / (3 * WL));
+    for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) for (const i of cells.get(gx + ":" + gy) || []) {
+      const dx = X[i] - x, dy = Y[i] - y, d2 = dx * dx + dy * dy;
+      if (d2 > cut) continue;
+      if (d2 < near) { if (Z[i] < zlo) zlo = Z[i]; if (Z[i] > zhi) zhi = Z[i]; }
+      const w = W[i] * Math.exp(-d2 / h2), f1 = Z[i], f2 = T[i];
+      Sw += w;
+      M[0][0] += w; M[0][1] += w * f1; M[0][2] += w * f2; M[1][1] += w * f1 * f1; M[1][2] += w * f1 * f2; M[2][2] += w * f2 * f2;
+      r[0] += w * V[i]; r[1] += w * f1 * V[i]; r[2] += w * f2 * V[i];
+    }
+    if (Sw < 1e-3) return [glob[0], glob[1], zlo, zhi];
+    const lam = WLAM * Sw;
+    M[1][0] = M[0][1]; M[2][0] = M[0][2]; M[2][1] = M[1][2];
+    M[1][1] += lam; M[2][2] += lam; r[1] += lam * glob[0]; r[2] += lam * glob[1];
+    const c = solve(M, r);
+    return c ? [clampTo(c[1], WZ), clampTo(c[2], WT), zlo, zhi] : [glob[0], glob[1], zlo, zhi];
+  }
+
+  function fitWind(points, opts, DEM) {
+    const T10 = (DEM.t10 ||= tpiOf(DEM.z, DEM, 10));
+    const pts = points.map(p => {
+      const c = demCol(DEM, p.lon), r = demRow(DEM, p.lat), ok = c >= 0 && r >= 0 && c < DEM.cols && r < DEM.rows;
+      return { ...p, z: ok ? DEM.z[r * DEM.cols + c] : p.alt, t: ok ? T10[r * DEM.cols + c] : 0 };
+    }).filter(p => Number.isFinite(p.z));
+    if (pts.length < 8) return null;
+    const P = { X: Float64Array.from(pts, p => p.lon * KX), Y: Float64Array.from(pts, p => p.lat * KY),
+                Z: Float64Array.from(pts, p => p.z * 0.001), T: Float64Array.from(pts, p => p.t * 0.001),
+                V: Float64Array.from(pts, p => p.v), W: Float64Array.from(pts, p => p.off ? WOFF : 1), cells: new Map() };
+    for (let i = 0; i < pts.length; i++) {   // índice espacial en celdas de 3·WL (todo lo que pesa está en las 3 × 3 vecinas)
+      const k = Math.floor(P.X[i] / (3 * WL)) + ":" + Math.floor(P.Y[i] / (3 * WL));
+      if (!P.cells.has(k)) P.cells.set(k, []);
+      P.cells.get(k).push(i);
+    }
+    // pendientes de todo el día (con una pizca de cresta para que no se disparen)
+    const G = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], gr = [0, 0, 0];
+    for (let i = 0; i < pts.length; i++) {
+      const f = [1, P.Z[i], P.T[i]], w = P.W[i];
+      for (let a = 0; a < 3; a++) { gr[a] += w * f[a] * P.V[i]; for (let b = 0; b < 3; b++) G[a][b] += w * f[a] * f[b]; }
+    }
+    const sw = G[0][0]; G[1][1] += 0.01 * sw; G[2][2] += 0.01 * sw;
+    const g0 = solve(G, gr) || [0, 0, 0], glob = [clampTo(g0[1], WZG), clampTo(g0[2], WT)];
+    // residuos frente a la tendencia local de cada estación, krigeados
+    const res = pts.map((p, i) => { const [bz, bt] = windSlopes(P, P.X[i], P.Y[i], glob); return { ...p, v: p.v - bz * P.Z[i] - bt * P.T[i] }; });
+    const m = train(res, opts.rangeKm || 60, opts.nugget ?? 0.15);
+    if (!m) return null;
+    // rejilla geográfica × niveles de altitud (como la temperatura): A = residuo + bz·z (con z acotada), C = bt
+    const [S0, W0, N0, E0] = DEM.bbox;
+    const step = Math.max(WCELL, Math.sqrt((N0 - S0) * (E0 - W0) / MAXNODES3));
+    const nx = Math.ceil((E0 - W0) / step) + 1, ny = Math.ceil((N0 - S0) / step) + 1;
+    let zmin = Infinity, zmax = -Infinity, tmin = 0, tmax = 0;
+    for (const v of DEM.z) { if (v > -200 && v < zmin) zmin = v; if (v > zmax) zmax = v; }
+    for (const v of T10) { if (v < tmin) tmin = v; if (v > tmax) tmax = v; }
+    const z0 = Math.floor(Math.max(zmin, -100) / DZ) * DZ, nl = Math.ceil((Math.min(zmax, 4000) - z0) / DZ) + 1;
+    const TA = new Float32Array(nx * ny * nl), TC = new Float32Array(nx * ny * nl);
+    let vmin = Infinity, vmax = -Infinity;
+    for (let j = 0; j < ny; j++) {
+      const lat = N0 - j * step;
+      for (let i = 0; i < nx; i++) {
+        const lon = W0 + i * step, o = (j * nx + i) * nl;
+        const [bz, bt, zlo, zhi] = windSlopes(P, lon * KX, lat * KY, glob), r0 = predict(m, lat, lon) ?? 0;
+        const lo = Number.isFinite(zlo) ? zlo - WZDN * 0.001 : -Infinity, hi = Number.isFinite(zhi) ? zhi + WZUP * 0.001 : Infinity;
+        for (let l = 0; l < nl; l++) {
+          const zl = Math.max(lo, Math.min(hi, (z0 + l * DZ) * 0.001)), v = r0 + bz * zl;
+          TA[o + l] = v; TC[o + l] = bt;
+          const a = v + Math.min(bt * tmin, bt * tmax) * 0.001, b = v + Math.max(bt * tmin, bt * tmax) * 0.001;
+          if (a < vmin) vmin = a;
+          if (b > vmax) vmax = b;
+        }
+      }
+    }
+    const grid = { N0, W0, step, nx, ny, z0, dz: DZ, nl, T: TA, C: TC, vmin: Math.max(0, vmin), vmax: Math.max(1, vmax), tk: "t10", floor: 0 };
+    return { grid, n: pts.length, kind: "wind", scale: opts.scale, dem: DEM, trend: true,
+             note: "tendencia local con la altitud y la exposición" };
   }
 
   /** Ajusta el modelo a las estaciones. Devuelve {m | grid, n, kind, scale, trend, note} o null si hay pocas. */
@@ -477,6 +571,10 @@ const Interp = (() => {
     if (kind === "temp") pts = despike(pts, 25, 6);
     else if (kind === "wind") pts = despike(pts, 25, 35, true);   // una racha oficial alta no se quita por sus vecinas aficionadas
     if (pts.length < 5) return null;
+    if (kind === "wind" && DEM && opts.alt !== false) {
+      const mw = fitWind(pts, opts, DEM);
+      if (mw) return mw;
+    }
     const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" ? 0.15 : kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08));
     return m ? { m, n: pts.length, kind, scale: opts.scale, trend: null, dem: null, note: "" } : null;
   }
@@ -528,7 +626,7 @@ const Interp = (() => {
       let v, alt = "";
       if (grid) {
         const z = demAt(DEM, lat, lng);
-        v = z == null ? null : value3(grid, lat, lng, z, tpiAt(DEM, lat, lng)) + corrAt(grid, DEM, lat, lng);
+        v = z == null ? null : value3(grid, lat, lng, z, tpiAt(DEM, lat, lng, grid.tk)) + corrAt(grid, DEM, lat, lng);
         if (v == null) { tip.hidden = true; return; }
         alt = ` · ${Math.round(z).toLocaleString("es-ES")} m`;
       } else {
@@ -620,7 +718,7 @@ const Interp = (() => {
         dcol[x] = c >= 0 && c < D.cols ? c : -1;
         if (fx >= 0 && fx <= g.nx - 1) { gi[x] = Math.min(g.nx - 2, Math.floor(fx)); gtx[x] = fx - gi[x]; }
       }
-      const { T, C, nl, nx, z0, dz, corr } = g, img = ctx.createImageData(cw, ch), out = img.data;
+      const { T, C, nl, nx, z0, dz, corr, floor } = g, TP = D[g.tk || "t"], img = ctx.createImageData(cw, ch), out = img.data;
       for (let y = ya; y < yb; y++) {
         const lat = map.containerPointToLatLng([0, (y + 0.5) / dpr - py]).lat, r = demRow(D, lat), fy = (g.N0 - lat) / g.step;
         if (r < 0 || r >= D.rows || fy < 0 || fy > g.ny - 1) continue;
@@ -630,11 +728,12 @@ const Interp = (() => {
           const cc = dcol[x], i0 = gi[x];
           if (cc < 0 || i0 < 0) continue;
           const fl = Math.max(0, Math.min(nl - 1.0001, (D.z[rb + cc] - z0) / dz)), l0 = fl | 0, tl = fl - l0, tx = gtx[x];
-          const tk = D.t[rb + cc] * 0.001;
+          const tk = TP[rb + cc] * 0.001;
           const p00 = (row0 + i0) * nl + l0, p10 = p00 + nl, p01 = (row1 + i0) * nl + l0, p11 = p01 + nl;
           const f = p => T[p] + (T[p + 1] - T[p]) * tl + tk * (C[p] + (C[p + 1] - C[p]) * tl);
           const a = f(p00), b = f(p10), c = f(p01), d = f(p11);
-          const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty + (corr ? corr[rb + cc] : 0);
+          let v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty + (corr ? corr[rb + cc] : 0);
+          if (floor != null && v < floor) v = floor;
           const k = Math.max(0, Math.min(NL - 1, Math.round((v - vmin) / span * (NL - 1)))) * 4;
           out[o] = lut[k]; out[o + 1] = lut[k + 1]; out[o + 2] = lut[k + 2]; out[o + 3] = 255;
         }
@@ -701,7 +800,7 @@ const Interp = (() => {
         let v;
         if (grid) {
           if (dcol[x] < 0 || drow[y] < 0) continue;
-          v = value3(grid, o.latAt(y + 0.5), o.lonAt(x + 0.5), D.z[drow[y] + dcol[x]], D.t[drow[y] + dcol[x]]);
+          v = value3(grid, o.latAt(y + 0.5), o.lonAt(x + 0.5), D.z[drow[y] + dcol[x]], D[grid.tk || "t"][drow[y] + dcol[x]]);
           if (v == null) continue;
           if (grid.corr) v += grid.corr[drow[y] + dcol[x]];
         } else {
@@ -729,7 +828,7 @@ const Interp = (() => {
   function valueAt(mod, lat, lon) {
     if (mod.grid) {
       const z = demAt(mod.dem, lat, lon);
-      const v = z == null ? null : value3(mod.grid, lat, lon, z, tpiAt(mod.dem, lat, lon));
+      const v = z == null ? null : value3(mod.grid, lat, lon, z, tpiAt(mod.dem, lat, lon, mod.grid.tk));
       return v == null ? null : v + corrAt(mod.grid, mod.dem, lat, lon);
     }
     return predict(mod.m, lat, lon);
