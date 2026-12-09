@@ -5,10 +5,11 @@ ficheros que lee la web.
 
     python -m aragonwx.build --out out --history-dir history
 
-Entrada:  config/*.csv  ·  out/state.json, out/obs10.json, out/hydro.json (pasada anterior)
+Entrada:  config/*.csv  ·  out/state.json, out/obs10.json, out/series.json, out/hydro.json (pasada anterior)
 Salida (out/):
   now.json      estaciones con los valores actuales y del día
   obs10.json    serie de 24 h de AEMET cada 10 min (solo Aragón)
+  series.json   serie de 24 h de todas las estaciones de Aragón cada 10 min (animaciones)
   hydro.json    embalses y aforos con su serie de 72 h
   webcams.json  webcams propias + DGT
   state.json    estado interno entre pasadas (lluvias, extremos, claves…)
@@ -728,6 +729,12 @@ def main():
     now_doc = {"generated": iso(now), "ts": now, "day": today, "cols": COLS, "stats": stats,
                "timings": timings, "rows": rows, "dup": groups}
     dump_json(out / "now.json", now_doc)
+    # serie de 24 h de todas las estaciones cada 10 min (animaciones exportadas)
+    try:
+        from . import series
+        dump_json(out / "series.json", series.update(load_json(out / "series.json"), rows, COLS, now))
+    except Exception as e:   # noqa: BLE001
+        log(f"  Serie 24 h: ERROR {type(e).__name__}: {e}")
     if ctx.get("obs10"):
         dump_json(out / "obs10.json", ctx["obs10"])
     if ctx.get("refugios"):   # partes de los refugios de los últimos 7 días (ficha y capa de la web)

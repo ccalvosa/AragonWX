@@ -2,8 +2,9 @@
    Exportar la animación del radar o del satélite de la vista actual, para
    compartirla (WhatsApp…): vídeo MP4 (H.264 con WebCodecs y mp4-muxer; es lo que
    WhatsApp reproduce siempre como animación) o GIF (gifenc). Opciones, que se
-   recuerdan en el navegador: velocidad, y los valores de las estaciones de AEMET
-   (cada 10 min, de obs10.json) en el mismo momento de cada imagen.
+   recuerdan en el navegador: velocidad, y los valores de todas las estaciones del
+   mapa en el mismo momento de cada imagen (AEMET de obs10.json, el resto de
+   series.json, cada 10 min), agrupadas como en el mapa.
    Un navegador no puede copiar un vídeo o un GIF al portapapeles: en el móvil,
    «Compartir» abre el menú del sistema (WhatsApp); en el ordenador, se descarga y
    se arrastra al chat.
@@ -55,7 +56,7 @@ const AnimExport = (() => {
       <p class="hint">${fr.length} imágenes · ${String(span).replace(".", ",")} h · la vista actual del mapa</p>
       ${both ? `<div class="tm-sub">Animar</div>${seg("ax-src", { radar: "Radar", sat: "Satélite" }, src)}` : ""}
       <div class="tm-sub">Velocidad</div>${seg("ax-speed", SPEEDS, opt.speed, v => v[1])}
-      <div class="tm-sub">Estaciones de AEMET en cada momento</div>${seg("ax-st", STV, opt.st)}
+      <div class="tm-sub">Estaciones en cada momento (las del mapa, agrupadas igual)</div>${seg("ax-st", STV, opt.st)}
       <div class="tm-sub">Formato</div>${seg("ax-fmt", { mp4: "Vídeo MP4 · para WhatsApp", gif: "GIF · webs y foros" }, mp4able() ? opt.fmt : "gif")}
       <p class="hint" id="ax-gifwarn" ${opt.fmt === "gif" ? "" : "hidden"}>WhatsApp envía los archivos GIF como imagen fija (solo el primer fotograma): para WhatsApp, usa el vídeo MP4.</p>
       <button class="btn" id="ax-go" style="margin-top:.9rem">Crear animación</button>
@@ -193,27 +194,72 @@ const AnimExport = (() => {
     return `${EUM_WMS}?service=WMS&request=GetMap&version=1.3.0&layers=${layer}&styles=&format=${fmt}&transparent=true`
       + `&crs=EPSG:3857&bbox=${sw.x},${sw.y},${ne.x},${ne.y}&width=${W}&height=${H}&time=${time}`;
   }
-  /* estaciones de AEMET en la vista, sin solaparse (las mismas en todos los fotogramas) */
-  function stationSet(k, W, H) {
-    const out = [];
-    for (const [id, d] of Object.entries(OBS10?.data || {})) {
-      const m = OBS10.meta[id];
-      if (!m || S.hidden.has(id)) continue;
-      if (S.onlyAr && !inAragon(BYID.get(id) || { lat: m[1], lon: m[2] })) continue;
-      const p = map.latLngToContainerPoint([m[1], m[2]]), x = p.x * k, y = p.y * k;
-      if (x < 16 || y < 40 || x > W - 16 || y > H - 12) continue;
-      if (out.some(o => Math.abs(o.x - x) < 46 && Math.abs(o.y - y) < 24)) continue;
-      out.push({ id, d, x, y });
-    }
-    return out;
+  /* ---------- estaciones: todas las que se ven en el mapa (redes, filtros, repetidas), agrupadas como
+     en el mapa (a menos de 20 px, hasta el zoom 15; el grupo enseña la mediana). Valores de cada
+     momento: AEMET de obs10.json; el resto, de series.json (24 h de todas cada 10 min). */
+  let SER = null, SER_TS = 0;
+  async function ensureSeries() {
+    if (SER && Date.now() - SER_TS < 5 * 60e3) return SER;
+    SER = await getJSON(DATA_URL + "series.json" + bust()).catch(() => SER);
+    SER_TS = Date.now();
+    return SER;
   }
-  function stValue(d, v, t, t0k) {
-    const k = Math.round((t - Date.parse(OBS10.t0)) / (OBS10.step * 1000));
-    if (k < 0 || k >= OBS10.n) return null;
-    if (v !== "pacc") return obs10Value(d, v, k);
-    const a = d.p10 || []; let s = 0, any = false;
-    for (let j = Math.max(0, t0k); j <= k; j++) if (a[j] != null) { s += a[j]; any = true; }
-    return any ? Math.round(s * 10) / 10 : null;
+  function shown(s, sdef) {
+    if (s.st === "na" || S.netsOff.has(s.src) || S.hidden.has(s.id) || SOURCES[s.src]?.hidden) return false;
+    if (S.onlyAr && !inAragon(s)) return false;
+    if (S.official && !SOURCES[s.src]?.official) return false;
+    return !(qFlag(s.q, sdef.q) === "D" && !S.doubtful);
+  }
+  function stationGroups(k, sdef) {
+    const size = map.getSize();
+    let list = STATIONS.filter(s => (OBS10?.data?.[s.id] || SER?.v?.[s.id]) && shown(s, sdef));
+    list = dedupe(list.map(s => [s]), x => x[0]).map(x => x[0]);
+    const pts = [];
+    for (const s of list) {
+      const p = map.latLngToContainerPoint([s.lat, s.lon]);
+      if (p.x < 0 || p.y < 0 || p.x > size.x || p.y > size.y) continue;
+      pts.push({ s, p });
+    }
+    pts.sort((a, b) => (SOURCES[b.s.src]?.official ? 1 : 0) - (SOURCES[a.s.src]?.official ? 1 : 0));
+    const R = S.cluster && map.getZoom() < 15 ? 20 : 0, groups = [];
+    for (const q of pts) {
+      const g = R && groups.find(g => Math.hypot(g.p.x - q.p.x, g.p.y - q.p.y) < R);
+      if (g) { g.m.push(q.s); g.p = { x: (g.p.x * (g.m.length - 1) + q.p.x) / g.m.length, y: (g.p.y * (g.m.length - 1) + q.p.y) / g.m.length }; }
+      else groups.push({ m: [q.s], p: { ...q.p } });
+    }
+    return groups.map(g => ({ m: g.m, x: g.p.x * k, y: g.p.y * k }));
+  }
+  /* lluvia entre las casillas a y b de una serie de acumulada del día (décimas; vuelve a 0 a medianoche) */
+  function rainBetween(pr, a, b) {
+    if (!pr || pr[b] == null) return null;
+    let last = null;
+    for (let j = a; j >= Math.max(0, a - 6) && last == null; j--) last = pr[j] ?? null;
+    if (last == null) return null;
+    let sum = 0;
+    for (let j = a + 1; j <= b; j++) { const x = pr[j]; if (x == null) continue; sum += x >= last ? x - last : x; last = x; }
+    return Math.round(sum) / 10;
+  }
+  function stValue(s, v, t, f0) {
+    const o = OBS10?.data?.[s.id];
+    if (o) {
+      const k = Math.round((t - Date.parse(OBS10.t0)) / (OBS10.step * 1000));
+      if (k < 0 || k >= OBS10.n) return null;
+      if (v !== "pacc") return obs10Value(o, v, k);
+      const k0 = Math.round((f0 - Date.parse(OBS10.t0)) / (OBS10.step * 1000)), a = o.p10 || [];
+      let sum = 0, any = false;
+      for (let j = Math.max(0, k0 + 1); j <= k; j++) if (a[j] != null) { sum += a[j]; any = true; }
+      return any || k === k0 ? Math.round(sum * 10) / 10 : null;
+    }
+    const d = SER?.v?.[s.id];
+    if (!d) return null;
+    const k = Math.round((t / 1000 - SER.t0) / SER.step);
+    if (k < 0 || k >= SER.n) return null;
+    if (v === "ta") return d.ta?.[k] != null ? d.ta[k] / 10 : null;
+    if (v === "hr") return d.hr?.[k] ?? null;
+    if (v === "gust") return d.g?.[k] ?? null;
+    if (v === "p1") return rainBetween(d.pr, k - 6, k);
+    if (v === "pacc") { const k0 = Math.max(0, Math.round((f0 / 1000 - SER.t0) / SER.step)); return k === k0 ? (d.pr?.[k] != null ? 0 : null) : rainBetween(d.pr, k0, k); }
+    return null;
   }
   const stDef = v => VARS[v === "pacc" ? "pr" : v];
 
@@ -259,13 +305,12 @@ const AnimExport = (() => {
       });
     }
     // estaciones
-    let sts = [], sdef = null, t0k = 0;
+    let sts = [], sdef = null;
     if (opt.st !== "none") {
-      await ensureObs10();
-      if (OBS10) {
-        sts = stationSet(k, W, H); sdef = stDef(opt.st);
-        t0k = Math.round((fr[0].t - Date.parse(OBS10.t0)) / (OBS10.step * 1000));
-      }
+      progress("Cargando las estaciones…");
+      await Promise.all([ensureObs10(), ensureSeries()]);
+      sdef = stDef(opt.st);
+      sts = stationGroups(k, sdef);
     }
     const cv = document.createElement("canvas"); cv.width = W; cv.height = HH;
     let enc = null;
@@ -294,13 +339,14 @@ const AnimExport = (() => {
       ctx.drawImage(over, 0, 0);
       // estaciones en ese momento
       ctx.textAlign = "center"; ctx.font = "700 12px system-ui, sans-serif";
-      for (const s of sts) {
-        const v = stValue(s.d, opt.st, f.t, t0k);
-        if (v == null || !Number.isFinite(v)) continue;
+      for (const g of sts) {
+        const vals = g.m.map(s => stValue(s, opt.st, f.t, fr[0].t)).filter(v => v != null && Number.isFinite(v)).sort((a, b) => a - b);
+        if (!vals.length) continue;
+        const h = vals.length >> 1, v = vals.length % 2 ? vals[h] : (vals[h - 1] + vals[h]) / 2;   // grupo: la mediana
         const txt = fmt(v, sdef.dec), w = ctx.measureText(txt).width + 10, col = colorFor(sdef.scale, v);
-        ctx.fillStyle = col; ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(s.x - w / 2, s.y - 9, w, 18, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = inkFor(col); ctx.fillText(txt, s.x, s.y + 4.5);
+        ctx.fillStyle = col; ctx.strokeStyle = g.m.length > 1 ? "rgba(0,0,0,.7)" : "rgba(0,0,0,.45)"; ctx.lineWidth = g.m.length > 1 ? 1.6 : 1;
+        ctx.beginPath(); ctx.roundRect(g.x - w / 2, g.y - 9, w, 18, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = inkFor(col); ctx.fillText(txt, g.x, g.y + 4.5);
       }
       ctx.textAlign = "left";
       // hora y título
@@ -321,7 +367,7 @@ const AnimExport = (() => {
         ctx.fillText(info.unit, 12 + stops.length * bw, H + 15);
       }
       ctx.textAlign = "right";
-      if (sdef) ctx.fillText(`Estaciones de AEMET: ${STV[opt.st].toLowerCase()} (${sdef.unit})${opt.st === "pacc" ? " desde el inicio" : ""}`, W - 8, H + 15);
+      if (sdef) ctx.fillText(`Estaciones: ${STV[opt.st].toLowerCase()} (${sdef.unit})${opt.st === "pacc" ? " desde el inicio" : ""}${S.cluster ? " · agrupadas: mediana" : ""}`, W - 8, H + 15);
       ctx.fillText(`${info ? info.credit : "EUMETSAT MTG"} · ccalvosa.github.io/AragonWX`, W - 8, H + 37);
       ctx.textAlign = "left";
       await E.add(cv, i === fr.length - 1 ? delay + HOLD : delay);
