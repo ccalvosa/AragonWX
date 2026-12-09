@@ -122,6 +122,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   único sistema de 420 puntos: en «España» las celdas medían ~25 km y una tormenta de
   100 mm desaparecía). Dejando una fuera, lluvia de 24 h del 6/12/2026 en España: error medio
   de 4,6 a 1,7 mm; racha y humedad, igual o algo mejor.
+  Racha: las oficiales (AEMET, SAIH, SIAR) pesan más que las de aficionado, que a menudo tienen
+  el anemómetro mal expuesto (tejados, patios, ciudad). Cada aficionada lleva un error de medida
+  propio en la diagonal del krigeado (`WIND_ERR` = 3 veces la meseta; a igual distancia, una
+  oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
+  no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
+  igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 

@@ -47,8 +47,9 @@ const Interp = (() => {
       cells.get(k).push(p);
     }
     const out = [];
-    for (const arr of cells.values()) {
-      const o = { lat: median(arr.map(p => p.lat)), lon: median(arr.map(p => p.lon)), v: median(arr.map(p => p.v)) };
+    for (let arr of cells.values()) {
+      if (arr.some(p => p.off) && arr.some(p => !p.off)) arr = arr.filter(p => p.off);   // en la misma celda, mandan las oficiales
+      const o = { off: !!arr[0].off, err: median(arr.map(p => p.err || 0)), lat: median(arr.map(p => p.lat)), lon: median(arr.map(p => p.lon)), v: median(arr.map(p => p.v)) };
       if (arr[0].z != null) o.z = median(arr.map(p => p.z));
       if (arr[0].t != null) o.t = median(arr.map(p => p.t));
       out.push(o);
@@ -57,9 +58,10 @@ const Interp = (() => {
   }
 
   /* quita celdas muy distintas de sus vecinas (estaciones mal situadas o averiadas) */
-  function despike(pts, radiusKm, tol) {
+  function despike(pts, radiusKm, tol, keepOff = false) {
     const xy = pts.map(p => proj(p.lat, p.lon));
     return pts.filter((p, i) => {
+      if (keepOff && p.off) return true;
       const nb = [];
       for (let j = 0; j < pts.length; j++) {
         if (i === j) continue;
@@ -98,12 +100,13 @@ const Interp = (() => {
      grandes ni descartar estaciones: con miles de pluviómetros, la lluvia de una tormenta de 10 km
      no se diluye). Covarianza exponencial normalizada (1 − nugget)·exp(−3h/R); los pesos del
      krigeado ordinario no dependen de la meseta. */
+  const WIND_ERR = 3;   // varianza del error de una racha de aficionado (en fracciones de la meseta): a igual distancia, una oficial pesa ~4-5 veces más
   const NB = 20, HCELL = 10, RANGE_PREC = 35, NUG_PREC = 0.08;   // vecinas por punto; celda del índice espacial (km)
   function train(pts, rangeKm, nuggetFrac) {
     const n = pts.length;
     if (n < 3) return null;
     const X = Float64Array.from(pts, p => p.lon * KX), Y = Float64Array.from(pts, p => p.lat * KY);
-    const V = Float64Array.from(pts, p => p.v);
+    const V = Float64Array.from(pts, p => p.v), E = Float64Array.from(pts, p => p.err || 0);
     const hash = new Map();
     for (let i = 0; i < n; i++) {
       const k = Math.floor(X[i] / HCELL) + ":" + Math.floor(Y[i] / HCELL);
@@ -111,7 +114,7 @@ const Interp = (() => {
       hash.get(k).push(i);
     }
     const nb = Math.min(NB, n), m1 = nb + 1;
-    return { X, Y, V, hash, n, nb, k: -3 / rangeKm, c1: 1 - nuggetFrac,
+    return { X, Y, V, E, hash, n, nb, k: -3 / rangeKm, c1: 1 - nuggetFrac,
              A: new Float64Array(m1 * m1), b: new Float64Array(m1), id: new Int32Array(nb), dd: new Float64Array(nb) };
   }
 
@@ -141,7 +144,7 @@ const Interp = (() => {
   function predict(m, lat, lon) {
     const x = lon * KX, y = lat * KY, nf = nearest(m, x, y);
     if (!nf) return null;
-    const { A, b, id, X, Y, V, k, c1 } = m, N = nf + 1;
+    const { A, b, id, X, Y, V, E, k, c1 } = m, N = nf + 1;
     // sistema del krigeado ordinario (N × N, el último es el multiplicador de Lagrange)
     for (let i = 0; i < nf; i++) {
       const qi = id[i];
@@ -149,7 +152,7 @@ const Interp = (() => {
         const qj = id[j], c = c1 * Math.exp(k * Math.hypot(X[qi] - X[qj], Y[qi] - Y[qj]));
         A[i * N + j] = c; A[j * N + i] = c;
       }
-      A[i * N + i] = 1; A[i * N + nf] = 1; A[nf * N + i] = 1;
+      A[i * N + i] = 1 + E[qi]; A[i * N + nf] = 1; A[nf * N + i] = 1;   // E: error de medida propio de la estación (pesa menos)
       b[i] = c1 * Math.exp(k * Math.hypot(X[qi] - x, Y[qi] - y));
     }
     A[nf * N + nf] = 0; b[nf] = 1;
@@ -466,11 +469,15 @@ const Interp = (() => {
       const m3 = fit3D(pts, opts, DEM);
       if (m3) return m3;
     }
+    // rachas: muchos anemómetros de aficionado están mal expuestos (tejados, patios, ciudad) y miden
+    // de menos o de más; se les da un error de medida propio para que pesen menos que AEMET, SAIH y
+    // SIAR. Donde solo hay aficionadas, entre ellas pesan igual que antes.
+    if (kind === "wind") pts = pts.map(p => ({ ...p, err: p.off ? 0 : WIND_ERR }));
     pts = decluster(pts, opts.cell || 0.01);   // solo junta las que están en el mismo sitio (~1 km)
     if (kind === "temp") pts = despike(pts, 25, 6);
-    else if (kind === "wind") pts = despike(pts, 25, 35);
+    else if (kind === "wind") pts = despike(pts, 25, 35, true);   // una racha oficial alta no se quita por sus vecinas aficionadas
     if (pts.length < 5) return null;
-    const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" || kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08));
+    const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" ? 0.15 : kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08));
     return m ? { m, n: pts.length, kind, scale: opts.scale, trend: null, dem: null, note: "" } : null;
   }
 
