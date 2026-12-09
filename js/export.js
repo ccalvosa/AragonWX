@@ -401,10 +401,12 @@ const MapExport = (() => {
     if (!es && top.scale && !def.hydro) {
       towns = TOWNS.ar.map(([name, ids]) => {
         if (top.arome) { const s = town(ids); const v = s && Arome.valueAt(s.lat, s.lon); return v != null && { name, lat: s.lat, lon: s.lon, v }; }
-        if (top.radar) return null;
+        if (top.radar) { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }
         const p = ids.map(id => byId.get(id) || (INTERP && INTERP.parts[0].pts.find(q => q.s.id === id))).find(q => q && Number.isFinite(q.v));
         return p && { name, lat: p.lat, lon: p.lon, v: p.v };
       }).filter(Boolean);
+    } else if (!es && !def.hydro) {   // mapas sin valores (satélite, rayos…): solo el nombre, para orientarse
+      towns = TOWNS.ar.map(([name, ids]) => { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }).filter(Boolean);
     }
     const both = !/^prec|wind/.test(top.scale || "");
     const picks = top.scale && !top.arome && !top.radar && !def.hydro
@@ -450,12 +452,14 @@ const MapExport = (() => {
       text(es ? "ESTACIONES DE ARAGÓN · ESPAÑA" : "ESTACIONES DE ARAGÓN", P + 76, P + 22, F(700, 20), c("--accent"));
       text("Comparativa", P + 76, P + 58, F(800, 40), c("--fg"));
     }
-    const label = (t, X, Y, col, ink, mark) => {   // valor encima y nombre debajo
-      const val = (mark ? mark + " " : "") + t.val;
-      x.font = F(800, 21); const tw = x.measureText(val).width + 16;
+    const label = (t, X, Y, col, ink, mark) => {   // valor encima (si lo hay) y nombre debajo
       x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
-      x.beginPath(); x.roundRect(X - tw / 2, Y - 39, tw, 28, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
-      text(val, X, Y - 18, F(800, 21), ink, "center");
+      if (t.val != null) {
+        const val = (mark ? mark + " " : "") + t.val;
+        x.font = F(800, 21); const tw = x.measureText(val).width + 16;
+        x.beginPath(); x.roundRect(X - tw / 2, Y - 39, tw, 28, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
+        text(val, X, Y - 18, F(800, 21), ink, "center");
+      }
       x.font = F(700, 16); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
       x.strokeText(t.name, X, Y + 22); text(t.name, X, Y + 22, F(700, 16), "#111", "center");
     };
@@ -483,12 +487,13 @@ const MapExport = (() => {
         x.strokeStyle = "rgba(0,0,0,0.45)"; x.lineWidth = 0.8; x.stroke();
       }
       // rótulos: poblaciones principales y destacados, solo con el municipio
-      if (withStations && d.scale) {
+      if (withStations) {
         const placed = [];
         for (const t of [...d.towns, ...d.picks]) {
           const [px, py] = fr.xy(t.lat, t.lon);
           if (placed.some(([a, b]) => Math.hypot(a - px, b - py) < 70)) continue;
           placed.push([px, py]);
+          if (t.v == null) { label({ name: t.name, val: null }, ox + px, oy + py); continue; }
           const col = colorFor(d.scale, t.v);
           label({ name: t.name, val: fmt(t.v, d.dec) }, ox + px, oy + py, col, inkFor(col), t.mark);
         }
