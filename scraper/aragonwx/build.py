@@ -47,7 +47,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -277,6 +277,26 @@ def rain_qc(rows, snap, state, history_dir, now, today):
     fl = rainqc.flags(pts("pr"), rainqc.radar_sampler(ses, hours=period), month, skip=dead, judge=judge)
     for k, (code, why) in fl.items():
         rq["ids"].setdefault(k, why)
+    # serie de la lluvia del día (cuándo sube y cuánto de golpe) y saltos aislados
+    ser = rq.setdefault("ser", {})
+    rainqc.track(ser, {r[I["id"]]: r[I["pr"]] for r in live if r[I["pr"]] is not None and r[I["id"]] not in dead}, now)
+    coords = {r[I["id"]]: (r[I["lat"]], r[I["lon"]]) for r in live}
+    for k, why in rainqc.jumps(ser, coords, now, month, rainqc.radar_sampler(ses, hours=1),
+                               {r[I["id"]]: r[I["src"]] for r in live}).items():
+        if judge(k):
+            rq["ids"].setdefault(k, why)
+    for sid in list(ser):   # estaciones que ya no llegan
+        if sid not in by:
+            del ser[sid]
+    for r in live:   # cuándo ha sumado lluvia hoy: [[hora (epoch), mm sumados], ...]
+        e = ser.get(r[I["id"]])
+        if e and e["c"]:
+            base, pj = e["f"][1], []
+            for t0, t1, v in e["c"]:
+                if v - base >= 0.1:
+                    pj.append([t1, round(v - base, 1)])
+                base = v
+            r[I["pj"]] = pj[-30:] or None
     hide = set(rq["ids"]) | set(dead)
     fl24 = rainqc.flags(pts("p24"), rainqc.radar_sampler(ses, hours=24), month, skip=hide, judge=judge)
     for k, (code, why) in fl24.items():

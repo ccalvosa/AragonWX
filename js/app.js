@@ -1288,6 +1288,7 @@ function openStation(id, fly = true) {
     ${dupOthers(st).length ? `<p class="hint">Es la misma estación que ${dupOthers(st).map(o => `<button class="link-btn small" data-goto="${esc(o.id)}">${esc(o.name)}</button>`).join(", ")}
       (coinciden la máxima, la mínima y la lluvia día a día): en el mapa y en la interpolación solo se usa una.</p>` : ""}
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
+    ${ok && !isRef && st.pj?.length ? `<p class="hint rain-when" title="Cuándo ha ido subiendo hoy la lluvia de esta estación (lecturas cada ~10 min; lo que sube de golpe sin que llueva en las vecinas se oculta)"><b>Cuándo ha sumado lluvia hoy:</b> ${st.pj.map(([t, mm]) => `${hhmm(t)} <span class="${mm >= 1 ? "bad-txt" : ""}">+${fmt(mm)}</span>`).join(" · ")}</p>` : ""}
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">Lluvia oculta</span>` : ""}

@@ -24,6 +24,10 @@ import math
 import numpy as np
 
 NEAR_KM, RING_KM, DRY_KM = 3.0, 20.0, 15.0
+SMALL_MIN, SMALL_KM = 1.5, 10.0
+# saltos: lo que sube la lluvia del día en una sola pasada (≤ 20 min) sin que suba en los vecinos
+JUMP_MM, JUMP_KM, JUMP_NB, JUMP_WIN, JUMP_DT = 1.0, 8.0, 3, 3600, 1200
+NO_JUMP = {"AEMET", "SIAR", "ARANTEC", "REFUGIO", "SAIH", "CYNP"}   # oficiales o que llegan por lotes
 WARM = {5, 6, 7, 8, 9, 10}
 RADAR_URL = "https://raw.githubusercontent.com/ccalvosa/AragonWX/radar/"
 
@@ -64,12 +68,21 @@ def flags(pts, radar=None, month=None, skip=(), judge=None):
     can = np.array([judge is None or judge(p["id"]) for p in pts])
     bad = np.zeros(len(v), bool)
     for i in np.argsort(-v):   # de mayor a menor: una alta no sirve de vecina a otra
-        if v[i] < 10:
+        if v[i] < SMALL_MIN:
             break
         if not can[i]:
             continue
         ok = ~bad
         ok[i] = False
+        if v[i] < 10:   # poca lluvia aislada: solo si el radar, al día, confirma que ahí no ha llovido
+            ring = ok & (d[i] <= SMALL_KM)
+            if ring.sum() >= 5 and v[ring].max() <= 0.3:
+                r = r_at(i)
+                if r is not None and r < 0.2:
+                    bad[i] = True
+                    out[pts[i]["id"]] = ("hi", f"{v[i]:.1f} mm con {v[ring].max():.1f} mm como mucho en los "
+                                               f"pluviómetros a menos de {SMALL_KM:.0f} km y nada en el radar")
+            continue
         near = ok & (d[i] <= NEAR_KM)
         ring = ok & (d[i] <= RING_KM)
         m3 = v[near].max() if near.any() else None
@@ -112,6 +125,64 @@ def flags(pts, radar=None, month=None, skip=(), judge=None):
             continue
         out[pts[i]["id"]] = ("dry", f"{v[i]:.1f} mm con sus vecinos mojados (mediana {med:.1f} mm a menos de "
                                     f"{DRY_KM:.0f} km){'' if r is None else f' y el radar ve {r:.1f} mm'}: pluviómetro atascado")
+    return out
+
+
+def track(series, rows_pr, now):
+    """Serie del día de la lluvia de cada estación (en state): series = {id: {"f": [t, mm], "l": [t, mm],
+    "c": [[t0, t1, mm], ...]}}: primera y última lectura, y cada cambio (t0 la lectura anterior, t1 la
+    nueva, mm el nuevo total del día)."""
+    for sid, v in rows_pr.items():
+        e = series.get(sid)
+        if e is None:
+            series[sid] = {"f": [now, v], "l": [now, v], "c": []}
+            continue
+        t_prev, v_prev = e["l"]
+        if abs(v - v_prev) >= 0.05:
+            e["c"].append([t_prev, now, v])
+            if len(e["c"]) > 72:   # tope (días de lluvia): la base pasa a ser el último cambio quitado
+                e["f"][1] = e["c"].pop(0)[2]
+        e["l"] = [now, v]
+
+
+def jumps(series, coords, now, month, radar1h=None, src=None):
+    """Saltos aislados: la lluvia del día sube ≥ JUMP_MM en una pasada (≤ JUMP_DT) y ninguno de sus
+    ≥ JUMP_NB vecinos a ≤ JUMP_KM (que estuvieran transmitiendo) sube nada en ±JUMP_WIN. En
+    mayo-octubre (chubascos) solo si el radar de la última hora, al día, no ve nada ahí (y el salto es de
+    esa hora). Devuelve {id: motivo}."""
+    from datetime import datetime
+    from .common import TZ
+    ids = [k for k in series if k in coords]
+    if len(ids) < 5:
+        return {}
+    lat = np.array([coords[k][0] for k in ids], float)
+    lon = np.array([coords[k][1] for k in ids], float)
+    d = _dist(lat, lon)
+    warm = month in WARM
+    out = {}
+    for i, sid in enumerate(ids):
+        if src and src.get(sid) in NO_JUMP:
+            continue
+        e = series[sid]
+        base = e["f"][1]
+        for t0, t1, v in e["c"]:
+            inc, base = v - base, v
+            if inc < JUMP_MM or t1 - t0 > JUMP_DT:
+                continue
+            nb = [ids[j] for j in np.where(d[i] <= JUMP_KM)[0]
+                  if series[ids[j]]["f"][0] <= t1 - 600 and series[ids[j]]["l"][0] >= t1]   # transmitiendo
+            if len(nb) < JUMP_NB:
+                continue
+            if any(c[1] >= t1 - JUMP_WIN and c[0] <= t1 + JUMP_WIN for k in nb for c in series[k]["c"]):
+                continue
+            if warm:
+                r = radar1h(lat[i], lon[i]) if radar1h and now - t1 <= 3600 else None
+                if r is None or r >= 0.2:
+                    continue
+            hh = datetime.fromtimestamp(t1, TZ).strftime("%H:%M")
+            out[sid] = (f"+{inc:.1f} mm de golpe a las {hh} sin que subiera la lluvia en ninguno de sus "
+                        f"{len(nb)} vecinos a menos de {JUMP_KM:.0f} km en ±1 h")
+            break
     return out
 
 

@@ -159,6 +159,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
     solo ha pillado a esa estación se queda); no hay tope absoluto: solo cuenta la comparación;
   - *seca*: 0 mm con los vecinos (≤ 15 km) mojados (mediana ≥ 3 mm, ≥ 80 % con ≥ 1 mm, ninguno seco
     a ≤ 3 km) y el radar viendo lluvia ahí; sin radar, mediana ≥ 5 mm (6 en mayo-octubre) y ≥ 90 %;
+  - *poca lluvia aislada* (1,5-10 mm con todos los pluviómetros a ≤ 10 km en ≤ 0,3 mm): solo si el
+    radar, al día, no ve nada ahí;
+  - *salto*: la lluvia del día sube ≥ 1 mm en una sola pasada (≤ 20 min) y ninguno de sus ≥ 3
+    vecinos a ≤ 8 km que estaban transmitiendo sube nada en ±1 h (manguera, riego, golpe). En
+    mayo-octubre, solo si el radar de esa hora no ve nada. No se aplica a AEMET, SAIH, SIAR, CyNP ni a
+    las redes que llegan por lotes. Para ello se guarda en cada pasada la serie del día de cada
+    estación (state.rainqc.ser); la ficha enseña a qué horas ha sumado lluvia (columna `pj`);
   - *pluviómetro muerto*: una vez al día, con el histórico de 60 días, las que dan 0 mm en ≥ 3 días
     de lluvia de sus vecinos; quedan ocultas hasta que vuelvan a recoger (≥ 0,5 mm).
   Lo marcado sigue oculto el resto del día y no llega al histórico. La lluvia de 24 h se revisa
