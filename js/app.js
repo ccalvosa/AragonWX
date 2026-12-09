@@ -1020,6 +1020,7 @@ function camPopup(c) {
 function applyHide() {
   document.body.classList.toggle("hide-stations",
     !!((S.layers.arome && $("#arome-hide").checked) || (S.layers.radar && $("#radar-hide").checked)
+       || ((S.layers.sat || S.layers.li) && $("#sat-hide").checked)
        || (S.layers.interp && S.interpHide && !currentDef().hydro)));
   const b = $("#lg-hide");
   if (b) b.textContent = S.interpHide ? "◉ Mostrar las estaciones" : "○ Ocultar las estaciones";
@@ -1074,6 +1075,7 @@ function initToolMenus() {
     $$(box + " button").forEach(b => b.addEventListener("click", async () => { await CHOOSE[kind](b.dataset.v); syncTools(); }));
   }
   $("#radar-hide").addEventListener("change", applyHide);
+  $("#sat-hide").addEventListener("change", applyHide);
   $("#radar-gif").addEventListener("click", e => Radar.exportGif(e.currentTarget));
   $$("#radar-win button").forEach(b => b.addEventListener("click", () => {
     Radar.setWin(+b.dataset.w);
@@ -1083,7 +1085,7 @@ function initToolMenus() {
   syncTools();
 }
 const SATNAME = { ir: "Infrarrojo", vis: "Visible", geo: "GeoColor" };
-const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", t2m: "temperatura", snow: "nieve", cota: "cota de nieve" };
+const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", t2m: "temperatura", snow: "nieve", cota: "cota de nieve", tx: "máxima del día", tn: "mínima del día" };
 function syncTools() {
   if (!$("#btn-radar")) return;
   const rm = S.layers.radar ? Radar.mode() : "off", sm = S.layers.sat ? S.sat : "off", am = S.layers.arome ? Arome.current() : "off";

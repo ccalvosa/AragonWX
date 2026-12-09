@@ -19,6 +19,15 @@ const Arome = (() => {
     snow: { label: "Nieve acumulada desde el inicio", unit: "cm", scale: "snow", dec: 1, dec0: c => (c / 25) ** 2, min: 0.2 },
     cota: { label: "Cota de nieve si precipita (calculada a 2,5 km)", unit: "m", scale: "cota", dec: 0, dec0: c => c * 20, min: -1 },
     t2m:  { label: "Temperatura a 2 m", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99 },
+    tx:   { label: "Máxima del día", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99, daily: true },
+    tn:   { label: "Mínima del día", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99, daily: true },
+  };
+  /* tx/tn: un fotograma por día (h = las 12:00 locales); qué horas del día cubre la pasada */
+  const dayText = (f, long) => {
+    const day = new Date(f.t).toLocaleDateString("es-ES", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : undefined, timeZone: "Europe/Madrid" });
+    const c = M?.daycover?.[String(f.h)];
+    const part = c && (c[0] > 0 || c[1] < 23) ? ` (de las ${c[0]}:00 a las ${c[1]}:59)` : "";
+    return day + part;
   };
   /* opacidad del campo (deja ver el mapa de fondo), recordada en este navegador */
   const OP_KEY = "aragonwx-arome-op";
@@ -209,7 +218,7 @@ const Arome = (() => {
     const f = TB.frames[i];
     if (!f || !M) return;
     const when = new Date(f.t).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
-    $("#tb-label").textContent = `${when} · H+${String(f.h).padStart(2, "0")}`;
+    $("#tb-label").textContent = VARS[v].daily ? `${VARS[v].label} · ${dayText(f)}` : `${when} · H+${String(f.h).padStart(2, "0")}`;
     const key = v;
     let codes;
     try { codes = await frame(key, f.h); } catch (e) { console.warn(e); return; }
@@ -253,7 +262,7 @@ const Arome = (() => {
     if (val == null) { tip.hidden = true; return; }
     const d = VARS[v];
     tip.textContent = v === "cota" && val < 20 ? "AROME: nieve hasta el suelo si precipita"
-      : `AROME ${fmt(d.scale === "temp" ? val : Math.max(val, 0), d.dec)} ${d.unit}`;
+      : `AROME${d.daily ? " " + d.label.toLowerCase() : ""} ${fmt(d.scale === "temp" ? val : Math.max(val, 0), d.dec)} ${d.unit}`;
     tip.style.left = e.containerPoint.x + 14 + "px";
     tip.style.top = e.containerPoint.y - 10 + "px";
     tip.hidden = false;
@@ -347,7 +356,8 @@ const Arome = (() => {
     const run = new Date(M.run), tz = { timeZone: "Europe/Madrid" };
     const when = new Date(f.t).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...tz });
     return { label: `AROME 1,3 km · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.dec,
-             when: `${when.replace(/^./, m => m.toUpperCase())} · H+${String(f.h).padStart(2, "0")}`,
+             when: d.daily ? dayText(f, true).replace(/^./, m => m.toUpperCase())
+               : `${when.replace(/^./, m => m.toUpperCase())} · H+${String(f.h).padStart(2, "0")}`,
              note: `Previsión de AROME (Météo-France), pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", ...tz })}` };
   }
   return { start, stop, show, setVar, legend, cotaMin, cotaField, paint, info, valueAt,

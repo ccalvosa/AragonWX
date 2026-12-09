@@ -174,6 +174,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   `history/lluvia_qc.json` (donde el bucle apunta también, al cerrar cada día, lo que ha ocultado,
   con su valor real: lo usa la detección de pluviómetros muertos) y
   `python3 scripts/limpia_lluvia.py --deshacer` lo repone. (2907 valores tras quitar el tope de 300 mm.)
+- **AROME: máxima y mínima previstas de cada día** (`arome.py`, `tx_HH.png`/`tn_HH.png` con HH la
+  hora de la pasada de las 12:00 locales de ese día): la más alta y la más baja de la temperatura a 2 m
+  de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
+  18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
+  del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+- **Ocultar las estaciones** también con el satélite y, en el radar, siempre visible en su menú.
 - **Cortes de nuestras lecturas** (redes como el SAIH, que solo dan el dato del momento y cuya
   máxima y mínima calculamos nosotros): si el bucle se queda > 1 h sin leerlas, la máxima (mínima)
   se sigue publicando si queda al menos 1,5 °C por encima (debajo) de la temperatura de justo antes
