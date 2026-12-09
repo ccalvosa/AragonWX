@@ -47,7 +47,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -559,6 +559,22 @@ def main():
             log(f"  Repetidas: {len(dp['groups'])} grupos ({sum(len(g) - 1 for g in dp['groups'])} estaciones ocultas)")
         except Exception as e:
             log(f"  Repetidas: ERROR {type(e).__name__}: {e}")
+    # ---- normal de hoy en las estaciones no oficiales (anomalías): una vez al día
+    if state.get("anoms", {}).get("day") != today:
+        try:
+            from . import anoms
+            ix = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st")}
+            meta = {r[ix["id"]]: {k: r[ix[k]] for k in ("src", "lat", "lon", "ar", "st")} for r in rows}
+            state["anoms"] = {"day": today, "st": anoms.compute(meta, a.history_dir, today)}
+        except Exception as e:   # noqa: BLE001
+            log(f"  Anomalías: ERROR {type(e).__name__}: {e}")
+    an = state.get("anoms", {}).get("st") or {}
+    if an:
+        ixn, iid = COLS.index("xn"), COLS.index("id")
+        for r in rows:
+            v = an.get(r[iid])
+            if v:
+                r[ixn:ixn + 4] = v
     now_doc = {"generated": iso(now), "ts": now, "day": today, "cols": COLS, "stats": stats,
                "timings": timings, "rows": rows, "dup": state.get("dupes", {}).get("groups", [])}
     dump_json(out / "now.json", now_doc)

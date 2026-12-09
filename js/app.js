@@ -218,7 +218,15 @@ function normalAt(c, doy) {
 }
 /* máxima y mínima normales de hoy y anomalías (xa, na) en las estaciones de AEMET que tienen normal */
 function applyNormals() {
-  if (!NORMALS || !STATIONS || !NOW) return;
+  if (!STATIONS || !NOW) return;
+  // no oficiales: normal de hoy calculada por el bucle (normales de AEMET interpoladas con el relieve y,
+  // si la estación tiene histórico suficiente, corregidas con él; xq/nq: «c» corregida, «i» solo interpolada)
+  for (const s of STATIONS) {
+    if (s.src === "AEMET") continue;
+    s.xa = s.xn != null && s.tx != null ? Math.round((s.tx - s.xn) * 10) / 10 : null;
+    s.na = s.nn != null && s.tn != null ? Math.round((s.tn - s.nn) * 10) / 10 : null;
+  }
+  if (!NORMALS) return;
   const day = NOW.day || new Date().toISOString().slice(0, 10);
   const doy = Math.round((Date.parse(day) - Date.parse(day.slice(0, 4) + "-01-01")) / 864e5);
   for (const s of STATIONS) {
@@ -227,6 +235,15 @@ function applyNormals() {
     if (n.x) { s.xn = normalAt(n.x, doy); s.xnp = n.xp; s.xa = s.tx != null ? Math.round((s.tx - s.xn) * 10) / 10 : null; }
     if (n.n) { s.nn = normalAt(n.n, doy); s.nnp = n.np; s.na = s.tn != null ? Math.round((s.tn - s.nn) * 10) / 10 : null; }
   }
+}
+/* «normal 8,4» (AEMET) o «normal ≈ 8,4» (estimada) con su explicación */
+function normTxt(s, k) {
+  const v = s[k + "n"];
+  if (s.src === "AEMET") return `normal ${fmt(v)}`;
+  const q = s[k + "q"], why = q === "c"
+    ? "Normal estimada: normales de AEMET interpoladas con el relieve y corregidas con el histórico de esta estación (su desfase habitual)"
+    : "Normal estimada solo con las normales de AEMET interpoladas con el relieve (sin histórico suficiente para corregirla): menos fiable, error típico de 1 °C y más en valles con inversión";
+  return `<span title="${why}">normal ≈ ${fmt(v)}${q === "c" ? "" : " ?"}</span>`;
 }
 const signed = (v, d = 1) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d));
 
@@ -594,7 +611,8 @@ function render() {
     for (const [s, v, extra] of visibleStations()) {
       const c = colorFor(def.scale, v);
       const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
-                   qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : ""].join(" ");
+                   qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : "",
+                   (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
       const m = L.marker([s.lat, s.lon], {
         v, dec: def.dec, keyboard: false, riseOnHover: true,
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan
@@ -810,6 +828,12 @@ const INTERP_PARTS = {
        { key: "ic", dem: "ic", box: [[27.55, -18.25], [29.5, -13.3]], rings: () => ES_RINGS.ic, optional: true,
          take: s => s.lat > 27.4 && s.lat < 29.7 && s.lon > -18.5 && s.lon < -13.2 }],
 };
+/* anomalías: las no oficiales pesan menos en la interpolación (error de medida propio, como las rachas):
+   corregidas con su histórico, 1 vez la meseta; solo con la normal interpolada, 3 */
+function anomErr(s) {
+  if (S.mode === "hist" || (S.v !== "xa" && S.v !== "na") || s.src === "AEMET") return 0;
+  return (S.v === "xa" ? s.xq : s.nq) === "c" ? 1 : 3;
+}
 function drawInterp() {
   interpLayer && map.removeLayer(interpLayer);
   interpLayer = null;
@@ -822,7 +846,7 @@ function drawInterp() {
   if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) return;   // el panel de exportar sigue: exporta lo que se vea
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
-  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official })));
+  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: anomErr(s) })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
@@ -1234,8 +1258,8 @@ function openStation(id, fly = true) {
   const ok = st.st === "ok";
   const tiles = [
     tile("Actual", fmt(st.ta), "°C", st.ta != null && colorFor("temp", st.ta), st.t ? hhmm(st.t) : ""),
-    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), st.xn != null ? `normal ${fmt(st.xn)} · <b>${signed(st.xa)}</b>` : ""),
-    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), st.nn != null ? `normal ${fmt(st.nn)} · <b>${signed(st.na)}</b>` : ""),
+    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), st.xn != null ? `${normTxt(st, "x")} · <b>${signed(st.xa)}</b>` : ""),
+    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), st.nn != null ? `${normTxt(st, "n")} · <b>${signed(st.na)}</b>` : ""),
     tile("Lluvia hoy", fmt(st.pr), "mm", st.pr != null && colorFor("prec", st.pr)),
     tile("Última hora", fmt(st.p1), "mm", st.p1 != null && colorFor("prec1h", st.p1)),
     tile("24 horas", fmt(st.p24), "mm", st.p24 != null && colorFor("prec", st.p24)),
