@@ -1255,8 +1255,8 @@ map.on("moveend", () => {
   if (S.side === "rank") openRanking();
 });
 $("#tb-range").addEventListener("input", e => { clearInterval(TB.timer); TB.timer = null; $("#tb-play").textContent = "▶"; showFrame(e.target.value); });
-/* velocidad de la animación (×0,25 … ×4; se recuerda en este navegador) */
-const TB_SPEEDS = [0.25, 0.5, 1, 2, 4], TB_SPEED_KEY = "aragonwx-tb-speed";
+/* velocidad de la animación (×1 … ×4; se recuerda en este navegador) */
+const TB_SPEEDS = [1, 2, 3, 4], TB_SPEED_KEY = "aragonwx-tb-speed";
 let tbSpeed = 1;
 try { tbSpeed = TB_SPEEDS.includes(+localStorage.getItem(TB_SPEED_KEY)) ? +localStorage.getItem(TB_SPEED_KEY) : 1; } catch {}
 function tbSpeedLabel() { $("#tb-speed").textContent = "×" + String(tbSpeed).replace(".", ","); }
