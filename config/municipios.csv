@@ -1,95 +1,235 @@
 id,mun
+0002I,Vandellòs i l'Hospitalet de l'Infant
+0009X,Alforja
+0016A,Reus
+0034X,Valls
+0042Y,Tarragona
+0061X,Pontons
+0066X,Vilafranca del Penedès
+0073X,Sitges
+0076,Sant Boi de Llobregat
+0092X,Berga
+0106X,Balsareny
+0114X,Prats de Lluçanès
+0120X,Moià
+0131X,Riner
+0149X,Manresa
+0158X,Monistrol de Montserrat
+0171F,Igualada
+0194D,Cervelló
+0201D,Barcelona
+0201X,Barcelona
+0222X,Caldes de Montbui
+0244X,Vilassar de Dalt
+0252D,Arenys de Mar
+0260X,Fogars de Montclús
+0281Y,Blanes
+0284X,"Castell d'Aro, Platja d'Aro i s'Agaró"
+0312X,Sant Pau de Segúries
+0320I,Planoles
+0324A,Ripoll
+0349,Sant Julià de Vilatorta
+0360X,les Planes d'Hostoles
+0363X,Sant Hilari Sacalm
+0367,Vilobí d'Onyar
+0370E,Gerona
+0372C,Porqueres
+0385X,Torroella de Montgrí
+0394X,la Vall de Bianya
+0411X,Castelló d'Empúries
+0413A,Maçanet de Cabrenys
+0421X,Espolla
+0429X,Figueres
+0433X,el Port de la Selva
+1002Y,Baztán
+1010X,Vera de Bidasoa
 101133,Muro de Aguas
 10121,Segorbe
+1012P,Irún
+1014A,Fuenterrabía
 101547,Molinos
 101618,Belver de Cinca
+1021X,Rentería
 102276,Gallur
 102428,Morella
+1024X,San Sebastián
 102582,Peraltilla
+1025A,Segura
+1025X,Beasáin
+1026X,Ordicia
 103343,Tudela
+1033X,Areso
 103583,Cervera del Río Alhama
+1037X,Legazpia
+1037Y,Zumárraga
+1038X,Azpeitia
 103925,Mollerussa
+103962,Andorra
+1041A,Zumaia
+104293,Altorricón
 104311,Ejea de los Caballeros
+1044X,Aramayona
+1048X,Arechavaleta
 104930,Aranguren
+1049N,Elgueta
+1050J,Elgoibar
 10520,Velilla de Ebro
 105278,Maranchón
+1052A,Motrico
 105432,San Mateo de Gállego
+1056K,Forua
 105719,Arnes
+1057B,Bermeo
+1059X,Guecho
+1060X,Amurrio
+1064L,Orozco
 106581,Caspe
+106649,Aliaga
 106679,Zaragoza
 106774,Villarquemado
 106881,Miravet
 106928,Castejón de Valdejasa
+1069Y,Abadiño
 107303,Liria
+1074C,Amorebieta-Echano
+1078C,Valmaseda
+1078I,Güeñes
 107917,Teruel
+108019,Argente
+1082,Lujua
 108304,San Rafael del Río
+1083B,Sopuerta
+1083L,Castro-Urdiales
 108737,Boniches
 108792,Vilalba dels Arcs
 108918,Fuentes Claras
 108933,Tivenys
+1089U,Ramales de la Victoria
 109018,Teruel
 109227,Pertusa
+109270,Alcalá de la Selva
+1096X,Bárcena de Cicero
+1103X,San Roque de Riomiera
 110859,Zaragoza
+1109X,Camargo
+1111X,Santander
 111333,San Agustín
 112360,Erro
+1124E,Villacarriedo
 1129713306,Sisamón
+113373,Jaca
+1135C,Los Tojos
+113694,Baldellou
 113909,Àger
 114054,Bielsa
 114525,Huesca
 114728,Domeño
 115139,Vinaròs
+1152C,San Felices de Buelna
+115466,Calanda
+1154H,Polanco
 115776,Binéfar
+1159,San Vicente de la Barquera
 116341,Albocácer
+1167B,Camaleño
+1167G,Camaleño
+1167H,Camaleño
+1167J,Camaleño
 11688,Amposta
 116961689,Biescas
 117017,Benissanet
 117054,Caparroso
 117285,Tortosa
+1174I,Cillorigo de Liébana
+1176A,Tresviso
 117750,Zuera
+1178E,Posada de Valdeón
+1178I,Cabrales
+1178M,Onís
+1178R,Cabrales
+1178Y,Posada de Valdeón
+1179B,Cabrales
 11800,Lérida
 118011,L'Alcora
+1183J,Llanes
+1183X,Llanes
 118458,Quinto
 118463,Leoz
 118517,Hoz y Costeán
+118694,Barbastro
+1186P,Amieva
 118847,Jaca
+1191D,Amieva
+119828,Binéfar
+1199X,Piloña
 120146,Zaragoza
 120197,Benifallet
 120375,Zaragoza
+1204X,Colunga
 120653,Pancrudo
 120762,Zaragoza
+1207U,Gijón
+1208H,Gijón
 120935,Monzón
+120980,Albentosa
 121060,Zafrilla
+1210X,Gozón
 121118,Tortosa
+1212E,Castrillón
 121924,Sástago
 121955,Santacara
+121971,Urroz Villa
+1221D,Lena
 122208,Sabiñánigo
+1223P,Lena
+1226X,Aller
 123276,la Granja d'Escarp
+1234P,Mieres
 123507,Paracuellos de la Ribera
 123588,la Sénia
 124795,Zafrilla
 124987,Labuerda
+1249X,Oviedo
 125556,Sant Mateu
+125828,Canal de Berdún
 125849,Las Peñas de Riglos
 126253,Lumpiaque
 126325,Balaguer
 126399,Benissanet
+1263X,Cangas del Narcea
 126424,Sant Mateu
 126778,Daroca
 126783,Sant Mateu
 126988,Sant Mateu
+1272B,Tineo
+1276F,Somiedo
+1279X,Salas
 128191,Àger
+1283U,Valdés
 128524,Vinaròs
 128701,Bezas
+128950,Alobras
+1297E,Cervantes
 130118,Valdemeca
+1302F,Degaña
+1309C,Ibias
+131154,Calanda
 13151,Chelva
 131590,Lérida
 132141,Lérida
+132685,Ayerbe
+1327A,Villayón
+1331A,Castropol
 133881,Borriol
 134024,Gandesa
 134187,Ginestar
 134234,Cretas
+1342X,Ribadeo
+1344X,Mondoñedo
 134544,Novales
 134679,La Fueva
+1347T,Burela
+1351,Mañón
 135329,Alcarràs
 135338,Cascante del Río
 135666,Lérida
@@ -97,64 +237,105 @@ id,mun
 13624,Ulldecona
 136337,Calamocha
 136368,Utebo
+1363X,As Pontes de García Rodríguez
 136511,Artesa de Lleida
 136720,Terriente
+136754,Aínsa-Sobrarbe
+136769,Bujaraloz
 137877,Jaca
 137951,Cariñena
 138081,Xerta
 138229,Zaragoza
+1387,La Coruña
 138790,Bierge
+1387D,La Coruña
+1387E,Culleredo
+1390X,Carballo
+1393,Camariñas
 139500,Grañén
 139517,Cabacés
 1395270742,Zaragoza
 139746,Sant Mateu
+1399,Vimianzo
+1400,Fisterra
 140024,Terrer
 140197,Caminreal
 140589,La Hoz de la Vieja
+1406X,Mazaricos
+1410X,Sobrado
 141478,Tivenys
 142119,Alcañiz
 142471,Villar del Cobo
+1428,O Pino
 142951,Castejón de Sos
 143079,El Grado
 14332,Alcanar
+1435C,Noia
+1442U,Boiro
 144379,Monzón
 144532,Lónguida
+1446X,Monterroso
 144758,Pastriz
 145581,Ejea de los Caballeros
 146646,Valderrobres
+1466A,Silleda
+1468X,A Estrada
+1473A,Padrón
 147511,Tragacete
 147520,Buberos
+1475X,Santiago de Compostela
+1476R,Rois
+1477V,Vilagarcía de Arousa
 147975,Zaragoza
+1484C,Pontevedra
 148507,Santa Cilia
+1486E,Marín
+1489A,A Lama
 149068,Pueyo
 149364,Urzainqui
 149367,Izalzu
 149382,Ezcároz
+1495,Redondela
 149565,Jaurrieta
+1496X,Vigo
+149889,Biota
 150036,Batea
 150184,Sueras
+1505,Castro de Rei
 151057,Zaragoza
 151073,Roquetes
 151113,Torre la Ribera
 151186,Pina de Ebro
 151622,-
+1518A,Lugo
+1521I,O Páramo
+1521X,Becerreá
 152287,Zaragoza
 152458,La Pobla de Vallbona
 153331,Valle de Egüés
 153466,Zaragoza
+1535I,O Saviñao
 154194,Zaragoza
+1541B,Villablino
+1542,Villablino
 154574,Fraga
 154822,Izagaondoa
+1549,Ponferrada
 155636,Seròs
 155820,Estopiñán del Castillo
 156007,San Juan de Plan
 156048,la Vall de Boí
+1561I,Vega de Espinareda
 156331,Villar del Arzobispo
 156464,Las Peñas de Riglos
+157157,Boltaña
 157560,Tragacete
+1583X,O Barco de Valdeorras
+158408,Alfambra
 15884,Ejea de los Caballeros
 158900,Valtierra
 159229,Lérida
+160086,La Almolda
 160464,Sant Esteve de la Sarga
 160588,Salvacañete
 161266,Salvacañete
@@ -163,37 +344,60 @@ id,mun
 161924,Utebo
 162099,Seròs
 162607,Tortosa
+1631E,A Pobra de Trives
 163665,Vilafamés
+1639X,Chandrexa de Queixa
 164164,Aínsa-Sobrarbe
 164175,Borriol
+164305,Alcañiz
 164515,Ágreda
+165161,Belchite
 165533,Montalbán
 165648,Roquetes
+1658,Folgoso do Courel
 165878,Seno
+166061,Jaca
 166454,San Esteban de Litera
 166615,Tortosa
+167886,San Martín de Unx
+1679A,Monforte de Lemos
 168038,Arcos de Jalón
 168145,Tortosa
 168467,Chulilla
 168532,Alcañiz
+168686,Alcañiz
 168971,Daroca
 169035,Torregrossa
+1690A,Ourense
+169359,San Martín de Unx
 16943,Rosselló
 169546,Valle de Egüés
 169556,Sigüés
+1696O,Beariz
 169940,Las Peñas de Riglos
 169959,Peraltilla
+1700X,O Carballiño
+1701X,Ribadavia
+1706A,Allariz
 170748,Leoz
+171328,Alcañiz
 17146,Zaragoza
 171570,Alcanar
 171882,Lérida
+1719,A Caniza
 171907,Calatayud
+172060,Ateca
 172069,Jérica
+1723X,Ponteareas
 1727891814,Almudévar
 172963,El Buste
 1729776161,Caldearenas
 173029,Tortosa
+1730E,O Rosal
 173350,Tortosa
+1735X,Xinzo de Limia
+1738U,Muíños
+1740,Santillana del Mar
 174301,Pedralba
 174539,Maials
 174879,Lérida
@@ -208,8 +412,10 @@ id,mun
 176517,Térmens
 176666,Zaragoza
 176937,Roquetes
+177785,Alcampell
 177816,San Jorge
 178668,La Codoñera
+180060,Zaragoza
 18016,Torres de Alcanadre
 180317,Roquetes
 180411,Chelva
@@ -221,9 +427,11 @@ id,mun
 183646,Zaragoza
 183921,Luna
 184259,La Portellada
+185471,Puértolas
 185559,Huesca
 186306,Móra d'Ebre
 186696,Castelló de Farfanya
+187474,Albelda
 187907,Ojos Negros
 188425,Onda
 188851,Tortosa
@@ -241,18 +449,29 @@ id,mun
 197277,Vilaller
 197527,Cervera del Maestre
 198551,Torlengua
+198951,Alquézar
 199507,Huerto
 199844,Montalbán
+199845,Cabrejas del Campo
+200070,Tarazona
 200326,Erro
+2005Y,Vinuesa
+2017Y,La Póveda de Soria
 202046,Épila
 202311,Zaragoza
 202616,Rosell
+2030,Soria
 20367,Tarazona
 203808,Teruel
+204098,Urroz Villa
 204415,Arce
+2044B,Cubo de la Solana
 204511,Albentosa
 204751,Fuendetodos
+2048A,Morón de Almazán
 205729,Fanzara
+2059B,La Riba de Escalote
+206341,Alcañiz
 206639,Aranguren
 206920,Alfaro
 206938,Onda
@@ -260,14 +479,19 @@ id,mun
 207313,Calahorra
 207374,Albocácer
 207454,Lérida
+2084Y,Ucero
 208630,Jaca
 208710,Huesca
 209043,Garde
+2092,El Burgo de Osma-Ciudad de Osma
+2096B,Liceras
 210088,Aínsa-Sobrarbe
+2106B,Coruña del Conde
 210791,Zaragoza
 210794,Alcoletge
 211183,Morella
 211447,el Pont de Suert
+2117D,Castrillo de la Vega
 211876,Teruel
 212113,Sunyer
 212414,Lalueza
@@ -276,44 +500,62 @@ id,mun
 213100,Tardienta
 213434,Calatorao
 213497,Mira
+2135A,Fresno de Cantespino
 2140858046,Huesca
+2140A,Aldeanueva de la Serrezuela
 214358,Almuniente
 215548,Liria
 215584,Roquetes
+2166Y,Peñafiel
 21697,Maella
 217256,Aísa
+2172Y,Sardón de Duero
 217480,Vinaròs
 217872,Zaragoza
+218204,Alcañiz
+2182C,Pedraza
 218636,Lascellas-Ponzano
 218838,la Fatarella
+2192C,Cuéllar
 219690,Zaragoza
 219771,Landete
 220326,Benaguacil
 220976,Sangüesa
+221171,Huesca
 221635,Fondarella
+222139,Binéfar
 222498,Fuentes Claras
 222777,Flix
 222860,el Pont de Suert
 222879,Cervera del Río Alhama
 223920,Atzeneta del Maestrat
 223951,Liria
+2243A,Aguilar de Campoo
+224757,Biota
 225039,Móra d'Ebre
 225322,Castillonroy
 225797,Tortosa
 226853,Sant Mateu
+2276B,Villaeles de Valdavia
 227794,Vall de Almonacid
 228113,Villar del Arzobispo
 228294,Liria
+228319,Andorra
 228379,Cabacés
+2285B,Villadiego
 228952,Ulldecona
 229018,Montalbán
 229064,Roquetes
 229072,Tarazona
+2290Y,Pedrosa del Príncipe
 229265,San Esteban de Litera
 229443,Tramacastilla
 229568,Tortosa
 229683,Sant Joan de Moró
+2296A,Ólvega
+2298,Palacios de la Sierra
 229804,Liria
+2302N,Monterrubio de la Demanda
 230307,Tortosa
 230312,Bellvís
 230344,Roquetes
@@ -325,8 +567,10 @@ id,mun
 23094,Campillos-Sierra
 230977,Jérica
 231110,Chert
+2311Y,Villamayor de los Montes
 231535,Orihuela del Tremedal
 231548,Tamarite de Litera
+231710,Bailo
 232030,Sant Mateu
 232049,Torres de Segre
 232165,Valle de Lierp
@@ -336,6 +580,7 @@ id,mun
 232874,Seira
 233027,Utiel
 233055,Lizoain-Arriasgoiti
+2331,Burgos
 233121,Lérida
 233287,Cetina
 233471,Teruel
@@ -349,19 +594,24 @@ id,mun
 236023,Zaragoza
 236214,L'Alcora
 236268,Castellón de la Plana
+2362C,Velilla del Río Carrión
 236559,Valle de Lierp
 236747,La Muela
 236924,Tortosa
 236926,Castillonuevo
 236943,Romanzado
 2369725015,Aínsa-Sobrarbe
+2374X,Carrión de los Condes
 237520,Cintruénigo
 237737,Casinos
+238963,Alhama de Aragón
 239176,Càlig
 239683,Olba
 239843,María de Huerva
 239853,Mora de Rubielos
 239866,Puigverd de Lleida
+2400E,Autilla del Pino
+2401X,Palencia
 2402697176,Zaragoza
 240963,Abaurrea Alta
 241041,Villar del Arzobispo
@@ -373,8 +623,11 @@ id,mun
 241905,Lérida
 241910,Cáseda
 242109,Arnedo
+2422,Valladolid
 242284,Puigverd de Lleida
+2422X,Valladolid
 242689,Codo
+2430Y,Muñotello
 243193,Sudanell
 243394,Castellón de la Plana
 243429,Alfaro
@@ -382,12 +635,23 @@ id,mun
 244205,Épila
 244296,Teruel
 244334,Almacelles
+2444,Ávila
+244686,Valle de Egüés
 245297,Castigaleu
+2453E,Gotarrendura
+245467,Huesca
+2456B,Arévalo
+246066,Añón de Moncayo
+2462,Real Sitio de San Ildefonso
+2465,Segovia
 246922,Peralta de Alcofea
+247114,Alba
 247151,Algerri
 247166,Torres de Berrellén
+2471Y,El Espinar
 247993,Pierrefitte-Nestalas
 248050,Castellón de la Plana
+2482B,Migueláñez
 248400,Romanzado
 248569,Cadrete
 249118,Zaragoza
@@ -395,106 +659,163 @@ id,mun
 249765,Sudanell
 249825,Tudela
 25025,Liria
+2503B,Olmedo
+2507Y,Rueda
 250874,Gelsa
+2512Y,Rivilla de Barajas
+2517A,Fuente el Sol
 252408,Ribaforada
 252455,Tarazona
 253039,Lucena del Cid
 253256,Mora de Rubielos
 253471,Zaragoza
+2536D,Morales de Toro
 253978,Perdiguera
 254049,Cimballa
 254113,Calatayud
 254405,Vidángoz
 254613,Cortes de Arenoso
 254715,Candasnos
+255111,Zaragoza
 25522,Zaragoza
 255507,Urraúl Alto
+2555B,Fuentesaúco
 255708,Zaragoza
 256005,Zaragoza
+2565,Coreses
 2565461859,San Martín de la Virgen de Moncayo
+2568D,Santervás de la Vega
 257191,Tremp
 257575,Mallén
 257742,Zaragoza
+2593D,Villalón de Campos
 259589,Barbastro
 259896,Bellvís
 260100,Ibargoiti
 260376,Isábena
 260474,Nonaspe
+2604B,Medina de Rioseco
+2611D,Villafáfila
+2614,Zamora
 261797,Lérida
+2624C,Riaño
 262642,Morella
 262677,Zaragoza
+2626Y,Cubillas de Rueda
 262995,Castigaleu
 263018,Liédena
+2630X,Puebla de Lillo
 263663,Viver
 263861,Vinebre
 265512,Àger
 265584,Tortosa
 265825,Huesca
+266054,La Muela
+2661,Valverde de la Virgen
+266164,Beceite
 266481,Zaragoza
+2664B,Valencia de Don Juan
 266850,Roquetes
+266870,Almudévar
 266913,Tarazona
+267192,Alcampell
 267991,Betxí
 268204,Teruel
 26896,Pinseque
+2701D,Los Barrios de Luna
 270828,Tortosa
+271830,Valderrobres
 272136,Torregrossa
 272751,Tafalla
 272771,Villar del Arzobispo
+2728B,Quintana del Castillo
 273321,Sabiñánigo
 273453,Yésero
 273496,Jorcas
+2734D,Astorga
+2737E,Val de San Lorenzo
 27399,Tortosa
 274003,Zaragoza
+2742R,Bustillo del Páramo
 274436,Huesca
 27473,Cintruénigo
 274770,Bellvís
+2755X,Benavente
 276188,Moscardón
 276620,Tartanedo
+2766E,Robleda-Cervantes
 276720,Yebra de Basa
 276975,Ademuz
 277514,Utebo
+2775X,Villardeciervos
 277631,Torres de Alcanadre
+2777K,Santibáñez de Vidriales
+278323,Alobras
 278491,Atzeneta del Maestrat
 278537,Saint-Savin
 278618,Jaca
 278722,Siétamo
 278927,Pedrola
+2789H,Pozuelo de Tábara
 279244,Rosselló
 279423,Zafrilla
 279559,Tortosa
 279649,Lérida
 279788,Tamarite de Litera
+2804F,Villadepera
 281371,Tramacastilla
 281472,Roquetes
 281663,Teruel
 281737,La Puebla de Alfindén
 282079,Barracas
+282554,Calanda
 282724,Milhas
+2828Y,El Barco de Ávila
+283507,Abiego
 283807,Perdiguera
 283895,Zaidín
+2847X,Pedrosillo de los Aires
 285007,Aldover
 285221,Olocau
 285458,Fréscano
+2863C,Pedraza de Alba
+2867,Calvarrasa de Abajo
+2870X,Salamanca
+2873X,Barbadillo
 287513,Castelserás
 287522,Liria
+2882D,Peñausende
 288540,Utebo
+2885K,Fresno de Sayago
 288783,Alcalá del Obispo
 288849,La Codoñera
+2891A,Villarino de los Aires
 289810,Tartanedo
 290048,Freginals
 290591,Borobia
 290737,Abizanda
 291189,Pedrola
+2914C,La Fuente de San Esteban
 291572,Zaragoza
+2916A,Vitigudino
+2918Y,El Maíllo
+2926B,Bañobárez
 29299,Caseres
+2930Y,Navasfrías
 29327,Ráfales
 293310,Liria
 293389,Lérida
+2945A,El Bodón
+2946X,Saelices el Chico
 295796,Arnedo
+2966D,Alcañices
+2969U,A Gudiña
 297223,Puente la Reina de Jaca
+297241,Castellote
 297565,Zaragoza
 297826,Anquela del Ducado
 2978417513,Chía
+2978X,Verín
 298586,La Puebla de Alfindén
 298622,Valdelinares
 299085,Onda
@@ -510,13 +831,17 @@ id,mun
 300822,Berbegal
 3009E,Orihuela del Tremedal
 3010,Ródenas
+3013,Molina de Aragón
 301359,Azuébar
 30147,Zaragoza
 30199,Calatayud
+3021Y,Zaorejas
 302254,Tarazona
 303190,Zaragoza
 303479,L'Alcora
 303799,Calamocha
+3040X,Beteta
+3040Y,Beteta
 304658,Beyrède-Jumet-Camous
 304712,Sarrión
 304785,Zaragoza
@@ -533,26 +858,53 @@ id,mun
 308112,La Fueva
 308153,Tortosa
 308271,Huesca
+3085Y,Pastrana
 308665,Tortosa
 308741,Arnedo
+308870,Huesca
 309046,Terzaga
+3094B,Tarancón
 309862,Ulldecona
+3099Y,Ocaña
+3100B,Aranjuez
+3103,Valdesotos
+3104Y,Rascafría
+3110C,Buitrago del Lozoya
 31112,la Sénia
+3111D,Somosierra
+311343,Zaragoza
 311705,Alcanar
 312152,Zaragoza
 312161,Viella Mitg Arán
+3121F,Venturada
+3125Y,San Sebastián de los Reyes
+3126Y,Madrid
+3129,Madrid
+3129A,Madrid
+3130C,Sigüenza
 313223,Tortosa
 313563,Móra d'Ebre
 313790,Isaba
+3140Y,Mandayona
 314446,Zaragoza
 314956,Tafalla
+315789,Zaragoza
+3158D,Campisábalos
+3168D,Guadalajara
+3170Y,Alcalá de Henares
 318176,Monzón
+3182Y,Arganda del Rey
 318441409,Longás
 318583,Vallfogona de Balaguer
+3191E,Colmenar Viejo
 319220,Campillo de Dueñas
+3194U,Madrid
+3194Y,Pozuelo de Alarcón
+3195,Madrid
 319595,Villar del Salz
 320600,Tortosa
 320918,Villanueva de Gállego
+3209Y,Brihuega
 321028,Mirambel
 32109,Algimia de Almonacid
 321672,Fabara
@@ -562,56 +914,101 @@ id,mun
 322603,Liria
 322759,Sástago
 322976,Cervera del Maestre
+3229Y,Tielmes
+323444,Caldearenas
 323498,Alcañiz
 324570,Bierge
+3245Y,Tembleque
 324634,Corduente
 324656,Utebo
 324780,Caspe
+3254Y,Mora
+3260B,Toledo
 326232,Sangüesa
 326676,Teruel
+3266A,El Espinar
 326741,Tortosa
+3268C,Alpedrete
 326996,Urraúl Alto
 327016,Torres de Segre
 329230,Lumbier
 33003,Tortosa
 33034,Belchite
+330441,Huesca
+3305Y,Navahermosa
+3319D,Villarejo del Valle
 332827,Zaragoza
 333674,Valderrobres
+3337U,Cebreros
+3338,Robledo de Chavela
+3343Y,Valdemorillo
+3344E,Villanueva de la Cañada
 335512,Tierz
 336249,Alcolea de Cinca
 336528,Sabiñánigo
+3365A,Talavera de la Reina
 336647,Broto
 337219,Laspaúles
 338635,Orea
+3386A,Navalvillar de Ibor
 339251,Bailo
+3394X,Piedralaves
 339885,Tortosa
 340208,Tamarite de Litera
 34044,Puente la Reina de Jaca
 340644,Barbastro
 340845,Almacelles
 340847,Almacelles
+3422D,Candeleda
+3423I,Madrigal de la Vera
+3427Y,Oropesa
+3434X,Navalmoral de la Mata
 343557,Bierge
+3436D,Garganta la Olla
 344855,Tremp
 344882,Magaña
+3448X,Serradilla
 344903,Serra
+3455X,Jaraicejo
 345758,Corduente
 346392,Camarasa
+3463Y,Trujillo
+3469A,Cáceres
+3475X,Cañaveral
+3484X,San Esteban de la Sierra
 348642,Fraga
 349402,Zaragoza
+349486,Zaragoza
+3494U,Nuñomoral
 350121,Andorra
+3503,Guijo de Granadilla
+3504X,Hervás
 350731,Mazarete
 350740,Fraga
+3512X,Montehermoso
+3514B,Tornavacas
+3516X,Piornal
+3518X,Plasencia
+3526X,Coria
 352939,Pedralba
+3531X,Torrecilla de los Ángeles
+3536X,Hoyos
+3540X,Zarza la Mayor
 35418,Móra la Nova
 35475,Grisén
+3547X,Valverde del Fresno
+3562X,Aliseda
+3565X,Brozas
 356606,Pastriz
 356618,Olóriz
 356717,Bello
 356774,Castiello de Jaca
+3576X,Valencia de Alcántara
 357905,Villar del Arzobispo
 358352,Lerga
 359729,Roquetes
 35985,Lérida
+360207,Zaragoza
 360362,La Sotonera
 360537,Calamocha
 361349,Zaragoza
@@ -648,70 +1045,211 @@ id,mun
 37837,Tragacete
 37946,Altura
 37954,Lérida
+38359,La Sotonera
 38678,Ludiente
 38795,Barbastro
 3881469251,Zaragoza
 39186,Vinaròs
 39741,Cervera del Río Alhama
 4000031657,Fonz
+4007Y,Ossa de Montiel
 40188,Orihuela del Tremedal
 4029578747,Huesca
 40504,Fraga
+4051Y,Alcázar del Rey
+40561,Cadrete
+4061X,Quintanar de la Orden
+4064Y,Alcázar de San Juan
+4067,Madridejos
 4068911557,Aínsa-Sobrarbe
+4070Y,Abia de la Obispalía
+4075Y,Villares del Saz
+4089A,La Alberca de Záncara
+4090Y,San Clemente
+4091Y,Villarrobledo
+4093Y,Osa de la Vega
+4095Y,Belmonte
 40961,Fraga
+4096Y,Munera
+4103X,Tomelloso
+4116I,Almagro
+4121,Ciudad Real
+4138Y,Villanueva de los Infantes
+4147X,Valdepeñas
+4148,Viso del Marqués
 4165139021,Fraga
 4191,Vera de Moncayo
+4193Y,El Robledo
 41956,Chulilla
+4195E,Alcoba
 41965,Zaragoza
+4210Y,Abenójar
 42125,Rosselló
+4220X,Puebla de Don Rodrigo
+4236Y,Sevilleja de la Jara
+4244X,Herrera del Duque
+4245X,Guadalupe
 42462,les Avellanes i Santa Linya
+4260,Peraleda del Zaucejo
+4263X,Valsequillo
+4267X,Hinojosa del Duque
+4300Y,Almadén
+4325Y,Castuera
+4340,Navalvillar de Pela
+4347X,Zorita
+4358X,Don Benito
+4362X,Retamal de Llerena
 43712,Tella-Sin
+4386B,Llerena
+4395X,Villafranca de los Barros
+4410X,Mérida
+4411C,Alcuéscar
+4427X,Zafra
 44307,Herbés
 44345,Altura
+4436Y,Almendralejo
+4442X,Santa Marta
+4452,Badajoz
+4464X,Alburquerque
+4468X,Puebla de Obando
+4478X,Badajoz
 4479144449,Quinto
+44866,Zaragoza
+4486X,Olivenza
+4489X,Alconchel
+4492F,Barcarrota
+4497X,Villanueva del Fresno
 44999,Cabacés
+4499X,Monesterio
+4501X,Fuente de Cantos
+4511C,Jerez de los Caballeros
+4520X,Fregenal de la Sierra
 45230,Tuéjar
+4527X,Aroche
 45350,Albalate del Arzobispo
 45401,Tramacastilla
+4541X,El Granado
+4549Y,Ayamonte
+4554X,Cartaya
+4560Y,Alájar
+4575X,Valverde del Camino
+4584X,El Cerro de Andévalo
 45852,Benafer
+4589X,Alosno
+4608X,El Campillo
 46122,Cariñena
+4622X,Villarrasa
 46283,Villarluengo
+46306,Barásoain
 46357,Rasquera
+4642E,Huelva
 46448,Segorbe
+46896,Tella-Sin
 47103,Zaragoza
+47217,Albarracín
 47471,Zaragoza
 47703,Buberos
 4794151323,Tarazona
+48719,Aladrén
+48873,Zaragoza
+49082,Alfajarín
+5000D,Ceuta
+5006X,Cazorla
 50254,Sallent de Gállego
+5038Y,Cazorla
+5047E,Baza
 5051572132,Hoz y Costeán
+5051X,Huéscar
 5055670485,Siétamo
+5060X,Vélez-Blanco
+5103E,Lugros
+5103F,Lugros
+5107D,Dólar
+5112X,Guadix
 51340,La Fueva
+5164B,Baeza
+5165X,Torres
+51816,Binaced
+5181D,Arroyo del Ojanco
+5192,Villarrodrigo
+5210X,Villanueva del Arzobispo
 52166,la Fatarella
 52300,Binéfar
+5270B,Jaén
+5279X,Linares
+5281X,Bailén
+5298X,Andújar
+5304Y,Puertollano
 53375,Grañén
+5341C,Fuencaliente
+5346X,Cardeña
+5361X,Montoro
 536928002,Alcalá del Obispo
 53828,Sallent de Gállego
+5390Y,Villanueva de Córdoba
+5394X,Córdoba
 54005,Arcos de Jalón
+5406X,Alcalá la Real
+5412X,Priego de Córdoba
+5427X,Doña Mencía
+5429X,Córdoba
 5431,Selas
 5455430686,Pina de Ebro
+5459X,Espiel
 54604,Sant Joan de Moró
+5470,Fuente Palmera
+5473X,Azuaga
 54837,Anadón
 54972,Fustiñana
+5511,Monachil
+5514Z,Churriana de la Vega
+5515D,Víznar
+5515X,Granada
+5516D,Dílar
+5530E,Chauchina
+5582A,Loja
+5598X,Benamejí
+5612B,La Roda de Andalucía
+5612X,Lora de Estepa
+5624X,Aguilar de la Frontera
+5625X,La Rambla
+5641X,Écija
+5654Y,La Puebla de los Infantes
+5656,Fuentes de Andalucía
 56625,Zaragoza
+5702X,Carmona
+5704B,Cazalla de la Sierra
 5724046939,Aínsa-Sobrarbe
+5726X,Guadalcanal
+5733X,Almadén de la Plata
 5752655456,La Fueva
 57551,Cella
 5764615470,Huesca
+5769X,Cala
 57795,Utebo
+5783,Sevilla
+5788X,Bormujos
+5790Y,Sevilla
+5796,Arahal
+5835X,Carrión de los Céspedes
 58370,Used
 5844277490,Ricla
 58509,Luesia
+5858X,Almonte
+5860E,Moguer
+5860H,Almonte
 5861611621,Albelda
 5864,La Muela
 58743,Las Peñas de Riglos
+5891X,Las Cabezas de San Juan
+5906X,Chipiona
+5910X,Rota
+5911X,Grazalema
+5919X,Olvera
 5941X,El Bosque
 59492,Teruel
 5950X,San José del Valle
+59561,Aliaga
 5960,Jerez de la Frontera
 5972Y,San Fernando
 5973,Cádiz
@@ -839,6 +1377,7 @@ id,mun
 7211B,Puerto Lumbreras
 72162,Gandesa
 7218Y,Totana
+72197,Bierge
 7227X,Alhama de Murcia
 7237E,Molina de Segura
 72444,Liria
@@ -850,18 +1389,23 @@ id,mun
 7261X,Rojales
 7275C,Yecla
 7276059956,Huesca
+72796,Cadrete
+72901,Alerre
 72907,Garcia
 73148,Monforte de Moyuela
 73263,Bell-lloc d'Urgell
 73469,Tortosa
 73688,Juneda
+73779,Berbegal
 74013,Zaidín
 74223,Huesca
 74447,Monzón
 75404,Linares de Mora
 7560,Vinaròs
+75683,Zaragoza
 75802,Zaragoza
 7580658237,Benasque
+75946,Alcampell
 763140166,Loporzano
 76741,Cuenca
 7693085262,Ansó
@@ -869,6 +1413,7 @@ id,mun
 77678,Alcanar
 77865,Bisaurri
 78196,Mochales
+78822,Alfajarín
 79071,la Galera
 79162,Casas de Garcimolina
 7991028060,Rochelle
@@ -908,6 +1453,7 @@ id,mun
 82899,Chimillas
 8293X,Játiva
 8300X,Carcagente
+83072,Abejuela
 8309X,Utiel
 8325X,Polinyà de Xúquer
 8328X,Valencia
@@ -979,6 +1525,7 @@ id,mun
 90490,Biescas
 9051,Medina de Pomar
 90513,Aínsa-Sobrarbe
+90569,Aínsa-Sobrarbe
 9060X,Valdegovía
 9069C,Miranda de Ebro
 9070692185,Boltaña
@@ -1000,6 +1547,7 @@ id,mun
 917595322,Huesca
 9178X,Campezo
 91798,Torrefarrera
+91852,Alcalá de la Selva
 9188,Enciso
 9195B,Jaca
 9195C,Jaca
@@ -1026,6 +1574,7 @@ id,mun
 9228J,Oroz-Betelu
 9228T,Roncesvalles
 9238X,Navascués
+9244X,Sos del Rey Católico
 9245X,Cáseda
 9252X,Olite
 9257X,Esteribar
@@ -1039,8 +1588,12 @@ id,mun
 92928,Vila-real
 9293X,Alfaro
 9294E,Bardenas Reales
+9299C,Tarazona
+9299X,Tarazona
 9301X,Monteagudo
 9302Y,Tudela
+9306B,Tarazona
+9307A,San Martín de la Virgen de Moncayo
 9309A,Bulbuente
 9311C,Borja
 9311X,Borja
@@ -1052,7 +1605,10 @@ id,mun
 9322,Biel
 9323A,Luna
 9324B,Luna
+9325A,Valpalmas
+9330,Sádaba
 9331F,Ejea de los Caballeros
+9336C,Tauste
 9336D,Castejón de Valdejasa
 9336L,Fuendejalón
 9336O,Pozuelo de Aragón
@@ -1062,6 +1618,7 @@ id,mun
 9349A,Monreal de Ariza
 9352A,Almazul
 9354X,Alhama de Aragón
+9358G,Torralba de los Frailes
 9358I,Aldehuela de Liestos
 9359,Cubel
 9360,Monterde
@@ -1085,11 +1642,14 @@ id,mun
 9394X,Calatayud
 9395I,Miedes de Aragón
 9399,Malanquilla
+9401A,Villarroya de la Sierra
 9402A,Aniñón
+9404H,Sabiñán
 9405E,Morata de Jalón
 9407A,Aranda de Moncayo
 9407E,Aranda de Moncayo
 9414,Nigüella
+9416A,Ricla
 9422,Aguarón
 9423A,Cariñena
 9425,Alpartir
@@ -1101,10 +1661,12 @@ id,mun
 9432H,La Muela
 9434,Zaragoza
 9434N,Zaragoza
+9434P,Zaragoza
 9436X,Fonfría
 9440E,Mainar
 9442,Tosos
 9442A,Aguilón
+9443V,Zaragoza
 9445,Sallent de Gállego
 9445L,Sallent de Gállego
 9446,Sallent de Gállego
@@ -1139,10 +1701,15 @@ id,mun
 9491U,Gurrea de Gállego
 9491X,Almudévar
 9495G,Leciñena
+9495U,Zuera
 9495Y,Leciñena
+9496,Zuera
 9497,Perdiguera
+9497I,San Mateo de Gállego
+9498B,Villanueva de Gállego
 9498G,Zaragoza
 9499,Zaragoza
+9501X,Valmadrid
 9503U,Fuentes de Ebro
 9506U,Farlete
 9507,Monegrillo
@@ -1157,6 +1724,8 @@ id,mun
 9519T,Azuara
 9520,Lécera
 9521,Azaila
+9521R,Sástago
+9522,Sástago
 9531Y,Montalbán
 9532,Palomar de Arroyos
 9537,Oliete
@@ -1189,6 +1758,7 @@ id,mun
 9585,Alp
 9590,Lles de Cerdanya
 9590D,Lles de Cerdanya
+96103,Zaragoza
 9622X,Ribera d'Urgellet
 96238,La Yunta
 9632X,Josa i Tuixén
@@ -1196,12 +1766,14 @@ id,mun
 9647X,Torà
 9650X,Artesa de Segre
 9657X,Esterri d'Àneu
+96624,Baells
 96706,Hinojosa de Jarque
 9677,Soriguera
 9689X,la Torre de Cabdella
 9698U,Tremp
 9707,Llimiana
 9718X,Granyanella
+97234,Calanda
 9724X,Os de Balaguer
 9726E,Llorac
 9729X,Mollerussa
@@ -1337,6 +1909,7 @@ id,mun
 9990X,Naut Aran
 9994X,Bossòst
 9995Y,Valcarlos
+9997E,Used
 9998,Tornos
 9998J,Bello
 9998X,Bello
@@ -1346,6 +1919,7 @@ ACEQUIA FUENTES/ QUINTO,Fuentes de Ebro
 AGUARÓN,Aguarón
 AINETO,Sabiñánigo
 ALBARÚN,Jaca
+ALCAINE,Alcaine
 ALCANADRE-LASCELLAS,Angüés
 ALM. CASABLANCA,Zaragoza
 ALQUEZAR,Alquézar
@@ -1358,8 +1932,13 @@ ARBA BIEL EN BIEL,Biel
 ARBA DE LUESIA-LUESIA,Luesia
 ARBA GALLUR,Tauste
 ARBA-TAUSTE,Tauste
+ARGUIS,Arguis
+ASABÓN-LA PEÑA,Las Peñas de Riglos
 ATALAYA,Ateca
 AZ. ALMOCHUEL,Belchite
+AZ. LA ESTANCA,Calanda
+Aneto,Benasque
+Ariño,Ariño
 AÑON DE MONCAYO,Añón de Moncayo
 B013X,Escorca
 B087X,Banyalbufar
@@ -1403,6 +1982,10 @@ B925,Sant Antoni de Portmany
 B954,Sant Josep de sa Talaia
 B957,Santa Eulària des Riu
 B986,Formentera
+BAÑOS PANTICOSA,Panticosa
+BETÉS,Biescas
+BIFURCACIÓN TRAMO V,Sena
+BOLTEROLS,Baells
 C018J,Tías
 C019V,Yaiza
 C029O,San Bartolomé
@@ -1477,22 +2060,59 @@ C925F,Valverde
 C928I,Valverde
 C929I,Valverde
 C939T,Frontera
+CALVERA,Laspaúles
+CANDANCHU,Aísa
+CANELLES,Estopiñán del Castillo
+CASALLERA,Monesma y Cajigar
+CASTIGALEU,Castigaleu
+CERLER-AMPRIU,Benasque
+CHORDAL,Isábena
+CINCA-ESCALONA,Puértolas
+CINCA-FRAGA,Fraga
+CINCA-LAFORTUNADA,Tella-Sin
+CINQUETA MOLINO GISTAIN,Gistaín
 COLA DEL SASO,Ejea de los Caballeros
 COLA PARDINA,Sádaba
+CORBATÓN,Cosa
+CUCALON,Cucalón
 EL BUSTE,Borja
+EL CEBOLLAR,Torla-Ordesa
+EL CIEGO,Estada
+EL COSCOLLAR,Aínsa-Sobrarbe
 EL FRAGO,El Frago
+EL PARTIDOR-S. EST. LITE,San Esteban de Litera
+EMA ARDISA,Biscarrués
+EMA CALANDA,Calanda
 EMA CASPE,Caspe
 EMA MAIDEVERA,Aranda de Moncayo
 EMA MONEVA,Azuara
+EMA SOTONERA,Alcalá de Gurrea
 EMA TRANQUERA,Carenas
+EMA-BARASONA,Graus
+EMA-BUBAL,Biescas
+EMA-C. FORADADA,Oliete
+EMA-EL GRADO,El Grado
+EMA-GALLIPUEN,Alcorisa
+EMA-GUARA,Loporzano
+EMA-LA ESTANCA,Alcañiz
+EMA-LANUZA,Sallent de Gállego
+EMA-MEDIANO,La Fueva
+EMA-MONTEARAGÓN,Huesca
+EMA-PENA,Beceite
+EMA-SANTA ANA,Castillonroy
+EMA-SANTOLEA,Castellote
 EMA-TORCAS,Aguilón
+EMA-TORROLLON,Huerto
+EMA-VADIELLO,Loporzano
 EMA-VAL,Los Fayos
+EMA-VALDABRA,Huesca
 ESAND0400000004005A,Almería
 ESAND0400000004006A,Almería
 ESAND0400000004120A,Huércal de Almería
 ESAND0400000004120B,Almería
 ESAND0400000004120C,Almería
 ESAND0400000004131A,Almería
+ESAND0400000004131B,Almería
 ESAND0400000004160A,Almería
 ESAND0400000004410B,Benahadux
 ESAND0400000004720B,Roquetas de Mar
@@ -1512,10 +2132,12 @@ ESAND1100000011300A,La Línea de la Concepción
 ESAND1100000011360B,San Roque
 ESAND1100000011406A,Jerez de la Frontera
 ESAND1100000011407A,Jerez de la Frontera
+ESAND1100000011500C,-
 ESAND1100000011510B,Puerto Real
 ESAND1100000011550A,Chipiona
 ESAND1100000011560B,Trebujena
 ESAND1100000011659B,Puerto Serrano
+ESAND1100000011687E,Montecorto
 ESAND1400000014005A,Córdoba
 ESAND1400000014005E,Córdoba
 ESAND1400000014008A,Córdoba
@@ -1528,6 +2150,8 @@ ESAND1400000014071A,Córdoba
 ESAND1400000014100A,La Carlota
 ESAND1400000014350A,Córdoba
 ESAND1400000014446A,Cardeña
+ESAND1400000014460A,Dos Torres
+ESAND1400000014520B,Fernán-Núñez
 ESAND1400000014540A,La Rambla
 ESAND1400000014550A,Montilla
 ESAND1400000014550C,Montilla
@@ -1593,6 +2217,7 @@ ESAND2100000021620C,Trigueros
 ESAND2100000021710B,Bollullos Par del Condado
 ESAND2100000021720A,Rociana del Condado
 ESAND2100000021730E,Almonte
+ESAND2100000021750A,Almonte
 ESAND2100000021800B,Moguer
 ESAND2100000021800C,Moguer
 ESAND2100000021800D,Moguer
@@ -1610,6 +2235,7 @@ ESAND2300000023320B,Torreperogil
 ESAND2300000023400A,Úbeda
 ESAND2300000023400D,Úbeda
 ESAND2300000023550A,Cabra del Santo Cristo
+ESAND2300000023550C,Cabra del Santo Cristo
 ESAND2300000023600A,Martos
 ESAND2300000023640D,Torredelcampo
 ESAND2300000023640E,Torredelcampo
@@ -1641,6 +2267,7 @@ ESAND2900000029314A,Archidona
 ESAND2900000029315A,-
 ESAND2900000029400A,Ronda
 ESAND2900000029400B,Ronda
+ESAND2900000029490A,Cortes de la Frontera
 ESAND2900000029491A,Algatocín
 ESAND2900000029491B,Algatocín
 ESAND2900000029570A,Cártama
@@ -1676,7 +2303,12 @@ ESAND4100000041350A,Villanueva del Río y Minas
 ESAND4100000041380A,Alanís
 ESAND4100000041460A,Las Navas de la Concepción
 ESAND4100000041500A,Alcalá de Guadaíra
+ESAND4100000041520A,El Viso del Alcor
+ESAND4100000041520B,Mairena del Alcor
 ESAND4100000041530B,Morón de la Frontera
+ESAND4100000041560A,Estepa
+ESAND4100000041560C,Estepa
+ESAND4100000041560D,Estepa
 ESAND4100000041600D,Arahal
 ESAND4100000041710A,Utrera
 ESAND4100000041710B,Utrera
@@ -1686,6 +2318,7 @@ ESAND4100000041770A,Montellano
 ESAND4100000041770B,Montellano
 ESAND4100000041770C,Montellano
 ESAND4100000041805A,Benacazón
+ESAND4100000041807A,Espartinas
 ESAND4100000041820A,Carrión de los Céspedes
 ESAND4100000041860A,Gerena
 ESAND4100000041890A,El Castillo de las Guardas
@@ -1780,6 +2413,7 @@ ESARA5000000050374A,Used
 ESARA5000000050409A,Cosuenda
 ESARA5000000050480A,Paniza
 ESARA5000000050481A,Aladrén
+ESARA5000000050612A,Las Pedrosas
 ESARA5000000050620A,Zaragoza
 ESARA5000000050786A,Gelsa
 ESARA5000000050800A,Zuera
@@ -1806,6 +2440,8 @@ ESAST3300000033775A,Taramundi
 ESAST3300000033784A,Valdés
 ESAST3300000033811A,Cangas del Narcea
 ESAST3300000033811B,Cangas del Narcea
+ESAST3300000033940B,San Martín del Rey Aurelio
+ESAST3300000033947A,San Martín del Rey Aurelio
 ESCA-SIGÜÉS,Sigüés
 ESCAT0800000008002A,Barcelona
 ESCAT0800000008005A,Barcelona
@@ -1880,6 +2516,7 @@ ESCAT0800000008250B,Sant Joan de Vilatorrada
 ESCAT0800000008251A,Santpedor
 ESCAT0800000008253A,Sant Salvador de Guardiola
 ESCAT0800000008254C,el Pont de Vilomara i Rocafort
+ESCAT0800000008259A,Rajadell
 ESCAT0800000008259B,Fonollosa
 ESCAT0800000008260A,Súria
 ESCAT0800000008260C,Súria
@@ -1905,6 +2542,12 @@ ESCAT0800000008304C,Mataró
 ESCAT0800000008304D,Mataró
 ESCAT0800000008304E,Mataró
 ESCAT0800000008310B,Argentona
+ESCAT0800000008319B,Dosrius
+ESCAT0800000008319C,Dosrius
+ESCAT0800000008320D,Teià
+ESCAT0800000008320E,el Masnou
+ESCAT0800000008320F,-
+ESCAT0800000008320G,Teià
 ESCAT0800000008328F,Alella
 ESCAT0800000008349B,Cabrera de Mar
 ESCAT0800000008350A,Arenys de Mar
@@ -2003,6 +2646,7 @@ ESCAT0800000008776A,Torrelavit
 ESCAT0800000008776B,Sant Pere de Riudebitlles
 ESCAT0800000008777A,Sant Quintí de Mediona
 ESCAT0800000008782A,Sant Esteve Sesrovires
+ESCAT0800000008784C,Piera
 ESCAT0800000008784D,Piera
 ESCAT0800000008784E,Piera
 ESCAT0800000008785A,Vallbona d'Anoia
@@ -2051,6 +2695,7 @@ ESCAT1700000017142C,Verges
 ESCAT1700000017150A,Sant Gregori
 ESCAT1700000017162A,Bescanó
 ESCAT1700000017162C,Bescanó
+ESCAT1700000017166E,Amer
 ESCAT1700000017174A,Sant Feliu de Pallerols
 ESCAT1700000017176B,la Vall d'en Bas
 ESCAT1700000017178B,la Vall d'en Bas
@@ -2076,6 +2721,8 @@ ESCAT1700000017257C,Torroella de Montgrí
 ESCAT1700000017258C,Torroella de Montgrí
 ESCAT1700000017310A,Lloret de Mar
 ESCAT1700000017400A,Breda
+ESCAT1700000017401B,Arbúcies
+ESCAT1700000017405A,Espinelves
 ESCAT1700000017410B,Sils
 ESCAT1700000017411A,Vidreres
 ESCAT1700000017411C,Vidreres
@@ -2111,9 +2758,11 @@ ESCAT1700000017537A,Alp
 ESCAT1700000017538B,Fontanals de Cerdanya
 ESCAT1700000017539A,Bolvir
 ESCAT1700000017539D,Meranges
+ESCAT1700000017600B,Figueres
 ESCAT1700000017700A,la Jonquera
 ESCAT1700000017700B,la Jonquera
 ESCAT1700000017707A,Agullana
+ESCAT1700000017722A,Darnius
 ESCAT1700000017730A,Llers
 ESCAT1700000017733B,Albanyà
 ESCAT1700000017752A,Mollet de Peralada
@@ -2136,10 +2785,13 @@ ESCAT2500000025284E,la Coma i la Pedra
 ESCAT2500000025316A,Preixens
 ESCAT2500000025334B,Castellserà
 ESCAT2500000025400A,les Borges Blanques
+ESCAT2500000025412A,els Omellons
+ESCAT2500000025412C,els Omellons
 ESCAT2500000025430B,Juneda
 ESCAT2500000025450A,l'Albi
 ESCAT2500000025460B,la Pobla de Cérvoles
 ESCAT2500000025515A,la Torre de Cabdella
+ESCAT2500000025515B,-
 ESCAT2500000025518A,Conca de Dalt
 ESCAT2500000025527A,la Vall de Boí
 ESCAT2500000025530A,Viella Mitg Arán
@@ -2148,15 +2800,19 @@ ESCAT2500000025566A,Soriguera
 ESCAT2500000025600A,Balaguer
 ESCAT2500000025654B,Tremp
 ESCAT2500000025654C,Tremp
+ESCAT2500000025655B,Isona i Conca Dellà
 ESCAT2500000025700A,la Seu d'Urgell
 ESCAT2500000025716A,Gósol
 ESCAT2500000025720A,Bellver de Cerdanya
 ESCAT2500000025720B,Bellver de Cerdanya
 ESCAT2500000025730C,Artesa de Segre
 ESCAT2500000025793A,Coll de Nargó
+ESCAT2500000025794A,Fígols i Alinyà
 ESCAT4300000043003B,Tarragona
 ESCAT4300000043120A,Constantí
 ESCAT4300000043144A,Vallmoll
+ESCAT4300000043151B,el Catllar
+ESCAT4300000043151C,la Secuita
 ESCAT4300000043201A,Reus
 ESCAT4300000043201C,Reus
 ESCAT4300000043202D,Reus
@@ -2185,12 +2841,19 @@ ESCAT4300000043560A,la Sénia
 ESCAT4300000043560B,la Sénia
 ESCAT4300000043560C,la Sénia
 ESCAT4300000043711A,Banyeres del Penedès
+ESCAT4300000043711B,Banyeres del Penedès
 ESCAT4300000043714A,Aiguamúrcia
 ESCAT4300000043715A,Querol
 ESCAT4300000043719A,Castellet i la Gornal
 ESCAT4300000043719B,Calafell
 ESCAT4300000043720D,l'Arboç
 ESCAT4300000043720F,l'Arboç
+ESCAT4300000043730C,Falset
+ESCAT4300000043730D,Falset
+ESCAT4300000043730G,Falset
+ESCAT4300000043746D,Tivissa
+ESCAT4300000043764A,el Catllar
+ESCAT4300000043777B,els Guiamets
 ESCAT4300000043791A,Ascó
 ESCAT4300000043792A,Vinebre
 ESCAT4300000043816B,Querol
@@ -2212,6 +2875,7 @@ ESCLM0200000002400A,Hellín
 ESCLM0200000002500A,Tobarra
 ESCLM0200000002513A,Tobarra
 ESCLM0200000002600B,-
+ESCLM0200000002610A,El Bonillo
 ESCLM0200000002630A,La Roda
 ESCLM0200000002640B,Almansa
 ESCLM0200000002652A,Ontur
@@ -2294,6 +2958,7 @@ ESCTB3900000039507A,Udías
 ESCTB3900000039513A,Ruente
 ESCTB3900000039538A,Reocín
 ESCTB3900000039593F,Valdáliga
+ESCTB3900000039611A,El Astillero
 ESCTB3900000039620A,Santa María de Cayón
 ESCTB3900000039650A,Castañeda
 ESCTB3900000039691A,Santiurde de Toranzo
@@ -2314,6 +2979,8 @@ ESCYL0500000005191A,Mironcillo
 ESCYL0500000005197A,Ávila
 ESCYL0500000005229A,Bercial de Zapardiel
 ESCYL0500000005239A,Las Navas del Marqués
+ESCYL0500000005250A,El Hoyo de Pinares
+ESCYL0500000005250B,El Hoyo de Pinares
 ESCYL0500000005427B,Higuera de las Dueñas
 ESCYL0500000005470A,Pedro Bernardo
 ESCYL0500000005540A,La Torre
@@ -2338,6 +3005,7 @@ ESCYL0900000009491A,Aranda de Duero
 ESCYL0900000009510A,Valle de Losa
 ESCYL0900000009530A,Oña
 ESCYL0900000009580A,Valle de Mena
+ESCYL0900000009585A,Valle de Mena
 ESCYL0900000009585B,Valle de Mena
 ESCYL0900000009586B,Valle de Mena
 ESCYL0900000009587A,Valle de Mena
@@ -2363,7 +3031,9 @@ ESCYL2400000024234A,Laguna de Negrillos
 ESCYL2400000024280A,Benavides
 ESCYL2400000024285B,Turcia
 ESCYL2400000024411A,Ponferrada
+ESCYL2400000024420A,Fabero
 ESCYL2400000024608A,La Pola de Gordón
+ESCYL2400000024711A,Villaobispo de Otero
 ESCYL2400000024711B,Villamejil
 ESCYL2400000024850A,Boñar
 ESCYL2400000024869A,Vegaquemada
@@ -2377,7 +3047,9 @@ ESCYL3400000034829A,Brañosera
 ESCYL3400000034830A,Salinas de Pisuerga
 ESCYL3400000034840A,Cervera de Pisuerga
 ESCYL3400000034870A,Respenda de la Peña
+ESCYL3700000037120A,Doñinos de Salamanca
 ESCYL3700000037171A,Monleras
+ESCYL3700000037184C,Salamanca
 ESCYL3700000037260A,Villavieja de Yeltes
 ESCYL3700000037260B,Villavieja de Yeltes
 ESCYL3700000037317A,Aldeaseca de la Frontera
@@ -2398,6 +3070,7 @@ ESCYL4200000042126A,Deza
 ESCYL4200000042145A,Cidones
 ESCYL4200000042157A,Covaleda
 ESCYL4200000042157B,Covaleda
+ESCYL4200000042158B,Duruelo de la Sierra
 ESCYL4200000042211A,Almazán
 ESCYL4200000042258A,Arcos de Jalón
 ESCYL4200000042320A,Langa de Duero
@@ -2414,6 +3087,9 @@ ESCYL4900000049348A,Asturianos
 ESCYL4900000049600B,Castrogonzalo
 ESCYL4900000049783A,Maire de Castroponce
 ESEUS0100000001408B,Ayala
+ESEUS2000000020012B,San Sebastián
+ESEUS2000000020013A,San Sebastián
+ESEUS2000000020016A,San Sebastián
 ESEUS2000000020018A,San Sebastián
 ESEUS2000000020018C,San Sebastián
 ESEUS2000000020100A,Rentería
@@ -2422,6 +3098,7 @@ ESEUS2000000020269A,Abalcisqueta
 ESEUS2000000020300A,Irún
 ESEUS2000000020303B,Irún
 ESEUS2000000020400A,Tolosa
+ESEUS2000000020600A,Éibar
 ESEUS2000000020830B,Motrico
 ESEUS4800000048910D,Sestao
 ESEXT0600000000670A,Villanueva de la Serena
@@ -2432,6 +3109,7 @@ ESEXT0600000006228C,Hornachos
 ESEXT0600000006350A,Higuera la Real
 ESEXT0600000006378A,Valverde de Burguillos
 ESEXT0600000006518B,Reguengo e São Julião
+ESEXT0600000006620A,Esparragosa de Lares
 ESEXT0600000006740A,Orellana la Vieja
 ESEXT0600000006760B,Navalvillar de Pela
 ESEXT0600000006800D,Mérida
@@ -2487,15 +3165,23 @@ ESIBA0700000107005B,Palma
 ESIBA0700000107007A,-
 ESIBA0700000107013C,Palma
 ESIBA0700000107100C,Fornalutx
+ESIBA0700000107100F,Fornalutx
+ESIBA0700000107100H,Escorca
+ESIBA0700000107100J,Fornalutx
+ESIBA0700000107100K,Fornalutx
+ESIBA0700000107100M,-
 ESIBA0700000107100T,Sóller
 ESIBA0700000107100W,Sóller
+ESIBA0700000107100Y,Fornalutx
 ESIBA0700000107100Z,Sóller
 ESIBA0700000107108A,Sóller
+ESIBA0700000107109A,Fornalutx
 ESIBA0700000107109B,Sóller
 ESIBA0700000107109C,Sóller
 ESIBA0700000107140A,Sencelles
 ESIBA0700000107141D,Palma
 ESIBA0700000107141H,Marratxí
+ESIBA0700000107179A,Deià
 ESIBA0700000107240B,Sant Joan
 ESIBA0700000107240D,Sant Joan
 ESIBA0700000107250A,Sant Joan
@@ -2513,6 +3199,8 @@ ESIBA0700000107518A,Lloret de Vistalegre
 ESIBA0700000107518D,Lloret de Vistalegre
 ESIBA0700000107609B,Llucmajor
 ESIBA0700000107620A,Llucmajor
+ESIBA0700000107690B,Santanyí
+ESIBA0700000207800A,Ibiza
 ESIBA0700000207812A,Sant Joan de Labritja
 ESIBA0700000207815B,Sant Joan de Labritja
 ESIBA0700000207816A,Sant Antoni de Portmany
@@ -2545,10 +3233,12 @@ ESICA3800000138355A,Tacoronte
 ESICA3800000138355B,Tacoronte
 ESICA3800000138359A,El Sauzal
 ESICA3800000138380A,La Victoria de Acentejo
+ESICA3800000138632A,-
 ESICA3800000238024A,Los Llanos de Aridane
 ESICA3800000238033A,San Andrés y Sauces
 ESICA3800000238710B,Breña Alta
 ESICA3800000238730B,Villa de Mazo
+ESICA3800000238759A,El Paso
 ESICA3800000238760A,Los Llanos de Aridane
 ESICA3800000238789B,Puntagorda
 ESLRI2600000026001A,Logroño
@@ -2594,6 +3284,8 @@ ESMAD2800000028380A,Colmenar de Oreja
 ESMAD2800000028400B,Collado Villalba
 ESMAD2800000028400D,Collado Villalba
 ESMAD2800000028412A,-
+ESMAD2800000028413A,El Boalo-Cerceda-Mataelpino
+ESMAD2800000028413B,El Boalo-Cerceda-Mataelpino
 ESMAD2800000028440B,Guadarrama
 ESMAD2800000028470A,Cercedilla
 ESMAD2800000028492D,-
@@ -2604,6 +3296,7 @@ ESMAD2800000028522B,Rivas-Vaciamadrid
 ESMAD2800000028529A,Rivas-Vaciamadrid
 ESMAD2800000028598B,Villamanrique de Tajo
 ESMAD2800000028600A,Navalcarnero
+ESMAD2800000028710A,El Molar
 ESMAD2800000028720B,Bustarviejo
 ESMAD2800000028729D,Valdemanco
 ESMAD2800000028737A,Gascones
@@ -2654,6 +3347,7 @@ ESMUR3000000030310B,Cartagena
 ESMUR3000000030310C,Cartagena
 ESMUR3000000030310E,Cartagena
 ESMUR3000000030319A,Cartagena
+ESMUR3000000030366A,Cartagena
 ESMUR3000000030380C,Cartagena
 ESMUR3000000030393B,Cartagena
 ESMUR3000000030400B,Cehegín
@@ -2666,6 +3360,7 @@ ESMUR3000000030530C,Cieza
 ESMUR3000000030589A,Murcia
 ESMUR3000000030600B,Archena
 ESMUR3000000030612A,Ulea
+ESMUR3000000030739C,Torre Pacheco
 ESMUR3000000030740B,-
 ESMUR3000000030834A,Murcia
 ESMUR3000000030890A,Puerto Lumbreras
@@ -2681,6 +3376,7 @@ ESNAF3100000031810A,Iturmendi
 ESNAF3100000031810B,Bakaiku
 ESNAF3100000031810D,Urdiáin
 ESNAF3100000031829A,Ergoiena
+ESNAF3100000031829B,Ergoiena
 ESNAF3100000031829C,Ergoiena
 ESNAF3100000031870A,Lecumberri
 ESPVA0300000003005A,Alicante
@@ -2688,10 +3384,15 @@ ESPVA0300000003009E,Alicante
 ESPVA0300000003100E,Jijona
 ESPVA0300000003110C,Muchamiel
 ESPVA0300000003111B,Busot
+ESPVA0300000003139A,Elche
 ESPVA0300000003181B,Torrevieja
 ESPVA0300000003181D,Torrevieja
 ESPVA0300000003183A,Torrevieja
 ESPVA0300000003191B,Pilar de la Horadada
+ESPVA0300000003202A,Elche
+ESPVA0300000003291B,Elche
+ESPVA0300000003293A,Elche
+ESPVA0300000003296A,Elche
 ESPVA0300000003300F,Orihuela
 ESPVA0300000003410A,-
 ESPVA0300000003420B,Castalla
@@ -2701,6 +3402,7 @@ ESPVA0300000003510A,Callosa d'en Sarrià
 ESPVA0300000003520B,La Nucía
 ESPVA0300000003530C,La Nucía
 ESPVA0300000003530D,Alfaz del Pi
+ESPVA0300000003560B,El Campello
 ESPVA0300000003570B,Villajoyosa
 ESPVA0300000003570C,Villajoyosa
 ESPVA0300000003580B,Alfaz del Pi
@@ -2710,8 +3412,12 @@ ESPVA0300000003590B,Altea
 ESPVA0300000003599A,Altea
 ESPVA0300000003599B,Altea
 ESPVA0300000003610B,Petrel
+ESPVA0300000003688B,Hondón de las Nieves
 ESPVA0300000003690D,Alicante
 ESPVA0300000003698A,Agost
+ESPVA0300000003700D,Denia
+ESPVA0300000003700E,Denia
+ESPVA0300000003700F,Denia
 ESPVA0300000003710C,Calpe
 ESPVA0300000003720B,Benissa
 ESPVA0300000003724B,Teulada
@@ -2737,6 +3443,7 @@ ESPVA0300000003740E,Gata de Gorgos
 ESPVA0300000003750C,Pedreguer
 ESPVA0300000003750D,Pedreguer
 ESPVA0300000003769A,Ráfol de Almunia
+ESPVA0300000003770A,El Vergel
 ESPVA0300000003780B,Pego
 ESPVA0300000003780H,Pego
 ESPVA0300000003780I,Pego
@@ -2864,10 +3571,12 @@ ESPVA4600000046470B,Catarroja
 ESPVA4600000046500B,Sagunto
 ESPVA4600000046501A,Petrés
 ESPVA4600000046511A,Benifairó de les Valls
+ESPVA4600000046512A,Benifairó de les Valls
 ESPVA4600000046515A,Quart de les Valls
 ESPVA4600000046520D,Sagunto
 ESPVA4600000046529A,Canet de Berenguer
 ESPVA4600000046530C,Puzol
+ESPVA4600000046540A,El Puig de Santa María
 ESPVA4600000046600B,Alzira
 ESPVA4600000046600D,Alzira
 ESPVA4600000046600E,Alzira
@@ -2875,9 +3584,18 @@ ESPVA4600000046600F,Alzira
 ESPVA4600000046610A,Guadassuar
 ESPVA4600000046610C,Guadassuar
 ESPVA4600000046613A,Llaurí
+ESPVA4600000046614A,Favara
+ESPVA4600000046630A,La Font de la Figuera
+ESPVA4600000046630B,La Font de la Figuera
+ESPVA4600000046630C,La Font de la Figuera
+ESPVA4600000046630D,La Font de la Figuera
+ESPVA4600000046635A,Fontanars dels Alforins
+ESPVA4600000046635B,Fontanars dels Alforins
+ESPVA4600000046635C,Fontanars dels Alforins
 ESPVA4600000046640B,Mogente
 ESPVA4600000046640C,Mogente
 ESPVA4600000046650C,Canals
+ESPVA4600000046661A,Rafelguaraf
 ESPVA4600000046667A,Barxeta
 ESPVA4600000046669A,Senyera
 ESPVA4600000046680A,Algemesí
@@ -2900,6 +3618,7 @@ ESPVA4600000046720C,Villalonga
 ESPVA4600000046722A,Beniarjó
 ESPVA4600000046723A,Beniarjó
 ESPVA4600000046726A,Almiserà
+ESPVA4600000046727A,Real de Gandía
 ESPVA4600000046729A,Ador
 ESPVA4600000046729B,Ador
 ESPVA4600000046730D,Gandía
@@ -2932,6 +3651,7 @@ ESPVA4600000046870D,Onteniente
 ESPVA4600000046870H,Onteniente
 ESPVA4600000046870J,Onteniente
 ESPVA4600000046890A,Agullent
+ESPVA4600000046894A,El Genovés
 ESPVA4600000046900C,Torrente
 ESPVA4600000046910C,Alfafar
 ESPVA4600000046910D,Alfafar
@@ -2940,9 +3660,20 @@ ESPVA4600000046950B,Xirivella
 ESPVA4600000046970B,Aldaia
 ESPVA4600000046980B,Paterna
 ESPVA4600000046980C,Godella
+FALEVA-TAMARITE LITERA,Tamarite de Litera
+FIGUERALES,Fuentespalda
 FINAL TR-I SASTAGO,La Almolda
+FISCAL,Fiscal
+FLUMEN BARBUÉS,Barbués
+FLUMEN-ALBALATILLO,Sariñena
+FONFRIA,Fonfría
+FRAGA,Fraga
+Formigal_Sarrios,Sallent de Gállego
+GUATIZALEMA,Huerto
+GÁLLEGO SABIÑÁNIGO,Sabiñánigo
 GÁLLEGO-ZARAGOZA,Zaragoza
 GÁLLEGO-ZUERA,Zuera
+HECHO,Valle de Hecho
 HERRERA,Herrera de los Navarros
 IABANT3,Abanto
 IABEJU8,Abejuela
@@ -3199,6 +3930,7 @@ ICORTE54,Cortes de Aragón
 ICRETA4,Cretas
 ICUART12,Cuarte de Huerva
 ICUEVA23,Cuevas de Almudén
+ICUEVA35,Cuevas Labradas
 IDAROC2,Daroca
 IEJEAD12,Ejea de los Caballeros
 IEJEAD14,Ejea de los Caballeros
@@ -3242,6 +3974,7 @@ IGELSA4,Gelsa
 IGISTA1,Gistaín
 IGISTA2,Gistaín
 IGISTA3,Gistaín
+IGLESUELA DEL CID,La Iglesuela del Cid
 IGRAN95,Grañén
 IGRAN96,Grañén
 IGRAUS11,Graus
@@ -3306,6 +4039,7 @@ ILAIGL7,La Iglesuela del Cid
 ILALUE4,Lalueza
 ILAMUE1,La Muela
 ILAMUE11,La Muela
+ILAMUE12,La Muela
 ILAMUE2,La Muela
 ILANGA8,Langa del Castillo
 ILAPERDI2,Laperdiguera
@@ -3335,6 +4069,8 @@ ILLED2,Lledó
 ILOARR1,Loarre
 ILONGA4,Longares
 ILOPOR2,Loporzano
+ILOSPI1,Los Pintanos
+ILOSPI3,Los Pintanos
 ILUESI1,Luesia
 ILUMPI13,Lumpiaque
 ILUMPI2,Lumpiaque
@@ -3344,13 +4080,17 @@ ILUNA6,Luna
 IMAELL15,Maella
 IMAELL2,Maella
 IMAELL4,Maella
+IMALAN56,Malanquilla
 IMALLN16,Mallén
+IMALON20,Malón
 IMANZA68,Manzanera
+IMARAD3,María de Huerva
 IMARAD5,María de Huerva
 IMARAD8,María de Huerva
 IMARTN42,Montalbán
 IMASDE7,Mas de las Matas
 IMAZAL3,Mazaleón
+IMEDIA5,Mediana de Aragón
 IMESON4,Mesones de Isuela
 IMIEDE4,Miedes de Aragón
 IMIRAM50,Mirambel
@@ -3371,7 +4111,14 @@ IMORAD3,Mora de Rubielos
 IMOSCA1,Moscardón
 IMOSQU10,Mosqueruela
 IMOSQU9,Mosqueruela
+IMOZOT1,Mozota
+IMOZOT2,Mozota
+IMUEL16,Muel
+IMUEL18,Muel
+INONAS1,Nonaspe
+INONAS5,Nonaspe
 INOVAL59,Novales
+INOVIL32,Novillas
 INUENO11,Nueno
 INUENO4,Nueno
 INUENO8,Nueno
@@ -3380,12 +4127,17 @@ IOJOSN3,Ojos Negros
 IOJOSN4,Ojos Negros
 IOLIET3,Oliete
 IORIHU60,Orihuela del Tremedal
+IOSERA1,Osera de Ebro
 IPALO1,Palo
 IPALO2,Palo
 IPALO3,Palo
 IPANCR1,Pancrudo
+IPANIZ4,Paniza
+IPANIZ7,Paniza
 IPANTI1,Panticosa
+IPARAC16,Paracuellos de Jiloca
 IPASTR12,Pastriz
+IPASTR4,Pastriz
 IPEALB3,Peñalba
 IPEARR1,Peñarroya de Tastavins
 IPEARR4,Peñarroya de Tastavins
@@ -3396,15 +4148,24 @@ IPERAL41,Peralta de Alcofea
 IPERAL45,Peralta de Alcofea
 IPERALES2,Perales del Alfambra
 IPERALTA6,Peralta de Calasanz
+IPERDIGU3,Perdiguera
 IPILA13,Épila
 IPILA17,Épila
 IPILA20,Épila
 IPILA21,Épila
+IPILA8,Épila
+IPINAD10,Pina de Ebro
+IPINAD2,Pina de Ebro
+IPINSE1,Pinseque
+IPINSE3,Pinseque
+IPINSE5,Pinseque
 IPLAN29,Plan
 IPLAN33,Plan
 IPLASE23,Plasencia de Jalón
+IPOMER14,Pomer
 IPOZND1,Pozán de Vero
 IPUEBL117,Puebla de Albortón
+IPUEND2,Puendeluna
 IPUERT172,Puertomingalvo
 IPURTO1,Puértolas
 IPURTO2,Puértolas
@@ -3444,6 +4205,7 @@ ISANTA149,Santaliestra y San Quílez
 ISANTA1809,Santa Cilia
 ISANTA2472,Santa Cruz de la Serós
 ISANTA475,Santaliestra y San Quílez
+ISANTE14,Santed
 ISARRI18,Sarrión
 ISARRI9,Sarrión
 ISEDIL1,Sediles
@@ -3454,13 +4216,25 @@ ISENA1,Sena
 ISENA3,Sena
 ISENO1,Seno
 ISIERR11,Sierra de Luna
+ISIGS1,Sigüés
+ISIN,Sabiñánigo
 ISITAM1,Siétamo
 ISOPEI1,Sopeira
 ISSTAG3,Sástago
+ISÁBENA-CAPELLA,Capella
+ITABUE1,Tabuenca
 ITAMAR16,Tamarite de Litera
 ITAMAR22,Tamarite de Litera
+ITARAZ10,Tarazona
+ITARAZ11,Tarazona
+ITARAZ13,Tarazona
+ITARAZ31,Tarazona
+ITARAZ33,Tarazona
+ITARAZ34,Tarazona
+ITARAZ7,Los Fayos
 ITARDI3,Tardienta
 ITARDI4,Tardienta
+ITAUST1,Tauste
 ITAUST2,Tauste
 ITEALCAN5,Alcañiz
 ITELLA1,Tella-Sin
@@ -3472,6 +4246,7 @@ ITELLA14,Tella-Sin
 ITELLA15,Tella-Sin
 ITELLA7,Tella-Sin
 ITELLA8,Tella-Sin
+ITERRE64,Terrer
 ITERUE12,Teruel
 ITERUE14,Teruel
 ITERUE16,Teruel
@@ -3495,6 +4270,7 @@ ITERUE7,Teruel
 ITERUELA2,Alcañiz
 ITEVALDE2,Valdeltormo
 ITIERZ1,Tierz
+ITOBED1,Tobed
 ITOLVA14,Tolva
 ITORIL4,Toril y Masegoso
 ITORLA1,Torla-Ordesa
@@ -3503,13 +4279,19 @@ ITORNO2,Tornos
 ITORNO9,Tornos
 ITORRA11,Torralba de Aragón
 ITORRE169,Torres de Albarracín
+ITORRE224,Torrehermosa
 ITORRE235,Torre de Arcas
 ITORRE390,Torre de Arcas
 ITORRE510,Torrente de Cinca
+ITORRE575,Torres de Berrellén
 ITORRE80,Torres de Alcanadre
 ITOSOS1,Tosos
 ITRONC2,Tronchón
 IUNCAS1,Uncastillo
+IURREA5,Urrea de Jalón
+IUTEBO2,Utebo
+IUTEBO8,Utebo
+IUTEBO9,Utebo
 IVALDE126,Valderrobres
 IVALDE15,Valdealgorfa
 IVALDE285,Valderrobres
@@ -3522,7 +4304,12 @@ IVALLE265,Valle de Lierp
 IVALLE306,Valle de Bardají
 IVALLE427,Valle de Lierp
 IVEGUI1,Veguillas de la Sierra
+IVERAD4,Vera de Moncayo
+IVILLA1162,Villafranca de Ebro
+IVILLA1328,Villafranca de Ebro
+IVILLA1639,Villanueva de Gállego
 IVILLA1699,Villastar
+IVILLA1864,Villanueva de Gállego
 IVILLA2010,Villamayor de Gállego
 IVILLA2022,Zaragoza
 IVILLA2134,Villanueva de Gállego
@@ -3536,70 +4323,147 @@ IYEBRA3,Yebra de Basa
 IZAIDN14,Zaidín
 IZAIDN31,Zaidín
 IZAIDN8,Zaidín
+IZARAG103,Zaragoza
 IZARAG107,Zaragoza
+IZARAG111,Zaragoza
+IZARAG113,Zaragoza
+IZARAG116,Zaragoza
+IZARAG117,Zaragoza
+IZARAG118,Zaragoza
 IZARAG122,Zaragoza
+IZARAG124,Zaragoza
 IZARAG128,Zaragoza
 IZARAG131,Zaragoza
+IZARAG132,Zaragoza
+IZARAG133,Zaragoza
 IZARAG136,Zaragoza
 IZARAG137,Zaragoza
 IZARAG139,Zaragoza
+IZARAG140,Zaragoza
 IZARAG144,Zaragoza
+IZARAG150,Zaragoza
+IZARAG153,Zaragoza
+IZARAG157,Zaragoza
 IZARAG159,Zaragoza
+IZARAG162,Zaragoza
 IZARAG163,Zaragoza
+IZARAG164,Zaragoza
 IZARAG169,Zaragoza
+IZARAG170,Zaragoza
+IZARAG178,Zaragoza
+IZARAG182,Zaragoza
 IZARAG185,Zaragoza
+IZARAG186,Zaragoza
 IZARAG189,Zaragoza
+IZARAG193,Villamayor de Gállego
 IZARAG194,Zaragoza
 IZARAG198,Zaragoza
 IZARAG200,Zaragoza
+IZARAG203,Zaragoza
+IZARAG204,Zaragoza
+IZARAG205,Zaragoza
+IZARAG207,Zaragoza
+IZARAG208,Zaragoza
 IZARAG209,Zaragoza
+IZARAG213,Zaragoza
+IZARAG217,Zaragoza
+IZARAG218,Zaragoza
 IZARAG219,Zaragoza
+IZARAG221,Zaragoza
 IZARAG225,Zaragoza
+IZARAG239,Zaragoza
+IZARAG242,Zaragoza
 IZARAG247,Zaragoza
 IZARAG250,Zaragoza
 IZARAG27,Zaragoza
 IZARAG28,Zaragoza
+IZARAG32,Zaragoza
 IZARAG38,Zaragoza
 IZARAG40,Zaragoza
 IZARAG42,Zaragoza
 IZARAG45,Zaragoza
+IZARAG46,Zaragoza
+IZARAG49,Zaragoza
+IZARAG51,Zaragoza
 IZARAG52,Zaragoza
+IZARAG57,Zaragoza
 IZARAG59,Zaragoza
 IZARAG63,Zaragoza
+IZARAG67,Zaragoza
+IZARAG68,Zaragoza
+IZARAG69,Zaragoza
+IZARAG70,Zaragoza
 IZARAG71,Zaragoza
+IZARAG72,Zaragoza
 IZARAG73,Zaragoza
+IZARAG80,Zaragoza
+IZARAG81,Zaragoza
 IZARAG83,Zaragoza
 IZARAG89,Zaragoza
+IZARAG9,Zaragoza
 IZARAG96,Zaragoza
 IZARAGOZ123,Zaragoza
+IZARAGOZ141,Zaragoza
 IZARRABA5,Zaragoza
 IZUERA18,Zuera
+IZUERA7,Zuera
+IZUERA8,Zuera
 JALÓN-ATECA,Ateca
 JALÓN-CALATAYUD,Calatayud
 JALÓN-CHODES,Chodes
 JALÓN-GRISÉN,Bárboles
+JAVIERREGAY,Puente la Reina de Jaca
+JILOCA-CALAMOCHA,Calamocha
 Jiloca-Morata,Morata de Jiloca
 LA ALMOLDA,La Almolda
+LA CARTUJA,Sariñena
+LA COMA,Chía
 LA LOTETA,Gallur
 LA MUELA,La Muela
+LA PEÑA,Las Peñas de Riglos
+LAS CORONAS,Segura de los Baños
+LAS FITAS,Villanueva de Sigena
+LAS NAVAS,Loarre
+LASPAÚLES,Laspaúles
+LECHAGO,Calamocha
 LEHC,Alcalá del Obispo
+LLANOS HOSPITAL,Benasque
+LOARRE,Loarre
 LOBERA ONSELLA,Lobera de Onsella
 Larés,Bordalba
 MAELLA,Maella
+MAJALINO,Ejulve
 MANUBLES-BIJUESCA,Bijuesca
+MARTÍN-HÍJAR,Híjar
 MEQUINENZA,Mequinenza
 MESA-JARABA,Jaraba
 MEZALOCHA,Mezalocha
+MEZQUITA DE JARQUE,Mezquita de Jarque
 MONLORA,Luna
+MONROYO,Monroyo
 MONTNEGRE,Mequinenza
+MONZÓN,Monzón
 MURERO,Murero
+Matarraña-Beceite,Beceite
+Mosqueruela_ErmitaSanAntonio,Mosqueruela
+NERÍN,Fanlo
 OJOS NEGROS,Ojos Negros
 Ortiz_Nuévalos,Nuévalos
+PANTICOSA,Panticosa
 PC ZARAGOZA,Zaragoza
+PIRACES,Piracés
+PN MONTE PERDIDO,Bielsa
 PUENTE SANTOLEA,Castellote
+REP. ARGUIS,Nueno
+REP. BOLTAÑA,Boltaña
+REP. GUARA,Casbas de Huesca
 REP. VAL,Tarazona
 RIGUEL-UNCASTILLO,Uncastillo
+ROBRES,Leciñena
+RODELLAR,Bierge
+SAMPER,La Fueva
 SAN BARTOLOME,Ejea de los Caballeros
+SAN MARTÍN,Secastilla
 SANCHO ABARCA,Tauste
 SIAR_HU01,Valfarta
 SIAR_HU02,Zaidín
@@ -3648,28 +4512,43 @@ SIAR_Z23,Pastriz
 SIAR_Z24,Calatayud
 SIAR_Z25,Tauste
 SIAR_Z26,Zuera
+SIGENA,Sena
+SOSA- PERALTA SAL,Peralta de Calasanz
+SOSA-AZANUY,San Esteban de Litera
 STA. BÁRBARA,Alcañiz
 STA. EULALIA,Santa Eulalia
+Sallent_Aguas Limpias,Sallent de Gállego
 TORRALBA,Torralba de los Frailes
 TRASOBARES,Trasobares
+UBIERGO,Secastilla
+URB. FORMIGAL,Sallent de Gállego
 VALDELLOSA,Calamocha
+VALDEPATAO,Candasnos
 VALJUNQUERA,Valjunquera
 VALMADRID,Puebla de Albortón
+VERAL ZURIZA,Ansó
+VERAL-BINIÉS,Valle de Hecho
+VERO-BARBASTRO,Barbastro
 VILLARLUENGO,Villarluengo
 VILLARROYA PINARES,Villarroya de los Pinares
 VIRG.DE LA SIERRA,Villarroya de la Sierra
 VIVEL DEL RIO,Vivel del Río Martín
+Valle de Izas,Sallent de Gállego
 WL_0149ec4ef927,Fanlo
 WL_019ddc20e2f8,Laluenga
+WL_02328e69800a,Mequinenza
 WL_0480b654b3f6,Sos del Rey Católico
+WL_04e110a196bf,Zaragoza
 WL_09b20664858d,Fayón
 WL_0a706b6aa35a,Sediles
 WL_0eea782f9966,Puente de Montañana
+WL_1c6cc5ecb2b8,Sabiñán
 WL_257d0764eeb3,Altorricón
 WL_286c359f1926,Fayón
 WL_2b8bd91d1e39,Linares de Mora
 WL_2c93ed728369,Mequinenza
 WL_35647957bfdc,Zaragoza
+WL_3826d46ef307,Luna
 WL_3945bd623452,Sabiñánigo
 WL_496a59268e8f,Jasa
 WL_4b6ca7df8d5b,Cañada de Benatanduz
@@ -3678,31 +4557,51 @@ WL_5086ca146415,La Almunia de Doña Godina
 WL_52748017ed27,Utebo
 WL_52cd1c239432,Zaragoza
 WL_5996dc5aba13,Cedrillas
+WL_63919e14022f,La Almunia de Doña Godina
 WL_68addc2a150d,Jaca
+WL_6b086ba49e4c,Huesca
 WL_6e1ca4173c93,Calamocha
 WL_78b82a49f6a2,Benabarre
+WL_7ed55e18b148,Alfajarín
 WL_7f66935bbba5,Vistabella
+WL_80b1edcc149e,Barbastro
 WL_839716fb869b,Zaragoza
+WL_83c5e6a0287e,Arén
+WL_872dcb8c99c2,Fraga
+WL_8800c2cf24f1,Almudévar
+WL_8eba26e0a951,Villamayor de Gállego
 WL_9031394b38e9,Torrente de Cinca
 WL_91192346598d,San Miguel del Cinca
 WL_93ac8082caef,Gurrea de Gállego
+WL_994c03848dd0,Sos del Rey Católico
 WL_9f525bca0f44,Codos
+WL_a187256c155d,Mequinenza
+WL_a49db5bbd220,Huesca
 WL_a5067186813c,Maella
 WL_a61d13bd3aa2,Hoz y Costeán
 WL_a94000eaab17,Cariñena
+WL_ae3ac70b43d6,El Burgo de Ebro
 WL_afd7fc24372e,Panticosa
+WL_b1cb94955e9f,Escucha
 WL_b407567ccd86,Zaragoza
+WL_b6b4449a6f22,Bielsa
 WL_c12fd5f090d8,Torla-Ordesa
 WL_c23ca042e2fd,Siétamo
 WL_c90fc44f5cde,Alpeñés
 WL_cac9ab242a9a,Ayerbe
+WL_d0c434004486,El Burgo de Ebro
 WL_d259f9588488,Nueno
+WL_d62c13e0c7dc,El Burgo de Ebro
+WL_d6a742a109ce,Calatayud
 WL_dc1d17515875,Huesca
 WL_df11f8eb7887,Sarrión
+WL_e29f232988aa,Zaragoza
 WL_ea1ef505f745,Tobed
 WL_edd4f1ff6c66,Mequinenza
 WL_f4464578e008,Tolva
 WL_f72490a17434,Bronchales
+WL_fe68bf1a552d,Cañizar del Olivar
+YÉSERO,Yésero
 cynp-anciles,Benasque
 cynp-arroa,Cestona
 cynp-aurizberri-espinal,Erro
@@ -3754,3 +4653,5 @@ ref-larenclusa,Benasque
 ref-lizara,Aragüés del Puerto
 ref-pineta,Bielsa
 ref-respomuso,Sallent de Gállego
+ÉSERA-CAMPO,-
+ÉSERA-ERISTE,Sahún
