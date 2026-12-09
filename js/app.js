@@ -295,6 +295,7 @@ function buildControls() {
     syncRegion(); savePrefs(); render(); syncProv(); buildNets(); renderStats();
     if (typeof Avisos !== "undefined") Avisos.draw();
     if (typeof Rarity !== "undefined") Rarity.pill();
+    if (typeof Arome !== "undefined") Arome.redraw();   // AROME: solo Aragón en la vista «Aragón»
     map.flyToBounds(ZONES[only ? "Aragón" : "España (AEMET)"], { duration: 0.8 });
   }));
   $("#cluster").checked = S.cluster;
@@ -1921,6 +1922,7 @@ function setupCompare() {
     else setVar(v);
   });
   $("#pb-panel").addEventListener("click", () => $("#btn-panel").click());
+  $("#pb-export").addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.compare()));
   syncPaneBar();
   map.on("move zoomend", () => { if (!peerSync) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); });
   map.on("mousemove", e => sendPeer({ t: "cursor", ll: e.latlng }));

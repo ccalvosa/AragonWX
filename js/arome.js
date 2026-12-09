@@ -112,7 +112,29 @@ const Arome = (() => {
         }
       }
       ctx.putImageData(img, 0, 0);
+      // vista «Aragón»: el modelo solo dentro de Aragón (el resto, desde la vista «España»)
+      if (S.onlyAr && RINGS?.length) {
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.beginPath();
+        for (const ring of RINGS) {
+          ring.forEach(([lo, la], k) => {
+            const q = map.latLngToContainerPoint([la, lo]), X = (q.x + px) * dpr, Y = (q.y + py) * dpr;
+            k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+          });
+          ctx.closePath();
+        }
+        ctx.fillStyle = "#000"; ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+      this._px = px; this._py = py; this._dpr = dpr;
       cv.style.visibility = "visible";
+    },
+    /* ¿hay color pintado en este punto de la pantalla? (fuera de Aragón, recortado, no) */
+    painted(cp) {
+      const cv = this._cv;
+      if (!cv || cv.style.visibility === "hidden") return false;
+      const x = Math.round((cp.x + this._px) * this._dpr), y = Math.round((cp.y + this._py) * this._dpr);
+      return x >= 0 && y >= 0 && x < cv.width && y < cv.height && cv.getContext("2d").getImageData(x, y, 1, 1).data[3] > 0;
     },
   });
 
@@ -227,7 +249,7 @@ const Arome = (() => {
   }
   map.on("mousemove", e => {
     if (S.anim !== "arome") return;
-    const val = valueAt(e.latlng.lat, e.latlng.lng);
+    const val = field?.painted(e.containerPoint) ? valueAt(e.latlng.lat, e.latlng.lng) : null;
     if (val == null) { tip.hidden = true; return; }
     const d = VARS[v];
     tip.textContent = v === "cota" && val < 20 ? "AROME: nieve hasta el suelo si precipita"
@@ -270,5 +292,48 @@ const Arome = (() => {
     });
   }
 
-  return { start, stop, show, setVar, legend, cotaMin, current: () => v, active: () => S.anim === "arome" };
+  /* el fotograma que se ve, pintado en un lienzo aparte (exportar imagen): cada píxel con su celda
+     nativa, solo donde mask (alfa) > 0. o = {w, h, lonAt(x), latAt(y), mask} */
+  function paint(o) {
+    if (!M || !current) return null;
+    const { w, h, mask } = o, T = lut(v), cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), out = img.data, d = VARS[v];
+    let vmin = Infinity, vmax = -Infinity;
+    const lons = Float64Array.from({ length: w }, (_, x) => o.lonAt(x + 0.5));
+    for (let y = 0; y < h; y++) {
+      const lat = o.latAt(y + 0.5);
+      for (let x = 0; x < w; x++) {
+        const o4 = (y * w + x) * 4;
+        if (mask && !mask[o4 + 3]) continue;
+        const [S0, W0, N0, E0] = M.bbox, gw = M.w, gh = M.h;
+        const native = M.grid === "latlon", st = M.step || (E0 - W0) / (gw - 1);
+        const ix = native ? Math.round((lons[x] - W0) / st) : Math.floor((lons[x] - W0) / (E0 - W0) * gw);
+        const iy = native ? Math.round((N0 - lat) / st) : Math.floor((mercY(N0) - mercY(lat)) / (mercY(N0) - mercY(S0)) * gh);
+        if (ix < 0 || ix >= gw || iy < 0 || iy >= gh) continue;
+        const code = current[iy * gw + ix];
+        if (code === 255) continue;
+        const k = code * SUB * 4;
+        if (!T[k + 3]) continue;
+        const val = d.dec0(code);
+        if (val < vmin) vmin = val;
+        if (val > vmax) vmax = val;
+        out[o4] = T[k]; out[o4 + 1] = T[k + 1]; out[o4 + 2] = T[k + 2]; out[o4 + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return { canvas: cv, vmin, vmax };
+  }
+  /* qué se ve: variable, hora prevista y pasada */
+  function info() {
+    const d = VARS[v], f = TB.frames?.[TB.i];
+    if (!M || !f) return null;
+    const run = new Date(M.run), tz = { timeZone: "Europe/Madrid" };
+    const when = new Date(f.t).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...tz });
+    return { label: `AROME 1,3 km · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.dec,
+             when: `${when.replace(/^./, m => m.toUpperCase())} · H+${String(f.h).padStart(2, "0")}`,
+             note: `Previsión de AROME (Météo-France), pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", ...tz })}` };
+  }
+  return { start, stop, show, setVar, legend, cotaMin, paint, info, valueAt,
+           redraw: () => field?._draw(), current: () => v, active: () => S.anim === "arome" };
 })();

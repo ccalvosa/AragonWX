@@ -31,7 +31,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   0,025°), racha y temperatura, con opacidad ajustable
   hora a hora hasta H+51, con animación y el valor de AROME bajo el ratón. Datos
   abiertos de Météo-France (Licence Ouverte 2.0) procesados en Actions y publicados
-  en la rama `arome`.
+  en la rama `arome`. En la vista «Aragón» se recorta al contorno de Aragón; el resto, desde «España».
 - **Avisos de AEMET** (Meteoalerta, toda España, cada 30 min): zonas coloreadas por nivel
   (continuas si el aviso está en vigor, discontinuas si es para más tarde), un botón con
   las zonas en aviso en Aragón y el detalle de cada aviso.
@@ -54,6 +54,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Comparar** (botón de la barra superior): divide la pantalla en dos mapas que se mueven juntos;
   cada mitad tiene su selector de modo y variable arriba y su panel completo (el segundo mapa es la
   misma web en un iframe, `?pane=2`, que no guarda preferencias).
+  **Exportar la comparativa** (⤓ en el selector de arriba, o «Los dos mapas» en el panel de
+  exportar): PNG con los dos mapas lado a lado, cada uno con lo que muestra (AROME si está puesto;
+  si no, la interpolación), recortados a la misma zona (Aragón, o península y Baleares), con su
+  título, hora, leyenda (rango común si comparten escala) y, en Aragón, el valor de cada mapa en
+  las poblaciones principales que tienen dato en los dos. La ventana principal pide su parte al
+  segundo mapa (`MapExportApi.panel`, mismo origen) y compone.
 - **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones: en Aragón, siempre las poblaciones principales (Zaragoza, Huesca, Teruel, Calatayud, Barbastro, Ejea de los Caballeros, Alcañiz y Fraga; Monzón no, que se solapa con Barbastro) con su estación oficial de AEMET —Zaragoza, la del aeropuerto— (`TOWNS` en `js/export.js`), más los valores destacados de ese momento: la más alta ▲ y la más baja ▼ de cada provincia (en «España», de cada zona de 1,5°; en lluvia y racha solo la más alta), primero las más alejadas de lo normal y sin solaparse; solo estaciones dentro del contorno. A la derecha, tabla de la variable del mapa (también en Histórico): las 10 más altas y las 10 más bajas (en lluvia y racha, las 18 más altas), con las mismas estaciones que la interpolación; se puede quitar. En el panel de exportar sale la misma lista: clic derecho (o ×) en una fila quita esa estación del mapa, de la interpolación y de la imagen, como en el Ranking y el Resumen. Las etiquetas que chocan se recolocan.
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
 - **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade
