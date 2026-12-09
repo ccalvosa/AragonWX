@@ -179,6 +179,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
   del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+- **Botones de radar, satélite y modelos**: un clic enciende con la última opción usada (la primera vez:
+  radar en baja resolución, satélite GeoColor, modelo temperatura) y abre su menú; otro clic apaga. La
+  flecha ▾ solo abre el menú.
 - **Ninguna variable** (Variable → Mapa limpio): sin estaciones ni interpolación, para ver bien los
   avisos, el radar, el satélite o el modelo; se recuerda.
 - **Repetidas en directo** (`dupes.live`): las estaciones nuevas sin histórico (p. ej. la misma en

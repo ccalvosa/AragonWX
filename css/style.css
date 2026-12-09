@@ -317,7 +317,8 @@ body.side-open .map-tools { right: 404px; }
 .tool-btn:hover, .tool-btn.on { border-color: var(--accent); }
 .tool-state { font-weight: 500; opacity: 0.9; }
 .tool-state:not(:empty)::before { content: "· "; }
-.tool-btn .caret { font-size: 0.7rem; opacity: 0.7; margin-left: -0.1rem; }
+.tool-btn .caret { font-size: 0.7rem; opacity: 0.75; padding: 0.35rem 0.2rem 0.35rem 0.45rem; margin: -0.35rem -0.25rem -0.35rem -0.1rem; border-left: 1px solid currentColor; border-left-color: color-mix(in srgb, currentColor 30%, transparent); }
+.tool-btn .caret:hover { opacity: 1; }
 .tool-menu {
   position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-width: calc(100vw - 16px);
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg);
@@ -631,7 +632,7 @@ body.page { overflow: auto; display: block; }
   .legend { left: 8px; right: 8px; bottom: 8px; max-width: none; min-width: 0; }
   body.side-open .legend, body.controls-open .legend { display: none; }
   .map-tools, body.side-open .map-tools { right: 8px; top: 8px; left: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .map-tools .tl-txt, .map-tools .tool-state, .map-tools .caret { display: none; }
+  .map-tools .tl-txt, .map-tools .tool-state { display: none; }
   .tool-btn { padding: 0.45rem 0.6rem; }
   .timebar { bottom: 74px; }
   body.side-open .leaflet-bottom.leaflet-right, body.side-wide .leaflet-bottom.leaflet-right { margin-right: 0; }
@@ -684,7 +685,7 @@ body.embed .pane-bar .icon-btn.pb-embed { display: grid; }
 .pane-bar .pb-s { display: none; }
 @media (max-width: 480px) { .pane-bar .pb-l { display: none; } .pane-bar .pb-s { display: inline; } }
 body.embed .topbar { display: none; }
-body.compare .map-tools .tl-txt, body.compare .map-tools .tool-state, body.compare .map-tools .caret { display: none; }
+body.compare .map-tools .tl-txt, body.compare .map-tools .tool-state { display: none; }
 body.compare .map-tools { top: 58px; }
 body.compare:not(.embed) .mapapp { width: 50%; }
 body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil no asoman sobre la otra mitad */

@@ -25,7 +25,7 @@ const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 const PREF_KEY = "aragonwx-prefs";
 const S = {
   mode: "now", v: "ta", hv: "x_max", flt: {}, official: false, doubtful: false, cluster: true,
-  netsOff: new Set(), base: "auto", layers: { prov: true, avisos: true }, sat: "ir",
+  netsOff: new Set(), base: "auto", layers: { prov: true, avisos: true }, sat: "geo",
   sel: null, side: null, anim: null, ftab: "obs", wide: false, onlyAr: true, avisosAr: false, interpHide: false, rtab: "day",
   hidden: new Set(),   // estaciones ocultadas con Supr (solo hasta recargar la página)
 };
@@ -1111,9 +1111,37 @@ function closeMenus() {
   $$(".tool-menu").forEach(m => (m.hidden = true));
   $$(".map-tools [data-menu]").forEach(b => b.setAttribute("aria-expanded", "false"));
 }
+/* botones de radar, satélite y modelos: un clic enciende con la última opción usada (radar en baja
+   resolución, satélite GeoColor y modelo temperatura la primera vez) y abre su menú; otro clic apaga.
+   La flecha ▾ solo abre o cierra el menú. */
+const LAST_KEY = { radar: "aragonwx-radar-last", model: "aragonwx-model-last" };
+function lastOpt(kind) {
+  if (kind === "sat") return SATNAME[S.sat] ? S.sat : "geo";
+  try { return localStorage.getItem(LAST_KEY[kind]) || (kind === "radar" ? "zl" : "t2m"); } catch { return kind === "radar" ? "zl" : "t2m"; }
+}
+function rememberOpt(kind, v) {
+  if (v === "off" || !LAST_KEY[kind]) return;
+  try { localStorage.setItem(LAST_KEY[kind], v); } catch {}
+}
+const TOOL_KIND = { "btn-radar": "radar", "btn-sat": "sat", "btn-model": "model" };
+const toolOn = k => (k === "radar" ? !!S.layers.radar : k === "sat" ? !!(S.layers.sat || S.layers.li) : !!S.layers.arome);
 function initToolMenus() {
-  $$(".map-tools [data-menu]").forEach(b => b.addEventListener("click", e => {
+  $$(".map-tools [data-menu]").forEach(b => b.addEventListener("click", async e => {
     e.stopPropagation();
+    const kind = TOOL_KIND[b.id];
+    if (kind && !e.target.closest(".caret")) {
+      const m = $("#" + b.dataset.menu);
+      closeMenus();
+      if (toolOn(kind)) {   // encendido: se apaga
+        await CHOOSE[kind]("off");
+        if (kind === "sat" && S.layers.li) await setLayer("li", false);
+      } else {
+        await CHOOSE[kind](lastOpt(kind));
+        m.hidden = false; b.setAttribute("aria-expanded", "true");   // menú abierto para cambiar de opción
+      }
+      syncTools();
+      return;
+    }
     const m = $("#" + b.dataset.menu), open = m.hidden;
     closeMenus();
     m.hidden = !open;
@@ -1123,7 +1151,7 @@ function initToolMenus() {
   document.addEventListener("click", closeMenus);
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
   for (const [box, kind] of [["#radar-opts", "radar"], ["#radar-acc", "radar"], ["#sat-opts", "sat"], ["#model-opts", "model"]]) {
-    $$(box + " button").forEach(b => b.addEventListener("click", async () => { await CHOOSE[kind](b.dataset.v); syncTools(); }));
+    $$(box + " button").forEach(b => b.addEventListener("click", async () => { rememberOpt(kind, b.dataset.v); await CHOOSE[kind](b.dataset.v); syncTools(); }));
   }
   $("#radar-hide").addEventListener("change", applyHide);
   $("#sat-hide").addEventListener("change", applyHide);
