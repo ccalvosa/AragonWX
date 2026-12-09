@@ -13,8 +13,8 @@
      a1 … a24  lluvia estimada en 1, 3, 6, 12 y 24 h (largo alcance, corregida con pluviómetros)
 
    La animación muestra las últimas 1, 3, 6, 12 o 24 h (la rama guarda 24 h).
-   «Descargar GIF» graba la animación de la vista actual (mapa base, límites de
-   provincia, radar, hora y leyenda) con gifenc, que se carga solo al pulsarlo.
+   «Exportar animación» (js/animexport.js) graba la animación de la vista actual
+   con animFrame (cada fotograma del radar) y drawTiles (mapa base).
 
    La capa pinta cada píxel de la pantalla con la celda del radar que le
    corresponde, sin estirar ni suavizar: se ve la resolución real a cualquier zoom.
@@ -315,8 +315,7 @@ const Radar = (() => {
       + `No cuenta ${a.clutter} celdas con ecos fijos del terreno. Es una estimación: el radar ve la lluvia en altura y lejos del radar se queda corto.`;
   }
 
-  /* ---------- GIF de la animación en la vista actual ---------- */
-  const GIFENC = "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js";
+  /* ---------- fotogramas para exportar la animación (js/animexport.js) ---------- */
   function img(url) {
     return new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
   }
@@ -338,93 +337,25 @@ const Radar = (() => {
     for (const t of await Promise.all(jobs)) if (t) ctx.drawImage(t[0], t[1], t[2], T * sc * k + 0.5, T * sc * k + 0.5);
     ctx.globalAlpha = 1;
   }
-  async function exportGif(btn) {
-    let fr = frames();
-    if (!fr.length) return toast("No hay imágenes del radar para grabar.");
-    // ventanas largas: como mucho 48 imágenes (una de cada 2, 3…), terminando en la última
-    const step = Math.ceil(fr.length / 48);
-    if (step > 1) fr = fr.filter((_, i) => (fr.length - 1 - i) % step === 0);
-    const old = btn.textContent;
-    btn.disabled = true; btn.textContent = "Preparando el GIF…";
-    try {
-      const { GIFEncoder, quantize, applyPalette } = await import(GIFENC);
-      const size = map.getSize(), k = Math.min(1, 900 / size.x, 700 / size.y);
-      const W = Math.round(size.x * k), H = Math.round(size.y * k), LEG = 34;
-      // fondo fijo: mapa base, sombreado y límites de provincia
-      const under = document.createElement("canvas"); under.width = W; under.height = H;
-      const uc = under.getContext("2d");
-      uc.fillStyle = isDark() ? "#1e2124" : "#e9ecef"; uc.fillRect(0, 0, W, H);
-      const labels = baseLayers.filter(l => l.options.pane === "labels");
-      for (const l of baseLayers) if (!labels.includes(l) && l._url) await drawTiles(uc, l, k);
-      const over = document.createElement("canvas"); over.width = W; over.height = H;
-      const oc = over.getContext("2d");
-      for (const l of labels) if (l._url) await drawTiles(oc, l, k);
-      oc.strokeStyle = isDark() ? "rgba(255,255,255,.55)" : "rgba(40,40,40,.65)"; oc.lineWidth = 1.2;
-      for (const ring of RINGS || []) {
-        oc.beginPath();
-        ring.forEach(([lon, lat], i) => { const p = map.latLngToContainerPoint([lat, lon]); oc[i ? "lineTo" : "moveTo"](p.x * k, p.y * k); });
-        oc.stroke();
-      }
-      const site = map.latLngToContainerPoint([M.site.lat, M.site.lon]);
-      oc.fillStyle = "#212529"; oc.strokeStyle = "#fff"; oc.lineWidth = 2;
-      oc.beginPath(); oc.arc(site.x * k, site.y * k, 4, 0, 7); oc.fill(); oc.stroke();
-      // fotograma: fondo + radar + encima + rótulos
-      const d = MODES[mode], lut = LUT[d.q], cv = document.createElement("canvas");
-      cv.width = W; cv.height = H + LEG;
-      const ctx = cv.getContext("2d", { willReadFrequently: true });
-      const rcv = document.createElement("canvas"); rcv.width = W; rcv.height = H;
-      const rctx = rcv.getContext("2d");
-      const lngOf = x => map.containerPointToLatLng([(x + 0.5) / k, 0]).lng, latOf = y => map.containerPointToLatLng([0, (y + 0.5) / k]).lat;
-      const stops = SCALES[d.scale].stops.slice().reverse();
-      const gif = GIFEncoder();
-      for (let i = 0; i < fr.length; i++) {
-        btn.textContent = `Grabando ${i + 1}/${fr.length}…`;
-        const f = fr[i].rf, raw = await png(d.acc ? f.z : (d.q === "v" ? f.v : f.z)).catch(() => null);
-        if (!raw) continue;
-        const a = await clean(f, raw, d.q);
-        ctx.drawImage(under, 0, 0);
-        const im = rctx.createImageData(W, H);
-        const [xa, xb, ya, yb] = rangeBox(f, k, 0, 0, W, H);
-        if (xb > xa && yb > ya) paintPolar(im.data, W, f, a, lut, lngOf, latOf, xa, xb, ya, yb);
-        rctx.putImageData(im, 0, 0);
-        ctx.globalAlpha = 0.85; ctx.drawImage(rcv, 0, 0); ctx.globalAlpha = 1;
-        ctx.drawImage(over, 0, 0);
-        // hora y título
-        const t = new Date(fr[i].t).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-        ctx.font = "600 15px system-ui, sans-serif";
-        const title = `${d.acc ? "Hasta el " : ""}${t} · ${d.label}`;
-        ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fillRect(8, 8, ctx.measureText(title).width + 16, 26);
-        ctx.fillStyle = "#212529"; ctx.fillText(title, 16, 26);
-        // leyenda y créditos
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, H, W, LEG);
-        const bw = Math.min(16, (W * 0.6) / stops.length);
-        stops.forEach(([v, c], j) => { ctx.fillStyle = c; ctx.fillRect(8 + j * bw, H + 5, bw, 10); });
-        ctx.fillStyle = "#495057"; ctx.font = "10px system-ui, sans-serif";
-        const ev = Math.ceil(stops.length / 8);
-        stops.forEach(([v], j) => { if (j % ev === 0) ctx.fillText(String(v).replace(".", ","), 8 + j * bw, H + 27); });
-        ctx.fillText(d.unit, 12 + stops.length * bw, H + 14);
-        ctx.textAlign = "right";
-        ctx.fillText(`Radar de ${M.site.name} · AEMET · EUMETNET OPERA · mapa Esri · AragonWX`, W - 8, H + 27);
-        ctx.textAlign = "left";
-        const px = ctx.getImageData(0, 0, W, H + LEG).data;
-        const pal = quantize(px, 256);
-        gif.writeFrame(applyPalette(px, pal), W, H + LEG, { palette: pal, delay: i === fr.length - 1 ? 1500 : 450 });
-        await new Promise(r => setTimeout(r));   // deja respirar a la página
-      }
-      gif.finish();
-      const blob = new Blob([gif.bytes()], { type: "image/gif" });
-      const last = new Date(fr.at(-1).t), pad = n => String(n).padStart(2, "0");
-      const name = `radar-${mode}-${last.getFullYear()}${pad(last.getMonth() + 1)}${pad(last.getDate())}-${pad(last.getHours())}${pad(last.getMinutes())}.gif`;
-      const aEl = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-      document.body.appendChild(aEl); aEl.click(); aEl.remove();
-      setTimeout(() => URL.revokeObjectURL(aEl.href), 10e3);
-      toast(`GIF listo: ${fr.length} ${fr.length === 1 ? "imagen" : "imágenes"}, ${Math.round(blob.size / 1024)} KB`);
-    } catch (e) {
-      console.error(e);
-      toast("No se ha podido generar el GIF.");
-    } finally {
-      btn.disabled = false; btn.textContent = old;
-    }
+  /* un fotograma del radar (modo actual, con los filtros) en un lienzo W×H a la escala k del mapa */
+  async function animFrame(rf, W, H, k) {
+    const d = MODES[mode];
+    const raw = await png(d.acc ? rf.z : (d.q === "v" ? rf.v : rf.z)).catch(() => null);
+    if (!raw) return null;
+    const a = await clean(rf, raw, d.q);
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const cx = cv.getContext("2d"), im = cx.createImageData(W, H);
+    const lngOf = x => map.containerPointToLatLng([(x + 0.5) / k, 0]).lng, latOf = y => map.containerPointToLatLng([0, (y + 0.5) / k]).lat;
+    const [xa, xb, ya, yb] = rangeBox(rf, k, 0, 0, W, H);
+    if (xb > xa && yb > ya) paintPolar(im.data, W, rf, a, LUT[d.q], lngOf, latOf, xa, xb, ya, yb);
+    cx.putImageData(im, 0, 0);
+    return cv;
+  }
+  function animInfo() {
+    if (!M) return null;
+    const d = MODES[mode];
+    return { label: d.label, unit: d.unit, scale: d.scale, acc: d.acc, site: M.site, opacity: opacity / 100,
+             credit: `Radar de ${M.site.name} · AEMET · EUMETNET OPERA` };
   }
 
   async function load() {
@@ -507,5 +438,5 @@ const Radar = (() => {
     el.checked = filt[k];
     el.addEventListener("change", () => setFilt(k, el.checked));
   }
-  return { start, stop, show, frames, setMode, setWin, exportGif, paint, meta, ready: () => !!M, mode: () => mode, win: () => win, MODES };
+  return { start, stop, show, frames, setMode, setWin, animFrame, animInfo, drawTiles, paint, meta, ready: () => !!M, mode: () => mode, win: () => win, MODES };
 })();

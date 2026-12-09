@@ -215,7 +215,7 @@
       <div id="radar-mode" class="tm-extra" hidden>
         <div class="radar-info" id="radar-info"></div>
         <label class="tm-range">Opacidad <input type="range" id="radar-op" min="20" max="100" step="5" aria-label="Opacidad del radar"> <span id="radar-op-v"></span></label>
-        <button class="btn ghost sm" id="radar-gif" title="Graba la animación de la vista actual">Descargar GIF</button>
+        <button class="btn ghost sm" id="radar-anim" title="Vídeo (para WhatsApp) o GIF de la animación de la vista actual, con las estaciones si quieres">Exportar animación</button>
       </div>
     </div>
     <div class="tool-menu" id="menu-sat" hidden>
@@ -235,6 +235,7 @@
       <div class="seg seg-sm seg-wrap tm-opts" id="sat-win">
         <button data-w="1">1 h</button><button data-w="3">3 h</button><button data-w="6">6 h</button><button data-w="12">12 h</button><button data-w="24">24 h</button>
       </div>
+      <div class="tm-extra"><button class="btn ghost sm" id="sat-anim" title="Vídeo (para WhatsApp) o GIF de la animación de la vista actual, con las estaciones si quieres">Exportar animación</button></div>
     </div>
     <div class="tool-menu" id="menu-model" hidden>
       <div class="tm-title">AROME 1,3 km <small>Météo-France · hasta 51 h</small></div>
@@ -274,9 +275,10 @@
 <script src="js/scales.js?v=14"></script>
 <script src="js/kriging.js?v=17"></script>
 <script src="js/forecast.js?v=4"></script>
-<script src="js/app.js?v=72"></script>
+<script src="js/app.js?v=73"></script>
 <script src="js/arome.js?v=15"></script>
-<script src="js/radar.js?v=11"></script>
+<script src="js/radar.js?v=12"></script>
+<script src="js/animexport.js?v=1"></script>
 <script src="js/aemethist.js?v=3"></script>
 <script src="js/avisos.js?v=4"></script>
 <script src="js/rarity.js?v=3"></script>

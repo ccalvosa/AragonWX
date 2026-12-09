@@ -1161,7 +1161,8 @@ function initToolMenus() {
     if ((S.layers.sat || S.layers.li) && !S.layers.radar) refreshTimebar(true);
     syncTools();
   }));
-  $("#radar-gif").addEventListener("click", e => Radar.exportGif(e.currentTarget));
+  $("#radar-anim").addEventListener("click", () => AnimExport.open("radar"));
+  $("#sat-anim").addEventListener("click", () => AnimExport.open("sat"));
   $$("#radar-win button").forEach(b => b.addEventListener("click", () => {
     Radar.setWin(+b.dataset.w);
     if (S.layers.radar) refreshTimebar(true);

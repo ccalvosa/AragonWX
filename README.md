@@ -179,6 +179,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
   del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+- **Exportar animación** (menús del radar y del satélite; `js/animexport.js`): la animación de la vista
+  actual como **vídeo MP4** (H.264 con WebCodecs y mp4-muxer: WhatsApp lo reproduce siempre) o **GIF**,
+  a velocidad lenta, normal o rápida, y si se quiere con los valores de las estaciones de AEMET en el
+  mismo momento de cada imagen (temperatura, humedad, racha, lluvia en 1 h o acumulada desde el inicio;
+  de obs10.json, cada 10 min, últimas 24 h). «Compartir» abre el menú del sistema (WhatsApp) donde el
+  navegador lo permite; si no, se descarga y se arrastra al chat. Un navegador no puede copiar un vídeo
+  ni un GIF al portapapeles. Las opciones se recuerdan.
 - **Botones de radar, satélite y modelos**: un clic enciende con la última opción usada (la primera vez:
   radar en baja resolución, satélite GeoColor, modelo temperatura) y abre su menú; otro clic apaga. La
   flecha ▾ solo abre el menú.
