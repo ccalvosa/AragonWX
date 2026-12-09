@@ -243,13 +243,36 @@ def day_gap(st, o, state, now, today, src_alive):
     return tuple(prev) if prev else (None, None)
 
 
+def _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month):
+    """Serie del día de la lluvia de cada estación, saltos aislados y columna «pj» (ver rain_qc)."""
+    ser = rq.setdefault("ser", {})
+    rainqc.track(ser, {r[I["id"]]: r[I["pr"]] for r in live if r[I["pr"]] is not None and r[I["id"]] not in dead}, now)
+    coords = {r[I["id"]]: (r[I["lat"]], r[I["lon"]]) for r in live}
+    for k, why in rainqc.jumps(ser, coords, now, month, rainqc.radar_sampler(ses, hours=1),
+                               {r[I["id"]]: r[I["src"]] for r in live}).items():
+        if judge(k):
+            rq["ids"].setdefault(k, why)
+    for sid in list(ser):   # estaciones que ya no llegan
+        if sid not in by:
+            del ser[sid]
+    for r in live:   # cuándo ha sumado lluvia hoy: [[hora (epoch), mm sumados], ...]
+        e = ser.get(r[I["id"]])
+        if e and e["c"]:
+            base, pj = e["f"][1], []
+            for t0, t1, v in e["c"]:
+                if v - base >= 0.1:
+                    pj.append([t1, round(v - base, 1)])
+                base = v
+            r[I["pj"]] = pj[-30:] or None
+
+
 def rain_qc(rows, snap, state, history_dir, now, today):
     """Oculta la lluvia groseramente errónea (ver rainqc.py): pluviómetros muertos (lista diaria con el
     histórico, hasta que vuelvan a recoger) y valores de hoy muy altos o secos frente a los vecinos y
     al radar. Lo marcado hoy sigue oculto todo el día y no llega al histórico. Columna «rq»: el motivo."""
     from . import rainqc
     from .common import session as _ses
-    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st", "pr", "p1", "p24", "rq")}
+    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st", "pr", "p1", "p24", "rq", "pj")}
     rq = state.get("rainqc") or {}
     if rq.get("day") != today:
         rq = state["rainqc"] = {"day": today, "ids": {}, "p24": {}}
@@ -277,26 +300,12 @@ def rain_qc(rows, snap, state, history_dir, now, today):
     fl = rainqc.flags(pts("pr"), rainqc.radar_sampler(ses, hours=period), month, skip=dead, judge=judge)
     for k, (code, why) in fl.items():
         rq["ids"].setdefault(k, why)
-    # serie de la lluvia del día (cuándo sube y cuánto de golpe) y saltos aislados
-    ser = rq.setdefault("ser", {})
-    rainqc.track(ser, {r[I["id"]]: r[I["pr"]] for r in live if r[I["pr"]] is not None and r[I["id"]] not in dead}, now)
-    coords = {r[I["id"]]: (r[I["lat"]], r[I["lon"]]) for r in live}
-    for k, why in rainqc.jumps(ser, coords, now, month, rainqc.radar_sampler(ses, hours=1),
-                               {r[I["id"]]: r[I["src"]] for r in live}).items():
-        if judge(k):
-            rq["ids"].setdefault(k, why)
-    for sid in list(ser):   # estaciones que ya no llegan
-        if sid not in by:
-            del ser[sid]
-    for r in live:   # cuándo ha sumado lluvia hoy: [[hora (epoch), mm sumados], ...]
-        e = ser.get(r[I["id"]])
-        if e and e["c"]:
-            base, pj = e["f"][1], []
-            for t0, t1, v in e["c"]:
-                if v - base >= 0.1:
-                    pj.append([t1, round(v - base, 1)])
-                base = v
-            r[I["pj"]] = pj[-30:] or None
+    # serie de la lluvia del día (cuándo sube y cuánto de golpe) y saltos aislados; si algo de esto
+    # falla, lo demás se sigue ocultando
+    try:
+        _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Lluvia QC (serie del día): ERROR {type(e).__name__}: {e}")
     hide = set(rq["ids"]) | set(dead)
     fl24 = rainqc.flags(pts("p24"), rainqc.radar_sampler(ses, hours=24), month, skip=hide, judge=judge)
     for k, (code, why) in fl24.items():
