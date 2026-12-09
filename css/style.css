@@ -715,3 +715,9 @@ body.compare .mapapp { overflow: hidden; }   /* los paneles plegados del móvil 
 .rare-line { font-size: 0.82rem; line-height: 1.4; margin-top: 0.2rem; }
 .rare-gen { margin: 0.3rem 0 0.7rem; font-size: 0.85rem; }
 .rare-box .hint { margin-top: 0.4rem; }
+/* medición de distancias (clic derecho) */
+.ms-pt { background: #fff; border: 2px solid #e8590c; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); cursor: grab; }
+.ms-tip { font-family: var(--font); font-size: 0.74rem; font-weight: 600; padding: 1px 5px; }
+.ms-box { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
+  background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.4rem 0.7rem; font-family: var(--font); font-size: 0.85rem; max-width: calc(100% - 2rem); }
+.ms-btns { display: flex; gap: 0.3rem; }

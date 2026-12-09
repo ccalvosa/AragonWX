@@ -1548,30 +1548,27 @@ function openPoint(lat, lon) {
     onElevation: e => { const el = $("#pt-elev"); if (el) el.textContent = `${Math.round(e)} m`; } });
 }
 
-// Clic en el mapa: no abre el panel directamente (se dispararía sin querer al mover el mapa),
-// sino un globo con «Ver la previsión aquí». Se ignoran los clics justo después de moverlo.
+// Altitud de un punto: primero la del MDT de Copernicus a 90 m (Open-Meteo); si no responde,
+// la del MDT de la web (≈ 250 m).
+async function pointAlt(lat, lng) {
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    const d = await (await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(5)}&longitude=${lng.toFixed(5)}`, { signal: ctl.signal })).json();
+    clearTimeout(to);
+    if (Number.isFinite(d.elevation?.[0])) return { alt: d.elevation[0], src: "MDT de Copernicus (90 m)" };
+  } catch {}
+  const v = typeof Interp !== "undefined" ? await Interp.altAt(lat, lng).catch(() => null) : null;
+  return v != null ? { alt: v, src: "MDT de la web (≈ 250 m), aproximada" } : { alt: null, src: "" };
+}
+
+// Clic izquierdo: no abre el panel directamente (se dispararía sin querer al mover el mapa),
+// sino un globo con la altitud, las coordenadas y «Ver la previsión aquí».
+// Se ignoran los clics justo después de moverlo.
 let lastMove = 0;
 map.on("movestart move moveend zoomstart zoomend", () => (lastMove = Date.now()));
-map.on("click", e => {
+map.on("click", async e => {
   if (typeof Editor !== "undefined" && Editor.pick(e.latlng)) return;
   if (S.anim === "obs10" || Date.now() - lastMove < 400) return;
-  const { lat, lng } = e.latlng;
-  const deg = (v, p, n) => `${fmt(Math.abs(v), 2)}° ${v >= 0 ? p : n}`;
-  L.popup({ className: "pt-pop", closeButton: true, autoPan: false, offset: [0, -2] })
-    .setLatLng(e.latlng)
-    .setContent(`<div class="pt-pop-body"><span class="muted small">${deg(lat, "N", "S")} · ${deg(lng, "E", "O")}</span>
-      <button class="btn sm" id="pt-go">Ver la previsión aquí</button></div>`)
-    .openOn(map);
-  $("#pt-go").addEventListener("click", () => {
-    map.closePopup();
-    openPoint(lat, lng);
-    if (innerWidth < 820) document.body.classList.remove("controls-open");
-  });
-});
-
-// Clic derecho (o pulsación larga en el móvil), con cualquier mapa base: altitud de ese punto.
-// Primero la del MDT de Copernicus a 90 m (Open-Meteo); si no responde, la del MDT de la web (≈ 250 m).
-map.on("contextmenu", async e => {
   const { lat, lng } = e.latlng;
   const deg = (v, p, n) => `${fmt(Math.abs(v), 3)}° ${v >= 0 ? p : n}`;
   const id = "pt-alt-" + Date.now();   // cada globo el suyo: si se abre otro antes de la respuesta, no se mezclan
@@ -1579,25 +1576,74 @@ map.on("contextmenu", async e => {
     .setLatLng(e.latlng)
     .setContent(`<div class="pt-pop-body"><b id="${id}">Altitud…</b>
       <span class="muted small">${deg(lat, "N", "S")} · ${deg(lng, "E", "O")}</span>
-      <button class="btn sm" id="pt-go2">Ver la previsión aquí</button></div>`)
+      <button class="btn sm" id="pt-go">Ver la previsión aquí</button></div>`)
     .openOn(map);
-  $("#pt-go2")?.addEventListener("click", () => { map.closePopup(); openPoint(lat, lng); });
-  let alt = null, src = "";
-  try {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
-    const d = await (await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(5)}&longitude=${lng.toFixed(5)}`, { signal: ctl.signal })).json();
-    clearTimeout(to);
-    if (Number.isFinite(d.elevation?.[0])) { alt = d.elevation[0]; src = "MDT de Copernicus (90 m)"; }
-  } catch {}
-  if (alt == null) {
-    const v = typeof Interp !== "undefined" ? await Interp.altAt(lat, lng).catch(() => null) : null;
-    if (v != null) { alt = v; src = "MDT de la web (≈ 250 m), aproximada"; }
-  }
+  $("#pt-go")?.addEventListener("click", () => {
+    map.closePopup();
+    openPoint(lat, lng);
+    if (innerWidth < 820) document.body.classList.remove("controls-open");
+  });
+  const { alt, src } = await pointAlt(lat, lng);
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = alt == null ? "Altitud no disponible" : `Altitud: ${alt < 0.5 && alt > -0.5 ? 0 : Math.round(alt)} m`;
   if (src) el.title = src;
 });
+
+// Clic derecho (o pulsación larga en el móvil): medir distancias. Cada clic derecho añade un punto
+// al trayecto; los puntos se pueden arrastrar y, con un clic sobre ellos, quitar.
+// Esc o «Borrar» terminan la medición.
+const Measure = (() => {
+  let pts = [], line = null, box = null;
+  const layer = L.layerGroup().addTo(map);
+  const km = m => m < 1000 ? `${Math.round(m)} m` : `${fmt(m / 1000, m < 10000 ? 2 : 1)} km`;
+  const dist = (a, b) => map.distance(a.getLatLng(), b.getLatLng());
+  function clear() {
+    layer.clearLayers(); pts = []; line = null;
+    box?.remove(); box = null;
+  }
+  function draw() {
+    if (!pts.length) return clear();
+    const ll = pts.map(p => p.getLatLng());
+    if (!line) line = L.polyline(ll, { color: "#e8590c", weight: 3, dashArray: "6 5", interactive: false }).addTo(layer);
+    else line.setLatLngs(ll);
+    let acc = 0;
+    pts.forEach((p, i) => {
+      if (i) acc += dist(pts[i - 1], p);
+      if (!i) p.unbindTooltip();
+      else if (p.getTooltip()) p.setTooltipContent(km(acc));
+      else p.bindTooltip(km(acc), { permanent: true, direction: "right", offset: [8, 0], className: "ms-tip" });
+    });
+    if (!box) {
+      box = L.DomUtil.create("div", "ms-box", map.getContainer());
+      L.DomEvent.disableClickPropagation(box);
+      box.addEventListener("click", e => {
+        const b = e.target.closest("[data-ms]");
+        if (!b) return;
+        if (b.dataset.ms === "undo") { layer.removeLayer(pts.pop()); draw(); }
+        else clear();
+      });
+    }
+    const n = pts.length - 1;
+    box.innerHTML = n
+      ? `<b>${km(acc)}</b><span class="muted small">${n === 1 ? "en línea recta" : `trayecto de ${n} tramos`}</span>`
+      : `<b>Medir distancia</b><span class="muted small">Clic derecho en otro punto</span>`;
+    box.innerHTML += `<span class="ms-btns"><button class="btn sm" data-ms="undo">Deshacer</button><button class="btn sm" data-ms="clear">Borrar</button></span>`;
+  }
+  function add(latlng) {
+    const m = L.marker(latlng, {
+      draggable: true, keyboard: false,
+      icon: L.divIcon({ className: "ms-pt", iconSize: [12, 12], iconAnchor: [6, 6] }),
+    }).addTo(layer);
+    m.on("drag", draw);
+    m.on("click", ev => { L.DomEvent.stop(ev); layer.removeLayer(m); pts = pts.filter(p => p !== m); draw(); });
+    m.on("contextmenu", ev => L.DomEvent.stop(ev));
+    pts.push(m); draw();
+  }
+  map.on("contextmenu", e => { map.closePopup(); add(e.latlng); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && pts.length) clear(); });
+  return { clear };
+})();
 
 /* ---------- gráficos (Plotly bajo demanda) */
 let plotlyP = null;
