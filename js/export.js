@@ -78,7 +78,7 @@ const MapExport = (() => {
     ar: [["Zaragoza-Aeropuerto", ["9434"]], ["Huesca", ["9901X", "9898"]], ["Teruel", ["8368U", "8368V"]],
          ["Calatayud", ["9394X"]], ["Barbastro", ["9866C", "9866E"]],
          ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]],
-         ["Jaca", ["9201X", "9201K"]], ["Tarazona", ["9299X", "9299C"]], ["Andorra", ["9550C", "9550D"]]],
+         ["Jaca", ["9201X", "9201K"]], ["Tarazona", ["9299X", "9299C"]]],
   };
   // zonas donde no se pone ninguna estación (Monzón se solapa con Barbastro): [lat, lon, radio en km]
   const SKIP = { ar: [[41.91, 0.19, 7]] };
@@ -116,7 +116,9 @@ const MapExport = (() => {
     const byId = new Map(pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
     for (const [town, ids] of towns) {
       const p = ids.map(id => byId.get(id)).find(Boolean);
-      if (p) chosen.push({ ...p, xy: xy(p.lat, p.lon), label: town });
+      if (p) { chosen.push({ ...p, xy: xy(p.lat, p.lon), label: town }); continue; }
+      const s = ids.map(id => BYID.get(id)).find(Boolean);   // sin dato hoy (p. ej. huecos en la serie): solo el nombre
+      if (s) chosen.push({ s, lat: s.lat, lon: s.lon, v: null, xy: xy(s.lat, s.lon), label: town });
     }
     const far = q => chosen.reduce((m, c) => Math.min(m, Math.hypot(q.xy[0] - c.xy[0], q.xy[1] - c.xy[1])), Infinity);
     const groups = new Map();
@@ -238,7 +240,17 @@ const MapExport = (() => {
         const onMap = p => { const [px, py] = fr.xy(p.lat, p.lon), i = Math.round(py) * fr.w + Math.round(px);
           return px >= 0 && py >= 0 && px < fr.w && py < fr.h && mask[i * 4 + 3] > 0; };
         for (const p of pickStations(part.pts.filter(onMap), fr.xy, minPx, { towns: TOWNS[part.key], skip: SKIP[part.key], key: part.key, extra, both })) {
-          const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
+          const X = ox + p.xy[0], Y = oy + p.xy[1];
+          if (p.v == null) {   // población sin dato: punto y nombre
+            if (p.xy[0] < 0 || p.xy[1] < 0 || p.xy[0] > fr.w || p.xy[1] > fr.h) continue;
+            x.font = F(700, 17); const nw = x.measureText(p.label).width + 6;
+            boxes.push([X - nw / 2, Y + 10, nw, 20], [X - 6, Y - 6, 12, 12]);
+            x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
+            x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
+            x.strokeText(p.label, X, Y + 25); text(p.label, X, Y + 25, F(700, 17), "#111", "center");
+            continue;
+          }
+          const col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
           x.font = F(800, 22); const tw = x.measureText(val).width + 18;
           x.font = F(700, 17);
           // solo el municipio (los nombres de las estaciones a veces son muy largos)
@@ -413,7 +425,9 @@ const MapExport = (() => {
         if (top.arome) { const s = town(ids); const v = s && Arome.valueAt(s.lat, s.lon); return v != null && { name, lat: s.lat, lon: s.lon, v }; }
         if (top.radar) { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }
         const p = ids.map(id => byId.get(id) || (INTERP && INTERP.parts[0].pts.find(q => q.s.id === id))).find(q => q && Number.isFinite(q.v));
-        return p && { name, lat: p.lat, lon: p.lon, v: p.v };
+        if (p) return { name, lat: p.lat, lon: p.lon, v: p.v };
+        const s = town(ids);   // sin dato hoy: solo el nombre
+        return s && { name, lat: s.lat, lon: s.lon, v: null };
       }).filter(Boolean);
     } else if (!es && !def.hydro) {   // mapas sin valores (satélite, rayos…): solo el nombre, para orientarse
       towns = TOWNS.ar.map(([name, ids]) => { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }).filter(Boolean);

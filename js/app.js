@@ -700,15 +700,47 @@ function renderLegend(def) {
   renderLegendBody(def);
   exportLink();
 }
-/* «Exportar imagen» bajo la leyenda, con cualquier mapa (interpolado o no) */
+/* bajo la leyenda: interpolación sí/no, ocultar las estaciones, ocultar la imagen (interpolación,
+   radar, satélite o AROME, para ver solo las estaciones) y «Exportar imagen» */
+function imageOn() { return !!(S.layers.interp || S.layers.radar || S.layers.sat || S.layers.li || S.layers.arome); }
+/* «ocultar las estaciones» de lo que se está viendo (cada capa recuerda el suyo) */
+function hideBox() {
+  return S.layers.radar ? "#radar-hide" : S.layers.arome ? "#arome-hide" : (S.layers.sat || S.layers.li) ? "#sat-hide" : null;
+}
+function stationsHidden() { const b = hideBox(); return b ? $(b).checked : !!S.interpHide; }
 function exportLink() {
-  if ($("#lg-export")) return;
-  const eb = document.createElement("button");
-  eb.id = "lg-export"; eb.className = "link-btn small lg-export"; eb.textContent = "⤓ Exportar imagen";
-  eb.title = "Descargar el mapa que se ve (recortado y con su leyenda) como imagen";
-  eb.addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.open()));
-  const hide = $("#lg-hide");
-  hide ? $("#legend").insertBefore(eb, hide) : $("#legend").appendChild(eb);
+  if (!$("#lg-ctl")) {
+    const box = document.createElement("div");
+    box.id = "lg-ctl"; box.className = "lg-ctl";
+    box.innerHTML = `<button class="chip" data-k="interp" title="Interpolar las estaciones (krigeado)">Interpolación</button>
+      <button class="chip" data-k="st" title="Quitar los números de las estaciones y dejar solo la imagen">Ocultar estaciones</button>
+      <button class="chip" data-k="img" title="Quitar la imagen (interpolación, radar, satélite o modelo) y ver solo las estaciones">Ocultar imagen</button>
+      <button class="link-btn small lg-export" id="lg-export" title="Descargar el mapa que se ve (recortado y con su leyenda) como imagen">⤓ Exportar imagen</button>`;
+    box.addEventListener("click", e => {
+      const k = e.target.closest("[data-k]")?.dataset.k;
+      if (k === "interp") setLayer("interp", !S.layers.interp);
+      else if (k === "st") {
+        const b = hideBox();
+        if (b) { $(b).checked = !$(b).checked; $(b).dispatchEvent(new Event("change")); applyHide(); }
+        else setInterpHide(!S.interpHide);
+      } else if (k === "img") { document.body.classList.toggle("hide-img"); syncLegendCtl(); }
+      else if (e.target.id === "lg-export") S.side === "export" ? closeSide() : MapExport.open();
+    });
+    $("#legend").appendChild(box);
+  }
+  syncLegendCtl();
+}
+function syncLegendCtl() {
+  const box = $("#lg-ctl");
+  if (!box) return;
+  const def = currentDef(), img = imageOn();
+  if (!img) document.body.classList.remove("hide-img");
+  const ib = $('[data-k="interp"]', box), sb = $('[data-k="st"]', box), gb = $('[data-k="img"]', box);
+  ib.hidden = !!def.hydro || S.anim === "arome";
+  ib.classList.toggle("on", !!S.layers.interp);
+  sb.hidden = gb.hidden = !img || !!def.hydro;
+  sb.classList.toggle("on", stationsHidden());
+  gb.classList.toggle("on", document.body.classList.contains("hide-img"));
 }
 function renderLegendBody(def) {
   const el = $("#legend");
@@ -850,7 +882,6 @@ function drawInterp() {
   interpLayer = null;
   INTERP = null;
   interpNote("");
-  $("#lg-hide")?.remove();
   const def = currentDef();
   applyHide();
   if (def.nointerp && S.layers.interp && S.mode !== "hist") interpNote("Sin interpolación: muy pocas estaciones miden el espesor de nieve.");
@@ -892,14 +923,7 @@ function drawInterp() {
       : [snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "", hatchTxt].filter(Boolean).join(". "),
       snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
     exportLink();
-    if (!$("#lg-hide")) {
-      const hb = document.createElement("button");
-      hb.id = "lg-hide"; hb.className = "link-btn small lg-export";
-      hb.title = "Quitar los números de las estaciones y dejar solo la interpolación";
-      hb.addEventListener("click", () => setInterpHide(!S.interpHide));
-      $("#legend").appendChild(hb);
-      applyHide();
-    }
+    applyHide();
     if (S.side === "export") MapExport.open();   // panel abierto: vista previa con los datos nuevos
     console.info(`krigeado: ${parts.map(p => `${p.key} ${p.mod.n} puntos`).join(", ")} en ${Math.round(performance.now() - t0)} ms${mod.trend ? " · " + mod.note : ""}`);
   }, 30)).catch(e => { console.warn("krigeado", e); toast("No se pudo cargar el contorno de España para interpolar."); });
@@ -908,7 +932,7 @@ function drawInterp() {
 function interpNote(txt, title = "") {
   let el = $("#lg-interp");
   if (!txt) { el?.remove(); return; }
-  if (!el) { el = document.createElement("div"); el.id = "lg-interp"; el.className = "lg-note"; $("#legend").appendChild(el); }
+  if (!el) { el = document.createElement("div"); el.id = "lg-interp"; el.className = "lg-note"; $("#legend").insertBefore(el, $("#lg-ctl")); }
   el.textContent = txt;
   el.title = title;
 }
@@ -1033,8 +1057,7 @@ function applyHide() {
     !!((S.layers.arome && $("#arome-hide").checked) || (S.layers.radar && $("#radar-hide").checked)
        || ((S.layers.sat || S.layers.li) && $("#sat-hide").checked)
        || (S.layers.interp && S.interpHide && !currentDef().hydro)));
-  const b = $("#lg-hide");
-  if (b) b.textContent = S.interpHide ? "◉ Mostrar las estaciones" : "○ Ocultar las estaciones";
+  syncLegendCtl();
 }
 /* ocultar los números de las estaciones dejando solo la interpolación */
 function setInterpHide(on) {
