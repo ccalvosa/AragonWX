@@ -31,7 +31,7 @@ def _clean(es, name):
     return None
 
 
-def lookup(points, batch=100, timeout=180):
+def lookup(points, batch=100, timeout=180, attempts=4):
     """points: [(id, lat, lon)] -> {id: municipio o "-"}; lo que falle se queda sin respuesta."""
     s = session(UA_BOT)
     out = {}
@@ -41,7 +41,7 @@ def lookup(points, batch=100, timeout=180):
             f'is_in({lat:.5f},{lon:.5f})->.a;area.a["admin_level"="8"]->.m;'
             f'make x sid="{sid}",es=m.u(t["name:es"]),name=m.u(t["name"]);out;\n'
             for sid, lat, lon in part)
-        for attempt in range(4):
+        for attempt in range(attempts):
             try:
                 r = s.post(URL, data={"data": q}, timeout=timeout + 30)
                 if r.status_code in (429, 502, 503, 504):
@@ -53,8 +53,10 @@ def lookup(points, batch=100, timeout=180):
                 break
             except Exception as e:   # noqa: BLE001
                 log(f"  Municipios: lote {i // batch + 1}: {type(e).__name__}: {e}")
-                time.sleep(10 * (attempt + 1))
-        time.sleep(2)
+                if attempt + 1 < attempts:
+                    time.sleep(10 * (attempt + 1))
+        if i + batch < len(points):
+            time.sleep(2)
     return out
 
 
@@ -65,7 +67,7 @@ def fill(stations, state, budget=60):
     miss = [(st["id"], st["lat"], st["lon"]) for st in stations
             if st.get("active") and st["id"] not in known and st["id"] not in extra and st.get("lat") is not None]
     if miss:
-        got = lookup(miss[:budget], batch=budget, timeout=60)
+        got = lookup(miss[:budget], batch=budget, timeout=40, attempts=1)   # sin reintentos: no frena la pasada
         extra.update(got)
         log(f"  Municipios: {len(got)} de {min(len(miss), budget)} nuevas ({len(miss)} sin municipio)")
     res = {**known, **extra}
