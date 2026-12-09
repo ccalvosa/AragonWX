@@ -208,7 +208,11 @@
       <div class="seg seg-sm seg-wrap tm-opts" id="radar-acc">
         <button data-v="a1">1 h</button><button data-v="a3">3 h</button><button data-v="a6">6 h</button><button data-v="a12">12 h</button><button data-v="a24">24 h</button>
       </div>
-      <div class="tm-extra"><label class="check"><input type="checkbox" id="radar-hide"> Ocultar las estaciones</label></div>
+      <div class="tm-extra">
+        <label class="check"><input type="checkbox" id="radar-hide"> Ocultar las estaciones</label>
+        <label class="check" title="Celdas con eco casi siempre (parques eólicos, montañas, edificios) y píxeles sueltos sin ninguna vecina con eco"><input type="checkbox" id="radar-fix"> Quitar ecos fijos y píxeles sueltos</label>
+        <label class="check" title="Reflectividad por debajo de 0 dBZ: casi nunca es precipitación"><input type="checkbox" id="radar-neg"> Quitar los dBZ negativos</label>
+      </div>
       <div id="radar-mode" class="tm-extra" hidden>
         <div class="radar-info" id="radar-info"></div>
         <label class="tm-range">Opacidad <input type="range" id="radar-op" min="20" max="100" step="5" aria-label="Opacidad del radar"> <span id="radar-op-v"></span></label>
@@ -227,6 +231,10 @@
       <div class="tm-extra">
         <label class="check"><input type="checkbox" id="lyr-li"> Rayos (MTG-LI)</label>
         <label class="check"><input type="checkbox" id="sat-hide"> Ocultar las estaciones</label>
+      </div>
+      <div class="tm-sub">Animación: últimas</div>
+      <div class="seg seg-sm seg-wrap tm-opts" id="sat-win">
+        <button data-w="1">1 h</button><button data-w="3">3 h</button><button data-w="6">6 h</button><button data-w="12">12 h</button><button data-w="24">24 h</button>
       </div>
     </div>
     <div class="tool-menu" id="menu-model" hidden>
@@ -267,9 +275,9 @@
 <script src="js/scales.js?v=14"></script>
 <script src="js/kriging.js?v=17"></script>
 <script src="js/forecast.js?v=3"></script>
-<script src="js/app.js?v=66"></script>
+<script src="js/app.js?v=67"></script>
 <script src="js/arome.js?v=15"></script>
-<script src="js/radar.js?v=9"></script>
+<script src="js/radar.js?v=10"></script>
 <script src="js/aemethist.js?v=3"></script>
 <script src="js/avisos.js?v=4"></script>
 <script src="js/rarity.js?v=3"></script>

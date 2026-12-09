@@ -1076,6 +1076,12 @@ function initToolMenus() {
   }
   $("#radar-hide").addEventListener("change", applyHide);
   $("#sat-hide").addEventListener("change", applyHide);
+  $$("#sat-win button").forEach(b => b.addEventListener("click", () => {
+    satWin = +b.dataset.w;
+    try { localStorage.setItem(SAT_WIN_KEY, String(satWin)); } catch {}
+    if ((S.layers.sat || S.layers.li) && !S.layers.radar) refreshTimebar(true);
+    syncTools();
+  }));
   $("#radar-gif").addEventListener("click", e => Radar.exportGif(e.currentTarget));
   $$("#radar-win button").forEach(b => b.addEventListener("click", () => {
     Radar.setWin(+b.dataset.w);
@@ -1093,6 +1099,7 @@ function syncTools() {
   mark("#radar-opts", rm); mark("#radar-acc", rm);
   const rw = typeof Radar === "undefined" ? 3 : Radar.win();   // syncTools corre antes de cargar radar.js
   $$("#radar-win button").forEach(b => b.classList.toggle("on", +b.dataset.w === rw));
+  $$("#sat-win button").forEach(b => b.classList.toggle("on", +b.dataset.w === satWin));
   $("#radar-winbox").hidden = rm.startsWith("a"); mark("#sat-opts", sm); mark("#model-opts", am);
   const state = (btn, on, txt) => { $(btn).classList.toggle("on", on); $(btn + " .tool-state").textContent = txt; };
   state("#btn-radar", rm !== "off", ({ zh: "alta resolución", zl: "baja resolución", v: "velocidad" }[rm] || (rm.startsWith("a") ? `lluvia ${rm.slice(1)} h` : "")));
@@ -1106,8 +1113,14 @@ const SAT_LAYERS = { ir: "mtg_fd:ir105_hrfi", vis: "mtg_fd:vis06_hrfi", geo: "mt
 const EUM_WMS = "https://view.eumetsat.int/geoserver/ows";
 let TB = { frames: [], i: 0, timer: null };
 
-function satTimes(n = 18) {   // instantes de 10 min, con ~20 min de retraso de EUMETSAT
-  const step = 600e3, last = Math.floor((Date.now() - 20 * 60e3) / step) * step;
+/* animación del satélite: últimas 1-24 h (recordado en este navegador); cada 10 min hasta 6 h y cada
+   30 min en 12 y 24 h (para no pedir cientos de imágenes); EUMETSAT va con ~20 min de retraso */
+const SAT_WIN_KEY = "aragonwx-sat-win";
+let satWin = 3;
+try { satWin = [1, 3, 6, 12, 24].includes(+localStorage.getItem(SAT_WIN_KEY)) ? +localStorage.getItem(SAT_WIN_KEY) : 3; } catch {}
+function satTimes() {
+  const step = (satWin > 6 ? 30 : 10) * 60e3, last = Math.floor((Date.now() - 20 * 60e3) / step) * step;
+  const n = Math.round(satWin * 3600e3 / step) + 1;
   return Array.from({ length: n }, (_, k) => last - (n - 1 - k) * step);
 }
 

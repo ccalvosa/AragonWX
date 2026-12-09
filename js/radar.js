@@ -52,14 +52,25 @@ const Radar = (() => {
   const OP_KEY = "aragonwx-radar-op";
   let opacity = 85;
   try { const o = +localStorage.getItem(OP_KEY); if (o >= 20 && o <= 100) opacity = o; } catch {}
+  /* filtros de la reflectividad, recordados en este navegador: neg (sin dBZ negativos) y fix (sin
+     ecos fijos —parques eólicos, montañas: celdas con eco más del 40 % del tiempo en ~2 días, del mapa
+     clutter.png que calcula radar.py— ni píxeles sueltos sin ninguna vecina con eco) */
+  const FILT_KEY = "aragonwx-radar-filt";
+  let filt = { neg: false, fix: false };
+  try { filt = { ...filt, ...JSON.parse(localStorage.getItem(FILT_KEY) || "{}") }; } catch {}
+  const CLUTTER_ON = 0.4;
+  let clutter = null;   // Promise<Uint8Array> (geometría arch_geo; código = frecuencia · 250)
+  const cleaned = new WeakMap();   // array original -> {key, out}
   const cache = new Map();   // nombre de PNG -> Promise<Uint8Array>
   const tip = document.createElement("div");
   tip.className = "arome-tip"; tip.hidden = true;
   document.querySelector(".mapapp").appendChild(tip);
 
   const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
+  const zmin = () => (filt.neg ? 0 : ZMIN);
+  const zLut = () => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) { const v = c / 2 - 32; if (v >= zmin()) t.set(zColor(v), c * 4); } return t; };
   const LUT = {
-    z: (() => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) { const v = c / 2 - 32; if (v >= ZMIN) t.set(zColor(v), c * 4); } return t; })(),
+    z: zLut(),
     v: (() => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) t.set(rgb(colorFor("vrad", (c - 128) / 3)), c * 4); return t; })(),
   };
   for (const [q, sc] of [["a1", "prec1h"], ["a24", "prec"]]) {   // lluvia: código = √mm · 16
@@ -103,10 +114,52 @@ const Radar = (() => {
     return h === 1 ? { f: a.h1, n: a.n1, e: a.e1 } : h === 24 ? { f: a.h24, n: a.n24, e: a.e24 } : null;
   }
   const fileOf = f => (Q() === "v" ? f.v : f.z);
+
+  /* reflectividad filtrada (ecos fijos y píxeles sueltos) de un fotograma: un array nuevo, en caché */
+  async function clean(f, a, q) {
+    if (q !== "z" || !filt.fix) return a;
+    const key = JSON.stringify(filt);
+    const c = cleaned.get(a);
+    if (c && c.key === key) return c.out;
+    const cl = M.arch_geo ? await (clutter ||= png("clutter.png").catch(() => null)) : null;
+    const g = M.arch_geo, nr = f.nrays, nb = f.nbins, out = new Uint8Array(a);
+    const c0 = Math.ceil((zmin() + 32) * 2);   // código mínimo que se pinta
+    if (cl) for (let r = 0; r < nr; r++) {
+      const az = f.az0 + (r + 0.5) * 360 / nr;
+      const gr = Math.floor(((az - g.az0 + 720) % 360) * g.nrays / 360) % g.nrays;
+      for (let b = 0; b < nb; b++) {
+        const gb = Math.floor((f.rstart + (b + 0.5) * f.rscale - g.rstart) / g.rscale);
+        if (gb >= 0 && gb < g.nbins && cl[gr * g.nbins + gb] >= CLUTTER_ON * 250) out[r * nb + b] = 0;
+      }
+    }
+    const echo = i => out[i] >= c0;
+    const res = new Uint8Array(out);
+    for (let r = 0; r < nr; r++) for (let b = 0; b < nb; b++) {
+      const i = r * nb + b;
+      if (!echo(i)) continue;
+      let n = 0;
+      for (const dr of [-1, 0, 1]) for (const db of [-1, 0, 1]) {
+        if (!dr && !db) continue;
+        const bb = b + db;
+        if (bb < 0 || bb >= nb) continue;
+        if (echo(((r + dr + nr) % nr) * nb + bb)) n++;
+      }
+      if (!n) res[i] = 0;   // suelto: ninguna vecina con eco
+    }
+    cleaned.set(a, { key, out: res });
+    return res;
+  }
+  function setFilt(k, on) {
+    filt[k] = on;
+    try { localStorage.setItem(FILT_KEY, JSON.stringify(filt)); } catch {}
+    LUT.z = zLut();
+    if (cur?.f) show(cur.f);
+  }
   function preload() { frames().forEach(({ rf }) => png(fileOf(rf)).catch(() => {})); }
   async function show(f) {
     const my = ++token;
-    const a = await png(fileOf(f)).catch(() => null);
+    const raw = await png(fileOf(f)).catch(() => null);
+    const a = raw && await clean(f, raw, Q());
     if (my !== token || !a) return;
     cur = { f, a, q: Q(), h: MODES[mode].acc };
     if (!layer) layer = new PolarLayer().addTo(map); else layer._draw();
@@ -202,7 +255,7 @@ const Radar = (() => {
     const c = cell(cur.f, cur.a, dist, az);
     if (c <= 0) return null;
     const v = decode[cur.q](c);
-    return cur.q === "z" && v < ZMIN ? null : { v, km: dist / 1000 };
+    return cur.q === "z" && v < zmin() ? null : { v, km: dist / 1000 };
   }
   map.on("mousemove", e => {
     if (!layer || !S.layers.radar) { tip.hidden = true; return; }
@@ -310,8 +363,9 @@ const Radar = (() => {
       const gif = GIFEncoder();
       for (let i = 0; i < fr.length; i++) {
         btn.textContent = `Grabando ${i + 1}/${fr.length}…`;
-        const f = fr[i].rf, a = await png(d.acc ? f.z : (d.q === "v" ? f.v : f.z)).catch(() => null);
-        if (!a) continue;
+        const f = fr[i].rf, raw = await png(d.acc ? f.z : (d.q === "v" ? f.v : f.z)).catch(() => null);
+        if (!raw) continue;
+        const a = await clean(f, raw, d.q);
         ctx.drawImage(under, 0, 0);
         const im = rctx.createImageData(W, H);
         const [xa, xb, ya, yb] = rangeBox(f, k, 0, 0, W, H);
@@ -430,6 +484,12 @@ const Radar = (() => {
     const when = Number.isFinite(t) ? new Date(t).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
     return { label: `Radar · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.q === "z" ? 0 : 1, when: when.replace(/^./, m => m.toUpperCase()),
              note: `Radar de ${M.site.name} (AEMET, EUMETNET OPERA)` };
+  }
+  for (const [id, k] of [["#radar-neg", "neg"], ["#radar-fix", "fix"]]) {
+    const el = $(id);
+    if (!el) continue;
+    el.checked = filt[k];
+    el.addEventListener("change", () => setFilt(k, el.checked));
   }
   return { start, stop, show, frames, setMode, setWin, exportGif, paint, meta, ready: () => !!M, mode: () => mode, win: () => win, MODES };
 })();
