@@ -591,4 +591,30 @@ const MapExport = (() => {
 
   return { open, image, panel, compare: () => { which = "cmp"; open(); } };
 })();
-window.MapExportApi = MapExport;   // la ventana principal se lo pide al segundo mapa (comparar)
+window.MapExportApi = MapExport;
+
+/* vista previa ampliada: clic en la imagen del panel de exportar -> a pantalla completa, ajustada;
+   un clic en ella la pone a tamaño real (con desplazamiento) y otro la vuelve a ajustar;
+   × , Esc o clic fuera la cierran */
+document.addEventListener("click", e => {
+  const im = e.target.closest?.(".exp-preview img");
+  if (!im) return;
+  const box = document.createElement("div");
+  box.className = "lbox";
+  box.innerHTML = `<button class="lbox-x" aria-label="Cerrar">×</button><div class="lbox-in"><img src="${im.src}" alt="${im.alt}"></div>
+    <div class="lbox-hint">Clic en la imagen: tamaño real · Esc o clic fuera: cerrar</div>`;
+  const close = () => { box.remove(); document.removeEventListener("keydown", key); };
+  const key = ev => { if (ev.key === "Escape") close(); };
+  box.addEventListener("click", ev => {
+    if (ev.target.tagName === "IMG") {
+      const big = box.classList.toggle("full");
+      if (big) {   // a tamaño real, centrado en donde se ha pulsado
+        const r = ev.target.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+        requestAnimationFrame(() => { const inn = box.querySelector(".lbox-in"), img = ev.target;
+          inn.scrollLeft = fx * img.offsetWidth - inn.clientWidth / 2; inn.scrollTop = fy * img.offsetHeight - inn.clientHeight / 2; });
+      }
+    } else close();
+  });
+  document.addEventListener("keydown", key);
+  document.body.appendChild(box);
+});   // la ventana principal se lo pide al segundo mapa (comparar)
