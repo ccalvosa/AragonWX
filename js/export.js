@@ -50,6 +50,19 @@ const MapExport = (() => {
       if (close) ctx.closePath();
     }
   }
+  /* límites provinciales con halo claro debajo: se ven sobre cualquier fondo (España: las líneas de
+     toda España; Aragón: el contorno de sus tres provincias) */
+  function provLines(ctx, prov, fr, ox, oy) {
+    const lines = prov ? prov.features[0].geometry.coordinates
+      : (PROV?.features || []).flatMap(f => f.geometry.coordinates.map(poly => poly[0]));
+    if (!lines.length) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, fr.w, fr.h); ctx.clip();
+    traceRings(ctx, lines, fr, ox, oy, !prov);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 3.2; ctx.stroke();
+    ctx.strokeStyle = "rgba(20,20,20,0.75)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  }
   /* tramos de color de la leyenda que aparecen entre vmin y vmax */
   function legendCells(scKey, vmin, vmax, prec) {
     const sc = SCALES[scKey], asc = sc.stops.slice().reverse(), cells = [];
@@ -64,7 +77,8 @@ const MapExport = (() => {
   const TOWNS = {
     ar: [["Zaragoza-Aeropuerto", ["9434"]], ["Huesca", ["9901X", "9898"]], ["Teruel", ["8368U", "8368V"]],
          ["Calatayud", ["9394X"]], ["Barbastro", ["9866C", "9866E"]],
-         ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]]],
+         ["Ejea de los Caballeros", ["9321Y", "9321X", "9321B"]], ["Alcañiz", ["9573X", "9572"]], ["Fraga", ["9924X", "9924B"]],
+         ["Jaca", ["9201X", "9201K"]], ["Tarazona", ["9299X", "9299C"]], ["Andorra", ["9550C", "9550D"]]],
   };
   // zonas donde no se pone ninguna estación (Monzón se solapa con Barbastro): [lat, lon, radio en km]
   const SKIP = { ar: [[41.91, 0.19, 7]] };
@@ -208,11 +222,7 @@ const MapExport = (() => {
       x.save(); trace(x, part.rings, fr, ox, oy); x.shadowColor = "rgba(0,0,0,0.25)"; x.shadowBlur = 18; x.fillStyle = c("--card-2"); x.fill(); x.restore();
       x.drawImage(f.canvas, ox, oy);
       x.lineJoin = "round";
-      if (prov) {   // límites provinciales
-        x.save(); x.beginPath(); x.rect(ox, oy, fr.w, fr.h); x.clip();
-        trace(x, prov.features[0].geometry.coordinates, fr, ox, oy, false);
-        x.strokeStyle = "rgba(20,20,20,0.45)"; x.lineWidth = 0.9; x.stroke(); x.restore();
-      }
+      provLines(x, prov, fr, ox, oy);   // límites provinciales
       if (es && part.key === "pen" && RINGS) { trace(x, RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = 1.8; x.stroke(); }
       trace(x, part.rings, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = es ? 1.3 : 2; x.stroke();
       placed.push({ part, fr, ox, oy, mask });
@@ -472,12 +482,8 @@ const MapExport = (() => {
       x.save(); traceRings(x, es ? ES_RINGS.pen : RINGS, fr, ox, oy); x.shadowColor = "rgba(0,0,0,0.25)"; x.shadowBlur = 18; x.fillStyle = c("--card-2"); x.fill(); x.restore();
       x.drawImage(d.canvas, ox, oy);
       x.lineJoin = "round";
-      if (prov) {
-        x.save(); x.beginPath(); x.rect(ox, oy, fr.w, fr.h); x.clip();
-        traceRings(x, prov.features[0].geometry.coordinates, fr, ox, oy, false);
-        x.strokeStyle = "rgba(20,20,20,0.45)"; x.lineWidth = 0.9; x.stroke(); x.restore();
-        traceRings(x, RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = 1.6; x.stroke();
-      }
+      provLines(x, prov, fr, ox, oy);
+      if (prov) { traceRings(x, RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = 1.6; x.stroke(); }
       traceRings(x, es ? ES_RINGS.pen : RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = es ? 1.3 : 2; x.stroke();
       // estaciones como puntos de color
       const rad = es ? 2.6 : 3.6;

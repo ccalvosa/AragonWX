@@ -179,6 +179,15 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
   del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+- **Panel**: las secciones *Redes* y *Capas* se pliegan (flecha del título) y se recuerda cómo se
+  dejaron; también se recuerda si se estaba en doble pantalla, que se vuelve a abrir al entrar.
+- **Doble pantalla fluida**: durante el arrastre el otro mapa solo se desplaza (sin redibujar) y el
+  zoom se anima a la vez en los dos; al soltar se redibujan las capas.
+- **Límites provinciales** con un halo de contraste debajo (claro en tema claro, oscuro en el oscuro),
+  visibles sobre interpolación, radar, satélite o relieve; también en las imágenes exportadas (en
+  Aragón, el contorno de sus tres provincias).
+- **Poblaciones fijas de las imágenes**: Zaragoza, Huesca, Teruel, Calatayud, Barbastro, Ejea, Alcañiz,
+  Fraga, Jaca (AEMET 9201X), Tarazona (9299X) y Andorra (9550C, Horcallana).
 - **Satélite hacia atrás**: animación de las últimas 1, 3, 6, 12 o 24 h (cada 10 min hasta 6 h y
   cada 30 min en 12 y 24 h), recordada en el navegador.
 - **Filtros del radar** (reflectividad; recordados en el navegador): *quitar los dBZ negativos* (< 0

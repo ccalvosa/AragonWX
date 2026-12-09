@@ -31,7 +31,7 @@ const S = {
 };
 try {
   const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "interpHide", "rtab", "ctlHidden"]) if (p[k] != null) S[k] = p[k];
+  for (const k of ["v", "hv", "official", "doubtful", "cluster", "base", "sat", "ftab", "wide", "onlyAr", "avisosAr", "interpHide", "rtab", "ctlHidden", "folds", "compare"]) if (p[k] != null) S[k] = p[k];
   if (p.netsOff) S.netsOff = new Set(p.netsOff);
   if (p.layers) S.layers = { ...S.layers, ...p.layers, radar: false, sat: false, li: false, interp: false, arome: false };
 } catch {}
@@ -52,7 +52,7 @@ function savePrefs() {
   try {
     localStorage.setItem(PREF_KEY, JSON.stringify({
       v: S.v, hv: S.hv, official: S.official, doubtful: S.doubtful, cluster: S.cluster,
-      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, refugios: S.layers.refugios, avisos: S.layers.avisos }, sat: S.sat,
+      netsOff: [...S.netsOff], base: S.base, ftab: S.ftab, wide: S.wide, onlyAr: S.onlyAr, avisosAr: S.avisosAr, interpHide: S.interpHide, rtab: S.rtab, ctlHidden: S.ctlHidden, folds: S.folds || {}, compare: !!S.compare, layers: { prov: S.layers.prov, cams: S.layers.cams, manual: S.layers.manual, cynp: S.layers.cynp, refugios: S.layers.refugios, avisos: S.layers.avisos }, sat: S.sat,
     }));
   } catch {}
 }
@@ -77,6 +77,17 @@ function loadProvEs() {
   return PROV_ES_P ||= getJSON("assets/provincias_es.geojson?v=1", { cache: "default" }).then(g => (PROV_ES = g))
     .catch(e => { PROV_ES_P = null; throw e; });
 }
+/* límites con un halo de contraste debajo (claro en tema claro, oscuro en tema oscuro) para que se vean
+   sobre el mapa base, la interpolación, el radar o el satélite; se recolorean al cambiar de tema */
+function provGeo(g, w) {
+  const halo = L.geoJSON(g, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov-halo") || "#fff", weight: w + 2.6, fill: false, opacity: 0.75 }) });
+  const line = L.geoJSON(g, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#333", weight: w, fill: false, opacity: 0.95 }) });
+  const grp = L.layerGroup([halo, line]);
+  grp.restyle = () => { halo.resetStyle(); line.resetStyle(); };
+  return grp;
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(() => { provLayer?.restyle(); provEsLayer?.restyle(); }, 50));
+new MutationObserver(() => { provLayer?.restyle(); provEsLayer?.restyle(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 /* capa de límites provinciales: los de Aragón en «Aragón» y los de toda España en «España» */
 function syncProv() {
   provLayer && map.removeLayer(provLayer);
@@ -85,7 +96,7 @@ function syncProv() {
   if (S.onlyAr) { provLayer?.addTo(map); return; }
   loadProvEs().then(g => {
     if (!S.layers.prov || S.onlyAr) return;
-    provEsLayer ||= L.geoJSON(g, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#555", weight: 1.1, fill: false, opacity: 0.7 }) });
+    provEsLayer ||= provGeo(g, 1.2);
     provLayer && map.removeLayer(provLayer);
     provEsLayer.addTo(map);
   }).catch(e => { console.warn("provincias de España", e); provLayer?.addTo(map); });
@@ -256,7 +267,7 @@ async function loadStatic() {
     for (const poly of (g.type === "MultiPolygon" ? g.coordinates : [g.coordinates])) RINGS.push(poly[0]);
   }
   if (NOW) { buildNets(); renderStats(); }   // con el polígono ya se sabe qué estaciones son de Aragón
-  provLayer = L.geoJSON(PROV, { pane: "prov", interactive: false, style: () => ({ color: cssVar("--prov") || "#555", weight: 1.4, fill: false, opacity: 0.75 }) });
+  provLayer = provGeo(PROV, 1.5);
   syncProv();
 }
 let provLayer = null;
@@ -1931,6 +1942,7 @@ function showGhost(ll) {
 function toggleCompare(on = !document.body.classList.contains("compare")) {
   if (EMBED) return;
   document.body.classList.toggle("compare", on);
+  S.compare = on; savePrefs();
   $("#btn-compare").classList.toggle("on", on);
   $("#btn-compare").setAttribute("aria-pressed", String(on));
   $("#pane2")?.remove();
@@ -1968,7 +1980,18 @@ function syncPaneBar() {
   sel.value = hist ? S.hv : S.v;
   $$("#pb-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
 }
+/* secciones plegables del panel (Redes, Capas): se recuerda cómo las dejó el usuario */
+function setupFolds() {
+  S.folds ||= {};
+  $$(".ctl[data-fold]").forEach(sec => {
+    const k = sec.dataset.fold, btn = $(".fold-btn", sec);
+    const apply = () => { sec.classList.toggle("folded", !!S.folds[k]); btn.setAttribute("aria-expanded", String(!S.folds[k])); };
+    apply();
+    btn.addEventListener("click", () => { S.folds[k] = !S.folds[k]; apply(); savePrefs(); });
+  });
+}
 function setupCompare() {
+  setupFolds();
   $("#btn-compare").addEventListener("click", () => toggleCompare());
   $$("#pb-mode button").forEach(b => b.addEventListener("click", () => { if (b.dataset.mode !== S.mode) setMode(b.dataset.mode); }));
   $("#pb-var").addEventListener("change", e => {
@@ -1979,17 +2002,47 @@ function setupCompare() {
   $("#pb-panel").addEventListener("click", () => $("#btn-panel").click());
   $("#pb-export").addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.compare()));
   syncPaneBar();
-  map.on("move zoomend", () => { if (!peerSync) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); });
+  /* sincronía fluida: durante el arrastre el otro mapa solo se desplaza (sin redibujar capas, como al
+     arrastrarlo con el ratón); el zoom se anima a la vez en los dos (zoomanim); al terminar (moveend) se
+     manda la vista final y entonces se redibuja */
+  let rafPan = 0;
+  map.on("move", () => {
+    if (peerSync || map._animatingZoom || rafPan) return;
+    rafPan = requestAnimationFrame(() => { rafPan = 0; sendPeer({ t: "pan", c: map.getCenter(), z: map.getZoom() }); });
+  });
+  map.on("zoomanim", e => { if (!peerSync) sendPeer({ t: "zoom", c: e.center, z: e.zoom }); });
+  map.on("moveend", () => { if (!peerSync) sendPeer({ t: "view", c: map.getCenter(), z: map.getZoom() }); });
+  let pendingView = null, panDirty = false;
+  map.on("zoomend", () => {
+    if (!pendingView) return;
+    const v = pendingView; pendingView = null;
+    peerSync = true;
+    try { map.setView(v.c, v.z, { animate: false }); } finally { peerSync = false; }
+  });
   map.on("mousemove", e => sendPeer({ t: "cursor", ll: e.latlng }));
   map.on("mouseout", () => sendPeer({ t: "cursor", ll: null }));
   addEventListener("message", e => {
     const d = e.data;
     if (e.origin !== location.origin || !d?.aragonwx || !peer || e.source !== peer) return;
-    if (d.t === "view") {
-      const c = map.getCenter();
-      if (Math.abs(c.lat - d.c.lat) < 1e-6 && Math.abs(c.lng - d.c.lng) < 1e-6 && map.getZoom() === d.z) return;
+    const same = (c, z) => Math.abs(c.lat - d.c.lat) < 1e-6 && Math.abs(c.lng - d.c.lng) < 1e-6 && z === d.z;
+    if (d.t === "pan") {   // arrastre: solo desplazar el mapa, sin moveend
+      if (map._animatingZoom || map.getZoom() !== d.z || same(map.getCenter(), map.getZoom())) return;
+      const off = map.project(d.c).subtract(map.project(map.getCenter())).round();
+      if (!off.x && !off.y) return;
       peerSync = true;
-      try { map.setView(d.c, d.z, { animate: false }); } finally { peerSync = false; }
+      try { map._stop(); map._rawPanBy(off); map.fire("move"); panDirty = true; } finally { peerSync = false; }
+    } else if (d.t === "zoom") {   // zoom animado a la vez que el otro mapa
+      if (map._animatingZoom ? map._animateToZoom === d.z : same(map.getCenter(), map.getZoom())) return;
+      peerSync = true;
+      try { map.setView(d.c, d.z, { animate: true }); } finally { peerSync = false; }
+    } else if (d.t === "view") {
+      if (map._animatingZoom) { pendingView = d; return; }
+      peerSync = true;
+      try {
+        if (!same(map.getCenter(), map.getZoom())) map.setView(d.c, d.z, { animate: false });
+        else if (panDirty) map.fire("moveend");   // tras el arrastre: ahora sí se redibujan las capas
+        panDirty = false;
+      } finally { peerSync = false; }
     } else if (d.t === "cursor") showGhost(d.ll);
     else if (d.t === "theme") {
       document.documentElement.dataset.theme = d.v;
@@ -2027,6 +2080,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   await loadStatic().catch(e => console.warn(e));
   await loadNow(true);
   $("#loading").classList.add("done");
+  if (!EMBED && S.compare) toggleCompare(true);   // se dejó en doble pantalla
   if (EMBED && PANE.get("mode") === "hist") setMode("hist");
   updateHiddenInfo();
   if (S.sel) openStation(S.sel);
