@@ -85,7 +85,7 @@ const Forecast = (() => {
       legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { size: 10, color: th.muted }, bgcolor: "rgba(0,0,0,0)" },
       hovermode: "x unified", hoverdistance: 30, spikedistance: -1,
       hoverlabel: { bgcolor: th.card, bordercolor: th.border, font: { color: th.fg, size: 11 } },
-      dragmode: "pan",
+      dragmode: false,   // sin zoom ni arrastre: la rueda y el dedo mueven la ficha
       ...extra,
     };
   }
@@ -93,13 +93,13 @@ const Forecast = (() => {
   const xaxis = (th, range, extra = {}) => ({
     type: "date", range, gridcolor: th.grid, linecolor: th.grid, tickfont: { color: th.muted, size: 10 },
     tickformat: "%a %d\n%H:%M", hoverformat: "%a %d %b, %H:%M", showspikes: true, spikemode: "across",
-    spikecolor: th.muted, spikethickness: 1, spikedash: "dot", ...extra,
+    spikecolor: th.muted, spikethickness: 1, spikedash: "dot", fixedrange: true, ...extra,
   });
   const yax = (th, domain, title, extra = {}) => ({
     domain, gridcolor: th.grid, zerolinecolor: th.grid, tickfont: { color: th.muted, size: 10 }, fixedrange: true,
     title: { text: title, font: { size: 10, color: th.muted }, standoff: 4 }, ...extra,
   });
-  const CONF = { displaylogo: false, responsive: true, locale: "es", scrollZoom: true,
+  const CONF = { displaylogo: false, responsive: true, locale: "es", scrollZoom: false, doubleClick: false,
     displayModeBar: matchMedia("(hover: hover)").matches ? "hover" : false,
     modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines", "hoverCompareCartesian", "hoverClosestCartesian"],
     toImageButtonOptions: { format: "png", scale: 2, filename: "meteograma" } };

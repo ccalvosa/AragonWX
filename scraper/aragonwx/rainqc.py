@@ -29,6 +29,12 @@ SMALL_MIN, SMALL_KM = 1.5, 10.0
 JUMP_MM, JUMP_KM, JUMP_NB, JUMP_WIN, JUMP_DT = 1.0, 8.0, 3, 3600, 1200
 NO_JUMP = {"AEMET", "SIAR", "ARANTEC", "REFUGIO", "SAIH", "CYNP"}   # oficiales o que llegan por lotes
 WARM = {5, 6, 7, 8, 9, 10}
+# pluviómetros con un error sistemático comprobado en el histórico: su lluvia no se enseña nunca (ni en
+# directo ni en el histórico; scripts/limpia_lluvia.py --solo-fijas la quita de los meses pasados)
+RAIN_OFF = {
+    "ILOARR1": "mide sistemáticamente de más: el doble que sus vecinas (2024-2026)",   # Linas de Marcuello (WU)
+    "IESCAT5": "el pluviómetro no se pone a cero cada día: arrastra el acumulado",      # Escatrón (WU)
+}
 RADAR_URL = "https://raw.githubusercontent.com/ccalvosa/AragonWX/radar/"
 
 

@@ -1760,13 +1760,13 @@ function baseLayout(extra = {}) {
     margin: { l: 38, r: 10, t: 8, b: 28 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: { family: cssVar("--font"), size: 11, color: fg }, showlegend: true,
     legend: { orientation: "h", y: -0.18, font: { size: 10, color: muted } },
-    xaxis: { gridcolor: grid, linecolor: grid, tickfont: { color: muted }, type: "date", tickformat: "%H:%M" },
-    yaxis: { gridcolor: grid, zerolinecolor: grid, tickfont: { color: muted } },
-    hovermode: "x unified", hoverlabel: { bgcolor: cssVar("--card"), bordercolor: cssVar("--border"), font: { color: fg } },
+    xaxis: { gridcolor: grid, linecolor: grid, tickfont: { color: muted }, type: "date", tickformat: "%H:%M", fixedrange: true },
+    yaxis: { gridcolor: grid, zerolinecolor: grid, tickfont: { color: muted }, fixedrange: true },
+    dragmode: false, hovermode: "x unified", hoverlabel: { bgcolor: cssVar("--card"), bordercolor: cssVar("--border"), font: { color: fg } },
     ...extra,
   };
 }
-const PCONF = { displayModeBar: false, responsive: true, locale: "es" };
+const PCONF = { displayModeBar: false, responsive: true, locale: "es", scrollZoom: false, doubleClick: false };   // sin zoom: la ficha se desplaza
 
 async function plotObs10(id, d) {
   const P = await plotly().catch(() => null);

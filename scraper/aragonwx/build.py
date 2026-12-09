@@ -292,9 +292,10 @@ def rain_qc(rows, snap, state, history_dir, now, today):
             dead.setdefault(k, why)
         state["rain_dead_day"] = today
         log(f"  Lluvia QC: {len(dead)} pluviómetros muertos ({len(new)} vistos en el histórico)")
+    dead.update(rainqc.RAIN_OFF)   # error sistemático: siempre ocultos
     live = [r for r in rows if r[I["ar"]] and r[I["st"]] == "ok"]
     for r in live:   # vuelve a recoger: deja de estar muerto
-        if r[I["id"]] in dead and (r[I["pr"]] or 0) >= 0.5 and r[I["id"]] not in rq["ids"]:
+        if r[I["id"]] in dead and (r[I["pr"]] or 0) >= 0.5 and r[I["id"]] not in rq["ids"] and r[I["id"]] not in rainqc.RAIN_OFF:
             del dead[r[I["id"]]]
     ses = _ses()
     loc = datetime.now(TZ)

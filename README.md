@@ -179,6 +179,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
   del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+- **Pluviómetros con error sistemático** (`rainqc.RAIN_OFF`): su lluvia no se enseña nunca. Linas de
+  Marcuello (WU ILOARR1: el doble que sus vecinas en 444 días con lluvia) y Escatrón (WU IESCAT5: no se
+  pone a cero cada día). Quitados también del histórico (`limpia_lluvia.py --solo-fijas`, deshacible).
+- **Gráficas sin zoom**: la rueda y el dedo desplazan la ficha, no la gráfica.
 - **Panel**: las secciones *Redes* y *Capas* se pliegan (flecha del título) y se recuerda cómo se
   dejaron; también se recuerda si se estaba en doble pantalla, que se vuelve a abrir al entrar.
 - **Doble pantalla fluida**: durante el arrastre el otro mapa solo se desplaza (sin redibujar) y el
