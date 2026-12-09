@@ -668,6 +668,20 @@ function renderHydro(def) {
 
 /* ---------------------------------------------------------- leyenda */
 function renderLegend(def) {
+  renderLegendBody(def);
+  exportLink();
+}
+/* «Exportar imagen» bajo la leyenda, con cualquier mapa (interpolado o no) */
+function exportLink() {
+  if ($("#lg-export")) return;
+  const eb = document.createElement("button");
+  eb.id = "lg-export"; eb.className = "link-btn small lg-export"; eb.textContent = "⤓ Exportar imagen";
+  eb.title = "Descargar el mapa que se ve (recortado y con su leyenda) como imagen";
+  eb.addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.open()));
+  const hide = $("#lg-hide");
+  hide ? $("#legend").insertBefore(eb, hide) : $("#legend").appendChild(eb);
+}
+function renderLegendBody(def) {
   const el = $("#legend");
   if (def.hydro === "gauges") {
     el.innerHTML = `<div class="lg-title">Caudal (m³/s) · color según el nivel</div><div class="lg-cats">${
@@ -801,12 +815,11 @@ function drawInterp() {
   interpLayer = null;
   INTERP = null;
   interpNote("");
-  $("#lg-export")?.remove();
   $("#lg-hide")?.remove();
   const def = currentDef();
   applyHide();
   if (def.nointerp && S.layers.interp && S.mode !== "hist") interpNote("Sin interpolación: muy pocas estaciones miden el espesor de nieve.");
-  if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) { if (S.side === "export") closeSide(); return; }
+  if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) return;   // el panel de exportar sigue: exporta lo que se vea
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
   const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official })));
@@ -841,14 +854,7 @@ function drawInterp() {
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
       : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
       snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
-    let eb = $("#lg-export");
-    if (!eb) {
-      eb = document.createElement("button");
-      eb.id = "lg-export"; eb.className = "link-btn small lg-export"; eb.textContent = "⤓ Exportar imagen";
-      eb.title = "Descargar el mapa interpolado con su leyenda";
-      eb.addEventListener("click", () => (S.side === "export" ? closeSide() : MapExport.open()));
-      $("#legend").appendChild(eb);
-    }
+    exportLink();
     if (!$("#lg-hide")) {
       const hb = document.createElement("button");
       hb.id = "lg-hide"; hb.className = "link-btn small lg-export";

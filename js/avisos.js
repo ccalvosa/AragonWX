@@ -98,5 +98,11 @@ const Avisos = (() => {
   }
 
   $("#btn-avisos").addEventListener("click", () => openPanel());
-  return { refresh, draw, openPanel, load, aragon: () => (D?.avisos || []).filter(a => a.ar), isActive, what, range, COL, LV };
+  /* zonas con aviso tal y como se pintan (exportar imagen): [{rings ([lat, lon]), color, active}] */
+  function shapes() {
+    if (!S.layers.avisos || !D) return [];
+    return zones(D.avisos.filter(a => a.ar || !(S.avisosAr || S.onlyAr))).sort((a, b) => a.lv - b.lv)
+      .map(g => ({ rings: g.poly, color: COL[g.level], active: g.active }));
+  }
+  return { refresh, draw, openPanel, load, shapes, aragon: () => (D?.avisos || []).filter(a => a.ar), isActive, what, range, COL, LV };
 })();

@@ -55,11 +55,17 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   cada mitad tiene su selector de modo y variable arriba y su panel completo (el segundo mapa es la
   misma web en un iframe, `?pane=2`, que no guarda preferencias).
   **Exportar la comparativa** (⤓ en el selector de arriba, o «Los dos mapas» en el panel de
-  exportar): PNG con los dos mapas lado a lado, cada uno con lo que muestra (AROME si está puesto;
-  si no, la interpolación), recortados a la misma zona (Aragón, o península y Baleares), con su
-  título, hora, leyenda (rango común si comparten escala) y, en Aragón, el valor de cada mapa en
-  las poblaciones principales que tienen dato en los dos. La ventana principal pide su parte al
-  segundo mapa (`MapExportApi.panel`, mismo origen) y compone.
+  exportar): PNG con los dos mapas lado a lado, recortados a la misma zona (Aragón, o península y
+  Baleares), cada uno con su título, hora, leyenda (rango común si comparten escala) y, en Aragón,
+  su valor en las poblaciones principales que tienen dato en los dos. La ventana principal pide su
+  parte al segundo mapa (`MapExportApi.panel`, mismo origen) y compone.
+- **Exportar cualquier mapa** («Exportar imagen» bajo la leyenda, siempre): sin interpolación se
+  exporta lo que se ve, sea cual sea el mapa: satélite y rayos (EUMETSAT, imagen WMS de la misma
+  hora), AROME, radar, avisos de AEMET y las estaciones como puntos de color, con rótulos en las
+  poblaciones y los valores destacados (`panel()` en `js/export.js`). Los rótulos de las imágenes
+  llevan solo el **municipio** de la estación (columna `mun` de now.json: límite municipal de
+  OpenStreetMap, `config/municipios.csv`; las estaciones nuevas se preguntan a Overpass en cada
+  pasada, `scraper/aragonwx/mun.py`; `scripts/municipios.py` rehace el CSV).
 - **Exportar imagen** del mapa interpolado (enlace bajo la leyenda): PNG con leyenda, hora y, si se quiere, estaciones: en Aragón, siempre las poblaciones principales (Zaragoza, Huesca, Teruel, Calatayud, Barbastro, Ejea de los Caballeros, Alcañiz y Fraga; Monzón no, que se solapa con Barbastro) con su estación oficial de AEMET —Zaragoza, la del aeropuerto— (`TOWNS` en `js/export.js`), más los valores destacados de ese momento: la más alta ▲ y la más baja ▼ de cada provincia (en «España», de cada zona de 1,5°; en lluvia y racha solo la más alta), primero las más alejadas de lo normal y sin solaparse; solo estaciones dentro del contorno. A la derecha, tabla de la variable del mapa (también en Histórico): las 10 más altas y las 10 más bajas (en lluvia y racha, las 18 más altas), con las mismas estaciones que la interpolación; se puede quitar. En el panel de exportar sale la misma lista: clic derecho (o ×) en una fila quita esa estación del mapa, de la interpolación y de la imagen, como en el Ranking y el Resumen. Las etiquetas que chocan se recolocan.
 - **Ranking** de las estaciones de la zona visible del mapa (Aragón, una comarca o toda España).
 - **Aragón / España** (botón de la barra superior): por defecto solo Aragón; «España» añade

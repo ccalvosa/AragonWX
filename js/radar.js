@@ -414,5 +414,22 @@ const Radar = (() => {
     if (M) preload();
   }
 
-  return { start, stop, show, frames, setMode, setWin, exportGif, ready: () => !!M, mode: () => mode, win: () => win, MODES };
+  /* la imagen que se ve, pintada en un lienzo aparte (exportar): o = {w, h, lonAt(x), latAt(y)} */
+  function paint(o) {
+    if (!cur || !M) return null;
+    const cv = document.createElement("canvas");
+    cv.width = o.w; cv.height = o.h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(o.w, o.h);
+    paintPolar(img.data, o.w, cur.f, cur.a, LUT[cur.q], x => o.lonAt(x + 0.5), y => o.latAt(y + 0.5), 0, o.w, 0, o.h);
+    ctx.putImageData(img, 0, 0);
+    return { canvas: cv, opacity: opacity / 100 };
+  }
+  function meta() {
+    if (!cur || !M) return null;
+    const d = MODES[mode], t = Date.parse(cur.f.t);
+    const when = Number.isFinite(t) ? new Date(t).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    return { label: `Radar · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.q === "z" ? 0 : 1, when: when.replace(/^./, m => m.toUpperCase()),
+             note: `Radar de ${M.site.name} (AEMET, EUMETNET OPERA)` };
+  }
+  return { start, stop, show, frames, setMode, setWin, exportGif, paint, meta, ready: () => !!M, mode: () => mode, win: () => win, MODES };
 })();

@@ -231,13 +231,9 @@ const MapExport = (() => {
           const X = ox + p.xy[0], Y = oy + p.xy[1], col = colorFor(def.scale, p.v), val = fmt(p.v, def.dec);
           x.font = F(800, 22); const tw = x.measureText(val).width + 18;
           x.font = F(700, 17);
-          // «Nombre (RED, 1234 m)»: si no cabe se recorta el nombre, nunca la red ni la altitud
-          const full = (p.mark ? p.mark + " " : "") + (p.label || p.s.name), cut = p.label ? -1 : full.lastIndexOf(" (");
-          const tail = cut > 0 ? full.slice(cut) : "";
-          let name = cut > 0 ? full.slice(0, cut) : full;
-          const room = Math.max(90, 250 - x.measureText(tail).width);
-          while (x.measureText(name).width > room && name.length > 4) name = name.slice(0, -2) + "…";
-          name += tail;
+          // solo el municipio (los nombres de las estaciones a veces son muy largos)
+          let name = (p.mark ? p.mark + " " : "") + (p.label || placeName(p.s));
+          while (x.measureText(name).width > 250 && name.length > 4) name = name.slice(0, -2) + "…";
           const nw = x.measureText(name).width + 6;
           // colocación: valor encima y nombre debajo; si choca con otra etiqueta, valor debajo o a un lado
           const lay = [[0, -41, 0, 25], [0, 10, 0, 59], [tw / 2 + 8, -15, nw / 2 + 8, 35], [-tw / 2 - 8, -15, -nw / 2 - 8, 35]].map(([vx, vy, tx, ty]) => ({
@@ -304,53 +300,140 @@ const MapExport = (() => {
     return new Promise(res => cv.toBlob(res, "image/png"));
   }
 
-  /* ---------- comparar: los dos mapas lado a lado, recortados a la misma zona ----------
-     panel() pinta lo que se ve en ESTA ventana (AROME si está puesto; si no, la interpolación) en el
-     marco fr; la ventana principal lo pide también a la del segundo mapa (mismo origen) y compone. */
+  /* ---------- mapas sin interpolación y comparativa (los dos mapas lado a lado) ----------
+     panel() pinta lo que se ve en ESTA ventana, sea cual sea el mapa (satélite, interpolación, AROME,
+     radar, rayos, avisos y, sin interpolación, las estaciones como puntos de color), en el marco fr y
+     recortado a la zona; la ventana principal lo pide también al segundo mapa (mismo origen) y compone. */
   const PEN_BOX = [[35.9, -9.4], [43.9, 4.4]];
-  async function panel(es, fr) {
+  const RM = 6378137, mx = lon => lon * Math.PI / 180 * RM, my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * RM;
+  const placeName = s => s.mun || String(s.base ?? s.name).replace(/\s*\((?:[^()]*)\)\s*$/, "");
+  function wmsImage(layers, fmt, time, box, fr) {
+    const [[S0, W0], [N0, E0]] = box;
+    const q = new URLSearchParams({ service: "WMS", request: "GetMap", version: "1.3.0", layers, styles: "", crs: "EPSG:3857",
+      bbox: [mx(W0), my(S0), mx(E0), my(N0)].map(v => v.toFixed(0)).join(","), width: fr.w, height: fr.h, format: fmt,
+      transparent: fmt === "image/png" ? "true" : "false", ...(time ? { time } : {}) });
+    return new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = `${EUM_WMS}?${q}`; });
+  }
+  async function panel(es, fr, box) {
     if (es) await loadSpain();
-    const rings = es ? ES_RINGS.pen : RINGS;
+    const rings = es ? ES_RINGS.pen : RINGS, def = currentDef();
     const maskOf = rs => {
       const c = document.createElement("canvas"); c.width = fr.w; c.height = fr.h;
       const m = c.getContext("2d"); traceRings(m, rs, fr, 0, 0); m.fillStyle = "#000"; m.fill();
       return m.getImageData(0, 0, fr.w, fr.h).data;
     };
-    const town = ids => ids.map(id => BYID.get(id)).find(Boolean);
-    if (typeof Arome !== "undefined" && Arome.active()) {
-      const inf = Arome.info(), f = inf && Arome.paint({ w: fr.w, h: fr.h, lonAt: fr.lonAt, latAt: fr.latAt, mask: maskOf(rings) });
-      if (!f) return null;
-      const towns = es ? [] : TOWNS.ar.map(([name, ids]) => { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: Arome.valueAt(s.lat, s.lon) }; });
-      return { ...inf, ...f, lscale: legendScale(inf), towns: towns.filter(t => t && t.v != null) };
+    const mask = maskOf(rings), o = { w: fr.w, h: fr.h, lonAt: fr.lonAt, latAt: fr.latAt, mask };
+    const cv = document.createElement("canvas");
+    cv.width = fr.w; cv.height = fr.h;
+    const x = cv.getContext("2d"), notes = [];
+    let top = null;   // la capa de arriba con escala: da el título y la leyenda
+    // satélite (EUMETSAT, la imagen de la hora que se ve)
+    if (S.layers.sat && typeof satLayer !== "undefined" && satLayer) {
+      const im = await wmsImage(SAT_LAYERS[S.sat], "image/jpeg", satLayer.wmsParams?.time, box, fr);
+      if (im) { x.globalAlpha = 0.9; x.drawImage(im, 0, 0); x.globalAlpha = 1; notes.push("Satélite EUMETSAT"); }
     }
-    if (!INTERP) return null;
-    const { def, parts } = INTERP, part = parts.find(p => p.key !== "ic");
-    // una interpolación solo de Aragón no se estira al resto de España
-    const f = Interp.paint(part.mod, { w: fr.w, h: fr.h, lonAt: fr.lonAt, latAt: fr.latAt, mask: maskOf(INTERP.es ? rings : RINGS) });
-    const val = new Map(part.pts.filter(p => Number.isFinite(p.v)).map(p => [p.s.id, p]));
-    const towns = es ? [] : TOWNS.ar.map(([name, ids]) => { const p = ids.map(id => val.get(id)).find(Boolean); return p && { name, lat: p.lat, lon: p.lon, v: p.v }; });
-    const m0 = part.mod;
-    return { label: def.label, unit: def.unit, scale: def.scale, dec: def.dec, when: when(), lscale: legendScale(def), ...f,
-             note: `Interpolación por krigeado de ${INTERP.n} estaciones${m0.trend ? ` · con la altitud (${m0.note})` : ""}`,
-             towns: towns.filter(Boolean) };
+    // interpolación
+    if (S.layers.interp && INTERP) {
+      const part = INTERP.parts.find(p => p.key !== "ic");
+      const f = Interp.paint(part.mod, { ...o, mask: INTERP.es ? mask : maskOf(RINGS) });
+      x.globalAlpha = 0.9; x.drawImage(f.canvas, 0, 0); x.globalAlpha = 1;
+      const m0 = part.mod;
+      top = { label: INTERP.def.label, unit: INTERP.def.unit, scale: INTERP.def.scale, dec: INTERP.def.dec, lscale: legendScale(INTERP.def),
+              vmin: f.vmin, vmax: f.vmax, when: when(), interp: true,
+              note: `Interpolación por krigeado de ${INTERP.n} estaciones${m0.trend ? ` · con la altitud (${m0.note})` : ""}` };
+    }
+    // AROME
+    if (typeof Arome !== "undefined" && Arome.active()) {
+      const inf = Arome.info(), f = inf && Arome.paint(o);
+      if (f) { x.drawImage(f.canvas, 0, 0); top = { ...inf, ...f, lscale: legendScale(inf), arome: true }; }
+    }
+    // radar
+    if (S.layers.radar && typeof Radar !== "undefined") {
+      const f = Radar.paint(o), m = Radar.meta();
+      if (f && m) {
+        x.globalAlpha = f.opacity; x.drawImage(f.canvas, 0, 0); x.globalAlpha = 1;
+        const st = SCALES[m.scale]?.stops || [];
+        top = { ...m, lscale: m.scale, vmin: st.length ? st[st.length - 1][0] - 1 : 0, vmax: st.length ? st[0][0] : 1, radar: true };
+      }
+    }
+    // rayos (EUMETSAT MTG)
+    if (S.layers.li && typeof liLayer !== "undefined" && liLayer) {
+      const im = await wmsImage("mtg_fd:li_afa", "image/png", liLayer.wmsParams?.time, box, fr);
+      if (im) { x.drawImage(im, 0, 0); notes.push("rayos EUMETSAT MTG"); }
+    }
+    // avisos de AEMET
+    const av = typeof Avisos !== "undefined" ? Avisos.shapes() : [];
+    for (const z of av) {
+      x.beginPath();
+      for (const ring of z.rings) ring.forEach(([la, lo], i) => { const [px, py] = fr.xy(la, lo); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+      x.closePath();
+      x.globalAlpha = z.active ? 0.3 : 0.12; x.fillStyle = z.color; x.fill(); x.globalAlpha = 1;
+      x.setLineDash(z.active ? [] : [6, 5]); x.strokeStyle = z.color; x.lineWidth = z.active ? 2.5 : 1.6; x.stroke(); x.setLineDash([]);
+    }
+    if (av.length) notes.push("avisos de AEMET");
+    // todo recortado a la zona
+    x.globalCompositeOperation = "destination-in"; traceRings(x, rings, fr, 0, 0); x.fillStyle = "#000"; x.fill();
+    x.globalCompositeOperation = "source-over";
+    // estaciones: sin interpolación, cada una como punto de color (como en el mapa)
+    const inside = (la, lo) => { const [px, py] = fr.xy(la, lo), i = Math.round(py) * fr.w + Math.round(px); return px >= 0 && py >= 0 && px < fr.w && py < fr.h && mask[i * 4 + 3] > 0; };
+    const vis = (!def.hydro ? visibleStations() : []).filter(([s, v]) => Number.isFinite(v) && inside(s.lat, s.lon));
+    const pts = vis.map(([s, v]) => ({ lat: s.lat, lon: s.lon, v, s }));
+    let dots = [];
+    if (!top?.interp && !top?.arome && !top?.radar) {
+      if (def.hydro && typeof hydroLayer !== "undefined" && hydroLayer) {
+        hydroLayer.eachLayer(m => {
+          const ll = m.getLatLng?.(), html = m.options?.icon?.options?.html || "", col = /background:\s*([^;"]+)/.exec(html)?.[1];
+          if (ll && col && inside(ll.lat, ll.lng)) dots.push({ lat: ll.lat, lon: ll.lng, col: col.trim() });
+        });
+      } else dots = pts.map(p => ({ lat: p.lat, lon: p.lon, col: colorFor(def.scale, p.v) }));
+      if (!top && pts.length) {
+        const vs = pts.map(p => p.v);
+        top = { label: def.label, unit: def.unit, scale: def.scale, dec: def.dec, lscale: legendScale(def), vmin: Math.min(...vs), vmax: Math.max(...vs),
+                when: when(), note: `${pts.length} estaciones` };
+      }
+    }
+    if (!top) top = { label: def.hydro ? def.label : notes.length ? notes[0].replace(/^./, m => m.toUpperCase()) : def.label, when: when(), note: "" };
+    if (notes.length) top.note = [top.note, ...notes].filter(Boolean).join(" · ");
+    // valores en las poblaciones principales (y, para los mapas de estaciones, los destacados)
+    const town = ids => ids.map(id => BYID.get(id)).find(Boolean);
+    const byId = new Map(pts.map(p => [p.s.id, p]));
+    let towns = [];
+    if (!es && top.scale && !def.hydro) {
+      towns = TOWNS.ar.map(([name, ids]) => {
+        if (top.arome) { const s = town(ids); const v = s && Arome.valueAt(s.lat, s.lon); return v != null && { name, lat: s.lat, lon: s.lon, v }; }
+        if (top.radar) return null;
+        const p = ids.map(id => byId.get(id) || (INTERP && INTERP.parts[0].pts.find(q => q.s.id === id))).find(q => q && Number.isFinite(q.v));
+        return p && { name, lat: p.lat, lon: p.lon, v: p.v };
+      }).filter(Boolean);
+    }
+    const both = !/^prec|wind/.test(top.scale || "");
+    const picks = top.scale && !top.arome && !top.radar && !def.hydro
+      ? pickStations(pts, fr.xy, 110, { towns: [], skip: SKIP[es ? "" : "ar"] || [], key: es ? "es" : "ar", extra: es ? 18 : 6, both })
+          .map(p => ({ name: placeName(p.s), lat: p.lat, lon: p.lon, v: p.v, mark: p.mark }))
+      : [];
+    return { ...top, canvas: cv, dots, towns, picks };
   }
 
-  async function compareImage() {
+  /* compone uno o dos paneles (mismo marco) con su título, leyenda y nota */
+  async function composeImage(two) {
     await document.fonts?.ready;
-    const win2 = $("#pane2")?.contentWindow;
-    const ex2 = win2?.MapExportApi;
-    if (!ex2) throw new Error("sin segundo mapa");
-    const es = !S.onlyAr, MW = es ? 1100 : 900, P = 48, G = 48;
-    const fr = frame(es ? PEN_BOX : BOX.ar, MW);
-    const A = await panel(es, fr), B = await ex2.panel(es, fr);
-    if (!A || !B) throw Object.assign(new Error("sin capa"), { side: !A ? "izquierdo" : "derecho" });
-    // las mismas poblaciones en los dos mapas; con la misma escala, la misma leyenda (rango común)
-    const names = new Set(A.towns.map(t => t.name).filter(n => B.towns.some(t => t.name === n)));
-    for (const d of [A, B]) d.towns = d.towns.filter(t => names.has(t.name));
-    if (A.lscale === B.lscale) { const lo = Math.min(A.vmin, B.vmin), hi = Math.max(A.vmax, B.vmax); for (const d of [A, B]) { d.vmin = lo; d.vmax = hi; } }
+    const es = !S.onlyAr, MW = two ? (es ? 1100 : 900) : (es ? 1504 : 984), P = 48, G = 48;
+    const box = es ? PEN_BOX : BOX.ar, fr = frame(box, MW);
+    const list = [await panel(es, fr, box)];
+    if (two) {
+      const ex2 = $("#pane2")?.contentWindow?.MapExportApi;
+      if (!ex2) throw new Error("sin segundo mapa");
+      list.push(await ex2.panel(es, fr, box));
+    }
+    const [A, B] = list;
+    if (two) {   // las mismas poblaciones en los dos; con la misma escala, la misma leyenda
+      const names = new Set(A.towns.map(t => t.name).filter(n => B.towns.some(t => t.name === n)));
+      for (const d of list) { d.towns = d.towns.filter(t => names.has(t.name)); d.picks = []; }
+      if (A.lscale && A.lscale === B.lscale) { const lo = Math.min(A.vmin, B.vmin), hi = Math.max(A.vmax, B.vmax); for (const d of list) { d.vmin = lo; d.vmax = hi; } }
+    }
     const prov = es ? await loadProvEs().catch(() => null) : null;
-    const headH = 110, colH = 104, legH = 130, footH = 80;
-    const W = 2 * MW + G + 2 * P, H = P + headH + colH + fr.h + legH + footH;
+    const headH = two ? 110 : 20, colH = 104, legH = 130, footH = 80;
+    const W = list.length * MW + (list.length - 1) * G + 2 * P, H = P + headH + colH + fr.h + legH + footH;
     const cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     const x = cv.getContext("2d"), c = n => cssVar(n), F = (w, s) => `${w} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`;
@@ -361,13 +444,27 @@ const MapExport = (() => {
       x.fillText(t, X, Y);
     };
     x.fillStyle = c("--bg"); x.fillRect(0, 0, W, H);
-    ["#1c7ed6", "#74c0fc", "#ffd8a8", "#ff8787", "#e03131"].forEach((col, i) => { x.fillStyle = col; x.fillRect(P + i * 11, P, 12, 56); });
-    text(es ? "ESTACIONES DE ARAGÓN · ESPAÑA" : "ESTACIONES DE ARAGÓN", P + 76, P + 22, F(700, 20), c("--accent"));
-    text("Comparativa", P + 76, P + 58, F(800, 40), c("--fg"));
-    [A, B].forEach((d, k) => {
+    const bars = (X, Y) => ["#1c7ed6", "#74c0fc", "#ffd8a8", "#ff8787", "#e03131"].forEach((col, i) => { x.fillStyle = col; x.fillRect(X + i * 11, Y, 12, 56); });
+    if (two) {
+      bars(P, P);
+      text(es ? "ESTACIONES DE ARAGÓN · ESPAÑA" : "ESTACIONES DE ARAGÓN", P + 76, P + 22, F(700, 20), c("--accent"));
+      text("Comparativa", P + 76, P + 58, F(800, 40), c("--fg"));
+    }
+    const label = (t, X, Y, col, ink, mark) => {   // valor encima y nombre debajo
+      const val = (mark ? mark + " " : "") + t.val;
+      x.font = F(800, 21); const tw = x.measureText(val).width + 16;
+      x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
+      x.beginPath(); x.roundRect(X - tw / 2, Y - 39, tw, 28, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
+      text(val, X, Y - 18, F(800, 21), ink, "center");
+      x.font = F(700, 16); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
+      x.strokeText(t.name, X, Y + 22); text(t.name, X, Y + 22, F(700, 16), "#111", "center");
+    };
+    list.forEach((d, k) => {
       const ox = P + k * (MW + G), ty = P + headH, oy = ty + colH;
-      text(d.label, ox, ty + 34, F(800, 30), c("--fg"), "left", MW);
-      text(d.when, ox, ty + 68, F(600, 22), c("--muted"), "left", MW);
+      if (!two) bars(ox, ty - 4);
+      const tx = two ? ox : ox + 76;
+      text(d.label, tx, ty + 34, F(800, 30), c("--fg"), "left", MW - (tx - ox));
+      text(d.when || "", tx, ty + 68, F(600, 22), c("--muted"), "left", MW - (tx - ox));
       x.save(); traceRings(x, es ? ES_RINGS.pen : RINGS, fr, ox, oy); x.shadowColor = "rgba(0,0,0,0.25)"; x.shadowBlur = 18; x.fillStyle = c("--card-2"); x.fill(); x.restore();
       x.drawImage(d.canvas, ox, oy);
       x.lineJoin = "round";
@@ -378,63 +475,72 @@ const MapExport = (() => {
         traceRings(x, RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = 1.6; x.stroke();
       }
       traceRings(x, es ? ES_RINGS.pen : RINGS, fr, ox, oy); x.strokeStyle = "rgba(20,20,20,0.85)"; x.lineWidth = es ? 1.3 : 2; x.stroke();
-      // poblaciones principales: el valor de cada mapa en el mismo sitio
-      if (withStations) for (const t of d.towns) {
-        const [px, py] = fr.xy(t.lat, t.lon), X = ox + px, Y = oy + py, col = colorFor(d.scale, t.v), val = fmt(t.v, d.dec);
-        x.font = F(800, 21); const tw = x.measureText(val).width + 16;
-        x.beginPath(); x.arc(X, Y, 4.5, 0, 2 * Math.PI); x.fillStyle = "#111"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 1.5; x.stroke();
-        x.beginPath(); x.roundRect(X - tw / 2, Y - 39, tw, 28, 8); x.fillStyle = col; x.fill(); x.strokeStyle = "rgba(0,0,0,0.55)"; x.lineWidth = 1.2; x.stroke();
-        text(val, X, Y - 18, F(800, 21), inkFor(col), "center");
-        x.font = F(700, 16); x.lineWidth = 4; x.strokeStyle = "rgba(255,255,255,0.9)"; x.textAlign = "center";
-        x.strokeText(t.name, X, Y + 22); text(t.name, X, Y + 22, F(700, 16), "#111", "center");
+      // estaciones como puntos de color
+      const rad = es ? 2.6 : 3.6;
+      for (const p of d.dots) {
+        const [px, py] = fr.xy(p.lat, p.lon);
+        x.beginPath(); x.arc(ox + px, oy + py, rad, 0, 2 * Math.PI); x.fillStyle = p.col; x.fill();
+        x.strokeStyle = "rgba(0,0,0,0.45)"; x.lineWidth = 0.8; x.stroke();
       }
-      // leyenda de cada mapa: solo sus tramos
-      const LY = oy + fr.h + 40, cells = legendCells(d.lscale, d.vmin, d.vmax, String(d.scale).startsWith("prec"));
-      text(`${d.label.replace(/^AROME 1,3 km · /, "")} (${d.unit})`, ox, LY, F(700, 20), c("--fg"), "left", MW);
+      // rótulos: poblaciones principales y destacados, solo con el municipio
+      if (withStations && d.scale) {
+        const placed = [];
+        for (const t of [...d.towns, ...d.picks]) {
+          const [px, py] = fr.xy(t.lat, t.lon);
+          if (placed.some(([a, b]) => Math.hypot(a - px, b - py) < 70)) continue;
+          placed.push([px, py]);
+          const col = colorFor(d.scale, t.v);
+          label({ name: t.name, val: fmt(t.v, d.dec) }, ox + px, oy + py, col, inkFor(col), t.mark);
+        }
+      }
+      // leyenda: solo sus tramos
+      const LY = oy + fr.h + 40, cells = d.lscale ? legendCells(d.lscale, d.vmin, d.vmax, String(d.scale).startsWith("prec")) : [];
+      if (d.unit) text(`${d.label.replace(/^(AROME 1,3 km|Radar) · /, "")} (${d.unit})`, ox, LY, F(700, 20), c("--fg"), "left", MW);
       if (cells.length) {
-        const cw = Math.min(70, MW / cells.length), by = LY + 14, every = Math.ceil(cells.length / 10);
+        const cw = Math.min(70, MW / cells.length), by = LY + 14, every = Math.ceil(cells.length / (two ? 10 : 12));
         cells.forEach(([t, col], i) => {
           x.fillStyle = col; x.fillRect(ox + i * cw, by, cw, 26);
           if (t != null && i % every === 0) text(String(t).replace(".", ","), ox + i * cw, by + 50, F(600, 17), c("--muted"), i ? "center" : "left");
         });
         x.strokeStyle = c("--border"); x.lineWidth = 1; x.strokeRect(ox, by, cw * cells.length, 26);
       }
-      text(d.note, ox, LY + 98, F(500, 17), c("--muted"), "left", MW);
+      if (d.note) text(d.note, ox, LY + 98, F(500, 17), c("--muted"), "left", MW);
     });
     text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 26), c("--accent"));
     const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-    return { blob, name: `comparativa-${es ? "espana" : "aragon"}-${slug(A.label)}-${slug(B.label)}-${new Date().toISOString().slice(0, 10)}.png` };
+    const day = new Date().toISOString().slice(0, 10), zone = es ? "espana" : "aragon";
+    return { blob, name: two ? `comparativa-${zone}-${slug(A.label)}-${slug(B.label)}-${day}.png` : `${zone}-${slug(A.label)}-${day}.png` };
   }
 
-  function openCompare() {
-    which = "cmp";
+  function openPanels(two) {
+    which = two ? "cmp" : "one";
     const es = !S.onlyAr;
-    openSide("export", `<div class="eyebrow">Exportar comparativa</div>
-      <h2 class="st-name">Los dos mapas</h2>
-      ${INTERP ? `<div class="seg seg-sm sum-seg" id="exp-which"><button data-w="one">Solo este mapa</button><button data-w="cmp" class="on">Los dos mapas</button></div>` : ""}
-      <p class="st-status">${es ? "España peninsular y Baleares" : "Aragón"} · lo que se ve en cada mapa (AROME o la interpolación), recortado a la misma zona y con su leyenda, como imagen PNG.</p>
-      ${es ? "" : `<div class="seg seg-sm sum-seg" id="exp-seg"><button data-s="0" class="${withStations ? "" : "on"}">Sin poblaciones</button><button data-s="1" class="${withStations ? "on" : ""}">Poblaciones principales</button></div>`}
+    openSide("export", `<div class="eyebrow">${two ? "Exportar comparativa" : "Exportar mapa"}</div>
+      <h2 class="st-name">${two ? "Los dos mapas" : esc(currentDef().label)}</h2>
+      ${comparing() ? `<div class="seg seg-sm sum-seg" id="exp-which"><button data-w="one" class="${two ? "" : "on"}">Solo este mapa</button><button data-w="cmp" class="${two ? "on" : ""}">Los dos mapas</button></div>` : ""}
+      <p class="st-status">${es ? "España peninsular y Baleares" : "Aragón"} · ${two ? "lo que se ve en cada mapa, recortado a la misma zona" : "lo que se ve en el mapa, recortado"} y con su leyenda, como imagen PNG.</p>
+      <div class="seg seg-sm sum-seg" id="exp-seg"><button data-s="0" class="${withStations ? "" : "on"}">Sin rótulos</button><button data-s="1" class="${withStations ? "on" : ""}">${two ? "Poblaciones principales" : "Poblaciones y destacados"}</button></div>
       <div class="side-actions"><button class="btn" id="exp-img">Descargar imagen</button>${navigator.share ? `<button class="btn ghost" id="exp-share">Compartir</button>` : ""}</div>
       <div class="exp-preview" id="exp-preview"><span class="muted small">Generando vista previa…</span></div>`);
     $$("#exp-which button").forEach(b => b.addEventListener("click", () => { which = b.dataset.w; open(); }));
-    $$("#exp-seg button").forEach(b => b.addEventListener("click", () => { withStations = b.dataset.s === "1"; openCompare(); }));
-    const p = compareImage();
+    $$("#exp-seg button").forEach(b => b.addEventListener("click", () => { withStations = b.dataset.s === "1"; openPanels(two); }));
+    const p = composeImage(two);
     $("#exp-img").addEventListener("click", () => p.then(r => download(r.blob, r.name)).catch(failCmp));
     $("#exp-share")?.addEventListener("click", () => p.then(r => {
       const f = new File([r.blob], r.name, { type: "image/png" });
-      return (navigator.canShare?.({ files: [f] }) ? navigator.share({ files: [f], title: "Comparativa" }) : Promise.reject()).catch(() => download(r.blob, r.name));
+      return (navigator.canShare?.({ files: [f] }) ? navigator.share({ files: [f], title: two ? "Comparativa" : currentDef().label }) : Promise.reject()).catch(() => download(r.blob, r.name));
     }).catch(failCmp));
     p.then(r => {
       const el = $("#exp-preview");
-      if (!el || S.side !== "export" || which !== "cmp") return;
+      if (!el || S.side !== "export" || which !== (two ? "cmp" : "one")) return;
       previewUrl && URL.revokeObjectURL(previewUrl);
       previewUrl = URL.createObjectURL(r.blob);
-      el.innerHTML = `<img src="${previewUrl}" alt="Vista previa de la comparativa">`;
+      el.innerHTML = `<img src="${previewUrl}" alt="Vista previa">`;
     }).catch(failCmp);
   }
   const failCmp = e => {
-    console.warn("exportar comparativa", e);
-    const msg = e.side ? `El mapa ${e.side} no tiene interpolación ni AROME.` : "No se pudo generar la comparativa.";
+    console.warn("exportar", e);
+    const msg = e.message === "sin segundo mapa" ? "El segundo mapa todavía no está listo." : "No se pudo generar la imagen.";
     const el = $("#exp-preview"); if (el) el.innerHTML = `<span class="muted small">${msg}</span>`;
     toast(msg);
   };
@@ -442,8 +548,9 @@ const MapExport = (() => {
 
   let previewUrl = null;
   function open() {
-    if (comparing() && (which === "cmp" || !INTERP)) return openCompare();
-    if (!INTERP) return toast("Activa la interpolación para exportarla.");
+    if (comparing() && which === "cmp") return openPanels(true);
+    if (!INTERP || !S.layers.interp) return openPanels(false);   // cualquier otro mapa: lo que se ve
+
     const area = INTERP.es ? (INTERP.parts.some(p => p.key === "ic") ? "España (península, Baleares y Canarias)" : "España peninsular y Baleares") : "Aragón";
     openSide("export", `<div class="eyebrow">Exportar mapa</div>
       <h2 class="st-name">${esc(INTERP.def.label)}</h2>
@@ -482,6 +589,6 @@ const MapExport = (() => {
   }
   const fail = e => { console.warn("exportar", e); toast("No se pudo generar la imagen."); };
 
-  return { open, image, panel, compare: () => { which = "cmp"; open(); }, single: () => { which = "one"; } };
+  return { open, image, panel, compare: () => { which = "cmp"; open(); } };
 })();
 window.MapExportApi = MapExport;   // la ventana principal se lo pide al segundo mapa (comparar)

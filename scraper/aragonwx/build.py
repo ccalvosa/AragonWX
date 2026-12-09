@@ -47,7 +47,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -430,6 +430,12 @@ def main():
                          "alt": None, "link": f"https://www.weatherlink.com/bulletin/{m[3]}", "model": "Davis",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True})
+    try:   # municipio de cada estación (rótulos de la web): CSV + las nuevas, preguntadas a OSM
+        from . import mun
+        muns = mun.fill(stations, state)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Municipios: ERROR {type(e).__name__}: {e}")
+        muns = {}
     for st in stations:
         src = st["source"]
         q = "".join(QMAP.get(st.get(k, ""), "-") for k in ("q_tmax", "q_tmin", "q_prec", "q_wind"))
@@ -475,6 +481,8 @@ def main():
             o["ae"] = 1
         if shown != st["name"]:
             o["n0"] = st["name"]
+        if muns.get(st["id"]):
+            o["mun"] = muns[st["id"]]
         rows.append(base + [o.get("st"), o.get("t")] + [o.get(k) for k in COLS[15:]])
     # temperatura observada de las estaciones de referencia de los refugios (tag=ref:<id> en sus notas):
     # serie de ~60 h para saber a qué hora fueron la máxima y la mínima de cada parte (refugios.py)
