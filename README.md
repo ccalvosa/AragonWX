@@ -151,6 +151,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   del entorno y nunca por debajo de 0. Histórico oct-dic 2026 (109 días, dejando una fuera): las
   rachas suben de mediana 3 km/h por 1000 m (8 en días de viento); error en las oficiales de 3,88 a
   3,75 km/h; la mejora de verdad está en cumbres y crestas sin estación.
+- **Lluvia que puede haber sido nieve** (interpolación en directo): los pluviómetros calefactados
+  (AEMET, Clima y Nieve Pirineos y SAIH) no se quitan nunca y, si algún pluviómetro ha estado por
+  encima de la cota de nieve de AROME, pesan mucho más: los demás llevan un error de medida propio
+  (4 veces la meseta los que estaban en la nieve, 1 el resto). Sobre la interpolación, una trama
+  rayada marca el terreno (MDT) por encima de la cota de nieve más baja de AROME en el periodo
+  (−100 m): ahí, si nevó, la cantidad puede estar infravalorada. Sale también en la imagen exportada.
 - **Anomalía de la máxima y la mínima** también en las estaciones no oficiales
   (`scraper/aragonwx/anoms.py`, una vez al día; columnas `xn`/`nn` y `xq`/`nq` de now.json): las
   normales diarias de AEMET (`assets/normals.json`) se interpolan a cada estación con el relieve

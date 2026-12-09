@@ -555,6 +555,30 @@ const Interp = (() => {
              note: "tendencia local con la altitud y la exposición" };
   }
 
+  /* lluvia: ¿puede haber nevado aquí? terreno (MDT) por encima de la cota de nieve más baja de AROME
+     en el periodo, menos 100 m. sn = {cota: Arome.cotaField(), dem} (lo pone la web en mod.snow) */
+  function snowAt(sn, lat, lon) {
+    const z = demAt(sn.dem, lat, lon), c = sn.cota;
+    if (z == null) return false;
+    const ix = Math.round((lon - c.W0) / c.step), iy = Math.round((c.N0 - lat) / c.step);
+    return ix >= 0 && iy >= 0 && ix < c.w && iy < c.h && z >= c.min[iy * c.w + ix] - 100;
+  }
+  /* trama diagonal gris pizarra sobre lo pintado donde puede haber nevado (out: RGBA de cw de ancho) */
+  function hatch(out, cw, sn, lonOf, latOf, xa, xb, ya, yb, k = 1) {
+    const P = Math.max(6, Math.round(9 * k)), Wd = Math.max(2, Math.round(2.2 * k));
+    const lons = new Float64Array(xb);
+    for (let x = xa; x < xb; x++) lons[x] = lonOf(x);
+    for (let y = ya; y < yb; y++) {
+      const lat = latOf(y);
+      for (let x = xa; x < xb; x++) {
+        if ((x + y) % P >= Wd) continue;
+        const o = (y * cw + x) * 4;
+        if (!out[o + 3] || !snowAt(sn, lat, lons[x])) continue;
+        out[o] = out[o] * 0.45 + 33; out[o + 1] = out[o + 1] * 0.45 + 44; out[o + 2] = out[o + 2] * 0.45 + 66;
+      }
+    }
+  }
+
   /** Ajusta el modelo a las estaciones. Devuelve {m | grid, n, kind, scale, trend, note} o null si hay pocas. */
   function fit(points, opts) {
     const kind = opts.kind || "temp", DEM = opts.dem !== undefined ? opts.dem : DEMS[""];
@@ -633,7 +657,8 @@ const Interp = (() => {
         v = predict(m, lat, lng);
         if (kind === "prec" || kind === "wind" || kind === "hum") v = Math.max(0, v);
       }
-      tip.textContent = `Krigeado ${fmt(v, this._dec)} ${this._unit}${alt}`;
+      const snow = this._mod.snow && snowAt(this._mod.snow, lat, lng) ? " · puede haber nevado: quizá más" : "";
+      tip.textContent = `Krigeado ${fmt(v, this._dec)} ${this._unit}${alt}${snow}`;
       tip.style.left = e.containerPoint.x + 14 + "px";
       tip.style.top = e.containerPoint.y - 10 + "px";
       tip.hidden = false;
@@ -697,6 +722,8 @@ const Interp = (() => {
           out[o] = lut[k]; out[o + 1] = lut[k + 1]; out[o + 2] = lut[k + 2]; out[o + 3] = 255;
         }
       }
+      if (this._mod.snow) hatch(out, cw, this._mod.snow, x => map.containerPointToLatLng([(x + 0.5) / dpr - px, 0]).lng,
+        y => map.containerPointToLatLng([0, (y + 0.5) / dpr - py]).lat, xa, xb, ya, yb, dpr);
       ctx.putImageData(img, 0, 0);
       this._clip(ctx, dpr, px, py);
       cv.style.visibility = "visible";
@@ -820,6 +847,7 @@ const Interp = (() => {
         out[o4] = col[0]; out[o4 + 1] = col[1]; out[o4 + 2] = col[2]; out[o4 + 3] = 255;
       }
     }
+    if (mod.snow) hatch(out, w, mod.snow, x => o.lonAt(x + 0.5), y => o.latAt(y + 0.5), 0, w, 0, h, 1.4);
     ctx.putImageData(img, 0, 0);
     return { canvas: cv, vmin, vmax };
   }

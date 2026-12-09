@@ -292,6 +292,22 @@ const Arome = (() => {
     });
   }
 
+  /* Campo de la cota de nieve más baja de AROME entre t0 y t1 (ms), en su rejilla nativa (m; Infinity sin
+     dato), para la trama de «puede haber nevado» de la interpolación de la lluvia. null si no hay AROME. */
+  async function cotaField(t0, t1) {
+    if (!MC || Date.now() - MCt > 600e3) { MC = await getJSON(base() + "manifest.json" + bust()); MCt = Date.now(); }
+    const m = MC, hs = m.hours?.cota || [], r0 = Date.parse(m.run), at = h => r0 + h * 3600e3;
+    if (!hs.length || m.grid !== "latlon") return null;
+    let sel = hs.filter(h => at(h) >= t0 - 1800e3 && at(h) <= t1 + 1800e3);
+    if (!sel.length) sel = [hs.reduce((a, h) => (Math.abs(at(h) - t1) < Math.abs(at(a) - t1) ? h : a))];
+    if (sel.length > 8) { const k = (sel.length - 1) / 7; sel = [...new Set(Array.from({ length: 8 }, (_, i) => sel[Math.round(i * k)]))]; }
+    const fields = await Promise.all(sel.map(h => frame("cota", h, m)));
+    const min = new Float32Array(m.w * m.h).fill(Infinity);
+    for (const f of fields) for (let i = 0; i < min.length; i++) { const c = f[i]; if (c !== 255 && c * 20 < min[i]) min[i] = c * 20; }
+    const [, W0, N0] = m.bbox;
+    return { W0, N0, step: m.step, w: m.w, h: m.h, min };
+  }
+
   /* el fotograma que se ve, pintado en un lienzo aparte (exportar imagen): cada píxel con su celda
      nativa, solo donde mask (alfa) > 0. o = {w, h, lonAt(x), latAt(y), mask} */
   function paint(o) {
@@ -334,6 +350,6 @@ const Arome = (() => {
              when: `${when.replace(/^./, m => m.toUpperCase())} · H+${String(f.h).padStart(2, "0")}`,
              note: `Previsión de AROME (Météo-France), pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", ...tz })}` };
   }
-  return { start, stop, show, setVar, legend, cotaMin, paint, info, valueAt,
+  return { start, stop, show, setVar, legend, cotaMin, cotaField, paint, info, valueAt,
            redraw: () => field?._draw(), current: () => v, active: () => S.anim === "arome" };
 })();

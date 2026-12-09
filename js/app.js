@@ -851,13 +851,13 @@ function drawInterp() {
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
   // lluvia en directo: fuera los pluviómetros que han estado en la nieve (ver snowGauges)
-  let snowOut = [];
+  let snowOut = [], snowField = null;
   const dems = zone.map(() => null);
+  const live = kind === "prec" && S.mode !== "hist";
   const ready = Promise.all([
     es ? loadSpain() : null,
-    ...(kind === "temp" || kind === "wind" ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e)))
-      : kind === "prec" && S.mode !== "hist" ? [snowGauges(groups.flat(), S.v).then(o => { snowOut = o; }).catch(e => console.warn("cota de nieve", e))]
-      : []),
+    ...(kind === "temp" || kind === "wind" || live ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e))) : []),
+    live ? snowGauges(groups.flat(), S.v).then(o => { snowOut = o.out; snowField = o.field; }).catch(e => console.warn("cota de nieve", e)) : null,
   ]);
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
@@ -865,7 +865,8 @@ function drawInterp() {
     const parts = [];
     zone.forEach((z, i) => {
       const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
-      const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: dems[i], box: z.box }) : null;
+      const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: kind === "prec" ? null : dems[i], box: z.box }) : null;
+      if (mod && snowField && dems[i]) mod.snow = { cota: snowField, dem: dems[i] };   // trama donde ha podido nevar
       if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box });
       else if (!z.optional) parts.length = 0;
     });
@@ -875,8 +876,9 @@ function drawInterp() {
     interpLayer && map.removeLayer(interpLayer);
     const dec = def.scale === "wind" || def.scale === "hum" ? 0 : 1;
     interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
+    const hatchTxt = mod.snow ? "Trama rayada: por encima de la cota de nieve de AROME; si nevó, la cantidad puede estar infravalorada (pesan más los pluviómetros calefactados: AEMET, CyNP y SAIH)" : "";
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
-      : snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "",
+      : [snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "", hatchTxt].filter(Boolean).join(". "),
       snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
     exportLink();
     if (!$("#lg-hide")) {
@@ -906,21 +908,27 @@ function interpNote(txt, title = "") {
    cota de nieve más baja de AROME en ese punto (con 100 m de margen) o a 1 °C o menos ahora— y además
    ha recogido menos de la mitad que sus vecinas (≤ 30 km) que no estaban en la nieve, o, si no hay
    al menos 2 de esas, que el 75 % de todas sus vecinas. Las que recogen como sus vecinas (calefactadas,
-   o lluvia de verdad) se quedan. */
+   o lluvia de verdad) se quedan.
+   Los calefactados (AEMET, Clima y Nieve Pirineos, SAIH) no se quitan nunca y, si ha podido nevar en
+   algún pluviómetro, pesan mucho más en la interpolación: las demás llevan un error de medida propio
+   (SNOW_ERR veces la meseta las que estaban en la nieve, 1 el resto).
+   Devuelve {out: las que se quitan, field: cota de nieve más baja de AROME en el periodo (trama)}. */
+const HEATED = new Set(["AEMET", "CYNP", "SAIH"]), SNOW_ERR = 4;
 async function snowGauges(pts, v) {
   const now = Date.now(), H = 3600e3;
   const t0 = v === "p1" ? now - H : v === "p24" ? now - 24 * H
     : new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" }) + "T00:00:00").getTime();
-  const cota = await Arome.cotaMin(pts, t0, now);
-  if (!cota) return [];
+  const [cota, field] = await Promise.all([Arome.cotaMin(pts, t0, now), Arome.cotaField(t0, now).catch(() => null)]);
+  if (!cota) return { out: [], field };
   const snowy = pts.map((p, i) => (cota[i] != null && p.alt != null && p.alt >= cota[i] - 100) || (p.s.ta != null && p.s.ta <= 1));
-  if (!snowy.some(Boolean)) return [];
+  if (!snowy.some(Boolean)) return { out: [], field };
+  pts.forEach((p, i) => { p.err = HEATED.has(p.s.src) ? 0 : snowy[i] ? SNOW_ERR : 1; });
   const KX = 111.32 * Math.cos(41.4 * Math.PI / 180), KY = 110.57;
   const med = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   const q75 = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(0.75 * s.length))]; };
   const out = [];
   pts.forEach((p, i) => {
-    if (!snowy[i]) return;
+    if (!snowy[i] || HEATED.has(p.s.src)) return;
     const warm = [], all = [];
     pts.forEach((q, j) => {
       if (i === j || Math.hypot((p.lon - q.lon) * KX, (p.lat - q.lat) * KY) > 30) return;
@@ -930,7 +938,7 @@ async function snowGauges(pts, v) {
     const ref = warm.length >= 2 ? med(warm) : all.length >= 3 ? q75(all) : null;
     if (ref != null && ref >= 1 && p.v < 0.5 * ref) out.push(p);
   });
-  return out;
+  return { out, field };
 }
 
 /* ---------------------------------------------------------- capas extra */
