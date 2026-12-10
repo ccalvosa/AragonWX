@@ -27,6 +27,7 @@ NEAR_KM, RING_KM, DRY_KM = 3.0, 20.0, 15.0
 SMALL_MIN, SMALL_KM = 1.5, 10.0
 # saltos: lo que sube la lluvia del día en una sola pasada (≤ 20 min) sin que suba en los vecinos
 JUMP_MM, JUMP_KM, JUMP_NB, JUMP_WIN, JUMP_DT = 1.0, 8.0, 3, 3600, 1200
+JUMP_RATIO, JUMP_MM_RATIO = 4.0, 2.0   # o sube ≥ 2 mm y ≥ 4 veces lo que más ha sumado una vecina en ±1 h
 NO_JUMP = {"AEMET", "SIAR", "ARANTEC", "REFUGIO", "SAIH", "CYNP"}   # oficiales o que llegan por lotes
 WARM = {5, 6, 7, 8, 9, 10}
 # pluviómetros con un error sistemático comprobado en el histórico: su lluvia no se enseña nunca (ni en
@@ -151,9 +152,20 @@ def track(series, rows_pr, now):
         e["l"] = [now, v]
 
 
+def _inc_in(e, a, b):
+    """lluvia que suma una serie del día entre a y b (cambios que caen en la ventana)"""
+    base, tot = e["f"][1], 0.0
+    for t0, t1, v in e["c"]:
+        if t1 >= a and t0 <= b and v > base:
+            tot += v - base
+        base = v
+    return tot
+
+
 def jumps(series, coords, now, month, radar1h=None, src=None):
     """Saltos aislados: la lluvia del día sube ≥ JUMP_MM en una pasada (≤ JUMP_DT) y ninguno de sus
-    ≥ JUMP_NB vecinos a ≤ JUMP_KM (que estuvieran transmitiendo) sube nada en ±JUMP_WIN. En
+    ≥ JUMP_NB vecinos a ≤ JUMP_KM (que estuvieran transmitiendo) sube nada en ±JUMP_WIN, o sube ≥ 2 mm
+    y ≥ 4 veces lo que más ha sumado uno de ellos (llovizna alrededor) y el radar no ve tanto. En
     mayo-octubre (chubascos) solo si el radar de la última hora, al día, no ve nada ahí (y el salto es de
     esa hora). Devuelve {id: motivo}."""
     from datetime import datetime
@@ -179,16 +191,23 @@ def jumps(series, coords, now, month, radar1h=None, src=None):
                   if series[ids[j]]["f"][0] <= t1 - 600 and series[ids[j]]["l"][0] >= t1]   # transmitiendo
             if len(nb) < JUMP_NB:
                 continue
-            if any(c[1] >= t1 - JUMP_WIN and c[0] <= t1 + JUMP_WIN for k in nb for c in series[k]["c"]):
-                continue
-            if warm:
-                r = radar1h(lat[i], lon[i]) if radar1h and now - t1 <= 3600 else None
-                if r is None or r >= 0.2:
-                    continue
+            nmax = max(_inc_in(series[k], t1 - JUMP_WIN, t1 + JUMP_WIN) for k in nb)
+            r = radar1h(lat[i], lon[i]) if radar1h and now - t1 <= 3600 else None
             hh = datetime.fromtimestamp(t1, TZ).strftime("%H:%M")
-            out[sid] = (f"+{inc:.1f} mm de golpe a las {hh} sin que subiera la lluvia en ninguno de sus "
-                        f"{len(nb)} vecinos a menos de {JUMP_KM:.0f} km en ±1 h")
-            break
+            if nmax < 0.05:   # ninguna vecina sube nada
+                if warm and (r is None or r >= 0.2):
+                    continue
+                out[sid] = (f"+{inc:.1f} mm de golpe a las {hh} sin que subiera la lluvia en ninguno de sus "
+                            f"{len(nb)} vecinos a menos de {JUMP_KM:.0f} km en ±1 h")
+                break
+            # llovizna o niebla alrededor (décimas) y aquí milímetros de golpe: también es un salto, salvo que
+            # el radar vea lluvia de ese orden (o, en mayo-octubre, si no hay radar al día: chubascos)
+            if inc >= JUMP_MM_RATIO and inc >= JUMP_RATIO * nmax:
+                if (r is None and warm) or (r is not None and r >= inc / 3):
+                    continue
+                out[sid] = (f"+{inc:.1f} mm de golpe a las {hh}, cuando lo que más sumó alguno de sus "
+                            f"{len(nb)} vecinos a menos de {JUMP_KM:.0f} km en ±1 h fue {nmax:.1f} mm")
+                break
     return out
 
 

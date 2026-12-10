@@ -163,7 +163,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
     radar, al día, no ve nada ahí;
   - *salto*: la lluvia del día sube ≥ 1 mm en una sola pasada (≤ 20 min) y ninguno de sus ≥ 3
     vecinos a ≤ 8 km que estaban transmitiendo sube nada en ±1 h (manguera, riego, golpe). En
-    mayo-octubre, solo si el radar de esa hora no ve nada. No se aplica a AEMET, SAIH, SIAR, CyNP ni a
+    mayo-octubre, solo si el radar de esa hora no ve nada. También si sube ≥ 2 mm y ≥ 4 veces lo que
+    más ha sumado una vecina en ±1 h (llovizna o niebla alrededor y milímetros de golpe aquí), salvo que
+    el radar vea al menos un tercio de eso (en mayo-octubre, sin radar al día no se marca). No se aplica a AEMET, SAIH, SIAR, CyNP ni a
     las redes que llegan por lotes. Para ello se guarda en cada pasada la serie del día de cada
     estación (state.rainqc.ser); la ficha enseña a qué horas ha sumado lluvia (columna `pj`);
   - *pluviómetro muerto*: una vez al día, con el histórico de 60 días, las que dan 0 mm en ≥ 3 días
