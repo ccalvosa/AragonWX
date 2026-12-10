@@ -250,6 +250,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   mínima 0,98 → 0,51 °C (las inversiones salen en el desfase de cada sitio). En el mapa, las que
   solo tienen la normal interpolada llevan borde punteado y en la ficha «normal ≈ … ?»; en la
   interpolación de la anomalía pesan menos (error propio 1 o 3 veces la meseta).
+- **«Polos del frío» de Ibericam** (Ababuj, Alfambra, Aguilar, Cedrillas-Las Ventanas, Fortanete-Las
+  Dehesas, Jarque, Javalambre, La Cespedosa, El Portero, Las Motorritas, Hoyalta, Torrijas-La Nava,
+  Valdelinares-Collado, Cuarto del Prado y pistas, Villar del Cobo-Dolina; `COLD_SPOTS` en `js/app.js`):
+  en hondonadas y dolinas, no representan lo de alrededor; en la temperatura y sus anomalías pesan algo
+  menos en la interpolación (error propio de media meseta en el krigeado y 2/3 del peso en el perfil con
+  la altitud).
 - Filtros por rango de valores (mínimo y máximo que pone el usuario), por red y por calidad; ranking; búsqueda (`/`); tema claro/oscuro;
   enlaces directos a una estación (`#ta/9434`).
 - **Velocidad de la animación en el mapa:** el botón «×1» de la barra de tiempo (radar, satélite, AEMET 24 h y AROME) cambia la velocidad entre ×1, ×2, ×3 y ×4; clic: más rápida (de ×4 vuelve a ×1), clic derecho: más lenta. Se recuerda en el navegador.

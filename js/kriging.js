@@ -309,7 +309,7 @@ const Interp = (() => {
     // no una avería: su margen es el triple
     for (let i = 0; i < n; i++) {
       const u = r0[i] / (4.685 * s * (r0[i] < 0 && P.T[i] < -0.1 ? 3 : 1));
-      P.rw[i] = Math.abs(u) < 1 ? (1 - u * u) ** 2 : 0;
+      P.rw[i] = (Math.abs(u) < 1 ? (1 - u * u) ** 2 : 0) / (1 + (pts[i].err || 0));   // err: estación que pesa menos
     }
     // residuos frente al perfil y krigeado 3D de los residuos (fuera los que difieren > 6 °C de sus vecinas)
     let res = pts.map((p, i) => ({ ...p, v: P.V[i] - (profileFit(P, P.X[i], P.Y[i], P.Z[i], P.T[i], Lh, Lz) ?? P.V[i]) }));
@@ -438,7 +438,7 @@ const Interp = (() => {
       for (let j = 0; j < n; j++) {
         A[i][j] = i === j ? sill : (sill - nug) * Math.exp(k * (Math.hypot(X[i] - X[j], Y[i] - Y[j]) + KZ * Math.abs(Z[i] - Z[j]) * 0.001));
       }
-      A[i][i] += 1e-9;
+      A[i][i] += 1e-9 + (pts[i].err || 0) * sill;   // error de medida propio (pesa menos)
       A[i][n] = 1; A[n][i] = 1;
     }
     const sol = solve(A, [...pts.map(p => p.v), 0]);

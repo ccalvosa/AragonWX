@@ -893,6 +893,17 @@ function anomErr(s) {
   if (S.mode === "hist" || (S.v !== "xa" && S.v !== "na") || s.src === "AEMET") return 0;
   return (S.v === "xa" ? s.xq : s.nq) === "c" ? 1 : 3;
 }
+/* «polos del frío» de Ibericam (https://ibericam.com/polos-del-frio/): estaciones puestas a propósito
+   en hondonadas, dolinas y parajes muy fríos. Miden bien, pero no representan lo de alrededor: en la
+   temperatura y sus anomalías pesan algo menos (error propio de media meseta en el krigeado y 2/3 del
+   peso en el perfil con la altitud) */
+const COLD_SPOTS = new Set(["IB_ABAB", "IB_ALFAM", "IB_AGUILAR", "IB_VENTANAS", "IB_LASDEH", "IB_JARQUE", "IB_JAV",
+  "IB_LINARES", "IB_MONT", "IB_MOTORR", "IB_HOYALTA", "IB_LANAVA", "IB_COLLA", "IB_PRADO", "IB_VALDESQ", "IB_VILLARDOL"]);
+const COLD_ERR = 0.5;
+function stationErr(s, def) {
+  const cold = COLD_SPOTS.has(s.id) && (def.scale === "temp" || def.scale === "anom") ? COLD_ERR : 0;
+  return anomErr(s) + cold;
+}
 function drawInterp() {
   interpLayer && map.removeLayer(interpLayer);
   interpLayer = null;
@@ -905,7 +916,7 @@ function drawInterp() {
   if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) return;   // el panel de exportar sigue: exporta lo que se vea
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
-  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: anomErr(s) })));
+  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def) })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
