@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -149,6 +149,17 @@ def process(st, o, state, now, today):
         if o.get(k) is None and e.get(k) is not None:
             o[k] = e[k]
             o.setdefault("derived", []).append(k)
+    # hora de la racha máxima del día (columna «gt»): la de la lectura en que la vimos subir; la primera
+    # vez que se ve la estación hoy, solo si la racha del momento es esa máxima (si no, no se sabe)
+    if o.get("gust") is not None:
+        g, tt = o["gust"], o.get("t") or now
+        if "gmax" not in e:
+            e["gmax"] = g
+            e["gt"] = tt if o.get("wg") is not None and abs(o["wg"] - g) < 0.5 else None
+        elif g > e["gmax"] + 0.05:
+            e["gmax"], e["gt"] = g, tt
+        if e.get("gt"):
+            o["gt"] = e["gt"]
 
     # lluvia del día: estaciones que reinician el contador a otra hora (tz_shift)
     pr_raw = o.get("pr")
@@ -273,6 +284,62 @@ def _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month):
                     pj.append([t1, round(v - base, 1)])
                 base = v
             r[I["pj"]] = pj[-30:] or None
+
+
+GUST_MIN, GUST_KM, GUST_NB = 60, 25, 4      # km/h; vecinas a ≤ 25 km (≥ 4)
+GUST_ABS, GUST_ABS_LOW, GUST_LOW_ALT = 200, 160, 1500
+GUST_TRUST = {"AEMET"}                      # anemómetros oficiales bien expuestos: no se tocan
+
+
+def gust_qc(rows, snap, state, today):
+    """Oculta las rachas groseramente erróneas (en directo y en el histórico): por encima de 200 km/h
+    (160 por debajo de 1500 m), o ≥ 60 km/h y a la vez > 2,5 veces la mediana de sus vecinas + 25 y
+    > 1,5 veces la mayor de ellas + 15 (así una cumbre o un sitio expuesto con rachas algo más altas que
+    las de alrededor no salta). Lo marcado hoy sigue oculto todo el día. Columnas «gq»: el motivo;
+    «gqv»: el valor ocultado ({gust}), para compararlo en la web."""
+    import numpy as np
+    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "alt", "ar", "st", "gust", "gq", "gqv")}
+    gq = state.get("gustqc") or {}
+    if gq.get("day") != today:
+        gq = state["gustqc"] = {"day": today, "ids": {}}
+    live = [r for r in rows if r[I["ar"]] and r[I["st"]] == "ok" and r[I["gust"]] is not None and r[I["lat"]] is not None]
+    if len(live) < 10:
+        return
+    lat = np.array([r[I["lat"]] for r in live], float)
+    lon = np.array([r[I["lon"]] for r in live], float)
+    g = np.array([r[I["gust"]] for r in live], float)
+    x, y = lon * 111.32 * np.cos(np.radians(41.5)), lat * 110.57
+    for i, r in enumerate(live):
+        sid, v = r[I["id"]], g[i]
+        if r[I["src"]] in GUST_TRUST or sid in gq["ids"] or v < GUST_MIN:
+            continue
+        alt = r[I["alt"]] or 0
+        if v > GUST_ABS or (v > GUST_ABS_LOW and alt < GUST_LOW_ALT):
+            gq["ids"][sid] = f"racha de {v:.0f} km/h: imposible aquí"
+            continue
+        d = np.hypot(x - x[i], y - y[i])
+        nb = np.where((d <= GUST_KM) & (d > 0.05))[0]
+        if len(nb) < GUST_NB:
+            continue
+        med, mx = float(np.median(g[nb])), float(np.max(g[nb]))
+        if v > 2.5 * med + 25 and v > 1.5 * mx + 15:
+            gq["ids"][sid] = (f"racha de {v:.0f} km/h frente a {med:.0f} km/h de mediana y {mx:.0f} km/h como mucho "
+                              f"en sus {len(nb)} vecinas a menos de {GUST_KM} km")
+    by = {r[I["id"]]: r for r in rows}
+    n = 0
+    for sid, why in gq["ids"].items():
+        r = by.get(sid)
+        if not r or r[I["gust"]] is None:
+            continue
+        r[I["gqv"]] = {"gust": r[I["gust"]]}
+        r[I["gust"]] = None
+        r[I["gq"]] = why
+        n += 1
+        if sid in snap:
+            snap[sid].pop("gust", None)
+            if not snap[sid]:
+                del snap[sid]
+    log(f"  Rachas QC: {n} estaciones con la racha oculta ({len(gq['ids'])} marcadas hoy)")
 
 
 def rain_qc(rows, snap, state, history_dir, now, today):
@@ -675,6 +742,11 @@ def main():
                     del snap[r[0]]
     if ifz:
         log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
+    # ---- rachas groseramente erróneas: se ocultan, en directo y en el histórico
+    try:
+        gust_qc(rows, snap, state, today)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Rachas QC: ERROR {type(e).__name__}: {e}")
     # ---- lluvia groseramente errónea (rainqc): se oculta, en directo y en el histórico
     try:
         rain_qc(rows, snap, state, a.history_dir, now, today)

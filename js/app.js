@@ -640,7 +640,7 @@ function render() {
       const c = colorFor(def.scale, v);
       const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
                    qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : "",
-                   (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") || (S.rainRaw && s.rqv?.[S.v] != null) ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
+                   (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") || (S.rainRaw && qcHidden(s)) ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
       const m = L.marker([s.lat, s.lon], {
         v, dec: def.dec, keyboard: false, riseOnHover: true,
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan
@@ -724,17 +724,18 @@ function imageOn() { return !!(S.layers.interp || S.layers.radar || S.layers.sat
 function hideBox() {
   return S.layers.radar ? "#radar-hide" : S.layers.arome ? "#arome-hide" : (S.layers.sat || S.layers.li) ? "#sat-hide" : null;
 }
-/* control de calidad de la lluvia desactivado (para comparar en días de lluvia; no se recuerda): vuelven
-   los valores que ocultó el bucle (columna «rqv»: pluviómetros muertos, saltos, muy altos o secos frente a
-   vecinas y radar…) y en la interpolación no se quitan los pluviómetros en la nieve */
+/* control de calidad de la lluvia y de las rachas desactivado (para comparar; no se recuerda): vuelven
+   los valores que ocultó el bucle (columnas «rqv» de la lluvia: pluviómetros muertos, saltos, muy altos o
+   secos frente a vecinas y radar…; «gqv» de la racha: imposibles o muy por encima de sus vecinas) y en la
+   interpolación no se quitan los pluviómetros en la nieve */
 function applyRainRaw() {
   for (const s of STATIONS || []) {
-    if (!s.rqv) continue;
-    for (const [k, v] of Object.entries(s.rqv)) s[k] = S.rainRaw ? v : null;
+    for (const o of [s.rqv, s.gqv]) if (o) for (const [k, v] of Object.entries(o)) s[k] = S.rainRaw ? v : null;
   }
 }
-function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24"].includes(S.v); }
-function rainRawCount() { return (STATIONS || []).filter(s => s.rqv && s.rqv[S.v] != null).length; }
+const qcHidden = s => s.rqv?.[S.v] != null || s.gqv?.[S.v] != null;
+function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24", "gust"].includes(S.v); }
+function rainRawCount() { return (STATIONS || []).filter(qcHidden).length; }
 function stationsHidden() { const b = hideBox(); return b ? $(b).checked : !!S.interpHide; }
 function exportLink() {
   if (!$("#lg-ctl")) {
@@ -743,7 +744,7 @@ function exportLink() {
     box.innerHTML = `<button class="chip" data-k="interp" title="Interpolar las estaciones (krigeado)">Interpolación</button>
       <button class="chip" data-k="st" title="Quitar los números de las estaciones y dejar solo la imagen">Ocultar estaciones</button>
       <button class="chip" data-k="img" title="Quitar la imagen (interpolación, radar, satélite o modelo) y ver solo las estaciones">Ocultar imagen</button>
-      <button class="chip" data-k="rqc" title="Ver la lluvia sin el control de calidad automático: vuelven los valores ocultados (pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
+      <button class="chip" data-k="rqc" title="Ver la lluvia o la racha sin el control de calidad automático: vuelven los valores ocultados (lluvia: pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar; racha: imposibles o muy por encima de sus vecinas) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
       <button class="link-btn small lg-export" id="lg-export" title="Descargar el mapa que se ve (recortado y con su leyenda) como imagen">⤓ Exportar imagen</button>`;
     box.addEventListener("click", e => {
       const k = e.target.closest("[data-k]")?.dataset.k;
@@ -755,7 +756,7 @@ function exportLink() {
       } else if (k === "img") { document.body.classList.toggle("hide-img"); syncLegendCtl(); }
       else if (k === "rqc") {
         S.rainRaw = !S.rainRaw; applyRainRaw(); render();
-        toast(S.rainRaw ? "Lluvia sin control de calidad: los valores que se ocultaban salen con borde rayado." : "Control de calidad de la lluvia activado de nuevo.");
+        toast(S.rainRaw ? "Sin control de calidad: los valores que se ocultaban salen con borde rayado." : "Control de calidad activado de nuevo.");
       }
       else if (e.target.id === "lg-export") S.side === "export" ? closeSide() : MapExport.open();
     });
@@ -1427,7 +1428,7 @@ function openStation(id, fly = true) {
     tile("Lluvia hoy", fmt(st.pr), "mm", st.pr != null && colorFor("prec", st.pr)),
     tile("Última hora", fmt(st.p1), "mm", st.p1 != null && colorFor("prec1h", st.p1)),
     tile("24 horas", fmt(st.p24), "mm", st.p24 != null && colorFor("prec", st.p24)),
-    tile("Racha máx.", fmt(st.gust, 0), "km/h", st.gust != null && colorFor("wind", st.gust)),
+    tile("Racha máx.", fmt(st.gust, 0), "km/h", st.gust != null && colorFor("wind", st.gust), st.gust != null && st.gt ? `a las ${hhmm(st.gt)}` : ""),
     tile("Viento", fmt(st.ws, 0), "km/h", st.ws != null && colorFor("wind", st.ws), st.wg != null ? `racha ${fmt(st.wg, 0)}` : ""),
     tile("Humedad", fmt(st.hr, 0), "%", st.hr != null && colorFor("hum", st.hr)),
     st.snow != null ? tile("Nieve", fmt(st.snow, 0), "cm", colorFor("snowDepth", st.snow)) : "",
@@ -1448,6 +1449,7 @@ function openStation(id, fly = true) {
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">${S.rainRaw && st.rqv ? "Lluvia que se oculta" : "Lluvia oculta"}</span>` : ""}
+      ${st.gq ? `<span class="badge warn" title="Racha oculta por el control automático: ${esc(st.gq)}">${S.rainRaw && st.gqv ? "Racha que se oculta" : "Racha oculta"}</span>` : ""}
       ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): los datos del día afectados —máxima y mínima si se cortó el termómetro; también lluvia y racha si se cortó la estación— no estarían completos y no se muestran">Día incompleto</span>` : ""}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
@@ -1982,6 +1984,8 @@ function openHydro(kind, id) {
 }
 
 /* ---------- clasificación */
+/* hora de la racha máxima de hoy (columna «gt»: la lectura en que la vimos subir) */
+function rankTime(s) { return S.mode !== "hist" && S.v === "gust" && s.gt ? s.gt : null; }
 function openRanking() {
   const def = currentDef();
   let items;
@@ -1989,11 +1993,11 @@ function openRanking() {
   else if (def.hydro === "reservoirs" && HYDRO) items = HYDRO.meta.reservoirs.map(r => [r, HYDRO.reservoirs[r.id]?.pct]).filter(x => x[1] != null).map(([r, v]) => ({ id: r.id, name: r.name, v, kind: "reservoirs" }));
   else {
     const view = map.getBounds();
-    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon])).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt }));
+    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon])).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt, t: rankTime(s) }));
   }
   items.sort((a, b) => b.v - a.v);
   const row = (it, i) => `<tr data-id="${esc(it.id)}" data-kind="${it.kind || ""}"><td class="muted num">${i + 1}</td>
-    <td><span class="r-name">${esc(it.name)}</span>${it.src ? `<span class="r-meta">${SOURCES[it.src]?.name || it.src}</span>` : ""}</td>
+    <td><span class="r-name">${esc(it.name)}</span>${it.src ? `<span class="r-meta">${SOURCES[it.src]?.name || it.src}${it.t ? ` · a las ${hhmm(it.t)}` : ""}</span>` : ""}</td>
     <td class="num rv"><span class="rv-pill" style="background:${def.hydro ? "var(--card-2)" : colorFor(def.scale, it.v)};color:${def.hydro ? "var(--fg)" : inkFor(colorFor(def.scale, it.v))}">${fmt(it.v, def.dec)}</span></td>${it.kind ? "" : HIDE_TD}</tr>`;
   const top = items.slice(0, 15), low = items.slice(-15).reverse();
   const title = S.mode === "hist" && HIST.range ? `${def.label} · ${ddmm(HIST.range[0])} – ${ddmm(HIST.range[1])}` : def.label;

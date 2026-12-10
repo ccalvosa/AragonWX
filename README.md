@@ -176,8 +176,14 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   `history/lluvia_qc.json` (donde el bucle apunta también, al cerrar cada día, lo que ha ocultado,
   con su valor real: lo usa la detección de pluviómetros muertos) y
   `python3 scripts/limpia_lluvia.py --deshacer` lo repone. (2907 valores tras quitar el tope de 300 mm.)
-- **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h): vuelve a enseñar la
-  lluvia que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación
+- **Control de calidad de las rachas** (`gust_qc` en `build.py`; columnas `gq` el motivo y `gqv` el
+  valor): se oculta, en directo y en el histórico, la racha de más de 200 km/h (160 por debajo de 1500 m)
+  o la de ≥ 60 km/h que pasa a la vez de 2,5 veces la mediana de sus vecinas a ≤ 25 km + 25 y de 1,5
+  veces la mayor de ellas + 15. AEMET no se toca. Probado con el histórico (100 días): 49 rachas de 27
+  estaciones, todas errores claros.
+- **Hora de la racha máxima** (columna `gt`: la lectura en que la vimos subir), en el ranking y en la ficha.
+- **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h y con la racha): vuelve a enseñar la
+  lluvia o la racha que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación
   no quita los pluviómetros en la nieve; para comparar en días de lluvia. No se recuerda al recargar.
 - **AROME: máxima y mínima previstas de cada día** (`arome.py`, `tx_HH.png`/`tn_HH.png` con HH la
   hora de la pasada de las 12:00 locales de ese día): la más alta y la más baja de la temperatura a 2 m
