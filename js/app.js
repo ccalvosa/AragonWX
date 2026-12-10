@@ -730,11 +730,11 @@ function hideBox() {
    interpolación no se quitan los pluviómetros en la nieve */
 function applyRainRaw() {
   for (const s of STATIONS || []) {
-    for (const o of [s.rqv, s.gqv]) if (o) for (const [k, v] of Object.entries(o)) s[k] = S.rainRaw ? v : null;
+    for (const o of [s.rqv, s.gqv, s.hqv]) if (o) for (const [k, v] of Object.entries(o)) s[k] = S.rainRaw ? v : null;
   }
 }
-const qcHidden = s => s.rqv?.[S.v] != null || s.gqv?.[S.v] != null;
-function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24", "gust"].includes(S.v); }
+const qcHidden = s => s.rqv?.[S.v] != null || s.gqv?.[S.v] != null || s.hqv?.[S.v] != null;
+function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24", "gust", "hr"].includes(S.v); }
 function rainRawCount() { return (STATIONS || []).filter(qcHidden).length; }
 function stationsHidden() { const b = hideBox(); return b ? $(b).checked : !!S.interpHide; }
 function exportLink() {
@@ -744,7 +744,7 @@ function exportLink() {
     box.innerHTML = `<button class="chip" data-k="interp" title="Interpolar las estaciones (krigeado)">Interpolación</button>
       <button class="chip" data-k="st" title="Quitar los números de las estaciones y dejar solo la imagen">Ocultar estaciones</button>
       <button class="chip" data-k="img" title="Quitar la imagen (interpolación, radar, satélite o modelo) y ver solo las estaciones">Ocultar imagen</button>
-      <button class="chip" data-k="rqc" title="Ver la lluvia o la racha sin el control de calidad automático: vuelven los valores ocultados (lluvia: pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar; racha: imposibles o muy por encima de sus vecinas) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
+      <button class="chip" data-k="rqc" title="Ver la lluvia, la racha o la humedad sin el control de calidad automático: vuelven los valores ocultados (lluvia: pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar; racha: imposibles o muy por encima de sus vecinas; humedad: 0-3 % o muy por debajo de sus vecinas) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
       <button class="link-btn small lg-export" id="lg-export" title="Descargar el mapa que se ve (recortado y con su leyenda) como imagen">⤓ Exportar imagen</button>`;
     box.addEventListener("click", e => {
       const k = e.target.closest("[data-k]")?.dataset.k;
@@ -1522,6 +1522,7 @@ function openStation(id, fly = true) {
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">${S.rainRaw && st.rqv ? "Lluvia que se oculta" : "Lluvia oculta"}</span>` : ""}
       ${st.gq ? `<span class="badge warn" title="Racha oculta por el control automático: ${esc(st.gq)}">${S.rainRaw && st.gqv ? "Racha que se oculta" : "Racha oculta"}</span>` : ""}
+      ${st.hq ? `<span class="badge warn" title="Humedad oculta por el control automático: ${esc(st.hq)}">${S.rainRaw && st.hqv ? "Humedad que se oculta" : "Humedad oculta"}</span>` : ""}
       ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): los datos del día afectados —máxima y mínima si se cortó el termómetro; también lluvia y racha si se cortó la estación— no estarían completos y no se muestran">Día incompleto</span>` : ""}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}

@@ -187,10 +187,14 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   tamaño de la vista (GetMap de EUMETSAT, 6 a la vez; `SatPre` en `js/app.js`) y la animación espera a que
   esté la siguiente (en la barra, «Cargando imágenes n/m…»); con las teselas WMS, al cambiar de hora rápido no
   daba tiempo a cargarlas. Al mover el mapa se vuelve a las teselas y se precarga la vista nueva.
+- **Control de calidad de la humedad** (`hum_qc` en `build.py`; columnas `hq` y `hqv`; en cada pasada):
+  se oculta la humedad de 0-3 % (sensor averiado) y la que está más de 45 puntos por debajo de la mediana de
+  sus vecinas a ≤ 15 km con altitud parecida (no en AEMET: por encima de una inversión puede ser real).
+  También se puede ver con «Sin control de calidad».
 - **Hora de la racha máxima, la máxima y la mínima** (columnas `gt`, `xt`, `nt`: la lectura en que la
   vimos subir o bajar; si no se vio, `fill_times` la busca en la serie de hoy de cada 10 min, obs10.json
   para AEMET y series.json para el resto), en el ranking y en la ficha.
-- **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h y con la racha): vuelve a enseñar la
+- **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h, la racha y la humedad): vuelve a enseñar la
   lluvia o la racha que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación
   no quita los pluviómetros en la nieve; para comparar en días de lluvia. No se recuerda al recargar.
 - **AROME: máxima y mínima previstas de cada día** (`arome.py`, `tx_HH.png`/`tn_HH.png` con HH la

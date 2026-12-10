@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -344,6 +344,52 @@ def fill_times(rows, state, obs10, series, day0):
                 r[I[tk]] = e[tk] = int(found)
                 n += 1
     log(f"  Horas de los extremos: {n} recuperadas de las series de 10 min")
+
+
+HUM_MIN, HUM_KM, HUM_DZ, HUM_NB, HUM_GAP = 3, 15, 400, 4, 45
+
+
+def hum_qc(rows):
+    """Oculta la humedad relativa irreal (en cada pasada; es un valor del momento): ≤ 3 % (en Aragón,
+    ni con viento del sur baja de un 5-8 %), o más de 45 puntos por debajo de la mediana de sus vecinas
+    a ≤ 15 km y con altitud parecida (|Δz| < 400 m, ≥ 4); esto último no en AEMET (por encima de una
+    inversión, con los valles en niebla, el aire puede estar muy seco de verdad). Columnas «hq»: el
+    motivo; «hqv»: el valor."""
+    import numpy as np
+    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "alt", "ar", "st", "hr", "hq", "hqv")}
+    live = [r for r in rows if r[I["ar"]] and r[I["st"]] == "ok" and r[I["hr"]] is not None and r[I["lat"]] is not None]
+    if len(live) < 10:
+        return
+    lat = np.array([r[I["lat"]] for r in live], float)
+    lon = np.array([r[I["lon"]] for r in live], float)
+    alt = np.array([r[I["alt"]] if r[I["alt"]] is not None else np.nan for r in live], float)
+    h = np.array([r[I["hr"]] for r in live], float)
+    x, y = lon * 111.32 * np.cos(np.radians(41.5)), lat * 110.57
+    hide = {}
+    for i, r in enumerate(live):
+        v = h[i]
+        if v <= HUM_MIN:
+            hide[i] = f"humedad del {v:.0f} %: imposible aquí (sensor averiado)"
+            continue
+        if r[I["src"]] == "AEMET":
+            continue
+        d = np.hypot(x - x[i], y - y[i])
+        ok = (d <= HUM_KM) & (d > 0.05)
+        if not np.isnan(alt[i]):
+            ok &= ~(np.abs(alt - alt[i]) >= HUM_DZ)
+        nb = np.where(ok)[0]
+        nb = [j for j in nb if h[j] > HUM_MIN]
+        if len(nb) < HUM_NB:
+            continue
+        med = float(np.median(h[nb]))
+        if v < med - HUM_GAP:
+            hide[i] = f"humedad del {v:.0f} % frente al {med:.0f} % de mediana en sus {len(nb)} vecinas a menos de {HUM_KM} km"
+    for i, why in hide.items():
+        r = live[i]
+        r[I["hqv"]] = {"hr": r[I["hr"]]}
+        r[I["hr"]] = None
+        r[I["hq"]] = why
+    log(f"  Humedad QC: {len(hide)} estaciones con la humedad oculta")
 
 
 GUST_MIN, GUST_KM, GUST_NB = 60, 25, 4      # km/h; vecinas a ≤ 25 km (≥ 4)
@@ -833,6 +879,11 @@ def main():
         fill_times(rows, state, ctx.get("obs10"), load_json(out / "series.json"), day0)
     except Exception as e:   # noqa: BLE001
         log(f"  Horas de los extremos: ERROR {type(e).__name__}: {e}")
+    # ---- humedad irreal: se oculta
+    try:
+        hum_qc(rows)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Humedad QC: ERROR {type(e).__name__}: {e}")
     # ---- rachas groseramente erróneas: se ocultan, en directo y en el histórico
     try:
         from . import rainqc as _rq
