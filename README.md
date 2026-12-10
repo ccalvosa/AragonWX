@@ -183,6 +183,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   sin que ninguna vecina llegue al 60 % de eso, o ≥ 60 km/h y a la vez más de 2,5 veces la mediana de sus
   vecinas a ≤ 25 km + 25 y más de 1,5 veces la mayor de ellas + 15. El 239,8 km/h de Weather Underground
   (su valor de error) se oculta siempre. AEMET no se toca.
+- **Animación del satélite y los rayos en el mapa:** al reproducir se precarga una imagen por momento del
+  tamaño de la vista (GetMap de EUMETSAT, 6 a la vez; `SatPre` en `js/app.js`) y la animación espera a que
+  esté la siguiente (en la barra, «Cargando imágenes n/m…»); con las teselas WMS, al cambiar de hora rápido no
+  daba tiempo a cargarlas. Al mover el mapa se vuelve a las teselas y se precarga la vista nueva.
 - **Hora de la racha máxima, la máxima y la mínima** (columnas `gt`, `xt`, `nt`: la lectura en que la
   vimos subir o bajar; si no se vio, `fill_times` la busca en la serie de hoy de cada 10 min, obs10.json
   para AEMET y series.json para el resto), en el ranking y en la ficha.

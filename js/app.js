@@ -1092,6 +1092,7 @@ async function toggleLayerInner(key) {
   if (key === "sat" || key === "li") {
     if (key === "sat" && !on) { satLayer && map.removeLayer(satLayer); satLayer = null; }
     if (key === "li" && !on) { liLayer && map.removeLayer(liLayer); liLayer = null; }
+    SatPre.reset();
     refreshTimebar(true);
   }
 }
@@ -1135,7 +1136,7 @@ const CHOOSE = {
     const changed = S.sat !== v;
     S.sat = v; savePrefs();
     if (!S.layers.sat) return setLayer("sat", true);
-    if (changed) { satLayer && map.removeLayer(satLayer); satLayer = null; await toggleLayer("sat"); }
+    if (changed) { SatPre.reset(); satLayer && map.removeLayer(satLayer); satLayer = null; await toggleLayer("sat"); }
   },
   model: async v => {
     if (v === "off") return setLayer("arome", false);
@@ -1240,6 +1241,62 @@ function satTimes() {
   return Array.from({ length: n }, (_, k) => last - (n - 1 - k) * step);
 }
 
+/* animación del satélite y los rayos: al reproducir se precarga una imagen por momento, del tamaño de la
+   vista (GetMap de EUMETSAT, 6 a la vez), y se enseña como imagen sobre el mapa; con las teselas WMS, al
+   cambiar de hora rápido no daba tiempo a cargarlas y no se veía nada. La animación espera a que esté la
+   siguiente. Al mover el mapa se vuelve a las teselas (y, si está en marcha, se precarga la vista nueva). */
+const SatPre = (() => {
+  let key = "", imgs = new Map(), token = 0, todo = 0, total = 0, jobs = [], ji = 0, running = 0;
+  const ov = { sat: null, li: null };
+  const kinds = () => [S.layers.sat && "sat", S.layers.li && "li"].filter(Boolean);
+  const tOf = t => { const c = Math.min(t, Date.now() - 20 * 60e3); return c - (c % 600e3); };
+  const viewKey = () => { const z = map.getSize(); return [S.sat, kinds().join(), map.getBounds().toBBoxString(), z.x, z.y].join("|"); };
+  let bounds = null;
+  function url(k, t) {
+    const crs = map.options.crs, b = map.getBounds(), sw = crs.project(b.getSouthWest()), ne = crs.project(b.getNorthEast()), z = map.getSize();
+    const W = Math.min(1600, Math.round(z.x * Math.min(2, window.devicePixelRatio || 1))), H = Math.round(W * z.y / z.x);
+    return `${EUM_WMS}?service=WMS&request=GetMap&version=1.3.0&layers=${k === "sat" ? SAT_LAYERS[S.sat] : "mtg_fd:li_afa"}&styles=`
+      + `&format=${k === "sat" ? "image/jpeg" : "image/png"}&transparent=true&crs=EPSG:3857&bbox=${sw.x},${sw.y},${ne.x},${ne.y}`
+      + `&width=${W}&height=${H}&time=${new Date(tOf(t)).toISOString().slice(0, 19)}Z`;
+  }
+  function hide() { for (const k in ov) if (ov[k]) { map.removeLayer(ov[k]); ov[k] = null; } }
+  function reset() { token++; imgs = new Map(); key = ""; todo = total = 0; jobs = []; ji = 0; running = 0; hide(); }
+  /* precarga lo que falte de esos momentos (si la vista ha cambiado, empieza de cero) */
+  function load(frames) {
+    if (!kinds().length) return;
+    const k = viewKey();
+    if (k !== key) { reset(); key = k; bounds = map.getBounds(); }
+    for (const f of frames) for (const kk of kinds()) {
+      const id = kk + tOf(f.t);
+      if (!imgs.has(id)) { imgs.set(id, null); jobs.push([id, url(kk, f.t)]); todo++; total++; }
+    }
+    const my = token;
+    const next = () => {
+      if (my !== token || ji >= jobs.length) { running--; return; }
+      const [id, u] = jobs[ji++], im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = im.onerror = e => { if (my !== token) return; imgs.set(id, e.type === "load" ? im : false); todo--; next(); };
+      im.src = u;
+    };
+    while (running < 6 && ji < jobs.length) { running++; next(); }
+  }
+  /* ¿se puede pasar a ese momento? (sus imágenes ya han llegado, o han fallado) */
+  const ready = t => key === viewKey() && kinds().every(kk => imgs.get(kk + tOf(t)) != null);
+  /* enseña ese momento con las imágenes precargadas; false si no están (entonces van las teselas) */
+  function show(t) {
+    if (!key || key !== viewKey() || !kinds().every(kk => imgs.get(kk + tOf(t)))) { hide(); return false; }
+    for (const kk of kinds()) {
+      const src = imgs.get(kk + tOf(t)).src;
+      if (!ov[kk]) ov[kk] = L.imageOverlay(src, bounds, { pane: kk === "sat" ? "sat" : "radar", opacity: 0.9, interactive: false, crossOrigin: "anonymous" }).addTo(map);
+      else ov[kk].setUrl(src);
+    }
+    for (const kk of ["sat", "li"]) if (!kinds().includes(kk) && ov[kk]) { map.removeLayer(ov[kk]); ov[kk] = null; }
+    return true;
+  }
+  const progress = () => (todo > 0 ? `Cargando imágenes ${total - todo}/${total}…` : "");
+  return { load, ready, show, reset, hide, progress, active: () => !!key };
+})();
+
 function refreshTimebar(goLast) {
   if (S.anim === "obs10" || S.anim === "arome") return;
   const radarOn = S.layers.radar && Radar.ready(), satOn = S.layers.sat || S.layers.li;
@@ -1254,7 +1311,7 @@ function refreshTimebar(goLast) {
   if (goLast || TB.i >= frames.length) TB.i = frames.length - 1;
   r.value = TB.i;
   $("#timebar").hidden = false;
-  $("#tb-what").textContent = [radarOn && ("Radar · " + Radar.MODES[Radar.mode()].label.toLowerCase()), S.layers.sat && "Satélite", S.layers.li && "Rayos"].filter(Boolean).join(" · ");
+  $("#tb-what").textContent = $("#tb-what").dataset.base = [radarOn && ("Radar · " + Radar.MODES[Radar.mode()].label.toLowerCase()), S.layers.sat && "Satélite", S.layers.li && "Rayos"].filter(Boolean).join(" · ");
   showFrame(TB.i);
 }
 
@@ -1268,6 +1325,11 @@ function showFrame(i) {
   $("#tb-label").textContent = new Date(f.t).toLocaleString("es-ES", long ? { weekday: "short", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" }) + (f.nowcast ? " (previsión)" : "");
   if (S.layers.radar && f.rf) Radar.show(f.rf);
   const satT = new Date(Math.min(f.t, Date.now() - 20 * 60e3) - (Math.min(f.t, Date.now() - 20 * 60e3) % 600e3)).toISOString().slice(0, 19) + "Z";
+  // con las imágenes precargadas (animación), las teselas se quedan quietas y transparentes
+  const pre = (S.layers.sat || S.layers.li) && SatPre.show(f.t);
+  if (satLayer) satLayer.setOpacity(pre ? 0 : 0.9);
+  if (liLayer) liLayer.setOpacity(pre ? 0 : 0.9);
+  if (pre) return;
   if (S.layers.sat) {
     if (!satLayer) satLayer = L.tileLayer.wms(EUM_WMS, { layers: SAT_LAYERS[S.sat], format: "image/jpeg", transparent: false, version: "1.3.0", pane: "sat", opacity: 0.9, attribution: "EUMETSAT", time: satT }).addTo(map);
     else satLayer.setParams({ time: satT });
@@ -1280,6 +1342,7 @@ function showFrame(i) {
 
 function stopTimebar() {
   clearInterval(TB.timer); TB.timer = null;
+  SatPre.reset();
   $("#tb-play").textContent = "▶";
   if (S.anim === "obs10") { S.anim = null; $("#anim-btn").textContent = "▶ Animar las últimas 24 h de AEMET"; render(); refreshTimebar(true); return; }
   S.anim = null;
@@ -1288,6 +1351,7 @@ function stopTimebar() {
 
 map.on("moveend", () => {
   if (S.anim === "obs10") showObs10Frame(TB.i);
+  if (S.anim === "layers" && SatPre.active() && !TB.timer) showFrame(TB.i);   // parada: vuelve a las teselas de la vista nueva
   if (S.side === "rank") openRanking();
 });
 $("#tb-range").addEventListener("input", e => { clearInterval(TB.timer); TB.timer = null; $("#tb-play").textContent = "▶"; showFrame(e.target.value); });
@@ -1300,9 +1364,17 @@ function tbPlay() {
   clearInterval(TB.timer);
   $("#tb-play").textContent = "⏸";
   const base = S.anim === "obs10" ? 350 : S.anim === "arome" ? 650 : Math.max(150, Math.min(700, 12600 / TB.frames.length));   // radar: ~13 s la vuelta si hay muchas
+  const sat = () => S.anim === "layers" && (S.layers.sat || S.layers.li);
+  if (sat()) SatPre.load(TB.frames);
   TB.timer = setInterval(() => {
-    const n = TB.frames.length;
-    TB.i = (TB.i + 1) % n;
+    const n = TB.frames.length, j = (TB.i + 1) % n;
+    if (sat()) {
+      SatPre.load(TB.frames);   // si se ha movido el mapa, precarga la vista nueva
+      const msg = SatPre.progress();
+      $("#tb-what").textContent = msg || $("#tb-what").dataset.base || "";
+      if (!SatPre.ready(TB.frames[j].t)) return;   // espera a que llegue la siguiente imagen
+    }
+    TB.i = j;
     $("#tb-range").value = TB.i;
     showFrame(TB.i);
   }, Math.max(40, base / tbSpeed));
