@@ -1423,8 +1423,8 @@ function openStation(id, fly = true) {
   const ok = st.st === "ok";
   const tiles = [
     tile("Actual", fmt(st.ta), "°C", st.ta != null && colorFor("temp", st.ta), st.t ? hhmm(st.t) : ""),
-    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), st.xn != null ? `${normTxt(st, "x")} · <b>${signed(st.xa)}</b>` : ""),
-    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), st.nn != null ? `${normTxt(st, "n")} · <b>${signed(st.na)}</b>` : ""),
+    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), [st.tx != null && st.xt ? `a las ${hhmm(st.xt)}` : "", st.xn != null ? `${normTxt(st, "x")} · <b>${signed(st.xa)}</b>` : ""].filter(Boolean).join("<br>")),
+    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), [st.tn != null && st.nt ? `a las ${hhmm(st.nt)}` : "", st.nn != null ? `${normTxt(st, "n")} · <b>${signed(st.na)}</b>` : ""].filter(Boolean).join("<br>")),
     tile("Lluvia hoy", fmt(st.pr), "mm", st.pr != null && colorFor("prec", st.pr)),
     tile("Última hora", fmt(st.p1), "mm", st.p1 != null && colorFor("prec1h", st.p1)),
     tile("24 horas", fmt(st.p24), "mm", st.p24 != null && colorFor("prec", st.p24)),
@@ -1984,8 +1984,10 @@ function openHydro(kind, id) {
 }
 
 /* ---------- clasificación */
-/* hora de la racha máxima de hoy (columna «gt»: la lectura en que la vimos subir) */
-function rankTime(s) { return S.mode !== "hist" && S.v === "gust" && s.gt ? s.gt : null; }
+/* hora de la racha máxima, la máxima y la mínima de hoy (columnas «gt», «xt», «nt»: la lectura en que la
+   vimos subir o bajar, o la de la serie de 10 min); también en las anomalías de la máxima y la mínima */
+const TIME_OF = { gust: "gt", tx: "xt", tn: "nt", xa: "xt", na: "nt" };
+function rankTime(s) { return S.mode !== "hist" && TIME_OF[S.v] ? s[TIME_OF[S.v]] || null : null; }
 function openRanking() {
   const def = currentDef();
   let items;

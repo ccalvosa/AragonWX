@@ -183,7 +183,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   sin que ninguna vecina llegue al 60 % de eso, o ≥ 60 km/h y a la vez más de 2,5 veces la mediana de sus
   vecinas a ≤ 25 km + 25 y más de 1,5 veces la mayor de ellas + 15. El 239,8 km/h de Weather Underground
   (su valor de error) se oculta siempre. AEMET no se toca.
-- **Hora de la racha máxima** (columna `gt`: la lectura en que la vimos subir), en el ranking y en la ficha.
+- **Hora de la racha máxima, la máxima y la mínima** (columnas `gt`, `xt`, `nt`: la lectura en que la
+  vimos subir o bajar; si no se vio, `fill_times` la busca en la serie de hoy de cada 10 min, obs10.json
+  para AEMET y series.json para el resto), en el ranking y en la ficha.
 - **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h y con la racha): vuelve a enseñar la
   lluvia o la racha que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación
   no quita los pluviómetros en la nieve; para comparar en días de lluvia. No se recuerda al recargar.

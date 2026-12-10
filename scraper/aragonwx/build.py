@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -149,17 +149,22 @@ def process(st, o, state, now, today):
         if o.get(k) is None and e.get(k) is not None:
             o[k] = e[k]
             o.setdefault("derived", []).append(k)
-    # hora de la racha máxima del día (columna «gt»): la de la lectura en que la vimos subir; la primera
-    # vez que se ve la estación hoy, solo si la racha del momento es esa máxima (si no, no se sabe)
-    if o.get("gust") is not None:
-        g, tt = o["gust"], o.get("t") or now
-        if "gmax" not in e:
-            e["gmax"] = g
-            e["gt"] = tt if o.get("wg") is not None and abs(o["wg"] - g) < 0.5 else None
-        elif g > e["gmax"] + 0.05:
-            e["gmax"], e["gt"] = g, tt
-        if e.get("gt"):
-            o["gt"] = e["gt"]
+    # hora de la racha máxima, la máxima y la mínima del día (columnas «gt», «xt», «nt»): la de la
+    # lectura en que la vimos subir (o bajar); la primera vez que se ve la estación hoy, solo si el valor
+    # del momento es ese extremo (si no, la busca fill_times en las series de 10 min)
+    tt = o.get("t") or now
+    for key, cur, mk, tk, sign, tol in (("gust", "wg", "gmax", "gt", 1, 0.5), ("tx", "ta", "xmax", "xt", 1, 0.15),
+                                       ("tn", "ta", "nmin", "nt", -1, 0.15)):
+        v = o.get(key)
+        if v is None:
+            continue
+        if mk not in e:
+            e[mk] = v
+            e[tk] = tt if o.get(cur) is not None and abs(o[cur] - v) < tol else None
+        elif sign * (v - e[mk]) > 0.05:
+            e[mk], e[tk] = v, tt
+        if e.get(tk):
+            o[tk] = e[tk]
 
     # lluvia del día: estaciones que reinician el contador a otra hora (tz_shift)
     pr_raw = o.get("pr")
@@ -284,6 +289,61 @@ def _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month):
                     pj.append([t1, round(v - base, 1)])
                 base = v
             r[I["pj"]] = pj[-30:] or None
+
+
+def fill_times(rows, state, obs10, series, day0):
+    """Hora de la racha máxima, la máxima y la mínima que no se vio subir/bajar en directo (estación
+    que aparece a media mañana, o el día en que se puso esto): se busca en la serie de hoy de cada 10
+    min, la de AEMET (obs10: tamax, tamin, vmax) o la de todas (series.json: ta y la racha del día).
+    Se guarda en state.ext para no volver a buscarla."""
+    I = {k: COLS.index(k) for k in ("id", "src", "tx", "tn", "gust", "gt", "xt", "nt")}
+    ext = state.get("ext") or {}
+    o10 = (obs10 or {}).get("data") or {}
+    ser = (series or {}).get("v") or {}
+    n = 0
+
+    def slots(t0, step, nn):
+        k0 = max(0, int((day0 - t0) // step) + (1 if (day0 - t0) % step else 0))
+        return range(k0, nn)
+
+    for r in rows:
+        sid = r[I["id"]]
+        e = ext.get(sid)
+        if e is None:
+            continue
+        for key, tk in (("gust", "gt"), ("tx", "xt"), ("tn", "nt")):
+            v = r[I[key]]
+            if v is None or r[I[tk]]:
+                continue
+            found = None
+            a = o10.get(sid)
+            if a and obs10.get("t0"):
+                t0 = datetime.fromisoformat(obs10["t0"].replace("Z", "+00:00")).timestamp()
+                st, nn = obs10["step"], obs10["n"]
+                col, mul = {"gust": ("vmax", 3.6), "tx": ("tamax", 1), "tn": ("tamin", 1)}[key]
+                vals = [(k, a[col][k] * mul) for k in slots(t0, st, nn) if a.get(col) and k < len(a[col]) and a[col][k] is not None]
+                if vals:
+                    k, x = (min if key == "tn" else max)(vals, key=lambda kv: kv[1])
+                    if abs(x - v) <= (2 if key == "gust" else 0.5):
+                        found = t0 + k * st
+            b = ser.get(sid)
+            if found is None and b and series.get("t0"):
+                t0, st, nn = series["t0"], series["step"], series["n"]
+                if key == "gust" and b.get("g"):   # racha del día (ya acumulada): primera casilla en que llega
+                    for k in slots(t0, st, nn):
+                        if b["g"][k] is not None and b["g"][k] >= v - 0.5:
+                            found = t0 + k * st
+                            break
+                elif key != "gust" and b.get("ta"):
+                    vals = [(k, b["ta"][k] / 10) for k in slots(t0, st, nn) if b["ta"][k] is not None]
+                    if vals:
+                        k, x = (min if key == "tn" else max)(vals, key=lambda kv: kv[1])
+                        if abs(x - v) <= 1.0:
+                            found = t0 + k * st
+            if found:
+                r[I[tk]] = e[tk] = int(found)
+                n += 1
+    log(f"  Horas de los extremos: {n} recuperadas de las series de 10 min")
 
 
 GUST_MIN, GUST_KM, GUST_NB = 60, 25, 4      # km/h; vecinas a ≤ 25 km (≥ 4)
@@ -767,6 +827,12 @@ def main():
                     del snap[r[0]]
     if ifz:
         log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
+    # ---- hora de la racha máxima, la máxima y la mínima que falten, de las series de 10 min
+    try:
+        day0 = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+        fill_times(rows, state, ctx.get("obs10"), load_json(out / "series.json"), day0)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Horas de los extremos: ERROR {type(e).__name__}: {e}")
     # ---- rachas groseramente erróneas: se ocultan, en directo y en el histórico
     try:
         from . import rainqc as _rq
