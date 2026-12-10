@@ -177,10 +177,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   con su valor real: lo usa la detección de pluviómetros muertos) y
   `python3 scripts/limpia_lluvia.py --deshacer` lo repone. (2907 valores tras quitar el tope de 300 mm.)
 - **Control de calidad de las rachas** (`gust_qc` en `build.py`; columnas `gq` el motivo y `gqv` el
-  valor): se oculta, en directo y en el histórico, la racha de más de 200 km/h (160 por debajo de 1500 m)
-  o la de ≥ 60 km/h que pasa a la vez de 2,5 veces la mediana de sus vecinas a ≤ 25 km + 25 y de 1,5
-  veces la mayor de ellas + 15. AEMET no se toca. Probado con el histórico (100 días): 49 rachas de 27
-  estaciones, todas errores claros.
+  valor; se oculta en directo y en el histórico). Una tormenta (reventón) puede dar una racha altísima en
+  una sola estación, así que no se oculta nada si el radar ve tormenta cerca (≥ 5 mm en 24 h a ≤ ~10 km)
+  ni, en mayo-octubre, si no hay radar al día. Sin tormenta: más de 200 km/h (160 por debajo de 1500 m)
+  sin que ninguna vecina llegue al 60 % de eso, o ≥ 60 km/h y a la vez más de 2,5 veces la mediana de sus
+  vecinas a ≤ 25 km + 25 y más de 1,5 veces la mayor de ellas + 15. El 239,8 km/h de Weather Underground
+  (su valor de error) se oculta siempre. AEMET no se toca.
 - **Hora de la racha máxima** (columna `gt`: la lectura en que la vimos subir), en el ranking y en la ficha.
 - **«Sin control de calidad»** (en la leyenda, con la lluvia de hoy, 1 h o 24 h y con la racha): vuelve a enseñar la
   lluvia o la racha que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación

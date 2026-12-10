@@ -289,15 +289,30 @@ def _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month):
 GUST_MIN, GUST_KM, GUST_NB = 60, 25, 4      # km/h; vecinas a ≤ 25 km (≥ 4)
 GUST_ABS, GUST_ABS_LOW, GUST_LOW_ALT = 200, 160, 1500
 GUST_TRUST = {"AEMET"}                      # anemómetros oficiales bien expuestos: no se tocan
+GUST_SENTINEL = 239.8                       # valor de error de Weather Underground (66,6 m/s)
+STORM_MM, STORM_DEG = 5.0, 0.09             # tormenta: ≥ 5 mm en 24 h en el radar a ≤ ~10 km
+GUST_WARM = {5, 6, 7, 8, 9, 10}
 
 
-def gust_qc(rows, snap, state, today):
-    """Oculta las rachas groseramente erróneas (en directo y en el histórico): por encima de 200 km/h
-    (160 por debajo de 1500 m), o ≥ 60 km/h y a la vez > 2,5 veces la mediana de sus vecinas + 25 y
-    > 1,5 veces la mayor de ellas + 15 (así una cumbre o un sitio expuesto con rachas algo más altas que
-    las de alrededor no salta). Lo marcado hoy sigue oculto todo el día. Columnas «gq»: el motivo;
-    «gqv»: el valor ocultado ({gust}), para compararlo en la web."""
+def gust_qc(rows, snap, state, today, radar24=None, month=None):
+    """Oculta las rachas groseramente erróneas (en directo y en el histórico). Una tormenta (reventón,
+    tornado) puede dar una racha altísima en una sola estación con las vecinas en calma, así que si el
+    radar ve tormenta cerca (≥ 5 mm en 24 h a ≤ ~10 km) no se oculta nada; en mayo-octubre, sin radar
+    al día, tampoco. Si no hay tormenta: más de 200 km/h (160 por debajo de 1500 m) sin que ninguna
+    vecina llegue al 60 % de eso, o ≥ 60 km/h y a la
+    vez > 2,5 veces la mediana de sus vecinas + 25 y > 1,5 veces la mayor de ellas + 15 (así una cumbre
+    o un sitio expuesto con rachas algo más altas que las de alrededor no salta). El 239,8 de Weather
+    Underground (su valor de error) se oculta siempre. Lo marcado hoy sigue oculto todo el día.
+    Columnas «gq»: el motivo; «gqv»: el valor ocultado ({gust}), para compararlo en la web."""
     import numpy as np
+
+    def storm(la, lo):
+        """mm de radar en 24 h alrededor (máximo en ~10 km) o None si el radar no llega"""
+        if not radar24:
+            return None
+        vals = [radar24(la + a * STORM_DEG, lo + b * STORM_DEG * 1.33) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+        vals = [v for v in vals if v is not None]
+        return max(vals) if vals else None
     I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "alt", "ar", "st", "gust", "gq", "gqv")}
     gq = state.get("gustqc") or {}
     if gq.get("day") != today:
@@ -313,18 +328,28 @@ def gust_qc(rows, snap, state, today):
         sid, v = r[I["id"]], g[i]
         if r[I["src"]] in GUST_TRUST or sid in gq["ids"] or v < GUST_MIN:
             continue
-        alt = r[I["alt"]] or 0
-        if v > GUST_ABS or (v > GUST_ABS_LOW and alt < GUST_LOW_ALT):
-            gq["ids"][sid] = f"racha de {v:.0f} km/h: imposible aquí"
+        if abs(v - GUST_SENTINEL) < 0.15:
+            gq["ids"][sid] = f"racha de {v:.1f} km/h: el valor de error de Weather Underground"
             continue
+        alt = r[I["alt"]] or 0
         d = np.hypot(x - x[i], y - y[i])
         nb = np.where((d <= GUST_KM) & (d > 0.05))[0]
-        if len(nb) < GUST_NB:
+        med = float(np.median(g[nb])) if len(nb) else None
+        mx = float(np.max(g[nb])) if len(nb) else None
+        alone = len(nb) >= GUST_NB and v > 2.5 * med + 25 and v > 1.5 * mx + 15
+        # altísima, pero si alguna vecina también ha medido mucho (temporal general) se deja
+        hi = (v > GUST_ABS or (v > GUST_ABS_LOW and alt < GUST_LOW_ALT)) and not (mx is not None and mx >= 0.6 * v)
+        if not (hi or alone):
             continue
-        med, mx = float(np.median(g[nb])), float(np.max(g[nb]))
-        if v > 2.5 * med + 25 and v > 1.5 * mx + 15:
+        sm = storm(r[I["lat"]], r[I["lon"]])
+        if (sm is not None and sm >= STORM_MM) or (sm is None and month in GUST_WARM):
+            continue   # tormenta cerca (o verano sin radar): puede ser un reventón de verdad
+        rad = f" y sin tormenta en el radar ({sm:.1f} mm en 24 h alrededor)" if sm is not None else ""
+        if alone:
             gq["ids"][sid] = (f"racha de {v:.0f} km/h frente a {med:.0f} km/h de mediana y {mx:.0f} km/h como mucho "
-                              f"en sus {len(nb)} vecinas a menos de {GUST_KM} km")
+                              f"en sus {len(nb)} vecinas a menos de {GUST_KM} km{rad}")
+        else:
+            gq["ids"][sid] = f"racha de {v:.0f} km/h, muy por encima de lo que se ha medido alrededor{rad}"
     by = {r[I["id"]]: r for r in rows}
     n = 0
     for sid, why in gq["ids"].items():
@@ -744,7 +769,9 @@ def main():
         log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
     # ---- rachas groseramente erróneas: se ocultan, en directo y en el histórico
     try:
-        gust_qc(rows, snap, state, today)
+        from . import rainqc as _rq
+        from .common import session as _ses
+        gust_qc(rows, snap, state, today, _rq.radar_sampler(_ses(), hours=24), datetime.now(TZ).month)
     except Exception as e:   # noqa: BLE001
         log(f"  Rachas QC: ERROR {type(e).__name__}: {e}")
     # ---- lluvia groseramente errónea (rainqc): se oculta, en directo y en el histórico
