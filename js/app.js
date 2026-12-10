@@ -201,6 +201,7 @@ async function loadNow(first) {
     STATIONS = all.filter(s => !SOURCES[s.src]?.hidden);
     INTERP_ONLY = all.filter(s => SOURCES[s.src]?.hidden);
     BYID = new Map(STATIONS.map(s => [s.id, s]));
+    applyRainRaw();
     applyNormals();
     $("#updated").textContent = `Datos de las ${hhmm(doc.ts)}`;
     $("#live-pill").classList.toggle("stale", Date.now() / 1000 - doc.ts > 40 * 60);
@@ -639,7 +640,7 @@ function render() {
       const c = colorFor(def.scale, v);
       const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
                    qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : "",
-                   (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
+                   (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") || (S.rainRaw && s.rqv?.[S.v] != null) ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
       const m = L.marker([s.lat, s.lon], {
         v, dec: def.dec, keyboard: false, riseOnHover: true,
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan
@@ -723,6 +724,17 @@ function imageOn() { return !!(S.layers.interp || S.layers.radar || S.layers.sat
 function hideBox() {
   return S.layers.radar ? "#radar-hide" : S.layers.arome ? "#arome-hide" : (S.layers.sat || S.layers.li) ? "#sat-hide" : null;
 }
+/* control de calidad de la lluvia desactivado (para comparar en días de lluvia; no se recuerda): vuelven
+   los valores que ocultó el bucle (columna «rqv»: pluviómetros muertos, saltos, muy altos o secos frente a
+   vecinas y radar…) y en la interpolación no se quitan los pluviómetros en la nieve */
+function applyRainRaw() {
+  for (const s of STATIONS || []) {
+    if (!s.rqv) continue;
+    for (const [k, v] of Object.entries(s.rqv)) s[k] = S.rainRaw ? v : null;
+  }
+}
+function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24"].includes(S.v); }
+function rainRawCount() { return (STATIONS || []).filter(s => s.rqv && s.rqv[S.v] != null).length; }
 function stationsHidden() { const b = hideBox(); return b ? $(b).checked : !!S.interpHide; }
 function exportLink() {
   if (!$("#lg-ctl")) {
@@ -731,6 +743,7 @@ function exportLink() {
     box.innerHTML = `<button class="chip" data-k="interp" title="Interpolar las estaciones (krigeado)">Interpolación</button>
       <button class="chip" data-k="st" title="Quitar los números de las estaciones y dejar solo la imagen">Ocultar estaciones</button>
       <button class="chip" data-k="img" title="Quitar la imagen (interpolación, radar, satélite o modelo) y ver solo las estaciones">Ocultar imagen</button>
+      <button class="chip" data-k="rqc" title="Ver la lluvia sin el control de calidad automático: vuelven los valores ocultados (pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
       <button class="link-btn small lg-export" id="lg-export" title="Descargar el mapa que se ve (recortado y con su leyenda) como imagen">⤓ Exportar imagen</button>`;
     box.addEventListener("click", e => {
       const k = e.target.closest("[data-k]")?.dataset.k;
@@ -740,6 +753,10 @@ function exportLink() {
         if (b) { $(b).checked = !$(b).checked; $(b).dispatchEvent(new Event("change")); applyHide(); }
         else setInterpHide(!S.interpHide);
       } else if (k === "img") { document.body.classList.toggle("hide-img"); syncLegendCtl(); }
+      else if (k === "rqc") {
+        S.rainRaw = !S.rainRaw; applyRainRaw(); render();
+        toast(S.rainRaw ? "Lluvia sin control de calidad: los valores que se ocultaban salen con borde rayado." : "Control de calidad de la lluvia activado de nuevo.");
+      }
       else if (e.target.id === "lg-export") S.side === "export" ? closeSide() : MapExport.open();
     });
     $("#legend").appendChild(box);
@@ -757,6 +774,13 @@ function syncLegendCtl() {
   sb.hidden = gb.hidden = !img || !!def.hydro;
   sb.classList.toggle("on", stationsHidden());
   gb.classList.toggle("on", document.body.classList.contains("hide-img"));
+  const qb = $('[data-k="rqc"]', box);
+  if (qb) {
+    const n = rainVar(def) ? rainRawCount() : 0;
+    qb.hidden = !rainVar(def) || (!n && !S.rainRaw);
+    qb.classList.toggle("on", !!S.rainRaw);
+    qb.textContent = `Sin control de calidad${n ? ` (${n})` : ""}`;
+  }
 }
 function renderLegendBody(def) {
   const el = $("#legend");
@@ -927,7 +951,7 @@ function drawInterp() {
   const ready = Promise.all([
     es ? loadSpain() : null,
     ...(kind === "temp" || kind === "wind" || live ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e))) : []),
-    live ? snowGauges(groups.flat(), S.v).then(o => { snowOut = o.out; snowField = o.field; }).catch(e => console.warn("cota de nieve", e)) : null,
+    live ? snowGauges(groups.flat(), S.v).then(o => { snowOut = S.rainRaw ? [] : o.out; snowField = o.field; }).catch(e => console.warn("cota de nieve", e)) : null,
   ]);
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
@@ -1423,7 +1447,7 @@ function openStation(id, fly = true) {
     ${ok && !isRef && st.pj?.length ? `<p class="hint rain-when" title="Cuándo ha ido subiendo hoy la lluvia de esta estación (lecturas cada ~10 min; lo que sube de golpe sin que llueva en las vecinas se oculta)"><b>Cuándo ha sumado lluvia hoy:</b> ${st.pj.map(([t, mm]) => `${hhmm(t)} <span class="${mm >= 1 ? "bad-txt" : ""}">+${fmt(mm)}</span>`).join(" · ")}</p>` : ""}
     ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
-      ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">Lluvia oculta</span>` : ""}
+      ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">${S.rainRaw && st.rqv ? "Lluvia que se oculta" : "Lluvia oculta"}</span>` : ""}
       ${st.gap ? `<span class="badge warn" title="La estación ha tenido hoy alguna interrupción (${esc(st.gap)}): los datos del día afectados —máxima y mínima si se cortó el termómetro; también lluvia y racha si se cortó la estación— no estarían completos y no se muestran">Día incompleto</span>` : ""}
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}

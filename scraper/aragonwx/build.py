@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -278,10 +278,11 @@ def _rain_series(rainqc, rq, live, by, dead, judge, I, ses, now, month):
 def rain_qc(rows, snap, state, history_dir, now, today):
     """Oculta la lluvia groseramente errónea (ver rainqc.py): pluviómetros muertos (lista diaria con el
     histórico, hasta que vuelvan a recoger) y valores de hoy muy altos o secos frente a los vecinos y
-    al radar. Lo marcado hoy sigue oculto todo el día y no llega al histórico. Columna «rq»: el motivo."""
+    al radar. Lo marcado hoy sigue oculto todo el día y no llega al histórico. Columna «rq»: el motivo;
+    «rqv»: los valores ocultados ({pr, p1, p24}), para compararlos en la web."""
     from . import rainqc
     from .common import session as _ses
-    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st", "pr", "p1", "p24", "rq", "pj")}
+    I = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "ar", "st", "pr", "p1", "p24", "rq", "pj", "rqv")}
     rq = state.get("rainqc") or {}
     if rq.get("day") != today:
         rq = state["rainqc"] = {"day": today, "ids": {}, "p24": {}}
@@ -332,6 +333,9 @@ def rain_qc(rows, snap, state, history_dir, now, today):
         keys = ("pr", "p1", "p24") if whole else ("p24",)
         if any(r[I[k]] is not None for k in keys):
             n += 1
+        # lo ocultado, aparte (columna «rqv»): la web lo enseña si se desactiva el control de calidad
+        orig = {k: r[I[k]] for k in keys if r[I[k]] is not None}
+        r[I["rqv"]] = orig or None
         for k in keys:
             r[I[k]] = None
         r[I["rq"]] = (rq["ids"].get(sid) or dead.get(sid)) if whole else "24 h: " + rq["p24"][sid]
