@@ -102,19 +102,31 @@ const Mos = (() => {
     const P = k => ({ a: pool(V.map(v => ({ n: (k ? v.nets[k] : v)?.n || 0, s: (k ? v.nets[k] : v)?.arome }))),
                       o: pool(V.map(v => ({ n: (k ? v.nets[k] : v)?.n || 0, s: (k ? v.nets[k] : v)?.ours }))) });
     const all = P(null), val = { a: pool(V.map(v => ({ n: v.valley.n, s: v.valley.arome }))), o: pool(V.map(v => ({ n: v.valley.n, s: v.valley.ours }))) };
+    // por tipo de noche
+    const types = [...new Set(V.map(v => v.night?.type).filter(Boolean))];
+    const TYPEN = { rad: "Radiativa (calma y despejada)", wind: "Ventosa", cloud: "Nubosa", fog: "Nieblas o estratos", mixed: "Mixta" };
+    const byType = types.map(t => { const W = V.filter(v => v.night?.type === t);
+      return [TYPEN[t] || t, W.length, { a: pool(W.map(v => ({ n: v.n, s: v.arome }))), o: pool(W.map(v => ({ n: v.n, s: v.ours }))) }]; });
+    const nightTxt = n => n ? `${n.text} · viento ${fmt(n.ws, 1)} m/s del ${n.sector} · nubes ${n.cloud} % (bajas ${n.cl} %) · HR ${n.rh} %` : "–";
+    const fi = s.fc_info || {};
     const head = `<tr><th></th><th>n</th><th colspan="3">AROME (sesgo · EAM · RECM)</th><th colspan="3">AROME-Aragón</th><th>EAM</th></tr>`;
     const row = (name, x, n) => `<tr><td>${name}</td><td>${n}</td>${cell(x.a)}${cell(x.o, x.a)}${gain(x.a, x.o)}</tr>`;
     const html = `
       <div class="mos-head"><b>Proyecto AROME-Aragón · mínimas</b><button class="link-btn" id="mos-x">Cerrar</button></div>
       <p class="hint">Previsión hecha la víspera: AROME (última pasada del día anterior) corregido con el error que ha cometido los días anteriores en nuestras estaciones (con control de calidad), repartido con el relieve a 250 m y según la inversión. Errores en °C (previsto − observado). Pesos aprendidos solo con días anteriores. ⬆: inversión (la mínima sube con la altitud en la depresión del Ebro, °C/km).</p>
+      <h4>Próximas noches (según AROME)</h4>
+      <table class="mos-t">${Object.entries(fi).map(([d, x]) => `<tr><td>${d}</td><td style="text-align:left">${nightTxt(x.night)}</td><td>inversión ayer ${invTxt(x.inv_prev)}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
       <h4>Todos los días verificados (${V.length}: ${V[0]?.day || "–"} a ${V[V.length - 1]?.day || "–"})</h4>
       <table class="mos-t">${head}${row("Todas", all, all.a?.n || 0)}${row("Fondos de valle", val, val.a?.n || 0)}
         ${nets.map(k => { const x = P(k); return row(NETN(k), x, x.a?.n || 0); }).join("")}</table>
+      <h4>Por tipo de noche</h4>
+      <table class="mos-t">${head.replace("<th>n</th>", "<th>días · n</th>")}${byType.map(([t, nd, x]) => row(t, x, `${nd} · ${x.a?.n || 0}`)).join("")}</table>
       <h4>Día a día</h4>
-      <table class="mos-t"><tr><th>Día</th><th>n</th><th colspan="3">AROME</th><th colspan="3">AROME-Aragón</th><th>EAM</th><th>Inversión obs. · AROME · nuestra</th></tr>
-        ${s.verif.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (prov.)" : ""}</td><td>${v.n}</td>${cell(v.arome)}${cell(v.ours, v.arome)}${gain(v.arome, v.ours)}<td>${invTxt(v.inv_obs)} · ${invTxt(v.inv_arome)} · ${invTxt(v.inv_ours)}</td></tr>`).join("")}</table>
-      <h4>Pesos actuales</h4>
-      <p class="hint">${s.weights.map((w, i) => `${s.weights_names[i]}: ${fmt(w, 2)}`).join(" · ")}</p>
+      <table class="mos-t"><tr><th>Día</th><th>n</th><th colspan="3">AROME</th><th colspan="3">AROME-Aragón</th><th>EAM</th><th>Inversión obs. · AROME · nuestra</th><th style="text-align:left">Noche (AROME)</th></tr>
+        ${s.verif.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (prov.)" : ""}</td><td>${v.n}</td>${cell(v.arome)}${cell(v.ours, v.arome)}${gain(v.arome, v.ours)}<td>${invTxt(v.inv_obs)} · ${invTxt(v.inv_arome)} · ${invTxt(v.inv_ours)}</td><td style="text-align:left">${v.night ? `${v.night.text}, ${fmt(v.night.ws, 1)} m/s ${v.night.sector}, nubes ${v.night.cloud} %` : "–"}</td></tr>`).join("")}</table>
+      <h4>Lo aprendido (${s.train_days || 0} días de entrenamiento)</h4>
+      <table class="mos-t">${s.weights.map((w, i) => `<tr><td>${s.weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
+      <p class="hint">Persistencia: fracción del error de AROME de ayer que se repite. Términos de la noche: °C por unidad (radiativa y nubosidad de 0 a 1; relieve en km: un fondo de valle 50 m por debajo de su entorno es −0,05).</p>
       ${last ? `<p class="hint">Inversión observada el último día: ${invTxt(s.inv_obs[s.today] ?? last.inv_obs)} °C/km.</p>` : ""}`;
     let box = $("#mos-panel");
     if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
