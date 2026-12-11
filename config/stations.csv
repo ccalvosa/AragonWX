@@ -1375,7 +1375,7 @@ IARAGNZA15,WU,Actur IES Tiempos Modernos,Zaragoza,41.67680,-0.88320,202,https://
 IZARAG163,WU,Actur Maria Zambrano,Zaragoza,41.67100,-0.88900,205,https://www.wunderground.com/dashboard/pws/IZARAG163,,,Deficiente,,,Deficiente,,,1
 IAGUIL35,WU,Aguilón,Zaragoza,41.29200,-1.02800,752,https://www.wunderground.com/dashboard/pws/IAGUIL35,,,,,,,,,1
 IAGUIL34,WU,Aguilón,Zaragoza,41.29400,-1.04700,694,https://www.wunderground.com/dashboard/pws/IAGUIL34,,,,,,,1,,1
-IAINZN3,WU,Ainzon,Zaragoza,41.81700,-1.52000,431,https://www.wunderground.com/dashboard/pws/IAINZN3,,,Deficiente,,,,,,1
+IAINZN3,WU,Ainzon,Zaragoza,41.81700,-1.52000,431,https://www.wunderground.com/dashboard/pws/IAINZN3,,,Deficiente,,,Deficiente,,,1
 IAINZN1,WU,Ainzón,Zaragoza,41.81720,-1.52170,429,https://www.wunderground.com/dashboard/pws/IAINZN1,,,,,,,,,1
 IALAGN13,WU,Alagon,Zaragoza,41.76950,-1.12070,239,https://www.wunderground.com/dashboard/pws/IALAGN13,,WeatherCloud,,,,Deficiente,,,1
 IALCON1,WU,Alconchel,Zaragoza,41.20360,-2.12090,895,https://www.wunderground.com/dashboard/pws/IALCON1,,,,,,,,,1
@@ -1454,7 +1454,7 @@ IEJEAD14,WU,Ejea Wu,Zaragoza,42.12770,-1.12420,327,https://www.wunderground.com/
 IPILA13,WU,Epila1,Zaragoza,41.59390,-1.27920,318,https://www.wunderground.com/dashboard/pws/IPILA13,,,,,,,,,1
 IPILA17,WU,Epila2,Zaragoza,41.59550,-1.28110,322,https://www.wunderground.com/dashboard/pws/IPILA17,,Tambien EW,Deficiente,,Deficiente,,,,1
 IESCAT5,WU,Escatrón,Zaragoza,41.21755,-0.26422,245,https://www.wunderground.com/dashboard/pws/IESCAT5,,,,,Deficiente,,,,1
-IFIGUE12,WU,Figueruelas,Zaragoza,41.76660,-1.17110,250,https://www.wunderground.com/dashboard/pws/IFIGUE12,,También EW,,,,,,,1
+IFIGUE12,WU,Figueruelas,Zaragoza,41.76660,-1.17110,250,https://www.wunderground.com/dashboard/pws/IFIGUE12,,También EW,,,,Deficiente,,,1
 IGALLU6,WU,Gallur Sur,Zaragoza,41.84780,-1.30430,254,https://www.wunderground.com/dashboard/pws/IGALLU6,,,,,,,,,1
 IGALLU1,WU,Gallur1,Zaragoza,41.86900,-1.31700,239,https://www.wunderground.com/dashboard/pws/IGALLU1,,,,,,,,,1
 IGALLUR2,WU,Gallur2,Zaragoza,41.86490,-1.32300,260,https://www.wunderground.com/dashboard/pws/IGALLUR2,,,,,,,,,1
@@ -1463,10 +1463,10 @@ IZARAG27,WU,Garrapinillos Aeropuerto-Cmno.Torre Villarroya,Zaragoza,41.65900,-0.
 IZARAG71,WU,Garrapinillos Cmno Venta del Cano,Zaragoza,41.69230,-0.99560,211,https://www.wunderground.com/dashboard/pws/IZARAG71,,Datos de precipitacion infraestimados. WeatherCloud,Deficiente,,Deficiente,,,,1
 IZARAG28,WU,Garrapinillos Santa Barbara,Zaragoza,41.68460,-1.02530,233,https://www.wunderground.com/dashboard/pws/IZARAG28,,Datos de precipitacion sobreestimados.,Deficiente,,Deficiente,,,,1
 IZARAG40,WU,Garrapinillos Torre la Bernardona,Zaragoza,41.66649,-0.98238,230,https://www.wunderground.com/dashboard/pws/IZARAG40,,,Deficiente,,Deficiente,Deficiente,,,1
-IZARAG139,WU,Garrapinillos Urb Torre Abejero,Zaragoza,41.69400,-1.07600,238,https://www.wunderground.com/dashboard/pws/IZARAG139,,Tambien EW,,,,,,,1
+IZARAG139,WU,Garrapinillos Urb Torre Abejero,Zaragoza,41.69400,-1.07600,238,https://www.wunderground.com/dashboard/pws/IZARAG139,,Tambien EW,,,,Deficiente,,,1
 IZARAG45,WU,Garrapinillos Urb la Ponderosa,Zaragoza,41.69650,-1.06850,239,https://www.wunderground.com/dashboard/pws/IZARAG45,,Tambien EW,,,,Deficiente,,,1
 IZARAG189,WU,Garrapinillos Urb.Torre del Pinar,Zaragoza,41.69300,-1.01600,235,https://www.wunderground.com/dashboard/pws/IZARAG189,,,Deficiente,Deficiente,,Deficiente,,,1
-IZARAG219,WU,GarrapinillosTorreblanca,Zaragoza,41.69760,-0.99919,210,https://www.wunderground.com/dashboard/pws/IZARAG219,,,Deficiente,,,,,,1
+IZARAG219,WU,GarrapinillosTorreblanca,Zaragoza,41.69760,-0.99919,210,https://www.wunderground.com/dashboard/pws/IZARAG219,,,Deficiente,,,Deficiente,,,1
 IGELSA2,WU,Gelsa,Zaragoza,41.40450,-0.46460,152,https://www.wunderground.com/dashboard/pws/IGELSA2,,Tambien MC y EW,,,,,,,1
 IGELSA4,WU,Gelsa1,Zaragoza,41.40690,-0.46030,156,https://www.wunderground.com/dashboard/pws/IGELSA4,,,,,,,,,1
 IGRISN1,WU,Grisen,Zaragoza,41.74430,-1.16110,245,https://www.wunderground.com/dashboard/pws/IGRISN1,,,,,,Deficiente,,,1
