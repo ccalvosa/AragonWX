@@ -1394,7 +1394,7 @@ IASN1,WU,Asin,Zaragoza,42.28400,-1.04700,578,https://www.wunderground.com/dashbo
 IANDEM4,WU,Añon de Moncayo,Zaragoza,41.77660,-1.70380,815,https://www.wunderground.com/dashboard/pws/IANDEM4,,,,,,,,,1
 IANDEM3,WU,Añón de Moncayo,Zaragoza,41.77588,-1.70174,640,https://www.wunderground.com/dashboard/pws/IANDEM3,,,,,,,,,1
 IANDEM6,WU,Añón de Moncayo,Zaragoza,41.77550,-1.70347,640,https://www.wunderground.com/dashboard/pws/IANDEM6,,,,,,,,,1
-IZARAGOZ123,WU,B.Jesus Carlos,Zaragoza,41.65960,-0.86920,204,https://www.wunderground.com/dashboard/pws/IZARAGOZ123,DavisVantagePro2,Tambien en WC,,,,,,,1
+IZARAGOZ123,WU,B.Jesus Carlos,Zaragoza,41.65960,-0.86920,204,https://www.wunderground.com/dashboard/pws/IZARAGOZ123,DavisVantagePro2,Tambien en WC,,,,Deficiente,,,1
 IZARAG52,WU,B.Jesus P.De la Ribera,Zaragoza,41.65760,-0.87220,201,https://www.wunderground.com/dashboard/pws/IZARAG52,,Maximas por encima de lo normal. WeatherCloud,Deficiente,,,,,,1
 IZARAG59,WU,B.Jesus San Lazaro,Zaragoza,41.65790,-0.87310,200,https://www.wunderground.com/dashboard/pws/IZARAG59,,Maxima por encima de lo normal,Deficiente,,Deficiente,,,,1
 IZARAG185,WU,B.Jesús C.Solans,Zaragoza,41.65700,-0.86700,202,https://www.wunderground.com/dashboard/pws/IZARAG185,,Tambien EW,,,,,,,1
@@ -1567,13 +1567,13 @@ IZARAG46,WU,Torrero San Marcial,Zaragoza,41.63110,-0.88920,249,https://www.wunde
 ITORRE575,WU,Torres de Berrellén,Zaragoza,41.77800,-1.07200,212,https://www.wunderground.com/dashboard/pws/ITORRE575,,También EW,Deficiente,,,,,,1
 ILOSPI1,WU,Undues Pintano,Zaragoza,42.53738,-1.04534,662,https://www.wunderground.com/dashboard/pws/ILOSPI1,,,,,Deficiente,,,,1
 ILOSPI3,WU,Undues Pintano,Zaragoza,42.53774,-1.04486,662,https://www.wunderground.com/dashboard/pws/ILOSPI3,,,,,,,,,1
-IZARAG49,WU,Universidad Geo Unizar,Zaragoza,41.64390,-0.90130,225,https://www.wunderground.com/dashboard/pws/IZARAG49,DavisVantagePro2,WeatherCloud,,,,,,,1
+IZARAG49,WU,Universidad Geo Unizar,Zaragoza,41.64390,-0.90130,225,https://www.wunderground.com/dashboard/pws/IZARAG49,DavisVantagePro2,WeatherCloud,,,,Deficiente,,,1
 IZARAG157,WU,Universidad Tomas Breton,Zaragoza,41.64470,-0.89570,230,https://www.wunderground.com/dashboard/pws/IZARAG157,,WeatherCloud,,,,,,,1
 IZARAG69,WU,Urb Zorongo 1,Zaragoza,41.77170,-0.88880,301,https://www.wunderground.com/dashboard/pws/IZARAG69,AmbientWeatherWS-2902,Tambien en WC,,,,,,,1
 IZARAG132,WU,Urb Zorongo 2,Zaragoza,41.77110,-0.88930,302,https://www.wunderground.com/dashboard/pws/IZARAG132,,,,,,,,,1
 ILAMUE12,WU,Urb. Alto de la Muela,Zaragoza,41.57200,-1.08700,598,https://www.wunderground.com/dashboard/pws/ILAMUE12,,,,,,,,,1
 IURREA5,WU,Urrea de Jalon,Zaragoza,41.66550,-1.23640,283,https://www.wunderground.com/dashboard/pws/IURREA5,,Tambien en WC,Deficiente,,,,,,1
-IUTEBO8,WU,Utebo ParqueCollarada,Zaragoza,41.71409,-1.02432,207,https://www.wunderground.com/dashboard/pws/IUTEBO8,,,Deficiente,,,,,,1
+IUTEBO8,WU,Utebo ParqueCollarada,Zaragoza,41.71409,-1.02432,207,https://www.wunderground.com/dashboard/pws/IUTEBO8,,,Deficiente,,,Deficiente,,,1
 IUTEBO9,WU,Utebo ProtecciónCivil,Zaragoza,41.71155,-0.99733,207,https://www.wunderground.com/dashboard/pws/IUTEBO9,,Tambien EW,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 IUTEBO2,WU,Utebo Sur,Zaragoza,41.70320,-0.99540,213,https://www.wunderground.com/dashboard/pws/IUTEBO2,,También en EW,Deficiente,,Deficiente,,,,1
 IZARAG133,WU,Valdefierro Lucero del Alba,Zaragoza,41.64200,-0.92710,237,https://www.wunderground.com/dashboard/pws/IZARAG133,,,,,,,,,1
@@ -1950,3 +1950,4 @@ WL_2b8bd91d1e39,WL,Alcalá de la Selva - Solano,,40.34188,-0.5369,,https://www.w
 305038,ECOWITT,Villar del Cobo - Dolina,Teruel,40.42287,-1.68956,,https://www.ecowitt.net/home/index?id=305038,,,,,,,,,1
 324780,ECOWITT,"Playas de Chacón, Caspe",,41.26981,-0.09159,,https://www.ecowitt.net/home/index?id=324780,,,,,,,,,1
 ESARA5000000050014A,MC,Zaragoza - Barrio Jesús,,41.66,-0.87,,https://www.meteoclimatic.net/perfil/ESARA5000000050014A,,,,,,Deficiente,,,1
+WL_b407567ccd86,WL,Geografía_Unizar,,41.64039,-0.89759,,https://www.weatherlink.com/bulletin/b407567c-cd86-42cc-aa8d-853306593037,,,,,,Deficiente,,,1
