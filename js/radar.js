@@ -56,7 +56,7 @@ const Radar = (() => {
      ecos fijos —parques eólicos, montañas: celdas con eco más del 40 % del tiempo en ~2 días, del mapa
      clutter.png que calcula radar.py— ni manchas sueltas de menos de 12 km² ni rayas finas a lo largo de un rayo) */
   const FILT_KEY = "aragonwx-radar-filt";
-  let filt = { neg: false, fix: false };
+  let filt = { neg: false, fix: true };   // por defecto, filtrado (se puede quitar para comparar)
   try { filt = { ...filt, ...JSON.parse(localStorage.getItem(FILT_KEY) || "{}") }; } catch {}
   const CLUTTER_ON = 0.4, CLUTTER_PRONE = 0.08, PRONE_KM2 = 60;
   const BLOB_KM2 = 12, BLOB_CORE = 35;   // manchas: área mínima (km²) y núcleo que las salva (dBZ)
@@ -102,7 +102,10 @@ const Radar = (() => {
   function frames() {
     if (!M) return [];
     const d = MODES[mode];
-    if (d.acc) { const file = accOf(d.acc)?.f; return file ? [{ t: Date.parse(M.acc.t), rf: { ...M.acc, z: file, elev: 0.5 } }] : []; }
+    if (d.acc) {   // sin el filtro: el acumulado con los ecos fijos (si el servidor ya lo publica)
+      const p = accOf(d.acc), file = p && (!filt.fix && p.raw ? p.raw : p.f);
+      return file ? [{ t: Date.parse(M.acc.t), rf: { ...M.acc, z: file, elev: 0.5 } }] : [];
+    }
     const all = M.frames.filter(f => f.kind === d.kind && (d.q === "z" || f.v)).map(f => ({ t: Date.parse(f.t), rf: f }));
     const t0 = (all.at(-1)?.t ?? 0) - win * 3600e3;
     return all.filter(f => f.t > t0);
@@ -169,7 +172,7 @@ const Radar = (() => {
     filt[k] = on;
     try { localStorage.setItem(FILT_KEY, JSON.stringify(filt)); } catch {}
     LUT.z = zLut();
-    if (cur?.f) show(cur.f);
+    if (cur?.f) show(MODES[mode].acc ? frames()[0]?.rf || cur.f : cur.f);
   }
   function preload() { frames().forEach(({ rf }) => png(fileOf(rf)).catch(() => {})); }
   async function show(f) {
@@ -312,7 +315,8 @@ const Radar = (() => {
     const bias = a.bias ? `corregida con ${a.pairs} pluviómetros de AEMET (el radar se multiplica por ${a.bias.toFixed(2).replace(".", ",")})`
       : "sin corregir con pluviómetros (pocos con lluvia o faltan datos)";
     return `Hasta las ${t}${cov} · largo alcance (1 km, 250 km) · intensidad con Marshall-Palmer, ${bias}. `
-      + `No cuenta ${a.clutter} celdas con ecos fijos del terreno. Es una estimación: el radar ve la lluvia en altura y lejos del radar se queda corto.`;
+      + (filt.fix || !accOf(d.acc)?.raw ? `No cuenta ${a.clutter} celdas con ecos fijos del terreno (se pueden ver quitando el filtro). ` : `<b>Sin filtrar:</b> incluye ${a.clutter} celdas con ecos fijos del terreno (montañas, parques eólicos), que no son lluvia. `)
+      + `Es una estimación: el radar ve la lluvia en altura y lejos del radar se queda corto.`;
   }
 
   /* ---------- fotogramas para exportar la animación (js/animexport.js) ---------- */

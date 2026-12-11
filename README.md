@@ -253,6 +253,9 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   (parques eólicos, montañas; `clutter.png` de radar.py); las manchas de menos de 60 km² sobre celdas
   con eco al menos un 8 % del tiempo; las manchas sueltas de menos de 12 km² (salvo núcleo ≥ 35 dBZ y
   más de 4 km²), y las rayas finas a lo largo de un rayo o arcos de una celda (interferencias). También en el GIF y en la imagen exportada.
+  Activado por defecto; desmarcándolo se ve el radar tal cual. En la **lluvia estimada** el servidor
+  publica también el acumulado sin quitar los ecos fijos (`r{h}h_*.png`, clave `raw` de `acc.per`), que es
+  el que se enseña con el filtro desmarcado.
 - **Ocultar las estaciones** también con el satélite y, en el radar, siempre visible en su menú.
 - **Cortes de nuestras lecturas** (redes como el SAIH, que solo dan el dato del momento y cuya
   máxima y mínima calculamos nosotros): si el bucle se queda > 1 h sin leerlas, la máxima (mínima)

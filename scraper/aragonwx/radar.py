@@ -247,21 +247,26 @@ def accumulate(ses, pub, man):
         fixed = (freq24 >= CLUTTER_SEED) if n24 >= 18 else np.zeros(shape, bool)   # ≥ 3 h de imágenes
     # imágenes que faltan: se reparten solo si faltan pocas (si no, se publica lo que hay)
     complete = lambda h: nf[h] >= (4 if h == 1 else 0.8 * exp[h])
+    raw = {}
     for h in PERIODS:
-        acc[h][fixed] = 0
         if exp[h] > nf[h] and complete(h):
             acc[h] *= exp[h] / nf[h]
+        raw[h] = acc[h].copy()   # sin quitar los ecos fijos (para compararlo en la página)
+        acc[h][fixed] = 0
     bias, npairs = gauge_bias(ses, acc[24], geo, man["site"], t_last) if complete(24) else (None, 0)
     f = bias or 1.0   # un único factor (sesgo medio del campo de 24 h) para todos los periodos
     stamp = t_last.strftime("%Y%m%dT%H%M")
     code = lambda a: np.where(a * f >= 0.1, np.clip(np.round(np.sqrt(a * f) * 16), 1, 254), 0).astype(np.uint8)
-    for old in pub.glob("a*h_*.png"):
-        old.unlink()
+    for pat in ("a*h_*.png", "r*h_*.png"):
+        for old in pub.glob(pat):
+            old.unlink()
     per = {}
     for h in PERIODS:
         name = f"a{h}h_{stamp}.png"
         save_png(code(acc[h]), pub / name)
-        per[str(h)] = {"f": name, "n": nf[h], "e": exp[h], "max": round(float(acc[h].max() * f), 1)}
+        rname = f"r{h}h_{stamp}.png"
+        save_png(code(raw[h]), pub / rname)
+        per[str(h)] = {"f": name, "raw": rname, "n": nf[h], "e": exp[h], "max": round(float(acc[h].max() * f), 1)}
     man["acc"] = {"t": t_last.strftime("%Y-%m-%dT%H:%MZ"), "per": per,
                   # claves antiguas (1 h y 24 h) para las páginas que aún no lean «per»
                   "h1": per["1"]["f"], "h24": per["24"]["f"], "n1": nf[1], "n24": n24, "e1": exp[1], "e24": e24,
@@ -347,6 +352,7 @@ def run(pub: Path, now=None):
     acc = accumulate(ses, pub, man)
     used = ({f["z"] for f in keep} | {f.get("v") for f in keep} | {"clutter.png"}
             | {v["f"] for v in man.get("acc", {}).get("per", {}).values()}
+            | {v.get("raw") for v in man.get("acc", {}).get("per", {}).values()}
             | {man.get("acc", {}).get("h1"), man.get("acc", {}).get("h24")})
     for p in pub.glob("*.png"):
         if p.name not in used:
