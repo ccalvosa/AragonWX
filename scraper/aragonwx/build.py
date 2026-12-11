@@ -286,9 +286,12 @@ def day_gap(st, o, state, now, today, src_alive):
             rec[0] = o["t"]
     if thr and src not in SERIES_SOURCES and iv.get(sid) and iv[sid][1]:
         thr = max(thr, min(INTV_MAX, INTV_K * iv[sid][1]))
+    # la estación da su propia máxima y mínima (las calcula el aparato): un retraso en la entrega no las
+    # estropea, solo se oculta en esa pasada (Rasal, WeatherCloud, perdía el día por un retraso de 50 min)
+    own_ext = not any(k in (o.get("derived") or []) for k in ("tx", "tn"))
     if prev and prev[0].startswith("último dato de hace") and src not in SERIES_SOURCES:
         m = re.search(r"(\d+) min", prev[0])   # marcado con el límite de la red: se vuelve a juzgar con el suyo
-        if m and int(m.group(1)) * 60 <= thr:
+        if own_ext or (m and int(m.group(1)) * 60 <= thr):
             del ids[sid]
             prev = None
     if prev and prev[1] == "all":
@@ -308,7 +311,7 @@ def day_gap(st, o, state, now, today, src_alive):
         if o.get("gap"):
             hit = ["huecos en la serie del día", "all"]
         elif thr and age > thr:
-            if src in SERIES_SOURCES:   # retraso, no corte: se oculta en esta pasada, sin marcar el día
+            if src in SERIES_SOURCES or own_ext:   # retraso, no corte: se oculta en esta pasada, sin marcar el día
                 return f"último dato de hace {age // 60} min", "all"
             hit = [f"último dato de hace {age // 60} min", "all"]
         elif (not prev or prev[1] == "derived") and thr and (st.get("tz_shift") or any(k in (o.get("derived") or []) for k in ("tx", "tn", "gust"))):
