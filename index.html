@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- visitas (GoatCounter: sin cookies; no cuenta localhost ni el iframe de comparar) -->
@@ -159,7 +159,8 @@
             <label class="check" title="Solo en modo edición: proyecto de modelo propio de mínimas para Aragón (AROME corregido con nuestras estaciones y el relieve, a 250 m)"><input type="checkbox" id="mos-on"> AROME-Aragón: mínima prevista</label>
             <div id="mos-opts" class="sub-check" hidden>
               <select id="mos-day" aria-label="Día"></select>
-              <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option></select>
+              <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option><option value="err_ours">Error de AROME-Aragón (previsto − medido)</option><option value="err_arome">Error de AROME (previsto − medido)</option></select>
+              <div id="mos-errbox" hidden><label class="check"><input type="checkbox" id="mos-int" checked> Interpolar el error</label><p class="hint" id="mos-stat"></p></div>
               <label class="tm-range">Opacidad <input type="range" id="mos-op" min="20" max="100" step="5" value="75"></label>
             </div>
             <button class="link-btn small" id="mos-rep">Resumen: AROME-Aragón frente a AROME</button>
@@ -295,7 +296,7 @@
 <script src="js/rarity.js?v=3"></script>
 <script src="js/summary.js?v=9"></script>
 <script src="js/export.js?v=20"></script>
-<script src="js/mos.js?v=3"></script>
+<script src="js/mos.js?v=4"></script>
 <script src="js/editor.js?v=14"></script>
 <script src="js/tour.js?v=1"></script>
 </body>

@@ -9,7 +9,9 @@
 
 const Mos = (() => {
   const BASE = LOCAL ? "mos/" : `https://raw.githubusercontent.com/${REPO}/mos/`;
-  let SUM = null, layer = null, vals = null, cur = { day: null, mode: "ours" };
+  let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" };
+  const ERR_L = 12, ERR_STEP = 0.02;   // interpolación del error: radio gaussiano (km) y paso de la malla (°)
+  const NOLEARN = new Set(["ECOWITT"]);   // como en mos.py: fuera de la interpolación del error
   const cache = new Map();
   const tip = L.tooltip({ direction: "top", offset: [0, -6], opacity: 0.95 });
 
@@ -32,27 +34,21 @@ const Mos = (() => {
     return cache.get(name);
   }
 
-  function clear() {
-    if (layer) { map.removeLayer(layer); layer = null; }
-    map.off("mousemove", hover); map.closeTooltip(tip);
-    vals = null;
+  async function obsDay(day) {
+    const k = "obs:" + day;
+    if (!cache.has(k)) cache.set(k, getJSON(BASE + "obs/" + day + ".json?t=" + (SUM?.generated || 0)).catch(() => null));
+    return cache.get(k);
   }
+  const at = (v, g, la, lo) => {
+    const [, W, N] = g.bbox, r = Math.floor((N - la) / g.step), c = Math.floor((lo - W) / g.step);
+    return r >= 0 && c >= 0 && r < g.h && c < g.w ? v[r * g.w + c] : NaN;
+  };
 
-  async function show() {
-    clear();
-    if (!$("#mos-on").checked) return;
-    const s = await summary().catch(() => null);
-    if (!s || !s.fc.length) return toast("Aún no hay previsiones del modelo AROME-Aragón.");
-    const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
-    cur = { day, mode };
-    let v;
-    try {
-      const a = await field(day + "_arome"), o = mode === "arome" ? null : await field(day);
-      v = mode === "arome" ? a : mode === "ours" ? o : o.map((x, i) => x - a[i]);
-    } catch { return toast("No se ha podido cargar la previsión de ese día."); }
-    const g = s.grid, [S, W, N, E] = g.bbox, cv = document.createElement("canvas");
+  // pinta un campo (malla regular en lat/lon) en el mapa (Mercator) recortado a Aragón
+  function paint(v, g, scale) {
+    const [S, W, N, E] = g.bbox, cv = document.createElement("canvas");
     cv.width = g.w; cv.height = g.h;
-    const ctx = cv.getContext("2d"), img = ctx.createImageData(g.w, g.h), out = img.data, scale = mode === "diff" ? "anom" : "temp";
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(g.w, g.h), out = img.data;
     // el mapa está en Mercator: cada fila de la imagen es una latitud de Mercator (si no, hasta 2 km de desfase)
     const merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)), yN = merc(N), yS = merc(S);
     const row = new Int32Array(g.h);
@@ -77,16 +73,96 @@ const Mos = (() => {
       ctx.fillStyle = "#000"; ctx.fill();
     }
     layer = L.imageOverlay(cv.toDataURL(), [[S, W], [N, E]], { opacity: +$("#mos-op").value / 100, interactive: false, className: "mos-img" }).addTo(map);
-    vals = { v, g };
+  }
+
+  // error de cada estación (previsto − medido) e interpolación gaussiana del conjunto
+  function errInterp(pts, g0) {
+    const [S, W, N, E] = g0.bbox, step = ERR_STEP, w = Math.round((E - W) / step), h = Math.round((N - S) / step);
+    const kx = 111.32 * Math.cos(41.5 * Math.PI / 180), ky = 110.57, v = new Float32Array(w * h).fill(NaN);
+    const P = pts.map(p => [p.lon * kx, p.lat * ky, p.e]), R2 = (3 * ERR_L) ** 2, i2 = 1 / (2 * ERR_L * ERR_L);
+    for (let r = 0; r < h; r++) {
+      const y = (N - (r + 0.5) * step) * ky;
+      for (let c = 0; c < w; c++) {
+        const x = (W + (c + 0.5) * step) * kx;
+        let sw = 0, se = 0;
+        for (const [px, py, e] of P) {
+          const d2 = (px - x) ** 2 + (py - y) ** 2;
+          if (d2 < R2) { const wt = Math.exp(-d2 * i2); sw += wt; se += wt * e; }
+        }
+        if (sw > 0.15) v[r * w + c] = se / sw;   // lejos de toda estación: en blanco
+      }
+    }
+    return { v, g: { bbox: [S, W, N, E], step, w, h } };
+  }
+
+  async function showErr(s, day, mode) {
+    const [o, a, obs] = await Promise.all([field(day), field(day + "_arome"), obsDay(day)]);
+    if (!obs || !Object.keys(obs).length) { $("#mos-stat").textContent = ""; return toast("Aún no hay mínimas medidas de ese día."); }
+    const g = s.grid, mine = mode === "err_ours", pts = [];
+    for (const [id, [t, la, lo, , net]] of Object.entries(obs)) {
+      const fo = at(o, g, la, lo), fa = at(a, g, la, lo);
+      if (!Number.isFinite(fo) || !Number.isFinite(fa) || t == null) continue;
+      pts.push({ id, lat: la, lon: lo, net, t, fo, fa, e: (mine ? fo : fa) - t });
+    }
+    const st = l => { const n = l.length; return n ? [l.reduce((x, p) => x + Math.abs(p.fo - p.t), 0) / n, l.reduce((x, p) => x + Math.abs(p.fa - p.t), 0) / n, l.reduce((x, p) => x + (mine ? p.fo : p.fa) - p.t, 0) / n] : null; };
+    const ar = pts.filter(p => !RINGS?.length || inAragon(p)), x = st(ar);
+    $("#mos-stat").innerHTML = x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C` : "";
+    if ($("#mos-int").checked) {
+      const I = errInterp(pts.filter(p => !NOLEARN.has(p.net)), g);
+      paint(I.v, I.g, "anom");
+      vals = { v: I.v, g: I.g, err: true };
+    }
+    lbls = L.layerGroup().addTo(map);
+    for (const p of pts) {
+      const c = colorFor("anom", p.e), name = BYID.get(p.id)?.name || p.id;
+      L.marker([p.lat, p.lon], { keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
+        html: `<span class="vm${NOLEARN.has(p.net) ? " mos-nolearn" : ""}" style="background:${c};color:${inkFor(c)}">${signed(p.e, 1)}</span>` }) })
+        .bindTooltip(`<b>${name}</b> (${NETN(p.net)})<br>Medida ${fmt(p.t, 1)} °C<br>AROME-Aragón ${fmt(p.fo, 1)} (${signed(p.fo - p.t, 1)})<br>AROME ${fmt(p.fa, 1)} (${signed(p.fa - p.t, 1)})${NOLEARN.has(p.net) ? "<br><i>Ecowitt: fuera del aprendizaje y de la interpolación del error</i>" : ""}`, { direction: "top", offset: [0, -8] })
+        .addTo(lbls);
+    }
+    document.body.classList.add("mos-err");
+    map.on("mousemove", hover);
+  }
+
+  function clear() {
+    if (layer) { map.removeLayer(layer); layer = null; }
+    if (lbls) { map.removeLayer(lbls); lbls = null; }
+    document.body.classList.remove("mos-err");
+    map.off("mousemove", hover); map.closeTooltip(tip);
+    vals = null;
+  }
+
+  async function show() {
+    clear();
+    if (!$("#mos-on").checked) return;
+    const s = await summary().catch(() => null);
+    if (!s || !s.fc.length) return toast("Aún no hay previsiones del modelo AROME-Aragón.");
+    const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
+    cur = { day, mode };
+    $("#mos-errbox").hidden = !mode.startsWith("err");
+    if (mode.startsWith("err")) {
+      try { await showErr(s, day, mode); } catch { toast("No se ha podido cargar la previsión o las medidas de ese día."); }
+      return;
+    }
+    let a, o;
+    try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
+    catch { return toast("No se ha podido cargar la previsión de ese día."); }
+    const v = mode === "arome" ? a : mode === "ours" ? o : o.map((x, i) => x - a[i]);
+    paint(v, s.grid, mode === "diff" ? "anom" : "temp");
+    vals = { v, g: s.grid, a, o };
     map.on("mousemove", hover);
   }
 
   function hover(e) {
     if (!vals) return;
-    const { v, g } = vals, [S, W, N] = g.bbox, r = Math.floor((N - e.latlng.lat) / g.step), c = Math.floor((e.latlng.lng - W) / g.step);
-    const x = r >= 0 && c >= 0 && r < g.h && c < g.w ? v[r * g.w + c] : NaN;
-    if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: e.latlng.lat, lon: e.latlng.lng }))) { map.closeTooltip(tip); return; }
-    const lbl = cur.mode === "diff" ? `Nuestro − AROME ${x > 0 ? "+" : ""}${fmt(x, 1)} °C` : `${cur.mode === "ours" ? "AROME-Aragón" : "AROME (250 m)"} mín. ${fmt(x, 1)} °C`;
+    const la = e.latlng.lat, lo = e.latlng.lng, x = at(vals.v, vals.g, la, lo);
+    if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: la, lon: lo }))) { map.closeTooltip(tip); return; }
+    let lbl;
+    if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
+    else {   // siempre las dos previsiones y su diferencia
+      const o = at(vals.o, vals.g, la, lo), a = at(vals.a, vals.g, la, lo);
+      lbl = `AROME-Aragón <b>${fmt(o, 1)} °C</b> · AROME ${fmt(a, 1)} °C · diferencia ${signed(o - a, 1)} °C`;
+    }
     tip.setLatLng(e.latlng).setContent(lbl);
     if (!map.hasLayer(tip)) tip.addTo(map);
   }
@@ -153,7 +229,7 @@ const Mos = (() => {
   function init() {
     if (!$("#mos-on")) return;
     $("#mos-on").addEventListener("change", async () => { $("#mos-opts").hidden = !$("#mos-on").checked; if ($("#mos-on").checked) await fillDays(); show(); });
-    for (const id of ["#mos-day", "#mos-mode"]) $(id).addEventListener("change", show);
+    for (const id of ["#mos-day", "#mos-mode", "#mos-int"]) $(id).addEventListener("change", show);
     $("#mos-op").addEventListener("input", () => layer?.setOpacity(+$("#mos-op").value / 100));
     $("#mos-rep").addEventListener("click", report);
     // fuera del modo de edición no se ve

@@ -776,3 +776,8 @@ body:not(.editing) .edit-only { display: none !important; }
 .mos-t td:first-child, .mos-t th:first-child { text-align: left; }
 .mos-win { color: #15803d; font-weight: 700; }
 .mos-lose { color: #b91c1c; }
+
+/* AROME-Aragón, error en las estaciones: solo se ven sus etiquetas */
+body.mos-err .leaflet-marker-pane .vm-wrap:not(.mos-lbl) { display: none; }
+.mos-lbl .mos-nolearn { border-style: dashed; opacity: .8; }
+#mos-stat { margin: 2px 0; }

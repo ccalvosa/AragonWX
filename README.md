@@ -662,6 +662,11 @@ Aprende solo cada día comparando lo previsto con lo medido.
 - **Observaciones** (`obs/DÍA.json`): todas las redes con control de calidad (sin deficientes en la
   mínima, una por grupo de repetidas), también AEMET (de `daily.json` de aemet-explorer, días con ≥ 22 h)
   y las «extra»; prioridad: histórico cerrado > AEMET > now.json.
+- **Comprobar el error en el mapa**: «Error de AROME-Aragón» / «Error de AROME» (previsto − medido) pone en
+  cada estación su error (etiqueta con la escala de anomalía; tooltip con lo medido y las dos previsiones),
+  oculta las demás etiquetas y, con «Interpolar el error», lo reparte (gaussiana de 12 km, en blanco lejos
+  de las estaciones; sin Ecowitt, que sale con borde discontinuo). Al pasar el cursor por la previsión se
+  ven a la vez AROME-Aragón, AROME y su diferencia.
 - **Qué aprende**: solo de mínimas sin calidad «Deficiente» (marca actual) y sin la red Ecowitt
   (`EXCLUDE_NETS`, hasta revisar la calidad de sus mínimas; se siguen guardando en `obs/`).
 - **Error de cada día**: observada − AROME explicada por el relieve (diferencia entre el MDT real y el
