@@ -153,7 +153,8 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   (`wdiravg_current`), Holfuy (`avg_dir`), Meteoclimatic (`azimuth`), SIAR (`DirViento`), SAIH (`SMDVI`)
   y WeatherLink (`windDirection`) dan la del momento, y la de la racha es la del viento en la lectura en
   que se vio la racha máxima (si la racha del momento es esa). Ecowitt, Ibericam, AVAMET y Arantec no
-  dan dirección. En calma no se publica. Variable nueva **«Viento medio»** (`ws`) y flechas de dirección
+  dan dirección. En calma no se publica. Variable nueva **«Viento medio»** (`ws`) (las estaciones con calidad de viento deficiente no salen nunca, aunque se
+  marque «Mostrar datos de calidad dudosa»; solo con «Sin control de calidad») y flechas de dirección
   en las etiquetas de la racha y el viento medio, la ficha y el ranking.
   **Anisotropía** (`dirField` en `js/kriging.js`): con las direcciones se hace un campo del eje del
   flujo (rejilla de 0,1°, media de ángulos dobles ponderada por velocidad, distancia —35 km— y oficial

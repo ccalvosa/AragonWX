@@ -137,7 +137,7 @@ const VARS = {
   p1:   { group: "Precipitación", short: "1 h", label: "Lluvia en la última hora", unit: "mm", scale: "prec1h", q: 2, dec: 1, filter: "prec" },
   p24:  { group: "Precipitación", short: "24 h", label: "Lluvia en las últimas 24 h", unit: "mm", scale: "prec", q: 2, dec: 1, filter: "prec" },
   gust: { group: "Viento y humedad", short: "Racha", label: "Racha máxima de hoy", unit: "km/h", scale: "wind", q: 3, dec: 0, filter: "wind", dir: "gd" },
-  ws:   { group: "Viento y humedad", short: "Viento medio", label: "Viento medio actual", unit: "km/h", scale: "wind", q: 3, dec: 0, filter: "wind", dir: "wd" },
+  ws:   { group: "Viento y humedad", short: "Viento medio", label: "Viento medio actual", unit: "km/h", scale: "wind", q: 3, dec: 0, filter: "wind", dir: "wd", strictQ: true },
   hr:   { group: "Viento y humedad", short: "Humedad", label: "Humedad relativa", unit: "%", scale: "hum", dec: 0, filter: "hum" },
   snow: { group: "Nieve", short: "Espesor", label: "Espesor de nieve (Aneto y refugios)", unit: "cm", scale: "snowDepth", dec: 0, filter: "snow", nointerp: true },
   q:    { group: "Agua", short: "Ríos", label: "Caudal de los ríos", unit: "m³/s", hydro: "gauges", dec: 1 },

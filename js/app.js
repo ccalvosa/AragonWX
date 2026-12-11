@@ -519,7 +519,9 @@ function stationVisible(s, def, val) {
   if (S.onlyAr && !inAragon(s)) return false;
   if (S.official && !SOURCES[s.src]?.official) return false;
   if (val == null) return false;
-  if (qFlag(s.q, def.q) === "D" && !S.doubtful && !(S.rainRaw && tempVar())) return false;
+  // deficientes: fuera salvo «Mostrar datos de calidad dudosa»; las de strictQ (viento medio), siempre fuera
+  // (solo vuelven con «Sin control de calidad»)
+  if (qFlag(s.q, def.q) === "D" && (def.strictQ ? !(S.rainRaw && S.mode !== "hist") : !S.doubtful && !(S.rainRaw && tempVar()))) return false;
   return passFilter(val);
 }
 
@@ -758,6 +760,7 @@ function qcReason(s) {
   if (s.gqv?.[S.v] != null) return `racha: ${s.gq}`;
   if (s.hqv?.[S.v] != null) return s.hq;
   if (s.sqv?.[S.v] != null) return s.sq;   // estación parada o valor fijo durante días
+  if (currentDef().strictQ && S.mode !== "hist" && qFlag(s.q, currentDef().q) === "D") return "calidad de viento deficiente (valores que se apartan de sus vecinas)";
   if (!tempVar()) return null;
   const k = TEMP_KEY[S.v], why = [];
   if (s.tqv?.[k] != null) why.push(/congelada/.test(s.gap || "") ? "temperatura congelada (el mismo valor durante horas mientras sus vecinas cambian)"
