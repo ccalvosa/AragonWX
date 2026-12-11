@@ -53,19 +53,27 @@ const Mos = (() => {
     const g = s.grid, [S, W, N, E] = g.bbox, cv = document.createElement("canvas");
     cv.width = g.w; cv.height = g.h;
     const ctx = cv.getContext("2d"), img = ctx.createImageData(g.w, g.h), out = img.data, scale = mode === "diff" ? "anom" : "temp";
+    // el mapa está en Mercator: cada fila de la imagen es una latitud de Mercator (si no, hasta 2 km de desfase)
+    const merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)), yN = merc(N), yS = merc(S);
+    const row = new Int32Array(g.h);
+    for (let k = 0; k < g.h; k++) {
+      const y = yN + (k + 0.5) / g.h * (yS - yN), la = (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
+      row[k] = Math.min(g.h - 1, Math.max(0, Math.floor((N - la) / g.step)));
+    }
     const rgb = new Map();
-    for (let i = 0; i < v.length; i++) {
-      if (!Number.isFinite(v[i])) continue;
-      const k = Math.round(v[i] * 5);
-      let c = rgb.get(k);
-      if (!c) { const h = colorFor(scale, k / 5); c = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; rgb.set(k, c); }
-      out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 255;
+    for (let k = 0; k < g.h; k++) for (let c0 = 0; c0 < g.w; c0++) {
+      const x = v[row[k] * g.w + c0], o = (k * g.w + c0) * 4;
+      if (!Number.isFinite(x)) continue;
+      const q = Math.round(x * 5);
+      let c = rgb.get(q);
+      if (!c) { const h = colorFor(scale, q / 5); c = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; rgb.set(q, c); }
+      out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
     if (RINGS?.length) {   // solo Aragón
       ctx.globalCompositeOperation = "destination-in";
       ctx.beginPath();
-      for (const ring of RINGS) ring.forEach(([lo, la], k) => { const X = (lo - W) / g.step, Y = (N - la) / g.step; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      for (const ring of RINGS) ring.forEach(([lo, la], k) => { const X = (lo - W) / g.step, Y = (yN - merc(la)) / (yN - yS) * g.h; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
       ctx.fillStyle = "#000"; ctx.fill();
     }
     layer = L.imageOverlay(cv.toDataURL(), [[S, W], [N, E]], { opacity: +$("#mos-op").value / 100, interactive: false, className: "mos-img" }).addTo(map);
