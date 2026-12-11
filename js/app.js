@@ -966,6 +966,26 @@ function anomErr(s) {
 const COLD_SPOTS = new Set(["IB_ABAB", "IB_ALFAM", "IB_AGUILAR", "IB_VENTANAS", "IB_LASDEH", "IB_JARQUE", "IB_JAV",
   "IB_LINARES", "IB_MONT", "IB_MOTORR", "IB_HOYALTA", "IB_LANAVA", "IB_COLLA", "IB_PRADO", "IB_VALDESQ", "IB_VILLARDOL"]);
 const COLD_ERR = 0.5;
+/* rachas: estaciones urbanas de aficionados (sin mástil, entre edificios: miden bastante de menos). Urbana:
+   dentro del área urbana de Zaragoza, o con ≥ URB_NB estaciones de aficionados a ≤ URB_KM (un casco urbano).
+   No cuentan las oficiales ni Holfuy (anemómetros en mástil, sitios expuestos). En kriging.js pesan mucho menos. */
+const ZGZ_URB = [41.585, 41.725, -1.03, -0.80], URB_KM = 1.5, URB_NB = 5;
+function urbanWind(s) {
+  if (s._urb !== undefined) return s._urb;
+  if (SOURCES[s.src]?.official || s.src === "HOLFUY" || s.lat == null) return (s._urb = false);
+  const [a, b, c, d] = ZGZ_URB;
+  if (s.lat >= a && s.lat <= b && s.lon >= c && s.lon <= d) return (s._urb = true);
+  const kx = 111.32 * Math.cos(s.lat * Math.PI / 180), mine = DUP.get(s.id)?.[0];
+  const seen = new Set();   // la misma estación en varias redes cuenta una vez (y la propia, ninguna)
+  for (const o of STATIONS) {
+    if (o === s || SOURCES[o.src]?.official || o.lat == null || Math.abs(o.lat - s.lat) > 0.02) continue;
+    const g = DUP.get(o.id)?.[0];
+    if (g != null && g === mine) continue;
+    if (Math.hypot((o.lat - s.lat) * 110.57, (o.lon - s.lon) * kx) <= URB_KM) seen.add(g != null ? "g" + g : o.id);
+    if (seen.size >= URB_NB) break;
+  }
+  return (s._urb = seen.size >= URB_NB);
+}
 function stationErr(s, def) {
   const cold = COLD_SPOTS.has(s.id) && (def.scale === "temp" || def.scale === "anom") ? COLD_ERR : 0;
   return anomErr(s) + cold;
@@ -982,7 +1002,7 @@ function drawInterp() {
   if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) return;   // el panel de exportar sigue: exporta lo que se vea
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
-  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def) })));
+  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def), urb: def.scale === "wind" && urbanWind(s) })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud

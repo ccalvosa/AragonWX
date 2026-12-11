@@ -49,7 +49,8 @@ const Interp = (() => {
     const out = [];
     for (let arr of cells.values()) {
       if (arr.some(p => p.off) && arr.some(p => !p.off)) arr = arr.filter(p => p.off);   // en la misma celda, mandan las oficiales
-      const o = { off: !!arr[0].off, err: median(arr.map(p => p.err || 0)), lat: median(arr.map(p => p.lat)), lon: median(arr.map(p => p.lon)), v: median(arr.map(p => p.v)) };
+      if (arr.some(p => p.urb) && arr.some(p => !p.urb)) arr = arr.filter(p => !p.urb);   // y las no urbanas a las urbanas
+      const o = { off: !!arr[0].off, urb: arr.every(p => p.urb), err: median(arr.map(p => p.err || 0)), lat: median(arr.map(p => p.lat)), lon: median(arr.map(p => p.lon)), v: median(arr.map(p => p.v)) };
       if (arr[0].z != null) o.z = median(arr.map(p => p.z));
       if (arr[0].t != null) o.t = median(arr.map(p => p.t));
       out.push(o);
@@ -100,7 +101,7 @@ const Interp = (() => {
      grandes ni descartar estaciones: con miles de pluviómetros, la lluvia de una tormenta de 10 km
      no se diluye). Covarianza exponencial normalizada (1 − nugget)·exp(−3h/R); los pesos del
      krigeado ordinario no dependen de la meseta. */
-  const WIND_ERR = 3;   // varianza del error de una racha de aficionado (en fracciones de la meseta): a igual distancia, una oficial pesa ~4-5 veces más
+  const WIND_ERR = 3, WIND_URB_ERR = 15, WIND_URB_W = 0.2;   // urbanas de aficionados (p.urb): ~5 veces menos que una aficionada normal   // varianza del error de una racha de aficionado (en fracciones de la meseta): a igual distancia, una oficial pesa ~4-5 veces más
   const NB = 20, HCELL = 10, RANGE_PREC = 35, NUG_PREC = 0.08;   // vecinas por punto; celda del índice espacial (km)
   function train(pts, rangeKm, nuggetFrac) {
     const n = pts.length;
@@ -507,7 +508,7 @@ const Interp = (() => {
     if (pts.length < 8) return null;
     const P = { X: Float64Array.from(pts, p => p.lon * KX), Y: Float64Array.from(pts, p => p.lat * KY),
                 Z: Float64Array.from(pts, p => p.z * 0.001), T: Float64Array.from(pts, p => p.t * 0.001),
-                V: Float64Array.from(pts, p => p.v), W: Float64Array.from(pts, p => p.off ? WOFF : 1), cells: new Map() };
+                V: Float64Array.from(pts, p => p.v), W: Float64Array.from(pts, p => p.off ? WOFF : p.urb ? WIND_URB_W : 1), cells: new Map() };
     for (let i = 0; i < pts.length; i++) {   // índice espacial en celdas de 3·WL (todo lo que pesa está en las 3 × 3 vecinas)
       const k = Math.floor(P.X[i] / (3 * WL)) + ":" + Math.floor(P.Y[i] / (3 * WL));
       if (!P.cells.has(k)) P.cells.set(k, []);
@@ -590,7 +591,8 @@ const Interp = (() => {
     // rachas: muchos anemómetros de aficionado están mal expuestos (tejados, patios, ciudad) y miden
     // de menos o de más; se les da un error de medida propio para que pesen menos que AEMET, SAIH y
     // SIAR. Donde solo hay aficionadas, entre ellas pesan igual que antes.
-    if (kind === "wind") pts = pts.map(p => ({ ...p, err: p.off ? 0 : WIND_ERR }));
+    // las urbanas (sin mástil, entre edificios) pesan mucho menos aún, también en la tendencia con el relieve
+    if (kind === "wind") pts = pts.map(p => ({ ...p, err: p.off ? 0 : p.urb ? WIND_URB_ERR : WIND_ERR }));
     pts = decluster(pts, opts.cell || 0.01);   // solo junta las que están en el mismo sitio (~1 km)
     if (kind === "temp") pts = despike(pts, 25, 6);
     else if (kind === "wind") pts = despike(pts, 25, 35, true);   // una racha oficial alta no se quita por sus vecinas aficionadas

@@ -141,6 +141,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  Las **urbanas de aficionados** (`urbanWind` en `js/app.js`: dentro del área urbana de Zaragoza, o con
+  ≥ 5 estaciones de aficionados distintas a ≤ 1,5 km; no las oficiales ni Holfuy) pesan mucho menos:
+  `WIND_URB_ERR` = 15 en el krigeado y peso 0,2 en la tendencia con el relieve, y en la misma celda de
+  ~1 km mandan las no urbanas. Sin mástil y entre edificios, miden bastante de menos.
   Además, con el relieve (`fitWind` en `js/kriging.js`): en cada sitio, regresión ponderada de la
   racha frente a la altitud y la exposición (altitud menos la media del terreno a ±10 km: positiva
   en crestas, negativa en fondos de valle) con las estaciones a ~25 km (oficiales ×4), atraída hacia
