@@ -222,7 +222,8 @@ def day_gap(st, o, state, now, today, src_alive):
     prev = ids.get(sid)
     if isinstance(prev, str):   # formato anterior: solo el motivo
         prev = ids[sid] = [prev, "derived" if "sin lecturas" in prev else "all"]
-    if prev and src in SERIES_SOURCES and prev[0].startswith("último dato"):   # retraso: no se arrastra
+    if prev and src in SERIES_SOURCES and (prev[0].startswith("último dato") or prev[0] == "huecos en la serie del día"):
+        # retraso, o huecos que la fuente vuelve a juzgar con la serie entera en cada descarga: no se arrastra
         del ids[sid]
         prev = None
     if prev and prev[1] == "all":

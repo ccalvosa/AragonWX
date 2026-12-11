@@ -200,7 +200,13 @@ def obs_from_obs10(o):
                 hk = (-(-tk // 3600) * 3600 - h0) // 3600   # hora que termina en el siguiente :00
                 return 0 <= hk < len(tmx) and hk < len(tmn) and tmx[hk] is not None and tmn[hk] is not None
 
-            if any(ta[k] is None and not hourly_ok(t0 + k * STEP) for k in range(k_mid, last_k + 1)) \
+            # la horaria de la última hora tarda en publicarse: los 10 min posteriores a la última hora
+            # con horaria no son hueco todavía (mientras sean de las 3 últimas horas)
+            hk_last = max((k for k in range(min(len(tmx), len(tmn))) if tmx[k] is not None and tmn[k] is not None), default=-1)
+            h_cov = h0 + hk_last * 3600   # fin de la última hora con horaria
+            pending = lambda tk: tk > h_cov and tk > t0 + last_k * STEP - 3 * 3600
+            if any(ta[k] is None and not hourly_ok(t0 + k * STEP) and not pending(t0 + k * STEP)
+                   for k in range(k_mid, last_k + 1)) \
                     or (t0 + k_mid * STEP - midnight > STEP and not hourly_ok(midnight + STEP)):
                 r["gap"] = True
         if vals or hx:
