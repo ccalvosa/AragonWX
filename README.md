@@ -649,6 +649,10 @@ python -m http.server 8000      # → http://localhost:8000 (lee out/ y history/
 La **interpolación** del mapa nunca usa datos de calidad deficiente, aunque se vean con «Mostrar datos de
 calidad dudosa» o «Sin control de calidad».
 
+Los **anillos de las estaciones sospechosas** (rojo/azul) son una capa del modo edición, «Anillos de estaciones
+sospechosas», apagada por defecto: se enciende sola al abrir la pestaña «Sospechosas» del editor y se
+recuerda (localStorage) hasta que se apague.
+
 ## Proyecto AROME-Aragón (modo edición): mínimas
 
 Modelo propio de temperatura mínima para Aragón, basado en AROME y ajustado con nuestras estaciones

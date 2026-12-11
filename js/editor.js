@@ -219,7 +219,8 @@ const Editor = (() => {
     $$("#ed-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.addEventListener("click", () => { tab = b.dataset.t; render(); }); });
     if (tab !== "sugg") clearSugg();
     ({ changes: renderChanges, qc: renderQC, rehab: renderRehab, add: () => renderAdd(), sugg: renderSugg })[tab]();
-    if (tab !== "qc") drawQC();   // los anillos se ven en cualquier pestaña mientras se edita
+    if (tab === "qc" && !ringsOn()) setRings(true);   // revisando sospechosas: hacen falta
+    if (tab !== "qc") drawQC();   // con la capa encendida, los anillos se ven en cualquier pestaña
   }
 
   function renderChanges() {
@@ -495,9 +496,24 @@ const Editor = (() => {
     if (advance) goNext(id); else openRing(id, false);
   }
 
-  /* ---- anillos en el mapa (siempre que se esté editando) ---- */
+  /* ---- anillos en el mapa (con la capa «Anillos de estaciones sospechosas»; se enciende sola en la
+     pestaña «Sospechosas» y se recuerda) ---- */
+  const RINGS_KEY = "aragonwx-qcrings";
+  const ringsOn = () => !!$("#lyr-qcrings")?.checked;
+  function setRings(on) {
+    const cb = $("#lyr-qcrings");
+    if (!cb) return;
+    cb.checked = on;
+    try { localStorage.setItem(RINGS_KEY, on ? "1" : "0"); } catch {}
+  }
+  queueMicrotask(() => {
+    const cb = $("#lyr-qcrings");
+    if (!cb) return;
+    try { cb.checked = localStorage.getItem(RINGS_KEY) === "1"; } catch {}
+    cb.addEventListener("change", () => { setRings(cb.checked); drawQC(); });
+  });
   async function drawQC() {
-    if (!pw || !document.body.classList.contains("editing")) return clearQC();
+    if (!pw || !document.body.classList.contains("editing") || !ringsOn()) return clearQC();
     await ensureQC();
     clearQC();
     const v = qVar();
