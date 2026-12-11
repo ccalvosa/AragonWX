@@ -141,6 +141,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  **Lecturas sueltas erróneas en la máxima y la mínima que calculamos nosotros** (Ecowitt, WeatherLink…:
+  fuentes sin extremos propios): una lectura que salta más de 6 °C desde la anterior no entra en los
+  extremos ni sale como temperatura actual hasta que la siguiente la confirme (a ≤ 3 °C; un 0,0 exacto no
+  lo confirma otro 0,0). Y `tn_qc`: una mínima calculada por nosotros más de 6 °C por debajo de la
+  mediana de sus vecinas (≤ 15 km, |Δz| < 200 m, ≥ 4) se oculta (`tqv`, motivo en `gap`) y no va al
+  histórico; las que dan su propia mínima (dolinas, fondos de valle) no se tocan. El 11-12-2026 había
+  25 (0,0 °C en Huesca, Zaragoza, Tarazona… con vecinas a 8-10 °C).
   **Valores fijos y estaciones paradas** (`stuck_qc` en `build.py`, columnas `sq`/`sqv`): si la
   temperatura de una estación está congelada hoy, se oculta todo lo que da (racha, viento, dirección,
   humedad, lluvia, presión), no solo la temperatura; y en cualquier estación, la racha, el viento medio,

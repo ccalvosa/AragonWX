@@ -143,9 +143,21 @@ def process(st, o, state, now, today):
     if not e or e.get("day") != today:
         e = ext[sid] = {"day": today}
     if o.get("ta") is not None:
-        e["pt"], e["lt"] = e.get("lt"), o["ta"]   # lectura anterior y actual (para acotar los cortes)
-        e["tx"] = max(e.get("tx", o["ta"]), o["ta"])
-        e["tn"] = min(e.get("tn", o["ta"]), o["ta"])
+        # salto de más de SPIKE °C desde la lectura anterior (típico: un 0,0 = 32 °F de un sensor que falla):
+        # no entra en la máxima ni en la mínima hasta que la siguiente lectura lo confirme (a ≤ 3 °C; un 0,0
+        # exacto no lo confirma otro 0,0), y tampoco se publica como temperatura actual mientras tanto
+        ta, lt, pend = o["ta"], e.get("lt"), e.pop("pend", None)
+        use = [ta]
+        if pend is not None:
+            if abs(ta - pend) <= 3 and not (pend == 0 and ta == 0):
+                use.append(pend)
+        elif lt is not None and abs(ta - lt) > SPIKE:
+            e["pend"], use = ta, []
+            o.pop("ta")
+        if use:
+            e["pt"], e["lt"] = lt, ta   # lectura anterior y actual (para acotar los cortes)
+            e["tx"] = max([e.get("tx", ta)] + use)
+            e["tn"] = min([e.get("tn", ta)] + use)
     if o.get("wg") is not None:
         e["gust"] = max(e.get("gust", o["wg"]), o["wg"])
     for k in ("tx", "tn", "gust"):
@@ -439,6 +451,48 @@ def stuck_qc(rows, state, now, frozen, snap):
             del mem[sid]
     if n:
         log(f"  Valores fijos: {n} estaciones con datos ocultos")
+
+
+SPIKE = 6.0   # °C de salto entre dos lecturas seguidas: hay que confirmarlo
+TN_KM, TN_DZ, TN_NB, TN_GAP = 15, 200, 4, 6.0   # mínima calculada por nosotros muy por debajo de sus vecinas
+
+
+def tn_qc(rows, derived, snap):
+    """Mínima del día calculada con nuestras lecturas (fuentes sin mínima propia, p. ej. Ecowitt) más de
+    TN_GAP °C por debajo de la mediana de sus vecinas a ≤ TN_KM km con altitud parecida (≥ TN_NB):
+    lectura errónea suelta. Las que dan su propia mínima (dolinas, fondos de valle de verdad) no se tocan.
+    Se oculta (columna «tqv») y no va al histórico."""
+    import numpy as np
+    I = {k: COLS.index(k) for k in ("id", "lat", "lon", "alt", "st", "tn", "tqv", "gap")}
+    live = [r for r in rows if r[I["st"]] == "ok" and r[I["tn"]] is not None and r[I["lat"]] is not None]
+    if len(live) < 10:
+        return
+    lat = np.array([r[I["lat"]] for r in live], float)
+    lon = np.array([r[I["lon"]] for r in live], float)
+    alt = np.array([r[I["alt"]] if r[I["alt"]] is not None else np.nan for r in live], float)
+    t = np.array([r[I["tn"]] for r in live], float)
+    x, y = lon * 111.32 * np.cos(np.radians(41.5)), lat * 110.57
+    n = 0
+    for i, r in enumerate(live):
+        if r[I["id"]] not in derived:
+            continue
+        d = np.hypot(x - x[i], y - y[i])
+        ok = (d <= TN_KM) & (d > 0.05)
+        if not np.isnan(alt[i]):
+            ok &= ~(np.abs(alt - alt[i]) >= TN_DZ)
+        nb = np.where(ok)[0]
+        if len(nb) < TN_NB:
+            continue
+        med = float(np.median(t[nb]))
+        if t[i] < med - TN_GAP:
+            r[I["tqv"]] = {**(r[I["tqv"]] or {}), "tn": r[I["tn"]]}
+            r[I["tn"]] = None
+            r[I["gap"]] = r[I["gap"]] or f"mínima de {t[i]:.1f} °C frente a {med:.1f} de mediana en sus {len(nb)} vecinas: lectura errónea"
+            if r[I["id"]] in snap:
+                snap[r[I["id"]]].pop("tn", None)
+            n += 1
+    if n:
+        log(f"  Mínima QC: {n} mínimas calculadas por nosotros ocultas (muy por debajo de sus vecinas)")
 
 
 HUM_MIN, HUM_KM, HUM_DZ, HUM_NB, HUM_GAP = 3, 15, 400, 4, 45
@@ -812,6 +866,7 @@ def main():
 
     # ---- estaciones
     rows, stats = [], {}
+    tn_derived = set()   # estaciones con la mínima calculada con nuestras lecturas
     # estaciones que no están en config/stations.csv; las que sí están (aunque estén desactivadas o
     # marcadas como deficientes) nunca entran por aquí: se respeta lo decidido en la lista
     known = {st["id"] for st in stations}
@@ -916,6 +971,8 @@ def main():
             o["n0"] = st["name"]
         if muns.get(st["id"]):
             o["mun"] = muns[st["id"]]
+        if "tn" in (o.get("derived") or []):
+            tn_derived.add(st["id"])
         rows.append(base + [o.get("st"), o.get("t")] + [o.get(k) for k in COLS[15:]])
     # temperatura observada de las estaciones de referencia de los refugios (tag=ref:<id> en sus notas):
     # serie de ~60 h para saber a qué hora fueron la máxima y la mínima de cada parte (refugios.py)
@@ -989,6 +1046,11 @@ def main():
         fill_times(rows, state, ctx.get("obs10"), load_json(out / "series.json"), day0)
     except Exception as e:   # noqa: BLE001
         log(f"  Horas de los extremos: ERROR {type(e).__name__}: {e}")
+    # ---- mínimas calculadas por nosotros muy por debajo de sus vecinas (lecturas erróneas sueltas)
+    try:
+        tn_qc(rows, tn_derived, snap)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Mínima QC: ERROR {type(e).__name__}: {e}")
     # ---- humedad irreal: se oculta
     try:
         hum_qc(rows)
