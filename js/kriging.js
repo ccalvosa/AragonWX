@@ -548,11 +548,21 @@ const Interp = (() => {
     return c ? [clampTo(c[1], WZ), clampTo(c[2], WT), zlo, zhi] : [glob[0], glob[1], zlo, zhi];
   }
 
+  /* realce por pequeñas elevaciones: una estación en lo alto de una muela o un cerro (Andorra-Horcallana,
+     Caspe…) mide más racha que la llanura de alrededor. «Prominencia» = altitud − media del terreno en
+     PR_KM (en la estación, con su altitud real si la hay), solo la positiva y hasta PR_MAX. Se ajusta su
+     efecto b2 (km/h por km) con los residuos de la tendencia (oficiales ×WOFF), entre 0 y PR_B; se quita
+     a las estaciones antes de krigear (no se reparte por la llanura) y se suma en cada píxel del MDT según
+     su propia prominencia (sí en lo alto de la muela). */
+  const PR_KM = 2, PR_MAX = 0.06, PR_B = 250, PR_MIN_N = 6;
+  const promF = t => Math.min(PR_MAX, Math.max(0, t * 0.001));
   function fitWind(points, opts, DEM) {
-    const T10 = (DEM.t10 ||= tpiOf(DEM.z, DEM, 10));
+    const T10 = (DEM.t10 ||= tpiOf(DEM.z, DEM, 10)), T2 = (DEM.t2 ||= tpiOf(DEM.z, DEM, PR_KM));
     const pts = points.map(p => {
       const c = demCol(DEM, p.lon), r = demRow(DEM, p.lat), ok = c >= 0 && r >= 0 && c < DEM.cols && r < DEM.rows;
-      return { ...p, z: ok ? DEM.z[r * DEM.cols + c] : p.alt, t: ok ? T10[r * DEM.cols + c] : 0 };
+      const o = r * DEM.cols + c, z = ok ? DEM.z[o] : p.alt;
+      const pr = ok ? (Number.isFinite(p.alt) && p.alt > -100 ? p.alt - (z - T2[o]) : T2[o]) : 0;   // prominencia (m)
+      return { ...p, z, t: ok ? T10[o] : 0, f2: promF(pr) };
     }).filter(p => Number.isFinite(p.z));
     if (pts.length < 8) return null;
     const P = { X: Float64Array.from(pts, p => p.lon * KX), Y: Float64Array.from(pts, p => p.lat * KY),
@@ -572,7 +582,16 @@ const Interp = (() => {
     const sw = G[0][0]; G[1][1] += 0.01 * sw; G[2][2] += 0.01 * sw;
     const g0 = solve(G, gr) || [0, 0, 0], glob = [clampTo(g0[1], WZG), clampTo(g0[2], WT)];
     // residuos frente a la tendencia local de cada estación, krigeados
-    const res = pts.map((p, i) => { const [bz, bt] = windSlopes(P, P.X[i], P.Y[i], glob); return { ...p, v: p.v - bz * P.Z[i] - bt * P.T[i] }; });
+    let res = pts.map((p, i) => { const [bz, bt] = windSlopes(P, P.X[i], P.Y[i], glob); return { ...p, v: p.v - bz * P.Z[i] - bt * P.T[i] }; });
+    // efecto de la prominencia: mínimos cuadrados ponderados residuo = a + b2·f2
+    let b2 = 0;
+    if (res.filter(p => p.f2 > 0.02).length >= PR_MIN_N) {
+      let sw = 0, sf = 0, sv = 0, sff = 0, sfv = 0;
+      res.forEach((p, i) => { const w = P.W[i]; sw += w; sf += w * p.f2; sv += w * p.v; sff += w * p.f2 * p.f2; sfv += w * p.f2 * p.v; });
+      const den = sw * sff - sf * sf;
+      if (den > 1e-9) b2 = clampTo((sw * sfv - sf * sv) / den, [0, PR_B]);
+    }
+    if (b2) res = res.map(p => ({ ...p, v: p.v - b2 * p.f2 }));
     const m = train(res, opts.rangeKm || 60, opts.nugget ?? 0.15, opts.af || null);
     if (!m) return null;
     // rejilla geográfica × niveles de altitud (como la temperatura): A = residuo + bz·z (con z acotada), C = bt
@@ -601,8 +620,13 @@ const Interp = (() => {
       }
     }
     const grid = { N0, W0, step, nx, ny, z0, dz: DZ, nl, T: TA, C: TC, vmin: Math.max(0, vmin), vmax: Math.max(1, vmax), tk: "t10", floor: 0 };
-    return { grid, n: pts.length, kind: "wind", scale: opts.scale, dem: DEM, trend: true,
-             note: "tendencia local con la altitud y la exposición" };
+    if (b2) {   // realce en cada píxel por su prominencia
+      const corr = grid.corr = new Float32Array(T2.length);
+      for (let k = 0; k < T2.length; k++) corr[k] = b2 * promF(T2[k]);
+      grid.vmax += b2 * PR_MAX;
+    }
+    return { grid, n: pts.length, kind: "wind", scale: opts.scale, dem: DEM, trend: true, b2,
+             note: `tendencia local con la altitud y la exposición${b2 ? `; realce en cerros y muelas (+${Math.round(b2 * 0.01)} km/h por cada 10 m sobre el entorno)` : ""}` };
   }
 
   /* lluvia: ¿puede haber nevado aquí? terreno (MDT) por encima de la cota de nieve más baja de AROME

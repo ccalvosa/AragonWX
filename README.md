@@ -159,6 +159,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   dan dirección. En calma no se publica. Variable nueva **«Viento medio»** (`ws`) (las estaciones con calidad de viento deficiente no salen nunca, aunque se
   marque «Mostrar datos de calidad dudosa»; solo con «Sin control de calidad») y flechas de dirección
   en las etiquetas de la racha y el viento medio, la ficha y el ranking.
+  **Cerros y muelas** (`fitWind`): una estación en lo alto de una pequeña elevación (Andorra-Horcallana
+  +43 m sobre la media del terreno en 2 km, Caspe +38-53 m, Borja, Alfaro, Huesca Aeropuerto, Lanaja…)
+  mide más racha que su entorno. Con la prominencia (altitud real − media del MDT en 2 km, positiva y
+  hasta 60 m) se ajusta su efecto con los residuos de la tendencia (0-250 km/h por km; con los datos del
+  11-12-2026, 138: +1,4 km/h por cada 10 m), se quita a las estaciones antes de krigear y se suma en cada
+  píxel según su propia prominencia. Prueba: alrededor de Andorra a 4 km, 63-65 km/h en vez de 66-68;
+  de Caspe, 60-62 en vez de 62-64; en lo alto, algo más que antes.
   **Anisotropía** (`dirField` en `js/kriging.js`): con las direcciones se hace un campo del eje del
   flujo (rejilla de 0,1°, media de ángulos dobles ponderada por velocidad, distancia —35 km— y oficial
   ×3) y en el krigeado de la racha y el viento medio la distancia se mide más corta a lo largo del
