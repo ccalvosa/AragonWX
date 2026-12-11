@@ -76,7 +76,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Capas**: interpolación por krigeado recortada a Aragón (o a toda España en «España»: península y Baleares por un lado y Canarias por otro), radar de Zaragoza,
   satélite MTG (infrarrojo, visible, GeoColor) y rayos MTG-LI de EUMETSAT, webcams
   (propias y de la DGT), red manual de AEMET y límites provinciales.
-- **Clima y Nieve Pirineos** (capa «Clima y Nieve Pirineos»): solo la situación de sus estaciones;
+- **Clima y Nieve Pirineos** (capa «Clima y Nieve Pirineos», solo visible en modo edición): solo la situación de sus estaciones;
   el clic abre la página de cada una en climaynievepirineos.com. 
 - **Refugios** (capa «Refugios (partes diarios)», red «Refugios (FAM)»): parte manual diario de los
   refugios de [alberguesyrefugios.com](https://www.alberguesyrefugios.com/datosmeteo) (máxima,

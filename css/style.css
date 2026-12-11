@@ -759,3 +759,5 @@ body.embed .pane-bar .pb-main { display: none; }
 .move-q p { margin: 0.35rem 0 0.5rem; font-size: 0.8rem; line-height: 1.4; }
 .move-q b:first-child { color: #d9480f; }
 body.editing .vm-wrap.leaflet-marker-draggable { cursor: grab; }
+/* solo en modo edición (p. ej. la situación de las estaciones de Clima y Nieve Pirineos) */
+body:not(.editing) .edit-only { display: none !important; }

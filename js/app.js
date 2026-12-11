@@ -1103,9 +1103,9 @@ async function toggleLayerInner(key) {
     manualLayer.addTo(map);
     return;
   }
-  if (key === "cynp") {   // Clima y Nieve Pirineos: solo la situación; el clic abre la página de la estación
-    cynpLayer && map.removeLayer(cynpLayer);
-    if (!on) return;
+  if (key === "cynp") {   // Clima y Nieve Pirineos: solo la situación (y solo en modo edición); el clic abre su página
+    cynpLayer && map.removeLayer(cynpLayer); cynpLayer = null;
+    if (!on || !(typeof Editor !== "undefined" && Editor.on)) return;
     cynpLayer = L.layerGroup(INTERP_ONLY.filter(s => s.src === "CYNP" && s.st !== "na").map(s =>
       L.circleMarker([s.lat, s.lon], { radius: 4, weight: 1, color: "#0b7285", fillColor: "#3bc9db", fillOpacity: 0.9 })
         .bindTooltip(`${esc(s.name)}${s.alt != null ? ` (${s.alt} m)` : ""} · Clima y Nieve Pirineos`)
