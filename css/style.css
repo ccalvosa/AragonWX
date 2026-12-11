@@ -412,6 +412,7 @@ body.hide-img .leaflet-interp-pane, body.hide-img .leaflet-radar-pane, body.hide
 .btn-link { font-weight: 600; }
 
 .interp-img { image-rendering: auto; }
+.mos-crisp { image-rendering: crisp-edges; image-rendering: pixelated; }   /* AROME-Aragón a su resolución nativa (250 m) */
 .interp-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .hs-dark { filter: invert(1); mix-blend-mode: screen; }
 

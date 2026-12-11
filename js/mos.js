@@ -44,20 +44,25 @@ const Mos = (() => {
     return r >= 0 && c >= 0 && r < g.h && c < g.w ? v[r * g.w + c] : NaN;
   };
 
-  // pinta un campo (malla regular en lat/lon) en el mapa (Mercator) recortado a Aragón
-  function paint(v, g, scale) {
-    const [S, W, N, E] = g.bbox, cv = document.createElement("canvas");
-    cv.width = g.w; cv.height = g.h;
-    const ctx = cv.getContext("2d"), img = ctx.createImageData(g.w, g.h), out = img.data;
+  // pinta un campo (malla regular en lat/lon) en el mapa (Mercator) recortado a Aragón.
+  // crisp: resolución nativa (píxeles de 250 m nítidos al acercar, sin suavizado del navegador); para ello
+  // cada fila de la malla ocupa CRISP_K filas de la imagen, así la conversión a Mercator no se come ni duplica filas
+  const CRISP_K = 4;
+  let paintId = 0;
+  function paint(v, g, scale, crisp) {
+    const id = ++paintId, K = crisp ? CRISP_K : 1;
+    const [S, W, N, E] = g.bbox, cv = document.createElement("canvas"), H = g.h * K;
+    cv.width = g.w; cv.height = H;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(g.w, H), out = img.data;
     // el mapa está en Mercator: cada fila de la imagen es una latitud de Mercator (si no, hasta 2 km de desfase)
     const merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)), yN = merc(N), yS = merc(S);
-    const row = new Int32Array(g.h);
-    for (let k = 0; k < g.h; k++) {
-      const y = yN + (k + 0.5) / g.h * (yS - yN), la = (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
+    const row = new Int32Array(H);
+    for (let k = 0; k < H; k++) {
+      const y = yN + (k + 0.5) / H * (yS - yN), la = (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
       row[k] = Math.min(g.h - 1, Math.max(0, Math.floor((N - la) / g.step)));
     }
     const rgb = new Map();
-    for (let k = 0; k < g.h; k++) for (let c0 = 0; c0 < g.w; c0++) {
+    for (let k = 0; k < H; k++) for (let c0 = 0; c0 < g.w; c0++) {
       const x = v[row[k] * g.w + c0], o = (k * g.w + c0) * 4;
       if (!Number.isFinite(x)) continue;
       const q = Math.round(x * 5);
@@ -69,10 +74,16 @@ const Mos = (() => {
     if (RINGS?.length) {   // solo Aragón
       ctx.globalCompositeOperation = "destination-in";
       ctx.beginPath();
-      for (const ring of RINGS) ring.forEach(([lo, la], k) => { const X = (lo - W) / g.step, Y = (yN - merc(la)) / (yN - yS) * g.h; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      for (const ring of RINGS) ring.forEach(([lo, la], k) => { const X = (lo - W) / g.step, Y = (yN - merc(la)) / (yN - yS) * H; k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
       ctx.fillStyle = "#000"; ctx.fill();
     }
-    layer = L.imageOverlay(cv.toDataURL(), [[S, W], [N, E]], { opacity: +$("#mos-op").value / 100, interactive: false, className: "mos-img" }).addTo(map);
+    // blob en vez de dataURL: la imagen nativa es grande y así no pasa por base64
+    cv.toBlob(b => {
+      if (id !== paintId || !b) return;   // se ha borrado o repintado mientras tanto
+      const url = URL.createObjectURL(b);
+      layer = L.imageOverlay(url, [[S, W], [N, E]], { opacity: +$("#mos-op").value / 100, interactive: false, className: "mos-img" + (crisp ? " mos-crisp" : "") }).addTo(map);
+      layer.once("remove", () => URL.revokeObjectURL(url));
+    }, "image/png");
   }
 
   // error de cada estación (previsto − medido) e interpolación gaussiana del conjunto
@@ -134,6 +145,7 @@ const Mos = (() => {
   }
 
   function clear() {
+    paintId++;   // descarta una imagen que aún se esté preparando
     if (layer) { map.removeLayer(layer); layer = null; }
     if (lbls) { map.removeLayer(lbls); lbls = null; }
     document.body.classList.remove("mos-err");
@@ -157,7 +169,7 @@ const Mos = (() => {
     try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
     catch { return toast("No se ha podido cargar la previsión de ese día."); }
     const v = mode === "arome" ? a : mode === "ours" ? o : o.map((x, i) => x - a[i]);
-    paint(v, s.grid, mode === "diff" ? "anom" : "temp");
+    paint(v, s.grid, mode === "diff" ? "anom" : "temp", true);
     vals = { v, g: s.grid, a, o };
     map.on("mousemove", hover);
   }
