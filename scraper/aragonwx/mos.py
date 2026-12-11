@@ -60,6 +60,9 @@ import os
 # enseguida) y mucho en los términos de la noche (necesitan muchos días y noches distintas para moverse)
 PK_PERS = float(os.environ.get("MOS_PK_PERS", 6000))
 PK_PHYS = float(os.environ.get("MOS_PK_PHYS", 20000))
+# redes que no entran en el aprendizaje ni en la verificación (se guardan en obs/ para más adelante):
+# Ecowitt, hasta revisar la calidad de sus mínimas
+EXCLUDE_NETS = {"ECOWITT"}
 AEMET_DAILY = "https://raw.githubusercontent.com/ccalvosa/aemet-explorer/obs/daily.json"
 # variables del modelo: (nombre, peso de partida en °C por unidad tipificada… se da en unidades propias)
 FEATS = [("patrón del error de ayer (noche parecida)", 0.6),
@@ -538,7 +541,10 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
     except Exception as e:   # noqa: BLE001
         log(f"  MOS: sin AEMET de aemet-explorer ({e})")
     days = [d for d in have if d <= today]
-    OB = {d: obs_day(d, today, store, history_dir, now_doc, meta, dups, aemet) for d in days}
+    # para aprender y verificar: sin redes excluidas, sin deficientes en la mínima (marca actual) ni repetidas
+    usable = lambda o: {s: v for s, v in o.items() if v[4] not in EXCLUDE_NETS and s not in dups
+                        and (meta.get(s) or (0,) * 5)[4] != "D"}
+    OB = {d: usable(obs_day(d, today, store, history_dir, now_doc, meta, dups, aemet)) for d in days}
     EF = {}
     for d in days:
         if len(OB[d]) >= 50:

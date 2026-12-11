@@ -636,6 +636,9 @@ python -m http.server 8000      # → http://localhost:8000 (lee out/ y history/
 
 `--only AEMET,SAIH` limita la pasada a esas fuentes (útil para probar).
 
+La **interpolación** del mapa nunca usa datos de calidad deficiente, aunque se vean con «Mostrar datos de
+calidad dudosa» o «Sin control de calidad».
+
 ## Proyecto AROME-Aragón (modo edición): mínimas
 
 Modelo propio de temperatura mínima para Aragón, basado en AROME y ajustado con nuestras estaciones
@@ -649,6 +652,8 @@ Aprende solo cada día comparando lo previsto con lo medido.
 - **Observaciones** (`obs/DÍA.json`): todas las redes con control de calidad (sin deficientes en la
   mínima, una por grupo de repetidas), también AEMET (de `daily.json` de aemet-explorer, días con ≥ 22 h)
   y las «extra»; prioridad: histórico cerrado > AEMET > now.json.
+- **Qué aprende**: solo de mínimas sin calidad «Deficiente» (marca actual) y sin la red Ecowitt
+  (`EXCLUDE_NETS`, hasta revisar la calidad de sus mínimas; se siguen guardando en `obs/`).
 - **Error de cada día**: observada − AROME explicada por el relieve (diferencia entre el MDT real y el
   relieve suavizado de AROME; posición topográfica a 1, 3 y 10 km) más el resto repartido con una
   gaussiana de 12 km; en cada píxel de 250 m.

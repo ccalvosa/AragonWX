@@ -1011,7 +1011,9 @@ function drawInterp() {
   if (!S.layers.interp || def.hydro || (def.nointerp && S.mode !== "hist") || !RINGS) return;   // el panel de exportar sigue: exporta lo que se vea
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
-  const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def), urb: def.scale === "wind" && urbanWind(s),
+  // la interpolación nunca aprende de datos de calidad deficiente (aunque se vean con «Mostrar datos de
+  // calidad dudosa» o «Sin control de calidad»)
+  const groups = zone.map(z => vis.filter(([s]) => z.take(s) && qFlag(s.q, def.q) !== "D").map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def), urb: def.scale === "wind" && urbanWind(s),
     dir: def.dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? (s[def.dir] ?? s.wd ?? null) : null })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
