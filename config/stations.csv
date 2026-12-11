@@ -1333,7 +1333,7 @@ IPEARR1,WU,Peñarroya de Tastavins,Teruel,40.75576,0.03995,746,https://www.wunde
 IPUERT172,WU,Puertomingalvo,Teruel,40.26420,-0.45897,1449,https://www.wunderground.com/dashboard/pws/IPUERT172,,,,,,,,,1
 IRFALE2,WU,Rafales,Teruel,40.83763,0.02148,620,https://www.wunderground.com/dashboard/pws/IRFALE2,,Tambien en WC,,,,,,,1
 IRILLO1,WU,Rillo,Teruel,40.72334,-0.99589,1272,https://www.wunderground.com/dashboard/pws/IRILLO1,,,,,,,,,1
-IRUBIE5,WU,Rubielos de Mora,Teruel,40.20757,-0.64502,1018,https://www.wunderground.com/dashboard/pws/IRUBIE5,,,Deficiente,,,,,,1
+IRUBIE5,WU,Rubielos de Mora,Teruel,40.20757,-0.64502,1018,https://www.wunderground.com/dashboard/pws/IRUBIE5,,,Deficiente,,,Deficiente,,,1
 IRUBIE3,WU,Rubielos de Mora NE,Teruel,40.19545,-0.67128,925,https://www.wunderground.com/dashboard/pws/IRUBIE3,,,,,,,,,1
 IARAGNSA3,WU,Samper de Calanda,Teruel,41.18998,-0.39195,235,https://www.wunderground.com/dashboard/pws/IARAGNSA3,,,Deficiente,,,,,,1
 ISARRI9,WU,Sarrion,Teruel,40.15787,-0.77845,891,https://www.wunderground.com/dashboard/pws/ISARRI9,,,,,,,,,1
@@ -1408,7 +1408,7 @@ IBORDA7,WU,Bordalba,Zaragoza,41.41662,-2.07854,944,https://www.wunderground.com/
 IBORJA1,WU,Borja,Zaragoza,41.82980,-1.53060,446,https://www.wunderground.com/dashboard/pws/IBORJA1,,Tambien en WC,,,,Deficiente,,,1
 IBORJA3,WU,Borja Ceipcampo de Borja,Zaragoza,41.84620,-1.51200,397,https://www.wunderground.com/dashboard/pws/IBORJA3,,,,,,,,,1
 IBORJA5,WU,Borja NE,Zaragoza,41.83700,-1.54000,448,https://www.wunderground.com/dashboard/pws/IBORJA5,,,Deficiente,,,Deficiente,,,1
-IBUJAR11,WU,Bujaraloz,Zaragoza,41.49600,-0.15400,327,https://www.wunderground.com/dashboard/pws/IBUJAR11,,,,,,,,,1
+IBUJAR11,WU,Bujaraloz,Zaragoza,41.49600,-0.15400,327,https://www.wunderground.com/dashboard/pws/IBUJAR11,,,,,,Deficiente,,,1
 IBUJAR16,WU,Bujaraloz Wu,Zaragoza,41.49650,-0.15440,327,https://www.wunderground.com/dashboard/pws/IBUJAR16,,Tambien en WC,,,,,,,1
 IBURET1,WU,Bureta,Zaragoza,41.69600,-1.54300,777,https://www.wunderground.com/dashboard/pws/IBURET1,,,,,,,,,1
 IZARAG200,WU,CEIP Tío Jorge,Zaragoza,41.66230,-0.87571,203,https://www.wunderground.com/dashboard/pws/IZARAG200,,,Deficiente,,,,,,1
@@ -1485,11 +1485,11 @@ ILAZAI3,WU,La Zaida2,Zaragoza,41.32900,-0.43200,155,https://www.wunderground.com
 IPUEBL117,WU,LaPuebladeAlbortón,Zaragoza,41.38467,-0.85548,482,https://www.wunderground.com/dashboard/pws/IPUEBL117,,,,,,,,,1
 ILANGA8,WU,Langa del Castillo,Zaragoza,41.21300,-1.40000,883,https://www.wunderground.com/dashboard/pws/ILANGA8,,Tambien WC,,,,,,,1
 IZARAG137,WU,Las Fuentes C Belchite,Zaragoza,41.64240,-0.86460,207,https://www.wunderground.com/dashboard/pws/IZARAG137,,Tambien WC,Deficiente,Deficiente,Deficiente,Deficiente,,,1
-IZUERA18,WU,Las Lomas del Gállego,Zaragoza,41.80100,-0.81100,280,https://www.wunderground.com/dashboard/pws/IZUERA18,,,,,,,,,1
+IZUERA18,WU,Las Lomas del Gállego,Zaragoza,41.80100,-0.81100,280,https://www.wunderground.com/dashboard/pws/IZUERA18,,,,,,Deficiente,,,1
 ILASPE31,WU,Las Pedrosas,Zaragoza,42.03730,-0.87530,469,https://www.wunderground.com/dashboard/pws/ILASPE31,,,,,,,,,1
 ILASPE56,WU,Las Pedrosas,Zaragoza,42.03700,-0.87600,460,https://www.wunderground.com/dashboard/pws/ILASPE56,,,,,,,,,1
 ILECIE1,WU,Leciñena Wu,Zaragoza,41.80100,-0.61200,421,https://www.wunderground.com/dashboard/pws/ILECIE1,,,,,,,,,1
-ILECIE3,WU,Leciñena Wu2,Zaragoza,41.79610,-0.60770,423,https://www.wunderground.com/dashboard/pws/ILECIE3,,Tambien WC,Deficiente,,Deficiente,,1,,1
+ILECIE3,WU,Leciñena Wu2,Zaragoza,41.79610,-0.60770,423,https://www.wunderground.com/dashboard/pws/ILECIE3,,Tambien WC,Deficiente,,Deficiente,Deficiente,1,,1
 ILONGA4,WU,Longares,Zaragoza,41.40400,-1.17000,533,https://www.wunderground.com/dashboard/pws/ILONGA4,,,,,,,,,1
 ILUESI1,WU,Luesia,Zaragoza,42.37300,-1.02410,819,https://www.wunderground.com/dashboard/pws/ILUESI1,,Tambien WC,,,,,1,,1
 ILUMPI13,WU,Lumpiaque,Zaragoza,41.63100,-1.30200,310,https://www.wunderground.com/dashboard/pws/ILUMPI13,,,,,,,1,,1
@@ -1583,7 +1583,7 @@ IZARAG103,WU,Ventael Olivar Cmno.El Tomillar,Zaragoza,41.68000,-0.96700,207,http
 IVERAD4,WU,Vera de Moncayo,Zaragoza,41.85150,-1.68600,696,https://www.wunderground.com/dashboard/pws/IVERAD4,,Tambien en WC y EW (3685),,,,,,,1
 IVILLA1328,WU,Villafranca de Ebro,Zaragoza,41.57670,-0.64780,186,https://www.wunderground.com/dashboard/pws/IVILLA1328,,Tambien en WC,,,,Deficiente,,,1
 IVILLA1162,WU,Villafranca de Ebro Rio,Zaragoza,41.55690,-0.67790,173,https://www.wunderground.com/dashboard/pws/IVILLA1162,,,,,,,,,1
-IVILLA1639,WU,Villanueva Gallego,Zaragoza,41.76800,-0.83000,252,https://www.wunderground.com/dashboard/pws/IVILLA1639,,,Deficiente,,Deficiente,,,,1
+IVILLA1639,WU,Villanueva Gallego,Zaragoza,41.76800,-0.83000,252,https://www.wunderground.com/dashboard/pws/IVILLA1639,,,Deficiente,,Deficiente,Deficiente,,,1
 IVILLA1864,WU,Villanueva de Gállego Aeródromo,Zaragoza,41.78870,-0.85012,287,https://www.wunderground.com/dashboard/pws/IVILLA1864,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 IZARAG150,WU,Villarrapa,Zaragoza,41.74000,-1.07600,223,https://www.wunderground.com/dashboard/pws/IZARAG150,,,,,Deficiente,,,,1
 IZARAG217,WU,ZaragozaActur,Zaragoza,41.67500,-0.88900,207,https://www.wunderground.com/dashboard/pws/IZARAG217,,,Deficiente,,Deficiente,Deficiente,,,1
@@ -1594,7 +1594,7 @@ IZARAG208,WU,ZaragozaLaAzucarera,Zaragoza,41.66300,-0.86700,200,https://www.wund
 IZARAG204,WU,ZaragozaLaJota,Zaragoza,41.66562,-0.85505,202,https://www.wunderground.com/dashboard/pws/IZARAG204,,,,,,,,,1
 IZARAG221,WU,ZaragozaMontecanal,Zaragoza,41.62500,-0.93100,259,https://www.wunderground.com/dashboard/pws/IZARAG221,,,Deficiente,,,Deficiente,,,1
 IZARAG218,WU,ZaragozaTiernoGalvan,Zaragoza,41.62927,-0.87509,238,https://www.wunderground.com/dashboard/pws/IZARAG218,,,Deficiente,,,,,,1
-IZUERA8,WU,Zuera,Zaragoza,41.80250,-0.81570,292,https://www.wunderground.com/dashboard/pws/IZUERA8,,,Deficiente,,,,,,1
+IZUERA8,WU,Zuera,Zaragoza,41.80250,-0.81570,292,https://www.wunderground.com/dashboard/pws/IZUERA8,,,Deficiente,,,Deficiente,,,1
 IPILA8,WU,Épila Sur,Zaragoza,41.58313,-1.28202,336,https://www.wunderground.com/dashboard/pws/IPILA8,,,,,,,,,1
 ICUEVA35,WU,Cuevas Labradas,Teruel,40.45448,-1.05080,962,https://www.wunderground.com/dashboard/pws/ICUEVA35,,,,,,,,,1
 IZARAG239,WU,Actur-Rey Fernando,Zaragoza,41.67072,-0.89442,207,https://www.wunderground.com/dashboard/pws/IZARAG239,,,Deficiente,,Deficiente,Deficiente,,,1
