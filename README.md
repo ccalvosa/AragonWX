@@ -218,8 +218,15 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   avisos, el radar, el satélite o el modelo; se recuerda.
 - **Repetidas en directo** (`dupes.live`): las estaciones nuevas sin histórico (p. ej. la misma en
   Ecowitt y WU) se detectan cada pasada: a ≤ 3 km, con lectura casi a la misma hora y temperatura,
-  máxima, mínima (±0,1) y humedad (±1) iguales en ≥ 4 temperaturas distintas, con como mucho un fallo
-  (> 0,4 °C) por cada 5. Se unen a los grupos del histórico.
+  máxima, mínima (±0,1) y humedad (±1) iguales en ≥ 4 temperaturas distintas. Cuentan las ~40 últimas
+  lecturas (×0,95 cada una): con **nombre parecido** (comparten una palabra propia, no «sur», «centro»,
+  «zaragoza»…) basta con coincidir en el 85 % de las lecturas claras, también cuando solo coinciden la
+  máxima y la mínima y la actual difiere ≤ 0,5 °C (dos redes leyendo el mismo sensor a minutos
+  distintos); con nombres distintos, además, temperatura exacta en el 70 % de todas las lecturas (en un
+  día nublado y uniforme las vecinas de una ciudad coinciden en los extremos). Una estación «igual» a más
+  de 3 no se empareja, y dos grupos solo se juntan si al menos la mitad de sus parejas lo son, hasta 5
+  estaciones (antes, por encadenamiento, llegó a juntar 16 de Zaragoza). Se unen a los grupos del
+  histórico, y la repetida se quita en todas las variables.
 - **Pluviómetros con error sistemático** (`rainqc.RAIN_OFF`): su lluvia no se enseña nunca. Linas de
   Marcuello (WU ILOARR1: el doble que sus vecinas en 444 días con lluvia) y Escatrón (WU IESCAT5: no se
   pone a cero cada día). Quitados también del histórico (`limpia_lluvia.py --solo-fijas`, deshacible).

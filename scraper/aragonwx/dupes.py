@@ -25,6 +25,7 @@ grupo que tenga dato y pase los filtros.
 
 import json
 import math
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -141,11 +142,36 @@ def compute(history_dir, today, meta):
 # difiere más de 0,4 °C, un fallo. Repetida con ≥ LIVE_OK coincidencias en temperaturas distintas
 # (no vale la misma lectura parada) y como mucho 1 fallo por cada 5.
 LIVE_KM, LIVE_OK, LIVE_DT = 3.0, 4, 15 * 60
+LIVE_SHARE, LIVE_MIN, LIVE_DECAY, LIVE_MAXDEG = 0.85, 12, 0.95, 3   # ×0,95 por lectura: cuentan las ~últimas 40 (≈ 7 h)
+LIVE_MAXGROUP, LIVE_EXACT = 5, 0.7
+
+
+_GENERIC = {"sur", "norte", "este", "oeste", "centro", "urb", "meteo", "zaragoza", "huesca", "teruel", "barrio",
+            "calle", "avda", "plaza", "casco", "pueblo", "estacion", "station", "casa", "camping", "colegio"}
+
+
+def _words(name):
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(name or "").lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = re.sub(r"\([^)]*\)", " ", t)
+    return {w for w in re.findall(r"[a-z]{4,}", t) if w not in _GENERIC}
+
+
+def similar_names(a, b):
+    """comparten una palabra propia (no «sur», «centro», «zaragoza»…): «Puertomingalvo» y «Puertomingalvo»,
+    «Villar del Cobo - Dolina» y «Villar del Cobo - Dolina REPETIDA»"""
+    wa, wb = _words(a), _words(b)
+    return any(x == y or (len(x) >= 5 and x in y) or (len(y) >= 5 and y in x) for x in wa for y in wb)
 
 
 def live(rows, cols, prev, now):
-    """prev: {"a|b": [[temperaturas coincidentes], fallos, último ts]} (se actualiza y se devuelve)."""
-    ix = {c: cols.index(c) for c in ("id", "lat", "lon", "st", "t", "ta", "tx", "tn", "hr", "ar")}
+    """prev: {"a|b": [[temperaturas coincidentes], fallos, último ts, coincidencias, lecturas]} (se
+    actualiza y se devuelve). Coincidencias y lecturas se van olvidando (×0,95 en cada lectura que
+    cuenta: las ~últimas 40). Coincide si la temperatura actual (y la máxima, la mínima y la humedad) es
+    igual, o si la máxima y la mínima del día lo son (el mismo sensor leído a minutos distintos por dos
+    redes da actuales algo distintas)."""
+    ix = {c: cols.index(c) for c in ("id", "name", "lat", "lon", "st", "t", "ta", "tx", "tn", "hr", "ar")}
     st = [r for r in rows if r[ix["st"]] == "ok" and r[ix["ta"]] is not None and r[ix["lat"]] is not None
           and r[ix["t"]] and now - r[ix["t"]] < 3600]
     cells = {}
@@ -173,11 +199,25 @@ def live(rows, cols, prev, now):
                         for f in ("tx", "tn", "hr"))
                     if key not in prev and not same:
                         continue   # solo se vigilan las que han coincidido alguna vez
-                    e = prev.setdefault(key, [[], 0, 0])
+                    e = prev.setdefault(key, [[], 0, 0, 0, 0, 0, 0, 0])
+                    if len(e) < 8:   # formato viejo: lo vigilado hasta ahora cuenta como punto de partida
+                        e[3:] = [len(e[0]), len(e[0]) + e[1], 0, len(e[0]), len(e[0]) + e[1]]
+                    e[5] = 1 if similar_names(r[ix["name"]], q[ix["name"]]) else 0
                     t = max(r[ix["t"]], q[ix["t"]])
                     if t <= e[2]:
                         continue   # sin lectura nueva
                     e[2] = t
+                    ext_same = dta <= 0.5 and all(r[ix[f]] is not None and q[ix[f]] is not None
+                                                  and abs(r[ix[f]] - q[ix[f]]) <= 0.1 for f in ("tx", "tn")) \
+                        and (r[ix["hr"]] is None or q[ix["hr"]] is None or abs(r[ix["hr"]] - q[ix["hr"]]) <= 2)
+                    # coincide (+1 de 1), no coincide de verdad (> 0,4 °C y extremos distintos: +0 de 1) o
+                    # dudosa (diferencia pequeña, lecturas a horas distintas): no cuenta
+                    if same or ext_same or dta > 0.4:
+                        e[3] = e[3] * LIVE_DECAY + (1 if same or ext_same else 0)
+                        e[4] = e[4] * LIVE_DECAY + 1
+                    # coincidencias exactas entre todas las lecturas
+                    e[6] = e[6] * LIVE_DECAY + (1 if same else 0)
+                    e[7] = e[7] * LIVE_DECAY + 1
                     if same:
                         v = round(r[ix["ta"]], 1)
                         if v not in e[0]:
@@ -191,7 +231,29 @@ def live(rows, cols, prev, now):
 
 
 def live_pairs(prev):
-    return [k.split("|") for k, (ok, bad, _) in prev.items() if len(ok) >= LIVE_OK and bad * 5 <= len(ok)]
+    """parejas iguales: ≥ LIVE_OK temperaturas distintas coincidentes y, en las ~últimas 40 lecturas
+    (al menos LIVE_MIN), ≥ LIVE_SHARE coincidentes; sin esas cuentas (formato viejo), la regla de antes"""
+    out = []
+    for k, e in prev.items():
+        ok = e[0]
+        if len(ok) < LIVE_OK:
+            continue
+        if len(e) < 8:   # formato viejo (sin cuentas): la regla de antes
+            if e[1] * 5 <= len(ok):
+                out.append(k.split("|"))
+        elif e[7] < LIVE_MIN or e[4] < LIVE_MIN / 2:
+            continue   # pocas lecturas claras: todavía no se sabe
+        elif e[3] >= LIVE_SHARE * e[4] and (e[5] or e[6] >= LIVE_EXACT * e[7]):
+            # mismo nombre: basta con coincidir casi siempre (también solo en máxima y mínima); nombres
+            # distintos: además, temperatura exacta en ≥ LIVE_EXACT de las lecturas (en un día uniforme
+            # dos estaciones vecinas coinciden en los extremos, pero no tanto en la actual)
+            out.append(k.split("|"))
+    # una estación «igual» a muchas es una ciudad en un día uniforme, no un sensor compartido: fuera
+    deg = {}
+    for a, b in out:
+        deg[a] = deg.get(a, 0) + 1
+        deg[b] = deg.get(b, 0) + 1
+    return [p for p in out if deg[p[0]] <= LIVE_MAXDEG and deg[p[1]] <= LIVE_MAXDEG]
 
 
 def merge(groups, pairs, meta):
@@ -209,11 +271,30 @@ def merge(groups, pairs, meta):
         for i, x in enumerate(g):
             pos[x] = i
             parent[find(x)] = find(g[0])
-    for a, b in pairs:
-        if a in meta and b in meta:
-            parent[find(a)] = find(b)
-    out = {}
+    # parejas en directo: dos grupos se unen solo si al menos la mitad de sus estaciones son parejas
+    # entre sí (o ya estaban juntas en el histórico) y no pasan de LIVE_MAXGROUP;
+    # sin esto, en una ciudad en un día uniforme A = B, B = C, C = D…
+    # acababa juntando decenas de estaciones distintas
+    same = {frozenset(p) for p in pairs}
+    for g in groups:
+        same |= {frozenset((x, y)) for x in g for y in g if x != y}
+    members = {}
     for x in set(parent) | {y for g in groups for y in g}:
+        members.setdefault(find(x), set()).add(x)
+    for a, b in pairs:
+        if a not in meta or b not in meta:
+            continue
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            continue
+        A, B = members.get(ra, {a}), members.get(rb, {b})
+        cross = [frozenset((x, y)) in same for x in A for y in B]
+        if len(A) + len(B) <= LIVE_MAXGROUP and sum(cross) * 2 >= len(cross):
+            parent[ra] = rb
+            members[rb] = A | B
+            members.pop(ra, None)
+    out = {}
+    for x in set(parent) | set(parent.values()) | {y for g in groups for y in g}:
         out.setdefault(find(x), set()).add(x)
 
     def rank(i):
