@@ -121,7 +121,7 @@ const Mos = (() => {
     $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
     if ($("#mos-int").checked) {
       const I = errInterp(pts.filter(p => !NOLEARN.has(p.net)), g);
-      paint(I.v, I.g, "err");
+      paint(I.v, I.g, "err", true);
       vals = { v: I.v, g: I.g, err: true };
     }
     // etiquetas solo de Aragón, agrupadas igual que las de las estaciones («Agrupar estaciones cercanas»)
