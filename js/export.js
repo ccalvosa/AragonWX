@@ -268,7 +268,7 @@ const MapExport = (() => {
           if (p.star) starred = true;
           x.font = F(800, 22); const tw = x.measureText(val).width + 18;
           x.font = F(700, 17);
-          // solo el municipio (los nombres de las estaciones a veces son muy largos)
+          // localidades fijas: su nombre; el resto, el de la estación (recortado si es muy largo)
           let name = (p.mark ? p.mark + " " : "") + (p.label || placeName(p.s));
           while (x.measureText(name).width > 250 && name.length > 4) name = name.slice(0, -2) + "…";
           const nw = x.measureText(name).width + 6;
@@ -344,7 +344,8 @@ const MapExport = (() => {
      recortado a la zona; la ventana principal lo pide también al segundo mapa (mismo origen) y compone. */
   const PEN_BOX = [[35.9, -9.4], [43.9, 4.4]];
   const RM = 6378137, mx = lon => lon * Math.PI / 180 * RM, my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * RM;
-  const placeName = s => s.mun || String(s.base ?? s.name).replace(/\s*\((?:[^()]*)\)\s*$/, "");
+  // nombre de la estación sin «(RED, 1234 m)»; las localidades fijas llevan su propio nombre (label)
+  const placeName = s => String(s.base ?? s.name).replace(/\s*\((?:[^()]*)\)\s*$/, "");
   function wmsImage(layers, fmt, time, box, fr) {
     const [[S0, W0], [N0, E0]] = box;
     const q = new URLSearchParams({ service: "WMS", request: "GetMap", version: "1.3.0", layers, styles: "", crs: "EPSG:3857",
