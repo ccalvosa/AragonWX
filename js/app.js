@@ -643,18 +643,22 @@ function render() {
     renderHydro(def);
   } else {
     stationsLayer = S.cluster ? makeCluster(def.scale) : L.layerGroup();
-    const ms = [];
+    const ms = [], editDrag = S.mode !== "hist" && typeof Editor !== "undefined" && Editor.on;
     for (const [s, v, extra] of visibleStations()) {
       const c = colorFor(def.scale, v);
       const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
                    qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : "",
                    (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") || (S.rainRaw && qcHidden(s)) ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
       const m = L.marker([s.lat, s.lon], {
-        v, dec: def.dec, keyboard: false, riseOnHover: true,
+        v, dec: def.dec, keyboard: false, riseOnHover: true, draggable: editDrag,   // modo edición: se mueven arrastrando
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan
         icon: L.divIcon({ className: "vm-wrap", iconSize: null, html: `<span class="${cls}" style="background:${c};color:${inkFor(c)}">${def.signed ? signed(v, def.dec) : fmt(v, def.dec)}</span>` }),
       });
       m.on("click", () => openStation(s.id));
+      if (editDrag) {
+        m.on("dragstart", () => m.closeTooltip());
+        m.on("dragend", () => Editor.dragged(s, m.getLatLng(), () => m.setLatLng([s.lat, s.lon])));
+      }
       m.bindTooltip(`${esc(s.name)}`, { direction: "top", offset: [0, -8], opacity: 0.95 });
       ms.push(m); markersById.set(s.id, m);
     }

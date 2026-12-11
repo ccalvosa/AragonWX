@@ -194,6 +194,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Hora de la racha máxima, la máxima y la mínima** (columnas `gt`, `xt`, `nt`: la lectura en que la
   vimos subir o bajar; si no se vio, `fill_times` la busca en la serie de hoy de cada 10 min, obs10.json
   para AEMET y series.json para el resto), en el ranking y en la ficha.
+- **Mover estaciones arrastrándolas** (modo edición, `Editor.dragged`): con el editor abierto las estaciones del mapa se pueden arrastrar; al soltar sale un aviso con la distancia y las coordenadas nuevas y hay que confirmar («Mover aquí»; si se cancela vuelve a su sitio). Se anota como cambio pendiente de latitud y longitud (y provincia si cambia), que se guarda con «Guardar».
 - **«Sin control de calidad»** (en la leyenda, con la temperatura —actual, máxima, mínima y anomalías—, la lluvia de hoy, 1 h o 24 h, la racha y la humedad; activado por defecto). En la temperatura vuelven las repetidas (la misma en varias redes), las marcadas como deficientes y la máxima/mínima de los días con cortes o la temperatura congelada (columna `tqv` de `now.json`: lo que oculta el bucle). Al tocar una estación que el control oculta, la ficha dice por qué: vuelve a enseñar la
   lluvia o la racha que oculta el control automático (columna `rqv` de now.json, con borde rayado) y la interpolación
   no quita los pluviómetros en la nieve; para comparar en días de lluvia. No se recuerda al recargar.

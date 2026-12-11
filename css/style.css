@@ -755,3 +755,7 @@ body.embed .pane-bar .pb-main { display: none; }
 /* por qué la oculta el control de calidad (ficha de la estación) */
 .qc-why { margin: 0.5rem 0; padding: 0.5rem 0.7rem; border-radius: 10px; background: rgba(240, 140, 0, 0.12); border-left: 3px solid #f08c00; font-size: 0.82rem; line-height: 1.4; }
 .qc-why b { color: #d9480f; }
+/* modo edición: mover una estación arrastrándola (confirmación) */
+.move-q p { margin: 0.35rem 0 0.5rem; font-size: 0.8rem; line-height: 1.4; }
+.move-q b:first-child { color: #d9480f; }
+body.editing .vm-wrap.leaflet-marker-draggable { cursor: grab; }

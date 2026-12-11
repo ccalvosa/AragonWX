@@ -169,7 +169,9 @@ const Editor = (() => {
     await loadCSV();
     try { sessionStorage.setItem("aragonwx-pw", pw); if (keep) localStorage.setItem("aragonwx-pw-keep", pw); } catch {}
     document.body.classList.add("editing"); updateBadge(); render();
+    remap();
   }
+  const remap = () => setTimeout(() => window.render?.(), 0);   // estaciones arrastrables (o ya no)
 
   async function open(t) {
     tab = t || tab;
@@ -201,6 +203,7 @@ const Editor = (() => {
     pw = null; try { sessionStorage.removeItem("aragonwx-pw"); localStorage.removeItem("aragonwx-pw-keep"); } catch {}
     try { navigator.credentials?.preventSilentAccess?.(); } catch {}   // al salir, no volver a entrar solo
     document.body.classList.remove("editing"); clearSugg(); clearQC(); closeSide(); updateBadge();
+    remap();
   }
 
   /* ---------- panel del editor ---------- */
@@ -719,6 +722,37 @@ const Editor = (() => {
     });
   }
 
+  /* estación arrastrada en el mapa (modo edición): aviso con lo que cambia y confirmación; si se
+     cancela, vuelve a su sitio (back) */
+  let movePop = null;
+  function dragged(st, ll, back) {
+    if (!pw) return back();
+    const lat = +ll.lat.toFixed(5), lon = +ll.lng.toFixed(5);
+    const d = map.distance([st.lat, st.lon], [lat, lon]);
+    const dist = d >= 1000 ? `${(d / 1000).toFixed(2).replace(".", ",")} km` : `${Math.round(d)} m`;
+    let ok = false;
+    movePop?.remove();
+    movePop = L.popup({ closeOnClick: false, autoClose: true, className: "move-pop", maxWidth: 300 })
+      .setLatLng([lat, lon])
+      .setContent(`<div class="move-q"><b>⚠ ¿Mover «${esc(st.base || st.name)}» aquí?</b>
+        <p>Se desplaza <b>${dist}</b>: de ${st.lat.toFixed(5)}, ${st.lon.toFixed(5)} a <b>${lat.toFixed(5)}, ${lon.toFixed(5)}</b>.
+        Se anota como cambio pendiente (guárdalo con «Guardar» en el editor).${st.ae ? " La altitud se recalcula sola con el relieve." : " La altitud no cambia: si hace falta, cámbiala en su ficha."}</p>
+        <div class="side-actions"><button class="btn" id="mv-ok">Mover aquí</button><button class="btn ghost" id="mv-no">Cancelar</button></div></div>`)
+      .on("remove", () => { if (!ok) back(); movePop = null; })
+      .openOn(map);
+    $("#mv-ok").addEventListener("click", () => {
+      ok = true;
+      const fields = { lat: lat.toFixed(5), lon: lon.toFixed(5) };
+      const prov = provinceOf(lat, lon);
+      if (prov && prov !== (rowOf(st.id)?.prov ?? st.prov)) fields.prov = prov;
+      addChange({ type: "update", id: st.id, label: "", fields });
+      st.lat = lat; st.lon = lon; delete st._ar;   // en el mapa ya en su sitio nuevo
+      map.closePopup(movePop);
+      window.render?.();
+    });
+    $("#mv-no").addEventListener("click", () => map.closePopup(movePop));
+  }
+
   function pointButton(lat, lon) {
     if (!pw) return "";
     return `<button class="btn ghost" id="ed-here">＋ Añadir una estación aquí</button>`;
@@ -750,11 +784,11 @@ const Editor = (() => {
   }
 
   // si ya había sesión, se recarga el CSV en segundo plano
-  if (pw) loadCSV().then(() => document.body.classList.add("editing")).catch(() => { pw = null; });
+  if (pw) loadCSV().then(() => { document.body.classList.add("editing"); remap(); }).catch(() => { pw = null; });
   setTimeout(updateBadge, 0);
 
   return {
-    open, stationForm, pointButton, bindPoint,
+    open, stationForm, pointButton, bindPoint, dragged,
     /* el mapa ha cambiado de variable o de datos: anillos (y lista) de la nueva */
     varChanged() { if (!pw || !document.body.classList.contains("editing")) return; drawQC(); if (S.side === "editor" && tab === "qc") renderQC(false); },
     get on() { return !!pw; },
