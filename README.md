@@ -147,6 +147,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   ya no pierde el día por llegar con 50 min (Rasal). Y «sin datos» solo cuenta si dura más que ese
   límite. **Histórico**: también se guardan las «extra» de Aragón y su franja (Ecowitt y Meteoclimatic
   descubiertas solas); AEMET sigue en aemet-explorer.
+  **Cobertura del día** (`cover_qc`): una estación que hoy no da datos hasta la tarde (apagada por la
+  mañana) no tiene la mínima del día si su primer dato es posterior a las 9 h, ni la máxima si es
+  posterior a las 14 h: se ocultan y no van al histórico. Solo en las redes que sí seguíamos esa mañana
+  (≥ 50 % de sus estaciones vistas antes de las 9 h); no en AEMET.
   **Lecturas sueltas erróneas en la máxima y la mínima que calculamos nosotros** (Ecowitt, WeatherLink…:
   fuentes sin extremos propios): una lectura que salta más de 6 °C desde la anterior no entra en los
   extremos ni sale como temperatura actual hasta que la siguiente la confirme (a ≤ 3 °C; un 0,0 exacto no

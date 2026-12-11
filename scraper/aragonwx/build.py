@@ -473,6 +473,48 @@ def stuck_qc(rows, state, now, frozen, snap):
         log(f"  Valores fijos: {n} estaciones con datos ocultos")
 
 
+COVER_TN, COVER_TX = 9, 14   # hora local antes de la que tiene que haber datos para dar la mínima / la máxima
+
+
+def cover_qc(rows, first_seen, day0, now, snap):
+    """Una estación que hoy no ha dado datos hasta la tarde (apagada por la mañana: Loporzano, solo de 17
+    a 18 h) no tiene la mínima del día (la de la madrugada), ni la máxima si empieza después de las 14 h:
+    se ocultan («tqv», motivo en «gap») y no van al histórico. Solo en las redes que sí seguíamos esa
+    mañana (≥ 50 % de sus estaciones vistas antes de las 9 h): si el parado fue nuestro bucle, no se toca.
+    No en AEMET (serie horaria propia)."""
+    I = {k: COLS.index(k) for k in ("id", "src", "st", "tx", "tn", "tqv", "gap")}
+    t_tn, t_tx = day0 + COVER_TN * 3600, day0 + COVER_TX * 3600
+    if now < t_tn:
+        return
+    tot, early = {}, {}
+    for r in rows:
+        if r[I["st"]] == "ok":
+            tot[r[I["src"]]] = tot.get(r[I["src"]], 0) + 1
+            if first_seen.get(r[I["id"]], 9e18) <= t_tn:
+                early[r[I["src"]]] = early.get(r[I["src"]], 0) + 1
+    n = 0
+    for r in rows:
+        src, sid = r[I["src"]], r[I["id"]]
+        if r[I["st"]] != "ok" or src in SERIES_SOURCES or early.get(src, 0) < 0.5 * tot.get(src, 1):
+            continue
+        fs = first_seen.get(sid)
+        if fs is None:
+            continue
+        drop = [k for k, lim in (("tn", t_tn), ("tx", t_tx)) if fs > lim and now >= lim and r[I[k]] is not None]
+        if not drop:
+            continue
+        r[I["tqv"]] = {**(r[I["tqv"]] or {}), **{k: r[I[k]] for k in drop}}
+        for k in drop:
+            r[I[k]] = None
+            if sid in snap:
+                snap[sid].pop(k, None)
+        hh = datetime.fromtimestamp(fs, TZ).strftime("%H:%M")
+        r[I["gap"]] = r[I["gap"]] or f"sin datos hoy hasta las {hh}: {'la mínima y la máxima no son' if len(drop) > 1 else ('la mínima no es' if drop[0] == 'tn' else 'la máxima no es')} las del día"
+        n += 1
+    if n:
+        log(f"  Cobertura: {n} estaciones sin datos por la mañana (mínima/máxima ocultas)")
+
+
 SPIKE = 6.0   # °C de salto entre dos lecturas seguidas: hay que confirmarlo
 TN_KM, TN_DZ, TN_NB, TN_GAP = 15, 200, 4, 6.0   # mínima calculada por nosotros muy por debajo de sus vecinas
 
@@ -886,6 +928,12 @@ def main():
 
     # ---- estaciones
     rows, stats = [], {}
+    day0 = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
+    fsd = state.setdefault("first_seen", {})
+    if fsd.get("day") != today:
+        fsd.clear()
+        fsd.update(day=today, ids={})
+    first_seen = fsd["ids"]
     tn_derived = set()   # estaciones con la mínima calculada con nuestras lecturas
     # estaciones que no están en config/stations.csv; las que sí están (aunque estén desactivadas o
     # marcadas como deficientes) nunca entran por aquí: se respeta lo decidido en la lista
@@ -993,6 +1041,11 @@ def main():
             o["mun"] = muns[st["id"]]
         if "tn" in (o.get("derived") or []):
             tn_derived.add(st["id"])
+        # primer dato fresco de hoy de cada estación (para la cobertura del día: cover_qc)
+        if o.get("st") == "ok" and o.get("t") and o["t"] >= day0 and now - o["t"] <= 3600:
+            fs = first_seen.setdefault(st["id"], o["t"])
+            if o["t"] < fs:
+                first_seen[st["id"]] = o["t"]
         rows.append(base + [o.get("st"), o.get("t")] + [o.get(k) for k in COLS[15:]])
     # temperatura observada de las estaciones de referencia de los refugios (tag=ref:<id> en sus notas):
     # serie de ~60 h para saber a qué hora fueron la máxima y la mínima de cada parte (refugios.py)
@@ -1066,6 +1119,11 @@ def main():
         fill_times(rows, state, ctx.get("obs10"), load_json(out / "series.json"), day0)
     except Exception as e:   # noqa: BLE001
         log(f"  Horas de los extremos: ERROR {type(e).__name__}: {e}")
+    # ---- cobertura del día: la mínima y la máxima solo valen si hay datos desde por la mañana
+    try:
+        cover_qc(rows, first_seen, day0, now, snap)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Cobertura: ERROR {type(e).__name__}: {e}")
     # ---- mínimas calculadas por nosotros muy por debajo de sus vecinas (lecturas erróneas sueltas)
     try:
         tn_qc(rows, tn_derived, snap)

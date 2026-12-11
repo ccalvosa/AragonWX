@@ -766,7 +766,7 @@ function qcReason(s) {
   if (!tempVar()) return null;
   const k = TEMP_KEY[S.v], why = [];
   if (s.tqv?.[k] != null) why.push(/congelada/.test(s.gap || "") ? "temperatura congelada (el mismo valor durante horas mientras sus vecinas cambian)"
-    : /vecinas/.test(s.gap || "") ? s.gap
+    : /vecinas|sin datos hoy/.test(s.gap || "") ? s.gap
     : `día con cortes de datos (${s.gap || "interrupción"}): ${k === "tx" ? "la máxima" : "la mínima"} puede no ser la real`);
   if (qFlag(s.q, currentDef().q) === "D" && !S.doubtful) why.push("marcada como calidad deficiente (valores que se apartan de sus vecinas)");
   if (QC_DUP.has(s.id)) {
