@@ -979,7 +979,7 @@ LETL,WC,Teruel Aeropuerto,Teruel,40.41167,-1.21750,1014,https://app.weathercloud
 7893270684,WC,Calatayud Norte,Zaragoza,41.35670,-1.63690,526,https://app.weathercloud.net/d7893270684#current,,,,,,,,,1
 384554046,WC,Cariñena,Zaragoza,41.33720,-1.22000,588,https://app.weathercloud.net/d0384554046#current,,,,,,,,,1
 5733294172,WC,Caspe Centro,Zaragoza,41.23639,-42222.00000,151,https://app.weathercloud.net/d5733294172#current,,,,,,,,,1
-2739692095,WC,Cuarte de Huerva2,Zaragoza,41.59110,-0.93560,267,https://app.weathercloud.net/d2739692095#current,,,,,,,,,1
+2739692095,WC,Cuarte de Huerva2,Zaragoza,41.59110,-0.93560,267,https://app.weathercloud.net/d2739692095#current,,,,,,Deficiente,,,1
 8478295015,WC,Ejea Farasdues,Zaragoza,42.22560,-1.09690,463,https://app.weathercloud.net/d8478295015#current,,,,,,,,,1
 4812919718,WC,Ejea de los Caballeros,Zaragoza,42.11250,-1.17000,311,https://app.weathercloud.net/d4812919718#current,,,,,,,,,1
 192549261,WC,El Buste,Zaragoza,41.88580,-1.60390,683,https://app.weathercloud.net/d0192549261#current,,,,,,,,,1
@@ -994,7 +994,7 @@ LETL,WC,Teruel Aeropuerto,Teruel,40.41167,-1.21750,1014,https://app.weathercloud
 LEBR,WC,Las Bardenas Reales,Zaragoza,42.11970,-1.26000,314,https://app.weathercloud.net/dLEBR#current,,METAR NOAA,,,,,,,1
 9101527383,WC,Las Pedrosas,Zaragoza,42.03720,-0.87580,469,https://app.weathercloud.net/d9101527383#current,,,,,,,,,1
 763397597,WC,Mequinenza,Zaragoza,41.37417,0.30222,84,https://app.weathercloud.net/d0763397597#current,,,,,,,,,1
-5315120075,WC,Muel Ne,Zaragoza,41.47500,-1.07139,421,https://app.weathercloud.net/d5315120075#current,,,,,,,,,1
+5315120075,WC,Muel Ne,Zaragoza,41.47500,-1.07139,421,https://app.weathercloud.net/d5315120075#current,,,,,,Deficiente,,,1
 7698816247,WC,Muel So,Zaragoza,41.44944,-1.12944,492,https://app.weathercloud.net/d7698816247#current,,,,,,,,,1
 8424937550,WC,Nonaspe,Zaragoza,41.20833,0.24611,182,https://app.weathercloud.net/d8424937550#current,,,,,,,,,1
 7693789174,WC,Nonaspe Rio Algars,Zaragoza,41.20528,0.24583,155,https://app.weathercloud.net/d7693789174#current,,,,,,,,,1
@@ -1472,7 +1472,7 @@ IGELSA4,WU,Gelsa1,Zaragoza,41.40690,-0.46030,156,https://www.wunderground.com/da
 IGRISN1,WU,Grisen,Zaragoza,41.74430,-1.16110,245,https://www.wunderground.com/dashboard/pws/IGRISN1,,,,,,Deficiente,,,1
 IGRISN2,WU,Grisén,Zaragoza,41.74100,-1.16500,250,https://www.wunderground.com/dashboard/pws/IGRISN2,,,,,,,,,1
 ILAALM2,WU,La Almunia,Zaragoza,41.47600,-1.37500,373,https://www.wunderground.com/dashboard/pws/ILAALM2,,,,,,,,,1
-ILAMUE1,WU,La Muela,Zaragoza,41.58480,-1.11240,582,https://www.wunderground.com/dashboard/pws/ILAMUE1,,Tambien WC,Deficiente,,Deficiente,,1,,1
+ILAMUE1,WU,La Muela,Zaragoza,41.58480,-1.11240,582,https://www.wunderground.com/dashboard/pws/ILAMUE1,,Tambien WC,Deficiente,,Deficiente,Deficiente,1,,1
 ILAMUE11,WU,La Muela Alto,Zaragoza,41.57400,-1.05890,584,https://www.wunderground.com/dashboard/pws/ILAMUE11,,,,,,Deficiente,1,,1
 ILAMUE2,WU,La Muela2,Zaragoza,41.57870,-1.11890,596,https://www.wunderground.com/dashboard/pws/ILAMUE2,,,,,,,,,1
 IZARAG73,WU,La Paz Parquela Paz,Zaragoza,41.62850,-0.87920,244,https://www.wunderground.com/dashboard/pws/IZARAG73,AcuRite5-in-1,Datos precipitacion sobreestimados. WeatherCloud,Deficiente,,,,,,1
