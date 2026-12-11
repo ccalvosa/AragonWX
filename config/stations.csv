@@ -419,7 +419,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 245297,ECOWITT,Castigaleu Santas Masas,,42.18907,0.57717,850,https://www.ecowitt.net/home/index?id=245297,,,Deficiente,,,,,,1
 225322,ECOWITT,Castiillonroy,,41.88155,0.51420,455,https://www.ecowitt.net/home/index?id=225322,,,,,,,,,1
 169959,ECOWITT,Castillazuelo,,42.05504,-0.01754,430,https://www.ecowitt.net/home/index?id=169959,,,,,,Deficiente,,,1
-85881,ECOWITT,Castillonroy SE,,41.86781,0.52332,440,https://www.ecowitt.net/home/index?id=85881,,,,,Deficiente,,,,1
+85881,ECOWITT,Castillonroy SE,,41.86781,0.52332,440,https://www.ecowitt.net/home/index?id=85881,,,Deficiente,Deficiente,Deficiente,,,,1
 72537,ECOWITT,Cañizar del Olivar,,40.81642,-0.64536,950,https://www.ecowitt.net/home/index?id=72537,,,,,,,,,1
 57551,ECOWITT,Cella,,40.45939,-1.28845,1020,https://www.ecowitt.net/home/index?id=57551,,,,,,,,,1
 169940,ECOWITT,Centenero,,42.42622,-0.66487,735,https://www.ecowitt.net/home/index?id=169940,,,,,,,,,1
@@ -1946,3 +1946,4 @@ IB_MOTORR,IBERICAM,Gúdar - Las Motorritas,Teruel,40.42975,-0.69922,1600,https:/
 IB_ORICAMP,IBERICAM,Orihuela del Tremedal - Campamento,Teruel,40.53963,-1.64804,1663,https://ibericam.com/el-tiempo/widget.php?station=orihuela-del-tremedal-campamento,,ALTITUD: 1663 ZONA HABITADA: NO · coordenadas aproximadas (residencia de tiempo libre del IASS; Ibericam no las publica),,,,,,,1
 IB_JARQUE,IBERICAM,Jarque de la Val - Prado Bajo,Teruel,40.68304,-0.81112,1120,https://ibericam.com/el-tiempo/widget.php?station=jarque-de-la-val,,ALTITUD: 1120 ZONA HABITADA: NO · coordenadas aproximadas (paraje Prado Bajo en OpenStreetMap),,,,,,,1
 WL_2b8bd91d1e39,WL,Alcalá de la Selva - Solano,,40.34188,-0.5369,,https://www.weatherlink.com/bulletin/2b8bd91d-1e39-4850-a39b-9aa6b7b97e4b,,,Deficiente,,,,,,1
+322248,ECOWITT,Castillonroy,,41.8791,0.5114,,https://www.ecowitt.net/home/index?id=322248,,,Deficiente,Deficiente,,,,,1
