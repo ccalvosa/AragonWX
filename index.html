@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=54">
+<link rel="stylesheet" href="css/style.css?v=55">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- visitas (GoatCounter: sin cookies; no cuenta localhost ni el iframe de comparar) -->
@@ -155,6 +155,15 @@
           <label class="check"><input type="checkbox" id="lyr-cams"> Webcams</label>
           <label class="check"><input type="checkbox" id="lyr-manual"> Red manual de AEMET</label>
           <label class="check edit-only" title="Solo en modo edición: la situación de cada estación (clic: su página). Sus datos entran en la interpolación pero no se muestran."><input type="checkbox" id="lyr-cynp"> Clima y Nieve Pirineos</label>
+          <div class="edit-only mos-box">
+            <label class="check" title="Solo en modo edición: proyecto de modelo propio de mínimas para Aragón (AROME corregido con nuestras estaciones y el relieve, a 250 m)"><input type="checkbox" id="mos-on"> AROME-Aragón: mínima prevista</label>
+            <div id="mos-opts" class="sub-check" hidden>
+              <select id="mos-day" aria-label="Día"></select>
+              <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option></select>
+              <label class="tm-range">Opacidad <input type="range" id="mos-op" min="20" max="100" step="5" value="75"></label>
+            </div>
+            <button class="link-btn small" id="mos-rep">Resumen: AROME-Aragón frente a AROME</button>
+          </div>
           <label class="check" title="Partes diarios de los refugios (alberguesyrefugios.com). Clic: ficha con los últimos partes"><input type="checkbox" id="lyr-refugios"> Refugios (partes diarios)</label>
           <label class="check"><input type="checkbox" id="lyr-prov" checked> Límites provinciales</label>
         </div>
@@ -286,6 +295,7 @@
 <script src="js/rarity.js?v=3"></script>
 <script src="js/summary.js?v=9"></script>
 <script src="js/export.js?v=20"></script>
+<script src="js/mos.js?v=1"></script>
 <script src="js/editor.js?v=14"></script>
 <script src="js/tour.js?v=1"></script>
 </body>

@@ -30,6 +30,7 @@ jobs:
       LOOP_MINUTES: 330
       EVERY: 600
       BUDGET: 480          # segundos de proceso por vuelta
+      MOS_EVERY: 10800     # proyecto AROME-Aragón: cada 3 h
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +72,28 @@ jobs:
             ) && python -c "import json; print(json.load(open('out/arome_pub/manifest.json'))['id'])" > out/arome_run.txt \
               && echo "publicada la pasada ${run}"
           }
+          # proyecto AROME-Aragón (mínimas): archivo, previsión y verificación en la rama «mos»
+          # (un único commit, push forzado), como mucho cada MOS_EVERY segundos
+          mos_last=0
+          mos_step() {
+            if [ ! -d mosrepo ]; then
+              mkdir -p mosrepo
+              if git fetch -q --depth=1 origin mos 2>/dev/null; then
+                git archive FETCH_HEAD | tar -x -C mosrepo
+              fi
+            fi
+            git fetch -q --depth=1 origin data && git show FETCH_HEAD:now.json > out/mos_now.json || return 1
+            (cd scraper && timeout 1500 python -m aragonwx.mos --store ../mosrepo --now ../out/mos_now.json) || return 1
+            (
+              cd mosrepo
+              rm -rf .git
+              git init -q
+              git checkout -q -b mos
+              git add .
+              git commit -q -m "mos: mínimas AROME-Aragón [bot]"
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mos
+            ) && echo "MOS publicado"
+          }
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           while :; do
             start=$(date +%s)
@@ -81,6 +104,9 @@ jobs:
                 --published-run "$(cat ../out/arome_run.txt 2>/dev/null)" --budget "${BUDGET}") \
               || echo "::warning::AROME ha fallado"
             [ -f out/arome_ready ] && { publish_arome && rm -f out/arome_ready || echo "::warning::no se pudo publicar AROME"; }
+            if [ $(( $(date +%s) - mos_last )) -ge "${MOS_EVERY}" ]; then
+              mos_step && mos_last=$(date +%s) || echo "::warning::MOS ha fallado"
+            fi
             echo "::endgroup::"
             now=$(date +%s)
             [ $(( now + EVERY )) -lt $end ] || break

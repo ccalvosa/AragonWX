@@ -628,3 +628,33 @@ python -m http.server 8000      # → http://localhost:8000 (lee out/ y history/
 ```
 
 `--only AEMET,SAIH` limita la pasada a esas fuentes (útil para probar).
+
+## Proyecto AROME-Aragón (modo edición): mínimas
+
+Modelo propio de temperatura mínima para Aragón, basado en AROME y ajustado con nuestras estaciones
+(`scraper/aragonwx/mos.py`, `js/mos.js`; solo visible en el modo de edición: Capas → «AROME-Aragón»).
+
+- **Archivo**: para cada día, la mínima (0-24 h local) de la última pasada de AROME del día anterior
+  (18Z; si no, 15Z o 12Z), recortada al MDT de Aragón. El almacén de Météo-France guarda ~15 días de
+  pasadas; se reconstruyó desde el 28-11-2026 y desde entonces se archiva cada día (rama `mos`,
+  `arome/DÍA.png`).
+- **Error de cada día**: observada − AROME en las estaciones con control de calidad (sin deficientes en
+  la mínima, una por grupo de repetidas, fuera las que se salen más de 5 °C de la tendencia del día),
+  explicado por el relieve (regresión con cresta con la diferencia entre el MDT real y el relieve
+  suavizado de AROME y la posición topográfica a 1, 3 y 10 km) más el resto repartido con una gaussiana
+  de 12 km. Se evalúa en cada píxel de 250 m.
+- **Previsión para el día T** (con lo que se sabe la víspera): AROME(T) + pesos × [patrón espacial del
+  error de ayer (sin su media), error medio de ayer, patrón de los 6 días anteriores, patrón de ayer ×
+  cambio de masa de aire (|AROME(T) − AROME(T-1)| / 4 °C), patrón de ayer × inversión observada ayer
+  (pendiente de la mínima con la altitud en la depresión del Ebro, por debajo de 1000 m)]. Los pesos se
+  aprenden por mínimos cuadrados con cresta hacia unos de partida, solo con días anteriores.
+- **Verificación** por días y por redes (sesgo, error absoluto medio, cuadrático medio), en fondos de
+  valle aparte, e inversión observada, de AROME y la nuestra. Primera verificación (29-11 a 10-12-2026,
+  12 días, ~830 estaciones/día): EAM 1,56 °C frente a 1,71 de AROME; mejor en 10 de 12 días (hasta
+  −26 %); peor los días de cambio de masa de aire (el error de ayer no se repite).
+- **Operación**: en el flujo de AROME (`arome.yml`), cada 3 h: archiva la pasada, rehace la previsión de
+  hoy y mañana (`fc/DÍA.png` y `fc/DÍA_arome.png`, AROME llevado a 250 m con −6,5 °C/km) y
+  `summary.json`; rama `mos` con un único commit (push forzado).
+- **Página**: capa con nuestro modelo, AROME a 250 m o la diferencia, recortada a Aragón (valor al pasar
+  el ratón), y «Resumen» con las tablas de verificación.
+
