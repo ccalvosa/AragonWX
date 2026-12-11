@@ -106,16 +106,25 @@ const Mos = (() => {
     }
     const st = l => { const n = l.length; return n ? [l.reduce((x, p) => x + Math.abs(p.fo - p.t), 0) / n, l.reduce((x, p) => x + Math.abs(p.fa - p.t), 0) / n, l.reduce((x, p) => x + (mine ? p.fo : p.fa) - p.t, 0) / n] : null; };
     const ar = pts.filter(p => !RINGS?.length || inAragon(p)), x = st(ar);
-    $("#mos-stat").innerHTML = x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C` : "";
+    const bar = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(v => `<span style="background:${colorFor("err", v)}">${v > 0 ? "+" + v : v}</span>`).join("");
+    $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
     if ($("#mos-int").checked) {
       const I = errInterp(pts.filter(p => !NOLEARN.has(p.net)), g);
-      paint(I.v, I.g, "anom");
+      paint(I.v, I.g, "err");
       vals = { v: I.v, g: I.g, err: true };
     }
-    lbls = L.layerGroup().addTo(map);
+    // etiquetas agrupadas como las de las estaciones (el grupo muestra la mediana de sus errores)
+    lbls = L.markerClusterGroup({ maxClusterRadius: 24, disableClusteringAtZoom: 13, showCoverageOnHover: false,
+      spiderfyOnMaxZoom: false, chunkedLoading: true, animate: false,
+      iconCreateFunction: cl => {
+        const e = cl.getAllChildMarkers().map(m => m.options.e).sort((x, y) => x - y), k = e.length >> 1;
+        const med = e.length % 2 ? e[k] : (e[k - 1] + e[k]) / 2, c = colorFor("err", med);
+        return L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
+          html: `<span class="vm cl" title="Mediana del error de ${e.length} estaciones" style="background:${c};color:${inkFor(c)}">${signed(med, 1)}</span>` });
+      } }).addTo(map);
     for (const p of pts) {
-      const c = colorFor("anom", p.e), name = BYID.get(p.id)?.name || p.id;
-      L.marker([p.lat, p.lon], { keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
+      const c = colorFor("err", p.e), name = BYID.get(p.id)?.name || p.id;
+      L.marker([p.lat, p.lon], { e: p.e, keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
         html: `<span class="vm${NOLEARN.has(p.net) ? " mos-nolearn" : ""}" style="background:${c};color:${inkFor(c)}">${signed(p.e, 1)}</span>` }) })
         .bindTooltip(`<b>${name}</b> (${NETN(p.net)})<br>Medida ${fmt(p.t, 1)} °C<br>AROME-Aragón ${fmt(p.fo, 1)} (${signed(p.fo - p.t, 1)})<br>AROME ${fmt(p.fa, 1)} (${signed(p.fa - p.t, 1)})${NOLEARN.has(p.net) ? "<br><i>Ecowitt: fuera del aprendizaje y de la interpolación del error</i>" : ""}`, { direction: "top", offset: [0, -8] })
         .addTo(lbls);
