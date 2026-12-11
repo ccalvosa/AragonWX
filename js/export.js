@@ -366,10 +366,18 @@ const MapExport = (() => {
     cv.width = fr.w; cv.height = fr.h;
     const x = cv.getContext("2d"), notes = [];
     let top = null;   // la capa de arriba con escala: da el título y la leyenda
+    let imgTop = null;   // sin variable: la imagen que se ve (satélite o rayos) con su hora
+    const imgWhen = t => {
+      const d = t ? new Date(t) : new Date();
+      return Number.isFinite(+d) ? d.toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).replace(/^./, m => m.toUpperCase()) : when();
+    };
     // satélite (EUMETSAT, la imagen de la hora que se ve)
     if (S.layers.sat && typeof satLayer !== "undefined" && satLayer) {
       const im = await wmsImage(SAT_LAYERS[S.sat], "image/jpeg", satLayer.wmsParams?.time, box, fr);
-      if (im) { x.globalAlpha = 0.9; x.drawImage(im, 0, 0); x.globalAlpha = 1; notes.push("Satélite EUMETSAT"); }
+      if (im) {
+        x.globalAlpha = 0.9; x.drawImage(im, 0, 0); x.globalAlpha = 1; notes.push("Satélite EUMETSAT");
+        imgTop = { label: `Satélite · ${(typeof SATNAME !== "undefined" && SATNAME[S.sat]) || "EUMETSAT"}`, when: `${imgWhen(satLayer.wmsParams?.time)} · imagen`, note: "" };
+      }
     }
     // interpolación
     if (S.layers.interp && INTERP) {
@@ -398,7 +406,11 @@ const MapExport = (() => {
     // rayos (EUMETSAT MTG)
     if (S.layers.li && typeof liLayer !== "undefined" && liLayer) {
       const im = await wmsImage("mtg_fd:li_afa", "image/png", liLayer.wmsParams?.time, box, fr);
-      if (im) { x.drawImage(im, 0, 0); notes.push("rayos EUMETSAT MTG"); }
+      if (im) {
+        x.drawImage(im, 0, 0); notes.push("rayos EUMETSAT MTG");
+        if (!imgTop) imgTop = { label: "Rayos (EUMETSAT MTG)", when: `${imgWhen(liLayer.wmsParams?.time)} · imagen`, note: "" };
+        else imgTop.label += " y rayos";
+      }
     }
     // avisos de AEMET
     const av = typeof Avisos !== "undefined" ? Avisos.shapes() : [];
@@ -415,7 +427,8 @@ const MapExport = (() => {
     x.globalCompositeOperation = "source-over";
     // estaciones: sin interpolación, cada una como punto de color (como en el mapa)
     const inside = (la, lo) => { const [px, py] = fr.xy(la, lo), i = Math.round(py) * fr.w + Math.round(px); return px >= 0 && py >= 0 && px < fr.w && py < fr.h && mask[i * 4 + 3] > 0; };
-    const vis = (!def.hydro ? visibleStations() : []).filter(([s, v]) => Number.isFinite(v) && inside(s.lat, s.lon));
+    const nv = typeof noVar === "function" && noVar();   // «Ninguna variable»: ni estaciones ni su título
+    const vis = (!def.hydro && !nv ? visibleStations() : []).filter(([s, v]) => Number.isFinite(v) && inside(s.lat, s.lon));
     const pts = vis.map(([s, v]) => ({ lat: s.lat, lon: s.lon, v, s }));
     let dots = [];
     if (!top?.interp && !top?.arome && !top?.radar) {
@@ -431,7 +444,8 @@ const MapExport = (() => {
                 when: when(), note: `${pts.length} estaciones` };
       }
     }
-    if (!top) top = { label: def.hydro ? def.label : notes.length ? notes[0].replace(/^./, m => m.toUpperCase()) : def.label, when: when(), note: "" };
+    if (!top && imgTop && (nv || !pts.length)) top = imgTop;
+    if (!top) top = { label: nv ? (av.length ? "Avisos de AEMET" : "Mapa") : def.hydro ? def.label : notes.length ? notes[0].replace(/^./, m => m.toUpperCase()) : def.label, when: when(), note: "" };
     if (notes.length) top.note = [top.note, ...notes].filter(Boolean).join(" · ");
     // valores en las poblaciones principales (y, para los mapas de estaciones, los destacados)
     const town = ids => ids.map(id => BYID.get(id)).find(Boolean);

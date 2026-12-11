@@ -463,8 +463,9 @@ function setVar(v) {
 function updateVarUI() {
   $$(".var-chip").forEach(b => b.classList.toggle("on", S.novar ? b.dataset.v === "none" : b.dataset.v === S.v));
   document.body.classList.toggle("novar", noVar());
-  $("#anim-btn").hidden = !["ta", "hr", "gust", "p1"].includes(S.v);
+  $("#anim-btn").hidden = !!S.novar || !["ta", "hr", "gust", "p1"].includes(S.v);
   updateFilterOptions();
+  syncPaneBar();
 }
 
 function currentDef() {
@@ -2224,10 +2225,11 @@ function syncPaneBar() {
     else {
       const groups = new Map();
       for (const [k, d] of Object.entries(VARS)) { if (!groups.has(d.group)) groups.set(d.group, []); groups.get(d.group).push([k, d]); }
-      sel.innerHTML = [...groups].map(([g, it]) => `<optgroup label="${esc(g)}">${it.map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</optgroup>`).join("");
+      sel.innerHTML = [...groups].map(([g, it]) => `<optgroup label="${esc(g)}">${it.map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</optgroup>`).join("")
+        + `<optgroup label="Mapa limpio"><option value="none">Ninguna variable</option></optgroup>`;
     }
   }
-  sel.value = hist ? S.hv : S.v;
+  sel.value = hist ? S.hv : S.novar ? "none" : S.v;
   $$("#pb-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
 }
 /* secciones plegables del panel (Redes, Capas): se recuerda cómo las dejó el usuario */
