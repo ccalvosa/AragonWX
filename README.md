@@ -250,10 +250,14 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Satélite hacia atrás**: animación de las últimas 1, 3, 6, 12 o 24 h (cada 10 min hasta 6 h y
   cada 30 min en 12 y 24 h), recordada en el navegador.
 - **Filtros del radar** (reflectividad; recordados en el navegador): *quitar los dBZ negativos* (< 0
-  dBZ) y *quitar ecos fijos y píxeles sueltos*: las celdas con eco más del 40 % del tiempo en ~2 días
+  dBZ) y *quitar ecos fijos y píxeles sueltos*: las celdas con eco más del 50 % del tiempo en ~7 días sin lluvia
   (parques eólicos, montañas; `clutter.png` de radar.py); las manchas de menos de 60 km² sobre celdas
   con eco al menos un 8 % del tiempo; las manchas sueltas de menos de 12 km² (salvo núcleo ≥ 35 dBZ y
   más de 4 km²), y las rayas finas a lo largo de un rayo o arcos de una celda (interferencias). También en el GIF y en la imagen exportada.
+  El mapa de ecos fijos (`clutter.png`, media de ~7 días) **solo aprende donde no llueve**: las celdas a ≤ 15 km de
+  una estación con ≥ 0,5 mm hoy o en 24 h no se actualizan (con lluvia de retención persistente en el Pirineo la lluvia
+  se aprendía como eco fijo; en diciembre de 2026 el mapa se reinició por eso). Con lluvia en una estación a ≤ 15 km
+  tampoco se quitan las manchas pequeñas sobre celdas con eco a menudo, y de las sueltas solo los puntos (< 4 km²).
   Activado por defecto; desmarcándolo se ve el radar tal cual. En la **lluvia estimada** el servidor
   publica también el acumulado sin quitar los ecos fijos (`r{h}h_*.png`, clave `raw` de `acc.per`), que es
   el que se enseña con el filtro desmarcado.

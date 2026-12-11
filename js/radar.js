@@ -53,12 +53,14 @@ const Radar = (() => {
   let opacity = 85;
   try { const o = +localStorage.getItem(OP_KEY); if (o >= 20 && o <= 100) opacity = o; } catch {}
   /* filtros de la reflectividad, recordados en este navegador: neg (sin dBZ negativos) y fix (sin
-     ecos fijos —parques eólicos, montañas: celdas con eco más del 40 % del tiempo en ~2 días, del mapa
+     ecos fijos —parques eólicos, montañas: celdas con eco más del 50 % del tiempo en ~7 días sin lluvia, del mapa
      clutter.png que calcula radar.py— ni manchas sueltas de menos de 12 km² ni rayas finas a lo largo de un rayo) */
   const FILT_KEY = "aragonwx-radar-filt";
   let filt = { neg: false, fix: true };   // por defecto, filtrado (se puede quitar para comparar)
   try { filt = { ...filt, ...JSON.parse(localStorage.getItem(FILT_KEY) || "{}") }; } catch {}
-  const CLUTTER_ON = 0.4, CLUTTER_PRONE = 0.08, PRONE_KM2 = 60;
+  // mismo umbral que radar.py; el mapa solo aprende donde no llueve (ver radar.py)
+  const CLUTTER_ON = 0.5, CLUTTER_PRONE = 0.08, PRONE_KM2 = 60;
+  const WET_KM = 15, WET_MM = 0.5;   // con lluvia en una estación a ≤ 15 km, las manchas pequeñas no se quitan
   const BLOB_KM2 = 12, BLOB_CORE = 35;   // manchas: área mínima (km²) y núcleo que las salva (dBZ)
   let clutter = null;   // Promise<Uint8Array> (geometría arch_geo; código = frecuencia · 250)
   const cleaned = new WeakMap();   // array original -> {key, out}
@@ -142,15 +144,32 @@ const Radar = (() => {
     }
     // manchas (celdas con eco unidas, 8 vecinas): fuera las pequeñas (< BLOB_KM2, salvo con un núcleo
     // ≥ BLOB_CORE dBZ, un chubasco pequeño de verdad) y las rayas finas a lo largo de un rayo (interferencias)
+    // celdas cerca de estaciones con lluvia hoy (o en 24 h): ahí una mancha pequeña sobre celdas con
+    // eco a menudo es lluvia de verdad (p. ej. de retención en el Pirineo), no un eco fijo
+    const wet = new Uint8Array(nr * nb);
+    if (M.site && typeof STATIONS !== "undefined" && STATIONS) for (const s of STATIONS) {
+      const mm = Math.max(s.pr ?? 0, s.p24 ?? 0);
+      if (s.st !== "ok" || mm < WET_MM || s.lat == null) continue;
+      const d = (s.lon - M.site.lon) * rad, l = s.lat * rad;
+      const [dist, az] = polar(Math.sin(l), Math.cos(l), Math.sin(d), Math.cos(d));
+      const b = Math.floor((dist - f.rstart) / f.rscale);
+      if (b < 0 || b >= nb) continue;
+      const r = Math.floor(((az - f.az0 + 720) % 360) * nr / 360) % nr;
+      const db = Math.ceil(WET_KM * 1000 / f.rscale), dr = Math.min(nr >> 1, Math.ceil(WET_KM * 1000 / Math.max(dist, 1000) / (2 * Math.PI) * nr));
+      for (let k = -dr; k <= dr; k++) {
+        const rr = ((r + k) % nr + nr) % nr;
+        for (let bb = Math.max(0, b - db); bb <= Math.min(nb - 1, b + db); bb++) wet[rr * nb + bb] = 1;
+      }
+    }
     const res = new Uint8Array(out), seen = new Uint8Array(nr * nb), stack = [], cells = [];
     const dAz = 2 * Math.PI / nr, km = f.rscale / 1000, core = Math.ceil((BLOB_CORE + 32) * 2);
     for (let s0 = 0; s0 < nr * nb; s0++) {
       if (seen[s0] || out[s0] < c0) continue;
       seen[s0] = 1; stack.push(s0); cells.length = 0;
-      let area = 0, np = 0, mx = 0, rays = new Set(), b0 = Infinity, b1 = -Infinity;
+      let area = 0, np = 0, nw = 0, mx = 0, rays = new Set(), b0 = Infinity, b1 = -Infinity;
       while (stack.length) {
         const i = stack.pop(), r = Math.floor(i / nb), b = i % nb;
-        cells.push(i); np += prone[i];
+        cells.push(i); np += prone[i]; nw += wet[i];
         area += km * ((f.rstart + (b + 0.5) * f.rscale) / 1000) * dAz;
         if (out[i] > mx) mx = out[i];
         rays.add(r); if (b < b0) b0 = b; if (b > b1) b1 = b;
@@ -162,8 +181,9 @@ const Radar = (() => {
         }
       }
       const streak = (rays.size <= 2 && b1 - b0 + 1 >= 3 * rays.size) || (b1 === b0 && rays.size >= 3);   // raya radial o arco de una celda
-      const fixed = area < PRONE_KM2 && np >= 0.3 * cells.length;   // mancha pequeña sobre celdas con eco a menudo
-      if (streak || fixed || (area < BLOB_KM2 && (mx < core || area < 4))) for (const i of cells) res[i] = 0;   // núcleo fuerte: solo si no es un punto (aerogenerador)
+      const fixed = area < PRONE_KM2 && np >= 0.3 * cells.length && !nw;   // mancha pequeña sobre celdas con eco a menudo (sin lluvia cerca)
+      if (streak || fixed || (area < (nw ? 4 : BLOB_KM2) && (mx < core || area < 4)))   // con lluvia cerca, solo los puntos sueltos (< 4 km²)
+        for (const i of cells) res[i] = 0;   // núcleo fuerte: solo si no es un punto (aerogenerador)
     }
     cleaned.set(a, { key, out: res });
     return res;

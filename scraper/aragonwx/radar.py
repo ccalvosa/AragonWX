@@ -137,8 +137,44 @@ DATA_NOW = "https://raw.githubusercontent.com/ccalvosa/AragonWX/data/now.json"
 BACKFILL = 30            # descargas por pasada para rellenar lo anterior a FRESH_H
 BIAS_MIN_PAIRS, BIAS_RANGE = 5, (0.25, 4.0)
 # Ecos fijos (montañas, edificios): frecuencia de eco de cada celda con una media
-# exponencial de ~2 días; las celdas con eco más de la mitad del tiempo no suman lluvia.
-CLUTTER_TAU, CLUTTER_ON, CLUTTER_SEED = 288, 0.5, 0.9
+# exponencial de ~7 días; las celdas con eco más de la mitad del tiempo no suman lluvia.
+# Solo aprende donde no ha llovido: las celdas a ≤ WET_KM de un pluviómetro con ≥ WET_MM en 24 h
+# no se tocan (con lluvia de retención persistente, la lluvia de verdad se «aprendía» como eco fijo).
+CLUTTER_TAU, CLUTTER_ON, CLUTTER_SEED = 1008, 0.5, 0.9
+WET_KM, WET_MM, CLUTTER_V = 15, 0.5, 2
+
+
+def load_now(ses, t_last):
+    """now.json del bucle si es de la misma hora (±2 h) que el radar, o None."""
+    try:
+        doc = ses.get(DATA_NOW, params={"t": int(t_last.timestamp() // 60)}, timeout=30).json()
+    except Exception as e:
+        print(f"radar: sin now.json ({e})", file=sys.stderr)
+        return None
+    return doc if abs(doc.get("ts", 0) - t_last.timestamp()) <= 2 * 3600 else None
+
+
+def wet_mask(doc, geo, site, shape):
+    """celdas a ≤ WET_KM de una estación con lluvia (≥ WET_MM en 24 h o hoy)"""
+    m = np.zeros(shape, bool)
+    if not doc:
+        return m
+    c = {k: i for i, k in enumerate(doc["cols"])}
+    for row in doc["rows"]:
+        if row[c["st"]] != "ok" or row[c["lat"]] is None:
+            continue
+        mm = max(x for x in (row[c["p24"]], row[c["pr"]], 0) if x is not None)
+        if mm < WET_MM:
+            continue
+        ix = polar_index(geo, site, row[c["lat"]], row[c["lon"]])
+        if not ix:
+            continue
+        ray, b, dkm = ix
+        db = int(WET_KM * 1000 // geo["rscale"]) + 1
+        dr = min(geo["nrays"] // 2, int(WET_KM / max(dkm, 1) / (2 * np.pi) * geo["nrays"]) + 1)
+        rays = [(ray + k) % geo["nrays"] for k in range(-dr, dr + 1)]
+        m[np.ix_(rays, range(max(0, b - db), min(shape[1], b + db + 1)))] = True
+    return m
 PERIODS = (1, 3, 6, 12, 24)   # horas de los acumulados
 
 
@@ -167,14 +203,9 @@ def polar_index(geo, site, lat, lon):
     return ray, b, dist / 1000
 
 
-def gauge_bias(ses, acc24, geo, site, t_last):
+def gauge_bias(doc, acc24, geo, site):
     """Factor pluviómetros / radar con las estaciones de AEMET que tienen lluvia en 24 h."""
-    try:
-        doc = ses.get(DATA_NOW, params={"t": int(t_last.timestamp() // 60)}, timeout=30).json()
-    except Exception as e:
-        print(f"radar: sin now.json para corregir la lluvia ({e})", file=sys.stderr)
-        return None, 0
-    if abs(doc.get("ts", 0) - t_last.timestamp()) > 2 * 3600:
+    if not doc:
         return None, 0
     c = {k: i for i, k in enumerate(doc["cols"])}
     pairs = []
@@ -236,15 +267,24 @@ def accumulate(ses, pub, man):
     else:
         cl = None
     new_last = man.get("acc", {}).get("t") != t_last.strftime("%Y-%m-%dT%H:%MZ")
+    doc = load_now(ses, t_last)
+    wet = wet_mask(doc, geo, man["site"], shape)
+    if cl is not None and man.get("clutter_v") != CLUTTER_V:
+        # mapa aprendido con la regla vieja: estaba lleno de lluvia aprendida (miles de celdas al
+        # 10-45 %, ninguna por encima del 60 %): se empieza de cero con la regla nueva
+        cl = np.zeros(shape)
+        man["clutter_v"] = CLUTTER_V
     if cl is None and n24 >= 0.8 * e24:
-        cl = freq24.copy()   # primera vez con 24 h completas
+        cl = np.where(wet, 0, freq24)   # primera vez con 24 h completas (sin las celdas con lluvia)
+        man["clutter_v"] = CLUTTER_V
     elif cl is not None and new_last and last_echo is not None:
-        cl += (last_echo - cl) / CLUTTER_TAU
+        upd = ~wet
+        cl[upd] += (last_echo[upd] - cl[upd]) / CLUTTER_TAU
     if cl is not None:
         Image.fromarray(np.round(cl * 250).astype(np.uint8), "L").save(cpath, optimize=True)
         fixed = cl >= CLUTTER_ON
     else:
-        fixed = (freq24 >= CLUTTER_SEED) if n24 >= 18 else np.zeros(shape, bool)   # ≥ 3 h de imágenes
+        fixed = ((freq24 >= CLUTTER_SEED) & ~wet) if n24 >= 18 else np.zeros(shape, bool)   # ≥ 3 h de imágenes
     # imágenes que faltan: se reparten solo si faltan pocas (si no, se publica lo que hay)
     complete = lambda h: nf[h] >= (4 if h == 1 else 0.8 * exp[h])
     raw = {}
@@ -253,7 +293,7 @@ def accumulate(ses, pub, man):
             acc[h] *= exp[h] / nf[h]
         raw[h] = acc[h].copy()   # sin quitar los ecos fijos (para compararlo en la página)
         acc[h][fixed] = 0
-    bias, npairs = gauge_bias(ses, acc[24], geo, man["site"], t_last) if complete(24) else (None, 0)
+    bias, npairs = gauge_bias(doc, acc[24], geo, man["site"]) if complete(24) else (None, 0)
     f = bias or 1.0   # un único factor (sesgo medio del campo de 24 h) para todos los periodos
     stamp = t_last.strftime("%Y%m%dT%H%M")
     code = lambda a: np.where(a * f >= 0.1, np.clip(np.round(np.sqrt(a * f) * 16), 1, 254), 0).astype(np.uint8)
