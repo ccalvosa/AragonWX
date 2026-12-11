@@ -110,7 +110,11 @@ const Mos = (() => {
     const [o, a, obs] = await Promise.all([field(day), field(day + "_arome"), obsDay(day)]);
     if (!obs || !Object.keys(obs).length) { $("#mos-stat").textContent = ""; return toast("Aún no hay mínimas medidas de ese día."); }
     const g = s.grid, mine = mode === "err_ours", pts = [];
+    const live = day === s.today, ecw = $("#mos-ecw").checked;
     for (const [id, [t, la, lo, , net]] of Object.entries(obs)) {
+      if (NOLEARN.has(net) && !ecw) continue;
+      // hoy: las mismas que en el mapa de mínimas (si el control de calidad la ha ocultado después, fuera)
+      if (live) { const st = BYID.get(id); if (!st || st.st !== "ok" || st.tn == null) continue; }
       const fo = at(o, g, la, lo), fa = at(a, g, la, lo);
       if (!Number.isFinite(fo) || !Number.isFinite(fa) || t == null) continue;
       pts.push({ id, lat: la, lon: lo, net, t, fo, fa, e: (mine ? fo : fa) - t });
@@ -243,7 +247,7 @@ const Mos = (() => {
   function init() {
     if (!$("#mos-on")) return;
     $("#mos-on").addEventListener("change", async () => { $("#mos-opts").hidden = !$("#mos-on").checked; if ($("#mos-on").checked) await fillDays(); show(); });
-    for (const id of ["#mos-day", "#mos-mode", "#mos-int"]) $(id).addEventListener("change", show);
+    for (const id of ["#mos-day", "#mos-mode", "#mos-int", "#mos-ecw"]) $(id).addEventListener("change", show);
     $("#cluster")?.addEventListener("change", () => { if (lbls) show(); });
     $("#mos-op").addEventListener("input", () => layer?.setOpacity(+$("#mos-op").value / 100));
     $("#mos-rep").addEventListener("click", report);

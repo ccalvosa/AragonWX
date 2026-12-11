@@ -354,6 +354,8 @@ def obs_day(d, today, store, history_dir, now_doc, meta, dups, aemet):
             sid = r[I["id"]]
             if r[I["st"]] == "ok" and r[I["tn"]] is not None and not r[I["gap"]] and sid in meta:
                 out[sid] = [r[I["tn"]], *meta[sid][:4]]
+            else:   # ahora oculta (control de calidad posterior, corte…): fuera, aunque se guardara antes
+                out.pop(sid, None)
     if aemet and d.isoformat() in aemet["days"]:
         k = aemet["days"].index(d.isoformat())
         for sid, v in aemet["st"].items():
@@ -365,6 +367,10 @@ def obs_day(d, today, store, history_dir, now_doc, meta, dups, aemet):
         h = json.loads(hp.read_text())
         if d.isoformat() in h["days"]:
             k = h["days"].index(d.isoformat())
+            # el histórico cerrado manda: lo que no está en él (oculto por el control de calidad al cerrar el
+            # día) sale, salvo AEMET (su histórico es el de aemet-explorer)
+            out = {s: v for s, v in out.items() if v[4] == "AEMET"
+                   or ((h["data"].get(s) or {}).get("n") or [None] * 32)[k] is not None}
             for sid, v in h["data"].items():
                 n = (v.get("n") or [None] * 32)[k] if isinstance(v, dict) else None
                 if n is not None and sid in meta:
