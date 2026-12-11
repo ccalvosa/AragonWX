@@ -221,7 +221,8 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   hora de la pasada de las 12:00 locales de ese día): la más alta y la más baja de la temperatura a 2 m
   de cada hora de la pasada (hora peninsular), solo para los días que la pasada cubre al menos de 6 a
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
-  del día» y «Mínima del día»; la barra de tiempo pasa de día en día.
+  del día» y «Mínima del día»; la barra de tiempo pasa de día en día. Igual, la **racha máxima del día** (`gx_HH.png`, la más
+  alta de las rachas de cada hora; botón «Racha máx. del día»).
 - **Exportar animación** (menús del radar y del satélite; `js/animexport.js`): la animación de la vista
   actual como **vídeo MP4** (H.264 con WebCodecs y mp4-muxer: WhatsApp lo reproduce siempre) o **GIF**,
   a velocidad lenta, normal o rápida, y si se quiere con los valores de las estaciones de AEMET en el

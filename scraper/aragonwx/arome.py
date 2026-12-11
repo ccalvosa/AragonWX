@@ -80,13 +80,14 @@ ENC = {
     "cota": lambda z: z / 20,
     "tx": lambda t: (t + 40) * 2.5,   # máxima y mínima del día (de las horas del modelo)
     "tn": lambda t: (t + 40) * 2.5,
+    "gx": lambda g: g,                # racha máxima del día (de las rachas de cada hora)
 }
 DAY_COVER = (6, 18)   # horas locales que tiene que cubrir la pasada para dar la máxima y la mínima de un día
 
 
 def daily_extremes(sdir, run):
     """Máxima y mínima de cada día (hora peninsular) con la temperatura a 2 m de cada hora de la pasada:
-    tx_HH.png / tn_HH.png, con HH la hora de la pasada de las 12:00 locales de ese día. Solo los días
+    tx_HH.png / tn_HH.png (y la racha máxima del día, gx_HH.png, con la racha de cada hora), con HH la hora de la pasada de las 12:00 locales de ese día. Solo los días
     que la pasada cubre al menos de DAY_COVER[0] a DAY_COVER[1] h. Devuelve {HH: [primera, última hora local]}."""
     from PIL import Image
     from zoneinfo import ZoneInfo
@@ -102,16 +103,23 @@ def daily_extremes(sdir, run):
         hrs = [x[0] for x in hs]
         if min(hrs) > DAY_COVER[0] or max(hrs) < DAY_COVER[1]:
             continue
-        mx = mn = None
-        for _, _, p in hs:
+        mx = mn = gx = None
+        for _, h, p in hs:
             c = np.asarray(Image.open(p)).astype(np.float32)
             t = np.where(c == 255, np.nan, c / 2.5 - 40)
             mx = t if mx is None else np.fmax(mx, t)
             mn = t if mn is None else np.fmin(mn, t)
+            gp = sdir / f"gust_{h:02d}.png"
+            if gp.exists():
+                g = np.asarray(Image.open(gp)).astype(np.float32)
+                g = np.where(g == 255, np.nan, g)
+                gx = g if gx is None else np.fmax(gx, g)
         noon = datetime(day.year, day.month, day.day, 12, tzinfo=tz)
         hh = round((noon.timestamp() - r0.timestamp()) / 3600)
         to_png(sdir / f"tx_{hh:02d}.png", mx, "tx")
         to_png(sdir / f"tn_{hh:02d}.png", mn, "tn")
+        if gx is not None:
+            to_png(sdir / f"gx_{hh:02d}.png", gx, "gx")
         out[hh] = [min(hrs), max(hrs)]
     return out
 
@@ -413,7 +421,7 @@ def process(stage, publish, published_run, budget):
         (sdir / f"h{hour:02d}.done").touch()
         done.add(hour)
     # pasada completa: máxima y mínima de cada día, y se publica
-    for p in list(sdir.glob("tx_*.png")) + list(sdir.glob("tn_*.png")):
+    for p in list(sdir.glob("tx_*.png")) + list(sdir.glob("tn_*.png")) + list(sdir.glob("gx_*.png")):
         p.unlink()
     cover = daily_extremes(sdir, run)
     if publish.exists():
@@ -429,8 +437,8 @@ def process(stage, publish, published_run, budget):
         # rejilla nativa: el punto (fila r, columna c) está en (N - r·step, W + c·step)
         "grid": "latlon", "step": STEP,
         "enc": {"pr1": "sqrt25", "pacc": "sqrt16", "gust": "linear1", "t2m": "t40x2.5", "snow": "sqrt25", "cota": "x20",
-                "tx": "t40x2.5", "tn": "t40x2.5"},
-        "daycover": {str(k): v for k, v in cover.items()},   # tx/tn: horas locales que cubre cada día
+                "tx": "t40x2.5", "tn": "t40x2.5", "gx": "linear1"},
+        "daycover": {str(k): v for k, v in cover.items()},   # tx/tn/gx: horas locales que cubre cada día
     })
     log(f"  AROME: pasada {run} lista para publicar ({sum(len(v) for v in hours.values())} imágenes, "
         f"{sum(p.stat().st_size for p in publish.glob('*.png')) / 1e6:.1f} MB)")

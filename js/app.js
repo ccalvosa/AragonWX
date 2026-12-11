@@ -1272,7 +1272,7 @@ function initToolMenus() {
   syncTools();
 }
 const SATNAME = { ir: "Infrarrojo", vis: "Visible", geo: "GeoColor" };
-const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", t2m: "temperatura", snow: "nieve", cota: "cota de nieve", tx: "máxima del día", tn: "mínima del día" };
+const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", t2m: "temperatura", snow: "nieve", cota: "cota de nieve", tx: "máxima del día", tn: "mínima del día", gx: "racha máxima del día" };
 function syncTools() {
   if (!$("#btn-radar")) return;
   const rm = S.layers.radar ? Radar.mode() : "off", sm = S.layers.sat ? S.sat : "off", am = S.layers.arome ? Arome.current() : "off";

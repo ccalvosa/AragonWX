@@ -21,6 +21,7 @@ const Arome = (() => {
     t2m:  { label: "Temperatura a 2 m", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99 },
     tx:   { label: "Máxima del día", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99, daily: true },
     tn:   { label: "Mínima del día", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99, daily: true },
+    gx:   { label: "Racha máxima del día", unit: "km/h", scale: "wind", dec: 0, dec0: c => c, min: -1, daily: true },
   };
   /* tx/tn: un fotograma por día (h = las 12:00 locales); qué horas del día cubre la pasada */
   const dayText = (f, long) => {
