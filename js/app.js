@@ -518,7 +518,7 @@ function stationVisible(s, def, val) {
   if (S.onlyAr && !inAragon(s)) return false;
   if (S.official && !SOURCES[s.src]?.official) return false;
   if (val == null) return false;
-  if (qFlag(s.q, def.q) === "D" && !S.doubtful) return false;
+  if (qFlag(s.q, def.q) === "D" && !S.doubtful && !(S.rainRaw && tempVar())) return false;
   return passFilter(val);
 }
 
@@ -595,8 +595,16 @@ function visibleStations() {
       if (stationVisible(s, def, v)) out.push([s, v]);
     }
   }
-  return dedupe(out, x => x[0]);
+  const kept = dedupe(out, x => x[0]);
+  QC_DUP = new Set();
+  if (S.mode !== "hist" && tempVar()) {
+    const k = new Set(kept.map(x => x[0].id));
+    for (const [s] of out) if (!k.has(s.id)) QC_DUP.add(s.id);
+    if (S.rainRaw) return out;
+  }
+  return kept;
 }
+var QC_DUP = new Set();   // repetidas que el control de calidad quita en la variable de temperatura actual
 
 /* estaciones de redes ocultas que pasan los mismos filtros (región, calidad, rango…): solo para el krigeado */
 function interpOnlyStations() {
@@ -730,12 +738,40 @@ function hideBox() {
    interpolación no se quitan los pluviómetros en la nieve */
 function applyRainRaw() {
   for (const s of STATIONS || []) {
-    for (const o of [s.rqv, s.gqv, s.hqv]) if (o) for (const [k, v] of Object.entries(o)) s[k] = S.rainRaw ? v : null;
+    for (const o of [s.rqv, s.gqv, s.hqv, s.tqv]) if (o) for (const [k, v] of Object.entries(o)) s[k] = S.rainRaw ? v : null;
   }
 }
-const qcHidden = s => s.rqv?.[S.v] != null || s.gqv?.[S.v] != null || s.hqv?.[S.v] != null;
-function rainVar(def) { return S.mode !== "hist" && !def.hydro && ["pr", "p1", "p24", "gust", "hr"].includes(S.v); }
-function rainRawCount() { return (STATIONS || []).filter(qcHidden).length; }
+/* temperatura: el control de calidad quita las repetidas (la misma en varias redes), las marcadas como
+   deficientes, los días con cortes (máxima y mínima) y la temperatura congelada (columna «tqv») */
+const TEMP_KEY = { ta: "ta", tx: "tx", tn: "tn", xa: "tx", na: "tn" };
+function tempVar() { return S.mode !== "hist" && TEMP_KEY[S.v] != null; }
+/* por qué el control de calidad quita la estación en la variable actual (null: no la quita) */
+function qcReason(s) {
+  if (s.rqv?.[S.v] != null) return `lluvia: ${s.rq}`;
+  if (s.gqv?.[S.v] != null) return `racha: ${s.gq}`;
+  if (s.hqv?.[S.v] != null) return s.hq;
+  if (!tempVar()) return null;
+  const k = TEMP_KEY[S.v], why = [];
+  if (s.tqv?.[k] != null) why.push(/congelada/.test(s.gap || "") ? "temperatura congelada (el mismo valor durante horas mientras sus vecinas cambian)"
+    : `día con cortes de datos (${s.gap || "interrupción"}): ${k === "tx" ? "la máxima" : "la mínima"} puede no ser la real`);
+  if (qFlag(s.q, currentDef().q) === "D" && !S.doubtful) why.push("marcada como calidad deficiente (valores que se apartan de sus vecinas)");
+  if (QC_DUP.has(s.id)) {
+    const o = dupOthers(s).find(x => !QC_DUP.has(x.id));
+    why.push(`repetida: es la misma estación que ${o ? o.name : "otra de otra red"}, que es la que se enseña`);
+  }
+  return why.length ? why.join("; ") : null;
+}
+const qcHidden = s => qcReason(s) != null;
+function rainVar(def) { return S.mode !== "hist" && !def.hydro && (["pr", "p1", "p24", "gust", "hr"].includes(S.v) || tempVar()); }
+function rainRawCount() {
+  if (!tempVar()) return (STATIONS || []).filter(qcHidden).length;
+  // temperatura: las que salen sin control y no con él (repetidas incluidas)
+  const k = TEMP_KEY[S.v], def = currentDef();
+  const has = s => s[S.v] != null || (s.tqv?.[k] != null && (k === S.v || (S.v === "xa" ? s.xn : s.nn) != null));
+  return (STATIONS || []).filter(s => s.st === "ok" && has(s) && !S.netsOff.has(s.src) && !S.hidden.has(s.id)
+    && (!S.onlyAr || inAragon(s)) && (!S.official || SOURCES[s.src]?.official)
+    && (s.tqv?.[k] != null || (qFlag(s.q, def.q) === "D" && !S.doubtful) || QC_DUP.has(s.id))).length;
+}
 function stationsHidden() { const b = hideBox(); return b ? $(b).checked : !!S.interpHide; }
 function exportLink() {
   if (!$("#lg-ctl")) {
@@ -744,7 +780,7 @@ function exportLink() {
     box.innerHTML = `<button class="chip" data-k="interp" title="Interpolar las estaciones (krigeado)">Interpolación</button>
       <button class="chip" data-k="st" title="Quitar los números de las estaciones y dejar solo la imagen">Ocultar estaciones</button>
       <button class="chip" data-k="img" title="Quitar la imagen (interpolación, radar, satélite o modelo) y ver solo las estaciones">Ocultar imagen</button>
-      <button class="chip" data-k="rqc" title="Ver la lluvia, la racha o la humedad sin el control de calidad automático: vuelven los valores ocultados (lluvia: pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar; racha: imposibles o muy por encima de sus vecinas; humedad: 0-3 % o muy por debajo de sus vecinas) con borde rayado, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
+      <button class="chip" data-k="rqc" title="Ver la temperatura, la lluvia, la racha o la humedad sin el control de calidad automático: vuelven los valores ocultados (lluvia: pluviómetros muertos, saltos de golpe, muy altos o secos frente a sus vecinas y el radar; racha: imposibles o muy por encima de sus vecinas; humedad: 0-3 % o muy por debajo de sus vecinas; temperatura: repetidas, marcadas como deficientes, días con cortes y temperatura congelada) con borde rayado; al tocar una se ve por qué se oculta, y la interpolación no quita los pluviómetros en la nieve. Para comparar; no se recuerda al recargar">Sin control de calidad</button>
       <button class="link-btn small lg-export" id="lg-export" title="Descargar el mapa que se ve (recortado y con su leyenda) como imagen">⤓ Exportar imagen</button>`;
     box.addEventListener("click", e => {
       const k = e.target.closest("[data-k]")?.dataset.k;
@@ -755,7 +791,7 @@ function exportLink() {
         else setInterpHide(!S.interpHide);
       } else if (k === "img") { document.body.classList.toggle("hide-img"); syncLegendCtl(); }
       else if (k === "rqc") {
-        S.rainRaw = !S.rainRaw; applyRainRaw(); render();
+        S.rainRaw = !S.rainRaw; applyRainRaw(); applyNormals(); render();
         toast(S.rainRaw ? "Sin control de calidad: los valores que se ocultaban salen con borde rayado." : "Control de calidad activado de nuevo.");
       }
       else if (e.target.id === "lg-export") S.side === "export" ? closeSide() : MapExport.open();
@@ -1514,6 +1550,7 @@ function openStation(id, fly = true) {
     <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>${st.n0 ? `<span class="tag" title="Nombre en la red">${esc(st.n0)}</span>` : ""}
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
     <p class="st-status">${status}</p>
+    ${qcReason(st) ? `<p class="qc-why"><b>${S.rainRaw ? "El control de calidad la oculta" : "Oculta por el control de calidad"}</b> en ${esc(currentDef().label.toLowerCase())}: ${esc(qcReason(st))}.${S.rainRaw ? "" : " Se puede ver con «Sin control de calidad» en la leyenda."}</p>` : ""}
     ${dupOthers(st).length ? `<p class="hint">Es la misma estación que ${dupOthers(st).map(o => `<button class="link-btn small" data-goto="${esc(o.id)}">${esc(o.name)}</button>`).join(", ")}
       (coinciden la máxima, la mínima y la lluvia día a día): en el mapa y en la interpolación solo se usa una.</p>` : ""}
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}

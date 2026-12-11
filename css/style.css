@@ -752,3 +752,6 @@ body.embed .pane-bar .pb-main { display: none; }
 .lbox-x { position: absolute; top: 0.6rem; right: 0.8rem; z-index: 1; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.92); color: #111; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .lbox-hint { color: rgba(255,255,255,0.75); font-size: 0.78rem; text-align: center; padding: 0.4rem 0 0.7rem; font-family: var(--font); }
 .vm.rough { border-style: dotted; opacity: 0.85; }   /* anomalía con la normal solo interpolada */
+/* por qué la oculta el control de calidad (ficha de la estación) */
+.qc-why { margin: 0.5rem 0; padding: 0.5rem 0.7rem; border-radius: 10px; background: rgba(240, 140, 0, 0.12); border-left: 3px solid #f08c00; font-size: 0.82rem; line-height: 1.4; }
+.qc-why b { color: #d9480f; }

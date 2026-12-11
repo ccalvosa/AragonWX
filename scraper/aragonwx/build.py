@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -799,6 +799,9 @@ def main():
                 if okb and o.get("tn") is not None and all(o["tn"] <= min(a, b) - GAP_TMARGIN for a, b in bd):
                     drop = [k for k in drop if k != "tn"]
             if drop:
+                tq = {k: o[k] for k in drop if k in ("tx", "tn") and o.get(k) is not None}
+                if tq:
+                    o["tqv"] = tq   # lo que se oculta (para «Sin control de calidad» en la página)
                 for k in drop:
                     o.pop(k, None)
                 o["gap"] = why
@@ -860,8 +863,14 @@ def main():
     fz["ids"] = sorted(set(fz["ids"]) | now_frozen)
     ifz = set(fz["ids"])
     ita_, itx, itn, igap = COLS.index("ta"), COLS.index("tx"), COLS.index("tn"), COLS.index("gap")
+    itq = COLS.index("tqv")
     for r in rows:
         if r[0] in ifz:
+            tq = dict(r[itq] or {})
+            for k, i in (("ta", ita_), ("tx", itx), ("tn", itn)):
+                if r[i] is not None and (k != "ta" or r[0] in now_frozen):
+                    tq[k] = r[i]
+            r[itq] = tq or None
             if r[0] in now_frozen:
                 r[ita_] = None
             r[itx] = r[itn] = None
