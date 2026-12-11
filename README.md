@@ -141,6 +141,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  **Valores fijos y estaciones paradas** (`stuck_qc` en `build.py`, columnas `sq`/`sqv`): si la
+  temperatura de una estación está congelada hoy, se oculta todo lo que da (racha, viento, dirección,
+  humedad, lluvia, presión), no solo la temperatura; y en cualquier estación, la racha, el viento medio,
+  la racha del momento o la humedad que no cambian ni una décima en 48 h se ocultan (salvo humedad
+  ≥ 98 %, que con niebla persistente puede durar). Se ven con «Sin control de calidad» y la ficha dice
+  por qué.
   **Dirección del viento** (columnas `wd`: dirección del viento medio actual, y `gd`: la de la racha
   máxima del día; de dónde viene, en grados). AEMET da las dos (`dv` y `dmax` de sus diezminutales: la
   de la racha es la `dmax` del diezminutal de la `vmax` máxima); WU (`winddir`), WeatherCloud

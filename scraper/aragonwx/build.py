@@ -48,7 +48,7 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd", "sq", "sqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
@@ -359,6 +359,63 @@ def fill_times(rows, state, obs10, series, day0):
                 r[I[tk]] = e[tk] = int(found)
                 n += 1
     log(f"  Horas de los extremos: {n} recuperadas de las series de 10 min")
+
+
+STUCK_H = 48 * 3600
+STUCK_KEYS = ("gust", "ws", "wg", "hr")   # la lluvia a 0 y la nieve fija son normales; la temperatura: «congelada»
+STUCK_OTHERS = ("gust", "ws", "wg", "wd", "gd", "hr", "pr", "p1", "p24", "pres")
+
+
+def stuck_qc(rows, state, now, frozen, snap):
+    """Valores fijos. frozen: estaciones con la temperatura congelada hoy (todo lo demás fuera). Para el
+    resto, state["stuck"] = {id: {var: [valor, desde]}}: si el valor no cambia en STUCK_H se oculta (la
+    humedad de 98-100 % no: con niebla persistente puede durar días). Columnas «sq» (motivo) y «sqv»."""
+    I = {k: COLS.index(k) for k in ("id", "st", "sq", "sqv") + STUCK_OTHERS}
+    mem = state.setdefault("stuck", {})
+    seen, n = set(), 0
+    for r in rows:
+        sid = r[I["id"]]
+        if r[I["st"]] != "ok":
+            continue
+        hide, why = {}, None
+        if sid in frozen:
+            hide = {k: r[I[k]] for k in STUCK_OTHERS if r[I[k]] is not None}
+            why = "estación parada (temperatura congelada): no se usa nada de lo que da"
+        else:
+            m = mem.setdefault(sid, {})
+            seen.add(sid)
+            for k in STUCK_KEYS:
+                v = r[I[k]]
+                if v is None:
+                    continue
+                e = m.get(k)
+                if not e or abs(e[0] - v) > 1e-6:
+                    m[k] = [v, now]
+                elif now - e[1] >= STUCK_H and not (k == "hr" and v >= 98):
+                    hide[k] = v
+            if hide:
+                h = max(now - m[k][1] for k in hide) // 3600
+                why = f"valor fijo desde hace {h} h ({', '.join(f'{k} = {v:g}' for k, v in hide.items())})"
+                if "gust" in hide and r[I["gd"]] is not None:
+                    hide["gd"] = r[I["gd"]]
+                if any(k in hide for k in ("ws", "wg")) and r[I["wd"]] is not None:
+                    hide["wd"] = r[I["wd"]]
+        if hide:
+            r[I["sqv"]], r[I["sq"]] = hide, why
+            for k in hide:
+                r[I[k]] = None
+            if sid in snap:
+                for k in hide:
+                    snap[sid].pop(k, None)
+                if not snap[sid]:
+                    del snap[sid]
+            n += 1
+    ids = {r[I["id"]] for r in rows}
+    for sid in list(mem):   # estaciones que ya no están
+        if sid not in ids:
+            del mem[sid]
+    if n:
+        log(f"  Valores fijos: {n} estaciones con datos ocultos")
 
 
 HUM_MIN, HUM_KM, HUM_DZ, HUM_NB, HUM_GAP = 3, 15, 400, 4, 45
@@ -895,6 +952,12 @@ def main():
                     snap[r[0]].pop(k, None)
                 if not snap[r[0]]:
                     del snap[r[0]]
+    # ---- estación parada: con la temperatura congelada no vale nada de lo que da (racha 0, humedad fija…);
+    # y en cualquier estación, un valor exactamente igual durante STUCK_H (racha, viento, humedad)
+    try:
+        stuck_qc(rows, state, now, now_frozen | ifz, snap)
+    except Exception as e:   # noqa: BLE001
+        log(f"  Valores fijos: ERROR {type(e).__name__}: {e}")
     if ifz:
         log(f"  Temperatura congelada: {len(now_frozen)} ahora, {len(ifz)} hoy (sin actual / sin máx. y mín. del día)")
     # ---- hora de la racha máxima, la máxima y la mínima que falten, de las series de 10 min
