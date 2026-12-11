@@ -53,7 +53,7 @@ import numpy as np
 from .common import load_stations
 
 QCOL = {"x": "q_tmax", "n": "q_tmin", "p": "q_prec", "w": "q_wind"}
-LIMITS = {"x": (-25, 47), "n": (-28, 33), "p": (0, 250), "w": (0, 170)}
+LIMITS = {"x": (-39.9, 47), "n": (-39.9, 33), "p": (0, 250), "w": (0, 170)}
 RADIUS = {"x": 20, "n": 20, "p": 15, "w": 25}
 MAX_DZ, MIN_NB, DAYS = 300, 3, 14
 

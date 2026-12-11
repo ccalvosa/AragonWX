@@ -29,7 +29,7 @@ KEYS = {  # nombre: (campo, ¿máximo?)
     "n_hi": ("n", True), "n_lo": ("n", False),
     "p_hi": ("p", True), "w_hi": ("w", True),
 }
-LIMITS = {"x": (-25, 47), "n": (-28, 33), "p": (0, 250), "w": (0, 170)}
+LIMITS = {"x": (-39.9, 47), "n": (-39.9, 33), "p": (0, 250), "w": (0, 170)}
 ALONE = {"p": 150, "w": 130}   # sin vecinas que lo confirmen, se descarta por encima de esto
 QCOL = {"x": "q_tmax", "n": "q_tmin", "p": "q_prec", "w": "q_wind"}
 RADIUS_KM, MAX_DZ, MIN_NB = 25, 300, 3
