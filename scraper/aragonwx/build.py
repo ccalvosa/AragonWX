@@ -76,7 +76,7 @@ GAP_AGE = {"MC": 3600, "SAIH": 3600, "CYNP": 3600}
 GAP_AGE_DEFAULT = 45 * 60
 # Estación que transmite pero sin temperatura (sensor cortado: p. ej. Víu, WU, 9/12/2026): si dura más
 # de esto, su máxima y su mínima del día no se publican (alcance "temp")
-TEMP_MISS_MAX = 20 * 60
+TEMP_MISS_MAX = 45 * 60
 # corte de nuestras lecturas: la máxima/mínima calculada se publica si queda al menos esto por encima/
 # debajo de la temperatura de antes y de después del corte (en ~1 h no se sale tanto de ese tramo)
 GAP_TMARGIN = 1.5
@@ -253,16 +253,25 @@ def day_gap(st, o, state, now, today, src_alive):
         # retraso, o huecos que la fuente vuelve a juzgar con la serie entera en cada descarga: no se arrastra
         del ids[sid]
         prev = None
+    if prev and prev[0] == "sin datos":   # regla anterior (un fallo suelto): se vuelve a juzgar
+        del ids[sid]
+        prev = None
     if prev and prev[1] == "all":
         return tuple(prev)
     tmiss = g.setdefault("tmiss", {})
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     thr = SERIES_SOURCES[src] if src in SERIES_SOURCES else GAP_AGE.get(src, GAP_AGE_DEFAULT)
     hit = None
+    nmiss = g.setdefault("nmiss", {})
     if o.get("st") != "ok":
+        # la estación no llega mientras su red sí: corte solo si dura más de lo normal en su red (un fallo
+        # suelto de una descarga no quita el día; antes se perdía la mitad de WU y WeatherCloud)
         if src_alive:
-            hit = ["sin datos", "all"]
+            t0 = nmiss.setdefault(sid, now)
+            if now - t0 >= (thr or GAP_AGE_DEFAULT):
+                hit = [f"sin datos durante {(now - t0) // 60} min", "all"]
     else:
+        nmiss.pop(sid, None)
         age = now - o["t"] if o.get("t") else 0
         if o.get("gap"):
             hit = ["huecos en la serie del día", "all"]
