@@ -56,7 +56,7 @@ def fetch(stations, ctx):
         k = sid(uuid)
         prov = meta[k][5] if k in meta and len(meta[k]) > 5 else province_of(o["lat"], o["lon"])
         meta[k] = [o.get("name") or k, o["lat"], o["lon"], uuid, now, prov]
-        out[k] = {x: o[x] for x in ("t", "ta", "hr", "ws", "pres", "pr") if o.get(x) is not None}
+        out[k] = {x: o[x] for x in ("t", "ta", "hr", "ws", "wd", "pres", "pr") if o.get(x) is not None}
     ctx["wl_extra"] = meta
     ctx["state"]["wl_meta"] = meta
     log(f"  WeatherLink: {len(out)} estaciones ({dup} descartadas por repetidas; JSON de hace {age / 60:.0f} min)")

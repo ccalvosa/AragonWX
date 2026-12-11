@@ -82,6 +82,7 @@ def fetch(stations, ctx):
             r["hr"] = num(o.get("humidity"))
             r["ws"] = num(m.get("windSpeed"))
             r["wg"] = num(m.get("windGust"))
+            r["wd"] = num(o.get("winddir"))
             r["pr"] = num(m.get("precipTotal"))
             r["pres"] = num(m.get("pressure"))
         if want_daily:

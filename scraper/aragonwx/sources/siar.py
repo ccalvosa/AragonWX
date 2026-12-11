@@ -132,13 +132,14 @@ def summarize(rows, now):
             continue
         if t <= now + 900:
             series.setdefault(r.get("Estacion"), []).append(
-                (t, _f(r.get("TempMedia")), _f(r.get("HumedadMedia")), _f(r.get("VelViento")), _f(r.get("Precipitacion"))))
+                (t, _f(r.get("TempMedia")), _f(r.get("HumedadMedia")), _f(r.get("VelViento")), _f(r.get("Precipitacion")),
+                 _f(r.get("DirViento"))))
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     utc_midnight = int(datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     out = {}
     for code, ser in series.items():
         ser.sort()
-        t, ta, hr, ws, _ = ser[-1]
+        t, ta, hr, ws, _, wd = ser[-1]
         o = {"t": t}
         if ta is not None:
             o["ta"] = ta
@@ -146,6 +147,8 @@ def summarize(rows, now):
             o["hr"] = hr
         if ws is not None:
             o["ws"] = round(ws * WIND_FACTOR, 1)
+        if wd is not None:
+            o["wd"] = wd
         day = [x for x in ser if x[0] > midnight]
         temps = [x[1] for x in day if x[1] is not None]
         # huecos en la serie semihoraria del día (solo se pide el día UTC: la primera hora local

@@ -72,6 +72,9 @@ def convert(d):
         u = unit("windSpeedUnit")
         f = 1.609344 if "mph" in u else 3.6 if "m/s" in u else 1.852 if "kn" in u or "kt" in u else 1
         o["ws"] = round(ws * f, 1)
+    wd = next((_val(d, k) for k in ("windDirection", "windDir") if _val(d, k) is not None), None)
+    if wd is not None and 0 <= wd <= 360:
+        o["wd"] = round(wd)
     p = _val(d, "barometer")
     if p is not None:
         u = unit("barometerUnit")

@@ -761,3 +761,5 @@ body.embed .pane-bar .pb-main { display: none; }
 body.editing .vm-wrap.leaflet-marker-draggable { cursor: grab; }
 /* solo en modo edición (p. ej. la situación de las estaciones de Clima y Nieve Pirineos) */
 body:not(.editing) .edit-only { display: none !important; }
+/* flecha de la dirección del viento en la etiqueta (apunta hacia donde va el viento) */
+.vm .wdir { display: inline-block; font-style: normal; font-weight: 900; margin-right: 2px; line-height: 1; }

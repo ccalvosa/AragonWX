@@ -189,7 +189,7 @@ def fetch(stations, ctx):
             if val is not None and kind == "TEMPE":
                 r["ta"], r["t"] = val, ts
             sig = by_station.get(cod, {})
-            for k, key, f in (("SMHUM", "hr", 1), ("SMVVI", "ws", 3.6), ("SMPRE", "pres", 1)):
+            for k, key, f in (("SMHUM", "hr", 1), ("SMVVI", "ws", 3.6), ("SMDVI", "wd", 1), ("SMPRE", "pres", 1)):
                 if k in sig:
                     r[key] = round(sig[k][0] * f, 1)
         p = pluvio.get(norm(st["id"])) or pluvio.get(norm(st["name"])) or pluvio.get("#" + st["id"])

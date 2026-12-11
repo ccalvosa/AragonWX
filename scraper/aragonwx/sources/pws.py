@@ -34,7 +34,7 @@ def weathercloud(stations, ctx):
         for key, field, f in (("ta", "temp_current", 1), ("tx", "temp_day_max", 1), ("tn", "temp_day_min", 1),
                               ("pr", "rain_day_total", 1), ("gust", "wspdhi_day_max", 3.6),
                               ("hr", "hum_current", 1), ("ws", "wspdavg_current", 3.6),
-                              ("wg", "wspdhi_current", 3.6), ("pres", "bar_current", 1)):
+                              ("wg", "wspdhi_current", 3.6), ("wd", "wdiravg_current", 1), ("pres", "bar_current", 1)):
             v = num(_wc_val(d.get(field)))
             if v is not None:
                 o[key] = round(v * f, 1)
@@ -59,7 +59,7 @@ def holfuy(stations, ctx):
         o = {"t": int(time.time() - (ago or 0) * (60 if "min" in str(d.get("updated")) else 1))}
         for key, field in (("ta", "temperature"), ("tx", "daily_max_temp"), ("tn", "daily_min_temp"),
                            ("gust", "daily_max_wind"), ("hr", "humidity"), ("ws", "speed"),
-                           ("wg", "gust"), ("pres", "pressure")):
+                           ("wg", "gust"), ("wd", "avg_dir"), ("pres", "pressure")):
             v = num(d.get(field))
             if v is not None:
                 o[key] = v
@@ -94,7 +94,8 @@ def _mc_feed(s, region):
              "ta": num(g(r"<temperature>.*?<now>([^<]+)")), "tx": num(g(r"<temperature>.*?<max>([^<]+)")),
              "tn": num(g(r"<temperature>.*?<min>([^<]+)")), "hr": num(g(r"<humidity>.*?<now>([^<]+)")),
              "pres": num(g(r"<barometre>.*?<now>([^<]+)")), "ws": num(g(r"<wind>.*?<now>([^<]+)")),
-             "gust": num(g(r"<wind>.*?<max>([^<]+)")), "pr": num(g(r"<rain>.*?<total>([^<]+)"))}
+             "gust": num(g(r"<wind>.*?<max>([^<]+)")), "pr": num(g(r"<rain>.*?<total>([^<]+)")),
+             "wd": num(g(r"<wind>.*?<azimuth>([^<]+)"))}
         o = {k: v for k, v in o.items() if v is not None}
         o["_name"] = html.unescape(g(r"<location>([^<]*)") or "").strip()
         out[sid] = o

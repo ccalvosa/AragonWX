@@ -141,6 +141,21 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  **Dirección del viento** (columnas `wd`: dirección del viento medio actual, y `gd`: la de la racha
+  máxima del día; de dónde viene, en grados). AEMET da las dos (`dv` y `dmax` de sus diezminutales: la
+  de la racha es la `dmax` del diezminutal de la `vmax` máxima); WU (`winddir`), WeatherCloud
+  (`wdiravg_current`), Holfuy (`avg_dir`), Meteoclimatic (`azimuth`), SIAR (`DirViento`), SAIH (`SMDVI`)
+  y WeatherLink (`windDirection`) dan la del momento, y la de la racha es la del viento en la lectura en
+  que se vio la racha máxima (si la racha del momento es esa). Ecowitt, Ibericam, AVAMET y Arantec no
+  dan dirección. En calma no se publica. Variable nueva **«Viento medio»** (`ws`) y flechas de dirección
+  en las etiquetas de la racha y el viento medio, la ficha y el ranking.
+  **Anisotropía** (`dirField` en `js/kriging.js`): con las direcciones se hace un campo del eje del
+  flujo (rejilla de 0,1°, media de ángulos dobles ponderada por velocidad, distancia —35 km— y oficial
+  ×3) y en el krigeado de la racha y el viento medio la distancia se mide más corta a lo largo del
+  viento y más larga en perpendicular (razón hasta 2,5 si todas las direcciones coinciden y sopla
+  ≥ 30 km/h): los ojos de buey se alargan en la dirección del viento. Prueba sintética: a 15 km de
+  una oficial de 100 km/h rodeada de 40 km/h, 64 km/h a lo largo del viento y 50 en perpendicular
+  (56 sin dirección).
   Las **urbanas de aficionados** (`urbanWind` en `js/app.js`: dentro del área urbana de Zaragoza, o con
   ≥ 5 estaciones de aficionados distintas a ≤ 1,5 km; no las oficiales ni Holfuy) pesan mucho menos:
   `WIND_URB_ERR` = 15 en el krigeado y peso 0,2 en la tendencia con el relieve, y en la misma celda de

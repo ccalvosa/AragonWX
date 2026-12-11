@@ -48,12 +48,12 @@ FETCHERS = {
 NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
-        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv"]
+        "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
 PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
 
 LIMITS = {"ta": (-39.9, 50), "tx": (-39.9, 50), "tn": (-39.9, 50), "pr": (0, 600), "p1": (0, 200), "p24": (0, 800),
-          "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "hr": (0, 100), "pres": (500, 1100), "snow": (0, 1500)}
+          "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "wd": (0, 360), "gd": (0, 360), "hr": (0, 100), "pres": (500, 1100), "snow": (0, 1500)}
 
 # Temperatura actual: como mucho CURRENT_MAX_AGE (30 min) en todas las redes, sin excepciones.
 
@@ -124,15 +124,17 @@ def process(st, o, state, now, today):
     if t and age > OFFLINE_BY_SOURCE.get(st["source"], OFFLINE_AFTER):
         return {"st": "off", "t": t}
     if t and age > CURRENT_MAX_AGE:
-        for k in ("ta", "hr", "ws", "wg", "pres"):
+        for k in ("ta", "hr", "ws", "wg", "wd", "pres"):
             o.pop(k, None)
     if st["source"] in NO_CURRENT:   # Aneto: nunca en temperatura actual (aunque llegue a tiempo)
         o.pop("ta", None)
     if t and t < int(datetime.now(TZ).replace(hour=0, minute=0, second=0).timestamp()):
         # último dato de ayer: los valores "del día" no son de hoy
-        for k in ("tx", "tn", "pr", "gust"):
+        for k in ("tx", "tn", "pr", "gust", "gd"):
             o.pop(k, None)
     clean(o)
+    if o.get("wd") is not None and not o.get("ws"):
+        o.pop("wd")   # en calma la dirección no significa nada
 
     # extremos acumulados con nuestras propias lecturas (fuentes sin máx/mín, p. ej. SAIH)
     ext = state.setdefault("ext", {})
@@ -153,6 +155,7 @@ def process(st, o, state, now, today):
     # lectura en que la vimos subir (o bajar); la primera vez que se ve la estación hoy, solo si el valor
     # del momento es ese extremo (si no, la busca fill_times en las series de 10 min)
     tt = o.get("t") or now
+    gust_now = False   # la racha máxima del día se ha visto en esta lectura
     for key, cur, mk, tk, sign, tol in (("gust", "wg", "gmax", "gt", 1, 0.5), ("tx", "ta", "xmax", "xt", 1, 0.15),
                                        ("tn", "ta", "nmin", "nt", -1, 0.15)):
         v = o.get(key)
@@ -161,10 +164,21 @@ def process(st, o, state, now, today):
         if mk not in e:
             e[mk] = v
             e[tk] = tt if o.get(cur) is not None and abs(o[cur] - v) < tol else None
+            gust_now |= key == "gust" and e[tk] == tt
         elif sign * (v - e[mk]) > 0.05:
             e[mk], e[tk] = v, tt
+            gust_now |= key == "gust"
         if e.get(tk):
             o[tk] = e[tk]
+    # dirección de la racha máxima («gd»): la que da la red (AEMET) o, si no, la del viento en la lectura en
+    # que la vimos (solo si la racha del momento es la máxima: si no, no se sabe)
+    if o.get("gust") is not None:
+        if o.get("gd") is not None:
+            e["gd"] = o["gd"]
+        elif gust_now and o.get("wd") is not None and o.get("wg") is not None and abs(o["wg"] - o["gust"]) < 3:
+            e["gd"] = o["wd"]
+        if e.get("gd") is not None:
+            o["gd"] = e["gd"]
 
     # lluvia del día: estaciones que reinician el contador a otra hora (tz_shift)
     pr_raw = o.get("pr")

@@ -103,7 +103,53 @@ const Interp = (() => {
      krigeado ordinario no dependen de la meseta. */
   const WIND_ERR = 3, WIND_URB_ERR = 15, WIND_URB_W = 0.2;   // urbanas de aficionados (p.urb): ~5 veces menos que una aficionada normal   // varianza del error de una racha de aficionado (en fracciones de la meseta): a igual distancia, una oficial pesa ~4-5 veces más
   const NB = 20, HCELL = 10, RANGE_PREC = 35, NUG_PREC = 0.08;   // vecinas por punto; celda del índice espacial (km)
-  function train(pts, rangeKm, nuggetFrac) {
+  /* ---------- viento: anisotropía según la dirección
+     El viento cambia despacio a lo largo de su dirección (si sopla del NO a 100 km/h en Zaragoza y en Quinto,
+     aguas abajo, a 70, entre medias va bajando poco a poco) y más deprisa en perpendicular. Con las
+     direcciones de las estaciones (p.dir: de dónde viene; la de la racha máxima o la del viento medio) se
+     hace un campo del eje del flujo en una rejilla de 0,1°: media de ángulos dobles (el eje NO-SE es el
+     mismo sople del NO o del SE), ponderada por la velocidad, la distancia (gaussiana de AN_KM) y, las
+     oficiales, AN_WOFF veces. Coherencia R (0 si se contradicen, 1 si todas igual) y velocidad media dan la
+     razón de anisotropía ra = 1 + (AN_MAX − 1)·R²·min(1, vel/AN_V). En el krigeado la distancia se mide
+     a lo largo del eje dividida por √ra y en perpendicular multiplicada por √ra (misma área): menos ojos
+     de buey, que se alargan en la dirección del viento. */
+  const AN_MAX = 2.5, AN_KM = 35, AN_V = 30, AN_WOFF = 3, AN_STEP = 0.1;
+  function dirField(points) {
+    const P = points.filter(p => Number.isFinite(p.dir) && Number.isFinite(p.v) && p.v > 0);
+    if (P.length < 5) return null;
+    let S = Infinity, N = -Infinity, W = Infinity, E = -Infinity;
+    for (const p of P) { S = Math.min(S, p.lat); N = Math.max(N, p.lat); W = Math.min(W, p.lon); E = Math.max(E, p.lon); }
+    S -= 0.5; N += 0.5; W -= 0.5; E += 0.5;
+    const nx = Math.ceil((E - W) / AN_STEP) + 1, ny = Math.ceil((N - S) / AN_STEP) + 1;
+    const U = new Float32Array(nx * ny), V = new Float32Array(nx * ny), R = new Float32Array(nx * ny).fill(1);
+    const px = P.map(p => p.lon * KX), py = P.map(p => p.lat * KY);
+    const c2 = P.map(p => Math.cos(2 * p.dir * Math.PI / 180)), s2 = P.map(p => Math.sin(2 * p.dir * Math.PI / 180));
+    const w0 = P.map(p => (p.off ? AN_WOFF : p.urb ? 0.2 : 1)), sp = P.map(p => Math.max(p.v, 5));
+    const lim = (3 * AN_KM) ** 2, h2 = 2 * AN_KM * AN_KM;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = (W + i * AN_STEP) * KX, y = (S + j * AN_STEP) * KY;
+      let sw = 0, sc = 0, ss = 0, sv = 0;
+      for (let k = 0; k < P.length; k++) {
+        const d2 = (px[k] - x) ** 2 + (py[k] - y) ** 2;
+        if (d2 > lim) continue;
+        const w = w0[k] * Math.exp(-d2 / h2);
+        sw += w; sc += w * sp[k] * c2[k]; ss += w * sp[k] * s2[k]; sv += w * sp[k];
+      }
+      const o = j * nx + i;
+      if (sw < 0.05 || sv <= 0) continue;   // sin direcciones cerca: isótropo
+      const coh = Math.hypot(sc, ss) / sv, vel = sv / sw, ax = Math.atan2(ss, sc) / 2;   // eje (rumbo, rad)
+      U[o] = Math.sin(ax); V[o] = Math.cos(ax);   // vector del eje en (este, norte)
+      R[o] = 1 + (AN_MAX - 1) * coh * coh * Math.min(1, vel / AN_V);
+    }
+    return { S, W, nx, ny, U, V, R,
+             at(x, y) {   // celda más cercana (en km del krigeado): [ux, uy, √ra]
+               const i = Math.round(x / KX / AN_STEP - W / AN_STEP), j = Math.round(y / KY / AN_STEP - S / AN_STEP);
+               if (i < 0 || j < 0 || i >= nx || j >= ny) return null;
+               const o = j * nx + i;
+               return R[o] > 1.01 ? [U[o], V[o], Math.sqrt(R[o])] : null;
+             } };
+  }
+  function train(pts, rangeKm, nuggetFrac, af = null) {
     const n = pts.length;
     if (n < 3) return null;
     const X = Float64Array.from(pts, p => p.lon * KX), Y = Float64Array.from(pts, p => p.lat * KY);
@@ -115,7 +161,7 @@ const Interp = (() => {
       hash.get(k).push(i);
     }
     const nb = Math.min(NB, n), m1 = nb + 1;
-    return { X, Y, V, E, hash, n, nb, k: -3 / rangeKm, c1: 1 - nuggetFrac,
+    return { X, Y, V, E, hash, n, nb, k: -3 / rangeKm, c1: 1 - nuggetFrac, af,
              A: new Float64Array(m1 * m1), b: new Float64Array(m1), id: new Int32Array(nb), dd: new Float64Array(nb) };
   }
 
@@ -146,15 +192,18 @@ const Interp = (() => {
     const x = lon * KX, y = lat * KY, nf = nearest(m, x, y);
     if (!nf) return null;
     const { A, b, id, X, Y, V, E, k, c1 } = m, N = nf + 1;
+    // distancia: euclídea o, con el campo del viento, anisótropa (más larga a través del flujo)
+    const an = m.af && m.af.at(x, y);
+    const dist = an ? (dx, dy) => Math.hypot((dx * an[0] + dy * an[1]) / an[2], (dy * an[0] - dx * an[1]) * an[2]) : Math.hypot;
     // sistema del krigeado ordinario (N × N, el último es el multiplicador de Lagrange)
     for (let i = 0; i < nf; i++) {
       const qi = id[i];
       for (let j = 0; j < i; j++) {
-        const qj = id[j], c = c1 * Math.exp(k * Math.hypot(X[qi] - X[qj], Y[qi] - Y[qj]));
+        const qj = id[j], c = c1 * Math.exp(k * dist(X[qi] - X[qj], Y[qi] - Y[qj]));
         A[i * N + j] = c; A[j * N + i] = c;
       }
       A[i * N + i] = 1 + E[qi]; A[i * N + nf] = 1; A[nf * N + i] = 1;   // E: error de medida propio de la estación (pesa menos)
-      b[i] = c1 * Math.exp(k * Math.hypot(X[qi] - x, Y[qi] - y));
+      b[i] = c1 * Math.exp(k * dist(X[qi] - x, Y[qi] - y));
     }
     A[nf * N + nf] = 0; b[nf] = 1;
     // eliminación gaussiana con pivoteo parcial, en el sitio
@@ -524,7 +573,7 @@ const Interp = (() => {
     const g0 = solve(G, gr) || [0, 0, 0], glob = [clampTo(g0[1], WZG), clampTo(g0[2], WT)];
     // residuos frente a la tendencia local de cada estación, krigeados
     const res = pts.map((p, i) => { const [bz, bt] = windSlopes(P, P.X[i], P.Y[i], glob); return { ...p, v: p.v - bz * P.Z[i] - bt * P.T[i] }; });
-    const m = train(res, opts.rangeKm || 60, opts.nugget ?? 0.15);
+    const m = train(res, opts.rangeKm || 60, opts.nugget ?? 0.15, opts.af || null);
     if (!m) return null;
     // rejilla geográfica × niveles de altitud (como la temperatura): A = residuo + bz·z (con z acotada), C = bt
     const [S0, W0, N0, E0] = DEM.bbox;
@@ -593,15 +642,16 @@ const Interp = (() => {
     // SIAR. Donde solo hay aficionadas, entre ellas pesan igual que antes.
     // las urbanas (sin mástil, entre edificios) pesan mucho menos aún, también en la tendencia con el relieve
     if (kind === "wind") pts = pts.map(p => ({ ...p, err: p.off ? 0 : p.urb ? WIND_URB_ERR : WIND_ERR }));
+    const af = kind === "wind" ? dirField(pts) : null;   // eje del viento (antes de juntar estaciones)
     pts = decluster(pts, opts.cell || 0.01);   // solo junta las que están en el mismo sitio (~1 km)
     if (kind === "temp") pts = despike(pts, 25, 6);
     else if (kind === "wind") pts = despike(pts, 25, 35, true);   // una racha oficial alta no se quita por sus vecinas aficionadas
     if (pts.length < 5) return null;
     if (kind === "wind" && DEM && opts.alt !== false) {
-      const mw = fitWind(pts, opts, DEM);
+      const mw = fitWind(pts, { ...opts, af }, DEM);
       if (mw) return mw;
     }
-    const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" ? 0.15 : kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08));
+    const m = train(pts, opts.rangeKm || (kind === "prec" ? RANGE_PREC : 60), opts.nugget ?? (kind === "wind" ? 0.15 : kind === "hum" ? 0.3 : kind === "prec" ? NUG_PREC : 0.08), af);
     return m ? { m, n: pts.length, kind, scale: opts.scale, trend: null, dem: null, note: "" } : null;
   }
 

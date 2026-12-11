@@ -181,7 +181,7 @@ def obs_from_obs10(o):
         if last_k is not None:
             r["t"] = t0 + last_k * STEP
             r["ta"] = ta[last_k]
-            for v, key, f in (("hr", "hr", 1), ("vv", "ws", 3.6), ("vmax", "wg", 3.6), ("pres", "pres", 1)):
+            for v, key, f in (("hr", "hr", 1), ("vv", "ws", 3.6), ("vmax", "wg", 3.6), ("dv", "wd", 1), ("pres", "pres", 1)):
                 arr = d.get(v) or []
                 if last_k < len(arr) and arr[last_k] is not None:
                     r[key] = round(arr[last_k] * f, 1)
@@ -216,6 +216,10 @@ def obs_from_obs10(o):
         gusts = [x for x in (d.get("vmax") or [])[k_mid:] if x is not None]
         if gusts:
             r["gust"] = round(max(gusts) * 3.6, 1)
+            vm, dm = (d.get("vmax") or [])[k_mid:], (d.get("dmax") or [])[k_mid:]
+            kmax = max(range(len(vm)), key=lambda k: vm[k] if vm[k] is not None else -1)
+            if kmax < len(dm) and dm[kmax] is not None:
+                r["gd"] = dm[kmax]   # dirección de la racha máxima
         # lluvia: horas completas del día + diezminutales de la hora en curso
         prec_h = d.get("prec") or []
         pr, covered = 0.0, midnight
