@@ -591,7 +591,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
         return np.stack(inputs(T, lat, lon, alt, terr, P1, Pb, aT, aP, nT, nP), 1), aT, alt, lat, lon
 
     # 3) verificación día a día (pesos aprendidos solo con días anteriores: previsión honesta)
-    ver, train = [], []
+    ver, train, WD = [], [], {}
     for T in days:
         if T - timedelta(days=1) not in EF or len(OB.get(T, {})) < 50 or T not in EF:
             continue
@@ -599,6 +599,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
         X, aT, alt, lat, lon = station_X(T, ids)
         obs = np.array([OB[T][s][0] for s in ids], dtype=float)
         w = learn([(x, y, DECAY ** (T - d).days) for d, x, y in train])
+        WD[T] = w
         ours = aT + X @ w
         ea, eo = aT - obs, ours - obs
         good = np.isfinite(ea) & np.isfinite(eo)
@@ -625,9 +626,13 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
     TP = G.terrain_px()
     terr_px = [TP[..., k] for k in range(4)]
     fc_days, fc_info = [], {}
-    for T in (today, today + timedelta(days=1)):
+    # y los días pasados verificados que aún no tienen mapa (con los pesos que había ese día: lo que se
+    # habría previsto entonces), para revisar el error en el mapa
+    past = [T for T in sorted(WD) if T < today and not (store / "fc" / f"{T}.png").exists()]
+    for T in past + [today, today + timedelta(days=1)]:
         if T not in AR or T - timedelta(days=1) not in EF or T - timedelta(days=1) not in AR:
             continue
+        w_T = WD[T] if T < today else wlast
         f1 = EF[T - timedelta(days=1)]
         older = [EF[T - timedelta(days=k)] for k in range(2, 8) if T - timedelta(days=k) in EF] or [f1]
         P1 = f1.field(G, TP)
@@ -636,10 +641,14 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
         nT = NI[T].px(G) if T in NI else None
         nP = NI[T - timedelta(days=1)].px(G) if T - timedelta(days=1) in NI else None
         F = inputs(T, None, None, None, terr_px, P1, Pb, aT, aP, nT, nP)
-        ours = aT + sum(wi * f for wi, f in zip(wlast, F))
+        ours = aT + sum(wi * f for wi, f in zip(w_T, F))
         enc_png(store / "fc" / f"{T}.png", ours)
         enc_png(store / "fc" / f"{T}_arome.png", aT - 6.5 * (G.z - G.zs) * 0.001)   # AROME a 250 m (−6,5 °C/km)
         fc_days.append(T.isoformat())
+        if T < today:
+            log(f"  MOS: mapa del {T} (día pasado, con los pesos de entonces)")
+            del P1, Pb, aT, aP, nT, nP, F, ours
+            continue
         reg = REG.get(T)
         fc_info[T.isoformat()] = {"night": {"type": reg[0], "text": reg[1], **reg[2]} if reg else None,
                                   "inv_prev": INV.get(T - timedelta(days=1)), "run": ameta.get(T.isoformat(), {}).get("tn")}

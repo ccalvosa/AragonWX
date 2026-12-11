@@ -158,6 +158,11 @@ const Mos = (() => {
     const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
     $("#mos-errbox").hidden = !mode.startsWith("err");
+    if (mode.startsWith("err") && day > s.today) {   // mañana aún no tiene medidas: se pasa a hoy
+      $("#mos-day").value = s.today;
+      toast("Ese día aún no tiene mínimas medidas: se muestra el error de hoy (provisional).");
+      return show();
+    }
     if (mode.startsWith("err")) {
       try { await showErr(s, day, mode); } catch { toast("No se ha podido cargar la previsión o las medidas de ese día."); }
       return;
