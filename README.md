@@ -240,6 +240,11 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   18 h (con 51 h de alcance, hoy y mañana; si falta el principio del día, se indica). Botones «Máxima
   del día» y «Mínima del día»; la barra de tiempo pasa de día en día. Igual, la **racha máxima del día** (`gx_HH.png`, la más
   alta de las rachas de cada hora; botón «Racha máx. del día»).
+  **Día en curso** (`carry_history`): las horas de hoy anteriores al inicio de la pasada se toman de las
+  pasadas anteriores (la más reciente manda) y se publican como `ht_<hora UTC>.png` (temperatura) y
+  `hg_<hora UTC>.png` (racha), que la siguiente pasada vuelve a arrastrar; así la máxima, la mínima y la
+  racha máxima de hoy salen con el día entero (la etiqueta dice hasta qué hora vienen de pasadas
+  anteriores: `daycover` lleva un tercer número).
 - **Exportar animación** (menús del radar y del satélite; `js/animexport.js`): la animación de la vista
   actual como **vídeo MP4** (H.264 con WebCodecs y mp4-muxer: WhatsApp lo reproduce siempre) o **GIF**,
   a velocidad lenta, normal o rápida, y si se quiere con los valores de las estaciones de AEMET en el

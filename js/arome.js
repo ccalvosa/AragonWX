@@ -23,11 +23,13 @@ const Arome = (() => {
     tn:   { label: "Mínima del día", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99, daily: true },
     gx:   { label: "Racha máxima del día", unit: "km/h", scale: "wind", dec: 0, dec0: c => c, min: -1, daily: true },
   };
-  /* tx/tn: un fotograma por día (h = las 12:00 locales); qué horas del día cubre la pasada */
+  /* tx/tn/gx: un fotograma por día (h = las 12:00 locales); qué horas del día cubre la pasada (y, en el día
+     en curso, desde qué hora es de esta pasada: lo anterior, de las pasadas anteriores) */
   const dayText = (f, long) => {
     const day = new Date(f.t).toLocaleDateString("es-ES", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : undefined, timeZone: "Europe/Madrid" });
     const c = M?.daycover?.[String(f.h)];
-    const part = c && (c[0] > 0 || c[1] < 23) ? ` (de las ${c[0]}:00 a las ${c[1]}:59)` : "";
+    const part = (c && (c[0] > 0 || c[1] < 23) ? ` (de las ${c[0]}:00 a las ${c[1]}:59)` : "")
+      + (c && c[2] != null ? `${long ? "; hasta las" : " · hasta"} ${c[2]}:00${long ? " con pasadas anteriores" : " h, pasadas ant."}` : "");   // día en curso
     return day + part;
   };
   /* opacidad del campo (deja ver el mapa de fondo), recordada en este navegador */

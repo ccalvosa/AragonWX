@@ -85,6 +85,53 @@ ENC = {
 DAY_COVER = (6, 18)   # horas locales que tiene que cubrir la pasada para dar la máxima y la mínima de un día
 
 
+def carry_history(sdir, publish, run):
+    """Horas de hoy (hora peninsular) anteriores al inicio de esta pasada, de las pasadas anteriores, para
+    que la máxima, la mínima y la racha máxima del día en curso tengan el día entero: ht_<s>.png (t2m) y
+    hg_<s>.png (racha), con s = hora UTC en segundos / 3600. De la publicada: sus horas (la más reciente
+    manda) y las que ella ya arrastraba. Devuelve cuántas horas se arrastran."""
+    import subprocess
+    import tarfile
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Europe/Madrid")
+    r0 = int(datetime.strptime(run, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()) // 3600
+    today = datetime.fromtimestamp(r0 * 3600, tz).date()
+    prev = publish if (publish / "manifest.json").exists() else None
+    if prev is None:   # vuelta nueva del flujo: la publicada está en la rama «arome»
+        tmp = sdir.parent / "_prev"
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        try:
+            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "+arome:refs/remotes/origin/arome"], check=True, timeout=120)
+            tar = subprocess.run(["git", "archive", "origin/arome"], check=True, capture_output=True, timeout=120).stdout
+            with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
+                tf.extractall(tmp, members=[m for m in tf.getmembers()
+                                            if re.match(r"(manifest\.json|t2m_\d+\.png|gust_\d+\.png|h[tg]_\d+\.png)$", m.name)])
+            prev = tmp if (tmp / "manifest.json").exists() else None
+        except Exception as e:   # noqa: BLE001
+            log(f"  AROME: sin la pasada anterior ({type(e).__name__}: {e})")
+    for p in list(sdir.glob("ht_*.png")) + list(sdir.glob("hg_*.png")):
+        p.unlink()
+    if prev is None:
+        return 0
+    pr0 = int(datetime.strptime(json.load(open(prev / "manifest.json"))["run"], "%Y-%m-%dT%H:%M:%SZ")
+              .replace(tzinfo=timezone.utc).timestamp()) // 3600
+    got = {}   # hora UTC -> {"t": ruta, "g": ruta}
+    for p in prev.glob("h[tg]_*.png"):
+        got.setdefault(int(p.stem[3:]), {})["t" if p.name[1] == "t" else "g"] = p
+    for k, pre in (("t", "t2m"), ("g", "gust")):
+        for p in prev.glob(f"{pre}_*.png"):
+            got.setdefault(pr0 + int(p.stem.split("_")[1]), {})[k] = p   # la pasada publicada manda sobre lo arrastrado
+    n = 0
+    for st, d in got.items():
+        if st >= r0 or datetime.fromtimestamp(st * 3600, tz).date() != today or "t" not in d:
+            continue
+        for k, f in d.items():
+            shutil.copy(f, sdir / f"h{k}_{st}.png")
+        n += 1
+    return n
+
+
 def daily_extremes(sdir, run):
     """Máxima y mínima de cada día (hora peninsular) con la temperatura a 2 m de cada hora de la pasada:
     tx_HH.png / tn_HH.png (y la racha máxima del día, gx_HH.png, con la racha de cada hora), con HH la hora de la pasada de las 12:00 locales de ese día. Solo los días
@@ -97,19 +144,23 @@ def daily_extremes(sdir, run):
     for p in sorted(sdir.glob("t2m_*.png")):
         h = int(p.stem.split("_")[1])
         loc = datetime.fromtimestamp(r0.timestamp() + h * 3600, tz)
-        days.setdefault(loc.date(), []).append((loc.hour, h, p))
+        days.setdefault(loc.date(), []).append((loc.hour, p, sdir / f"gust_{h:02d}.png", True))
+    for p in sorted(sdir.glob("ht_*.png")):   # horas de hoy de pasadas anteriores (carry_history)
+        st = int(p.stem[3:])
+        loc = datetime.fromtimestamp(st * 3600, tz)
+        days.setdefault(loc.date(), []).append((loc.hour, p, sdir / f"hg_{st}.png", False))
     out = {}
     for day, hs in days.items():
         hrs = [x[0] for x in hs]
         if min(hrs) > DAY_COVER[0] or max(hrs) < DAY_COVER[1]:
             continue
         mx = mn = gx = None
-        for _, h, p in hs:
+        own = [x[0] for x in hs if x[3]]
+        for _, p, gp, _ in hs:
             c = np.asarray(Image.open(p)).astype(np.float32)
             t = np.where(c == 255, np.nan, c / 2.5 - 40)
             mx = t if mx is None else np.fmax(mx, t)
             mn = t if mn is None else np.fmin(mn, t)
-            gp = sdir / f"gust_{h:02d}.png"
             if gp.exists():
                 g = np.asarray(Image.open(gp)).astype(np.float32)
                 g = np.where(g == 255, np.nan, g)
@@ -120,7 +171,7 @@ def daily_extremes(sdir, run):
         to_png(sdir / f"tn_{hh:02d}.png", mn, "tn")
         if gx is not None:
             to_png(sdir / f"gx_{hh:02d}.png", gx, "gx")
-        out[hh] = [min(hrs), max(hrs)]
+        out[hh] = [min(hrs), max(hrs)] + ([min(own)] if own and min(own) > min(hrs) else [])   # 3.º: desde qué hora es de esta pasada
     return out
 
 # identidad de lo publicado: pasada + recorte (si cambia el recorte, se rehace)
@@ -423,7 +474,10 @@ def process(stage, publish, published_run, budget):
     # pasada completa: máxima y mínima de cada día, y se publica
     for p in list(sdir.glob("tx_*.png")) + list(sdir.glob("tn_*.png")) + list(sdir.glob("gx_*.png")):
         p.unlink()
+    nprev = carry_history(sdir, publish, run)
     cover = daily_extremes(sdir, run)
+    if nprev:
+        log(f"  AROME: {nprev} horas de hoy de pasadas anteriores para los extremos del día")
     if publish.exists():
         shutil.rmtree(publish)
     publish.mkdir(parents=True)
