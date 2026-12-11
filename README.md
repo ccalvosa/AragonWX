@@ -152,7 +152,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   de la racha es la `dmax` del diezminutal de la `vmax` máxima); WU (`winddir`), WeatherCloud
   (`wdiravg_current`), Holfuy (`avg_dir`), Meteoclimatic (`azimuth`), SIAR (`DirViento`), SAIH (`SMDVI`)
   y WeatherLink (`windDirection`) dan la del momento, y la de la racha es la del viento en la lectura en
-  que se vio la racha máxima (si la racha del momento es esa). Ecowitt, Ibericam, AVAMET y Arantec no
+  que se vio subir la racha máxima: media vectorial (ponderada por la velocidad) de las direcciones del
+  viento medio de nuestras lecturas de la última hora, solo con 2 o más lecturas con viento (≥ 3 km/h)
+  y coherentes (R ≥ 0,8); si no, esa racha queda sin dirección. Las flechas salen también en los grupos
+  de estaciones (dirección media si es clara, R ≥ 0,7) y nunca en las de calidad de viento deficiente. Ecowitt, Ibericam, AVAMET y Arantec no
   dan dirección. En calma no se publica. Variable nueva **«Viento medio»** (`ws`) (las estaciones con calidad de viento deficiente no salen nunca, aunque se
   marque «Mostrar datos de calidad dudosa»; solo con «Sin control de calidad») y flechas de dirección
   en las etiquetas de la racha y el viento medio, la ficha y el ranking.

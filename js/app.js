@@ -503,8 +503,9 @@ function makeCluster(scaleKey) {
       const mid = vals.length >> 1;
       const med = vals.length ? (vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2) : null;
       const c = colorFor(scaleKey, med), d = cl.getAllChildMarkers()[0]?.options.dec ?? 1;
+      const dd = meanDir(cl.getAllChildMarkers().filter(m => m.options.dir != null).map(m => [m.options.dir, m.options.v]));
       return L.divIcon({ className: "vm-wrap", iconSize: null,
-        html: `<span class="vm cl" title="Mediana de ${cl.getChildCount()} estaciones" style="background:${c};color:${inkFor(c)}">${scaleKey === "anom" ? signed(med, d) : fmt(med, d)}</span>` });
+        html: `<span class="vm cl" title="Mediana de ${cl.getChildCount()} estaciones${dd != null ? ` · viento del ${dirName(dd)}` : ""}" style="background:${c};color:${inkFor(c)}">${dirArrow(dd)}${scaleKey === "anom" ? signed(med, d) : fmt(med, d)}</span>` });
     },
   });
 }
@@ -652,10 +653,11 @@ function render() {
       const cls = ["vm", SOURCES[s.src]?.official ? "official" : "", qFlag(s.q, def.q) === "C" ? "checked" : "",
                    qFlag(s.q, def.q) === "D" ? "doubtful" : "", extra && extra.gaps ? "gappy" : "",
                    (S.v === "xa" && s.xq === "i") || (S.v === "na" && s.nq === "i") || (S.rainRaw && qcHidden(s)) ? "rough" : ""].join(" ");   // anomalía solo con la normal interpolada
-      const dd = def.dir && S.mode !== "hist" ? s[def.dir] : null;   // dirección del viento (de dónde viene)
-      const arrow = dd != null ? `<i class="wdir" style="transform:rotate(${Math.round(dd)}deg)" title="del ${dirName(dd)}">↓</i>` : "";
+      // dirección del viento (de dónde viene); no en las de calidad de viento deficiente
+      const dd = def.dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? s[def.dir] ?? null : null;
+      const arrow = dirArrow(dd);
       const m = L.marker([s.lat, s.lon], {
-        v, dec: def.dec, keyboard: false, riseOnHover: true, draggable: editDrag,   // modo edición: se mueven arrastrando
+        v, dec: def.dec, dir: dd, keyboard: false, riseOnHover: true, draggable: editDrag,   // modo edición: se mueven arrastrando
         zIndexOffset: SOURCES[s.src]?.official ? 1000 : 0,   // AEMET, SAIH y SIAR por encima si se tocan
         icon: L.divIcon({ className: "vm-wrap", iconSize: null, html: `<span class="${cls}" style="background:${c};color:${inkFor(c)}">${arrow}${def.signed ? signed(v, def.dec) : fmt(v, def.dec)}</span>` }),
       });
@@ -1009,7 +1011,7 @@ function drawInterp() {
   const es = !S.onlyAr, zone = INTERP_PARTS[es ? "es" : "ar"];
   const vis = visibleStations().concat(interpOnlyStations());
   const groups = zone.map(z => vis.filter(([s]) => z.take(s)).map(([s, v]) => ({ lat: s.lat, lon: s.lon, alt: s.alt, v, s, off: !!SOURCES[s.src]?.official, err: stationErr(s, def), urb: def.scale === "wind" && urbanWind(s),
-    dir: def.dir && S.mode !== "hist" ? (s[def.dir] ?? s.wd ?? null) : null })));
+    dir: def.dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? (s[def.dir] ?? s.wd ?? null) : null })));
   const kind = def.scale === "temp" ? "temp" : def.scale?.startsWith("prec") ? "prec" : def.scale === "wind" ? "wind" : def.scale === "hum" ? "hum" : "days";
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
@@ -1568,8 +1570,8 @@ function openStation(id, fly = true) {
     tile("Lluvia hoy", fmt(st.pr), "mm", st.pr != null && colorFor("prec", st.pr)),
     tile("Última hora", fmt(st.p1), "mm", st.p1 != null && colorFor("prec1h", st.p1)),
     tile("24 horas", fmt(st.p24), "mm", st.p24 != null && colorFor("prec", st.p24)),
-    tile("Racha máx.", fmt(st.gust, 0), "km/h", st.gust != null && colorFor("wind", st.gust), st.gust != null ? [st.gd != null ? `del ${dirName(st.gd)}` : "", st.gt ? `a las ${hhmm(st.gt)}` : ""].filter(Boolean).join(" · ") : ""),
-    tile("Viento", fmt(st.ws, 0), "km/h", st.ws != null && colorFor("wind", st.ws), [st.wd != null && st.ws ? `del ${dirName(st.wd)}` : "", st.wg != null ? `racha ${fmt(st.wg, 0)}` : ""].filter(Boolean).join(" · ")),
+    tile("Racha máx.", fmt(st.gust, 0), "km/h", st.gust != null && colorFor("wind", st.gust), st.gust != null ? [st.gd != null && qFlag(st.q, 3) !== "D" ? `del ${dirName(st.gd)}` : "", st.gt ? `a las ${hhmm(st.gt)}` : ""].filter(Boolean).join(" · ") : ""),
+    tile("Viento", fmt(st.ws, 0), "km/h", st.ws != null && colorFor("wind", st.ws), [st.wd != null && st.ws && qFlag(st.q, 3) !== "D" ? `del ${dirName(st.wd)}` : "", st.wg != null ? `racha ${fmt(st.wg, 0)}` : ""].filter(Boolean).join(" · ")),
     tile("Humedad", fmt(st.hr, 0), "%", st.hr != null && colorFor("hum", st.hr)),
     st.snow != null ? tile("Nieve", fmt(st.snow, 0), "cm", colorFor("snowDepth", st.snow)) : "",
   ].join("");
@@ -2132,6 +2134,15 @@ function openHydro(kind, id) {
 const TIME_OF = { gust: "gt", tx: "xt", tn: "nt", xa: "xt", na: "nt" };
 /* dirección del viento en 16 rumbos («NNO»): de dónde viene */
 const DIR16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+/* flecha hacia donde va el viento (d: de dónde viene, en grados) */
+const dirArrow = d => d == null ? "" : `<i class="wdir" style="transform:rotate(${Math.round(d)}deg)">↓</i>`;
+/* dirección media de un grupo [[dir, vel]]: media vectorial ponderada por la velocidad; null si no hay
+   una clara (coherencia < 0,7: unas de un lado y otras de otro) */
+function meanDir(list) {
+  let x = 0, y = 0, w = 0;
+  for (const [d, v] of list) { const k = Math.max(v || 0, 1), r = d * Math.PI / 180; x += k * Math.sin(r); y += k * Math.cos(r); w += k; }
+  return w && Math.hypot(x, y) / w >= 0.7 ? (Math.atan2(x, y) * 180 / Math.PI + 360) % 360 : null;
+}
 function dirName(d) { return DIR16[Math.round(((d % 360) + 360) % 360 / 22.5) % 16]; }
 function rankTime(s) { return S.mode !== "hist" && TIME_OF[S.v] ? s[TIME_OF[S.v]] || null : null; }
 function openRanking() {
@@ -2141,7 +2152,7 @@ function openRanking() {
   else if (def.hydro === "reservoirs" && HYDRO) items = HYDRO.meta.reservoirs.map(r => [r, HYDRO.reservoirs[r.id]?.pct]).filter(x => x[1] != null).map(([r, v]) => ({ id: r.id, name: r.name, v, kind: "reservoirs" }));
   else {
     const view = map.getBounds();
-    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon])).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt, t: rankTime(s), d: currentDef().dir && S.mode !== "hist" ? s[currentDef().dir] : null }));
+    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon])).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt, t: rankTime(s), d: currentDef().dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? s[currentDef().dir] : null }));
   }
   items.sort((a, b) => b.v - a.v);
   const row = (it, i) => `<tr data-id="${esc(it.id)}" data-kind="${it.kind || ""}"><td class="muted num">${i + 1}</td>

@@ -16,6 +16,7 @@ Salida (out/):
 y, al cambiar de día, cierra el día anterior en history/AAAA-MM.json.
 """
 
+import math
 import argparse
 import calendar
 import re
@@ -170,13 +171,25 @@ def process(st, o, state, now, today):
             gust_now |= key == "gust"
         if e.get(tk):
             o[tk] = e[tk]
-    # dirección de la racha máxima («gd»): la que da la red (AEMET) o, si no, la del viento en la lectura en
-    # que la vimos (solo si la racha del momento es la máxima: si no, no se sabe)
+    # dirección de la racha máxima («gd»): la que da la red (AEMET) o, si no, una estimación con la dirección
+    # del viento medio de nuestras lecturas de la última hora cuando vemos subir la racha máxima (entre la
+    # lectura anterior y esta): media vectorial ponderada por la velocidad, solo si hay al menos GD_N
+    # lecturas con viento (≥ GD_V km/h) y son coherentes (R ≥ GD_R: todas de un mismo lado). Si no, la racha
+    # nueva queda sin dirección (no se deja la de la racha anterior).
+    wh = [x for x in e.get("wh", []) if tt - x[0] <= GD_WIN]
+    if o.get("wd") is not None and (o.get("ws") or 0) >= GD_V and not any(x[0] == tt for x in wh):
+        wh.append([tt, o["wd"], o["ws"]])
+    e["wh"] = wh
     if o.get("gust") is not None:
         if o.get("gd") is not None:
             e["gd"] = o["gd"]
-        elif gust_now and o.get("wd") is not None and o.get("wg") is not None and abs(o["wg"] - o["gust"]) < 3:
-            e["gd"] = o["wd"]
+        elif gust_now:
+            e.pop("gd", None)
+            if len(wh) >= GD_N:
+                sx = sum(w * math.sin(math.radians(d)) for _, d, w in wh)
+                cy = sum(w * math.cos(math.radians(d)) for _, d, w in wh)
+                if math.hypot(sx, cy) / sum(w for *_, w in wh) >= GD_R:
+                    e["gd"] = round(math.degrees(math.atan2(sx, cy))) % 360
         if e.get("gd") is not None:
             o["gd"] = e["gd"]
 
@@ -361,6 +374,7 @@ def fill_times(rows, state, obs10, series, day0):
     log(f"  Horas de los extremos: {n} recuperadas de las series de 10 min")
 
 
+GD_WIN, GD_N, GD_V, GD_R = 3600, 2, 3, 0.8   # dirección estimada de la racha (ventana, lecturas, km/h, coherencia)
 STUCK_H = 48 * 3600
 STUCK_KEYS = ("gust", "ws", "wg", "hr")   # la lluvia a 0 y la nieve fija son normales; la temperatura: «congelada»
 STUCK_OTHERS = ("gust", "ws", "wg", "wd", "gd", "hr", "pr", "p1", "p24", "pres")
