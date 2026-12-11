@@ -77,6 +77,7 @@ GAP_AGE_DEFAULT = 45 * 60
 # Estación que transmite pero sin temperatura (sensor cortado: p. ej. Víu, WU, 9/12/2026): si dura más
 # de esto, su máxima y su mínima del día no se publican (alcance "temp")
 TEMP_MISS_MAX = 45 * 60
+INTV_K, INTV_MAX = 2.5, 3 * 3600   # límite de retraso: 2,5 veces el ritmo habitual de la estación (≤ 3 h)
 # corte de nuestras lecturas: la máxima/mínima calculada se publica si queda al menos esto por encima/
 # debajo de la temperatura de antes y de después del corte (en ~1 h no se sale tanto de ese tramo)
 GAP_TMARGIN = 1.5
@@ -268,11 +269,30 @@ def day_gap(st, o, state, now, today, src_alive):
     if prev and prev[0] == "sin datos":   # regla anterior (un fallo suelto): se vuelve a juzgar
         del ids[sid]
         prev = None
-    if prev and prev[1] == "all":
-        return tuple(prev)
     tmiss = g.setdefault("tmiss", {})
     midnight = int(datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     thr = SERIES_SOURCES[src] if src in SERIES_SOURCES else GAP_AGE.get(src, GAP_AGE_DEFAULT)
+    # ritmo habitual de envío de cada estación (media móvil de los intervalos entre datos nuevos): una que
+    # sube cada 30-60 min no tiene un corte por llegar con 50 min (antes se perdía el día entero: Rasal)
+    iv = state.setdefault("intv", {})
+    if o.get("t"):
+        rec = iv.get(sid)
+        if not rec:
+            iv[sid] = rec = [o["t"], None]
+        elif o["t"] > rec[0]:
+            dt = o["t"] - rec[0]
+            if dt < 6 * 3600:
+                rec[1] = dt if rec[1] is None else round(0.8 * rec[1] + 0.2 * dt)
+            rec[0] = o["t"]
+    if thr and src not in SERIES_SOURCES and iv.get(sid) and iv[sid][1]:
+        thr = max(thr, min(INTV_MAX, INTV_K * iv[sid][1]))
+    if prev and prev[0].startswith("último dato de hace") and src not in SERIES_SOURCES:
+        m = re.search(r"(\d+) min", prev[0])   # marcado con el límite de la red: se vuelve a juzgar con el suyo
+        if m and int(m.group(1)) * 60 <= thr:
+            del ids[sid]
+            prev = None
+    if prev and prev[1] == "all":
+        return tuple(prev)
     hit = None
     nmiss = g.setdefault("nmiss", {})
     if o.get("st") != "ok":
@@ -959,9 +979,9 @@ def main():
         s = stats.setdefault(src, {"n": 0, "ok": 0, "off": 0})
         s["n"] += 1
         s[o["st"]] = s.get(o["st"], 0) + 1
-        # AEMET: su histórico oficial está en aemet-explorer; las «extra» (resto de España y altas sin
-        # revisar) solo se ven en directo
-        if o["st"] == "ok" and src != "AEMET" and not st.get("extra"):
+        # AEMET: su histórico oficial está en aemet-explorer. Las «extra» (descubiertas solas: Ecowitt y
+        # Meteoclimatic fuera de la lista) también se guardan si están en Aragón o su franja
+        if o["st"] == "ok" and src != "AEMET" and (not st.get("extra") or in_aragon(st["lat"], st["lon"], margin=0.3)):
             daily = {k: o[k] for k in ("tx", "tn", "pr", "gust") if o.get(k) is not None}
             if daily:
                 snap[st["id"]] = daily

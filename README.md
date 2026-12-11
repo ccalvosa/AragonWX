@@ -141,6 +141,12 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   oficial pesa ~4-5 veces más), en la misma celda de ~1 km manda la oficial, el filtro de picos
   no quita una oficial y la pepita baja a 0,15. Donde solo hay aficionadas, entre ellas pesan
   igual. 9/12/2026 en Aragón: el mapa se separa de las oficiales 3,1 km/h de media (antes 6,3).
+  **Cortes por retraso con el ritmo de cada estación**: cada estación aprende su ritmo habitual de envío
+  (media móvil de los intervalos entre datos nuevos, `state["intv"]`) y el límite de «último dato de
+  hace N min» es el mayor entre el de su red y 2,5 veces ese ritmo (≤ 3 h): una que sube cada 30-60 min
+  ya no pierde el día por llegar con 50 min (Rasal). Y «sin datos» solo cuenta si dura más que ese
+  límite. **Histórico**: también se guardan las «extra» de Aragón y su franja (Ecowitt y Meteoclimatic
+  descubiertas solas); AEMET sigue en aemet-explorer.
   **Lecturas sueltas erróneas en la máxima y la mínima que calculamos nosotros** (Ecowitt, WeatherLink…:
   fuentes sin extremos propios): una lectura que salta más de 6 °C desde la anterior no entra en los
   extremos ni sale como temperatura actual hasta que la siguiente la confirme (a ≤ 3 °C; un 0,0 exacto no
