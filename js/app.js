@@ -493,7 +493,7 @@ function passFilter(v) {
 let stationsLayer = null, hydroLayer = null, manualLayer = null, cynpLayer = null, refLayer = null, camsLayer = null, interpLayer = null;
 let markersById = new Map();
 
-function makeCluster(scaleKey) {
+function makeCluster(scaleKey, cls = "") {
   return L.markerClusterGroup({
     // reglas de la web anterior: agrupar etiquetas a menos de 20 px hasta el zoom 15
     maxClusterRadius: 20, disableClusteringAtZoom: 15, showCoverageOnHover: false,
@@ -504,8 +504,8 @@ function makeCluster(scaleKey) {
       const med = vals.length ? (vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2) : null;
       const c = colorFor(scaleKey, med), d = cl.getAllChildMarkers()[0]?.options.dec ?? 1;
       const dd = meanDir(cl.getAllChildMarkers().filter(m => m.options.dir != null).map(m => [m.options.dir, m.options.v]));
-      return L.divIcon({ className: "vm-wrap", iconSize: null,
-        html: `<span class="vm cl" title="Mediana de ${cl.getChildCount()} estaciones${dd != null ? ` · viento del ${dirName(dd)}` : ""}" style="background:${c};color:${inkFor(c)}">${dirArrow(dd)}${scaleKey === "anom" ? signed(med, d) : fmt(med, d)}</span>` });
+      return L.divIcon({ className: "vm-wrap" + (cls ? " " + cls : ""), iconSize: null,
+        html: `<span class="vm cl" title="Mediana de ${cl.getChildCount()} estaciones${dd != null ? ` · viento del ${dirName(dd)}` : ""}" style="background:${c};color:${inkFor(c)}">${dirArrow(dd)}${scaleKey === "anom" || scaleKey === "err" ? signed(med, d) : fmt(med, d)}</span>` });
     },
   });
 }

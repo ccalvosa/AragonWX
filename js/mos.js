@@ -124,18 +124,11 @@ const Mos = (() => {
       paint(I.v, I.g, "err");
       vals = { v: I.v, g: I.g, err: true };
     }
-    // etiquetas agrupadas como las de las estaciones (el grupo muestra la mediana de sus errores)
-    lbls = L.markerClusterGroup({ maxClusterRadius: 24, disableClusteringAtZoom: 13, showCoverageOnHover: false,
-      spiderfyOnMaxZoom: false, chunkedLoading: true, animate: false,
-      iconCreateFunction: cl => {
-        const e = cl.getAllChildMarkers().map(m => m.options.e).sort((x, y) => x - y), k = e.length >> 1;
-        const med = e.length % 2 ? e[k] : (e[k - 1] + e[k]) / 2, c = colorFor("err", med);
-        return L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
-          html: `<span class="vm cl" title="Mediana del error de ${e.length} estaciones" style="background:${c};color:${inkFor(c)}">${signed(med, 1)}</span>` });
-      } }).addTo(map);
-    for (const p of pts) {
+    // etiquetas solo de Aragón, agrupadas igual que las de las estaciones («Agrupar estaciones cercanas»)
+    lbls = (S.cluster ? makeCluster("err", "mos-lbl") : L.layerGroup()).addTo(map);
+    for (const p of ar) {
       const c = colorFor("err", p.e), name = BYID.get(p.id)?.name || p.id;
-      L.marker([p.lat, p.lon], { e: p.e, keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
+      L.marker([p.lat, p.lon], { v: p.e, dec: 1, keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
         html: `<span class="vm${NOLEARN.has(p.net) ? " mos-nolearn" : ""}" style="background:${c};color:${inkFor(c)}">${signed(p.e, 1)}</span>` }) })
         .bindTooltip(`<b>${name}</b> (${NETN(p.net)})<br>Medida ${fmt(p.t, 1)} °C<br>AROME-Aragón ${fmt(p.fo, 1)} (${signed(p.fo - p.t, 1)})<br>AROME ${fmt(p.fa, 1)} (${signed(p.fa - p.t, 1)})${NOLEARN.has(p.net) ? "<br><i>Ecowitt: fuera del aprendizaje y de la interpolación del error</i>" : ""}`, { direction: "top", offset: [0, -8] })
         .addTo(lbls);
@@ -251,6 +244,7 @@ const Mos = (() => {
     if (!$("#mos-on")) return;
     $("#mos-on").addEventListener("change", async () => { $("#mos-opts").hidden = !$("#mos-on").checked; if ($("#mos-on").checked) await fillDays(); show(); });
     for (const id of ["#mos-day", "#mos-mode", "#mos-int"]) $(id).addEventListener("change", show);
+    $("#cluster")?.addEventListener("change", () => { if (lbls) show(); });
     $("#mos-op").addEventListener("input", () => layer?.setOpacity(+$("#mos-op").value / 100));
     $("#mos-rep").addEventListener("click", report);
     // fuera del modo de edición no se ve
