@@ -633,7 +633,7 @@ IB_VALD,IBERICAM,Valdelinares,Teruel,40.39201,-0.60476,1692,https://ibericam.com
 IB_PRADO,IBERICAM,Valdelinares - Cuarto del Prado,Teruel,40.42030,-0.60180,1810,https://ibericam.com/el-tiempo/widget.php?station=valdelinares-cuarto-del-prado,Arduino,ALTITUD: 1800 ZONA HABITADA: NO,,,Deficiente,,,,1
 IB_COLLA,IBERICAM,Valdelinares-Collado,Teruel,40.40407,-0.62706,1779,https://ibericam.com/el-tiempo/widget.php?station=valdelinares-collado,Davis VP2,ALTITUD: 1789 ZONA HABITADA: NO Tambien en WC,,,,,,,1
 IB_VALDESQ,IBERICAM,Valdelinares-Pistas de Esquí,Teruel,40.37963,-0.63024,1979,https://ibericam.com/teruel/el-tiempo-en-valdelinares-pistas-de-esqui/,Davis VP2/Ecowitt WS90,ALTITUD: 1985 ZONA HABITADA: NO,,,,,,,1
-IB_VILLARDOL,IBERICAM,Villar del Cobo - Dolina,Teruel,40.40936,-1.68543,1504,https://ibericam.com/el-tiempo/widget.php?station=villar-del-cobo-dolina,,ALTITUD: 1504 ZONA HABITADA: NO,,,,,,,1
+IB_VILLARDOL,IBERICAM,Villar del Cobo - Dolina,Teruel,40.42283,-1.68849,1504,https://ibericam.com/el-tiempo/widget.php?station=villar-del-cobo-dolina,,ALTITUD: 1504 ZONA HABITADA: NO,,,,,,,1
 IB_VILLARR,IBERICAM,Villarroya de los Pinares,Teruel,40.53078,-0.66966,1337,https://ibericam.com/el-tiempo/widget.php?station=villarroya-de-los-pinares,Davis Vantage VUE,ALTITUD: 1337 ZONA HABITADA: SI,,,,,,,1
 ESARA2200000022558B,MC,Albelda,Huesca,41.86424,0.45908,363,https://www.meteoclimatic.net/perfil/ESARA2200000022558B,,Tambien en WU,,,,,,,1
 ESARA2200000022420B,MC,Almunia de San Juan Colegio,Huesca,41.93576,0.24340,344,https://www.meteoclimatic.net/perfil/ESARA2200000022420B,,,,,,,,,1
@@ -1758,7 +1758,7 @@ SIAR_Z23,SIAR,Pastriz,Zaragoza,41.59417,-0.73028,179,https://servicio.mapa.gob.e
 SIAR_Z24,SIAR,Calatayud,Zaragoza,41.36278,-1.61444,523,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_Z25,SIAR,Santa Engracia (Tauste),Zaragoza,41.90556,-1.30972,242,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_Z26,SIAR,Zuera,Zaragoza,41.88833,-0.76611,288,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
-ESARA4400000044114C,MC,Villar del Cobo - Dolina REPETIDA,,40.43,-1.69,,https://www.meteoclimatic.net/perfil/ESARA4400000044114C,,,,,Deficiente,Deficiente,,,1
+ESARA4400000044114C,MC,Villar del Cobo - Dolina REPETIDA,Teruel,40.42343,-1.68905,,https://www.meteoclimatic.net/perfil/ESARA4400000044114C,,,,,Deficiente,Deficiente,,,1
 IFORAD6,WU,Foradada del Toscar,Huesca,42.42397,0.31804,928,https://www.wunderground.com/dashboard/pws/IFORAD6,,,,,,,,,1
 IEJEAD19,WU,Ejea de los Caballeros,Zaragoza,42.12760,-1.13780,323,https://www.wunderground.com/dashboard/pws/IEJEAD19,,,,,Deficiente,,,,1
 IHUESC43,WU,Huesca,Huesca,42.11083,-0.45328,470,https://www.wunderground.com/dashboard/pws/IHUESC43,,,,,,,,,1
@@ -1947,3 +1947,4 @@ IB_ORICAMP,IBERICAM,Orihuela del Tremedal - Campamento,Teruel,40.53963,-1.64804,
 IB_JARQUE,IBERICAM,Jarque de la Val - Prado Bajo,Teruel,40.68304,-0.81112,1120,https://ibericam.com/el-tiempo/widget.php?station=jarque-de-la-val,,ALTITUD: 1120 ZONA HABITADA: NO · coordenadas aproximadas (paraje Prado Bajo en OpenStreetMap),,,,,,,1
 WL_2b8bd91d1e39,WL,Alcalá de la Selva - Solano,,40.34188,-0.5369,,https://www.weatherlink.com/bulletin/2b8bd91d-1e39-4850-a39b-9aa6b7b97e4b,,,Deficiente,,,,,,1
 322248,ECOWITT,Castillonroy,,41.8791,0.5114,,https://www.ecowitt.net/home/index?id=322248,,,Deficiente,Deficiente,,,,,1
+305038,ECOWITT,Villar del Cobo - Dolina,Teruel,40.42287,-1.68956,,https://www.ecowitt.net/home/index?id=305038,,,,,,,,,1
