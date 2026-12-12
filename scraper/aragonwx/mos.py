@@ -550,12 +550,13 @@ F3 = [("p1s", "patrón del error de ayer (noche parecida)", 0.6, "pers"),
       ("dew", "AROME baja de su punto de rocío de la tarde", 0.0, "phys"),
       ("fog", "probabilidad de niebla (nuestro modelo)", 0.0, "phys"),
       ("fog3", "niebla × hondonada a 3 km", 0.0, "phys"),
+      ("Rfog", "radiativa × niebla (bajo la niebla no se enfría)", 0.0, "phys"),
       ("eve", "error de AROME medido esa tarde (20 y 22 h)", 0.4, "eve"),
       ("evec", "enfriamiento de la tarde medido − AROME × radiativa", 0.3, "eve"),
       ("evetd", "punto de rocío de la tarde medido − AROME", 0.1, "eve")]
 F3K = [k for k, *_ in F3]
 REGIMES = ["rad", "wind", "cloud", "fog", "mixed"]
-REG_FEATS = ["R", "Rt1", "Rt3", "Rt10", "Rdz", "Wdz", "Wt3", "C", "calm3", "inv3", "fog3", "eve"]
+REG_FEATS = ["R", "Rt1", "Rt3", "Rt10", "Rdz", "Wdz", "Wt3", "C", "calm3", "inv3", "fog3", "Rfog", "eve"]
 PK_EVE = float(os.environ.get("MOS_PK_EVE", 8000))
 PK_REG = float(os.environ.get("MOS_PK_REG", 40000))
 PRIOR3 = np.array([p for _, _, p, _ in F3] + [0.0] * (len(REGIMES) * len(REG_FEATS)))
@@ -576,7 +577,7 @@ def feats3(v, regime):
            "Rsvf": R * (1 - v["svf"]) * 10, "Rurb": R * v["urban"], "Rwet": R * v["wet"],
            "calm3": v["calm"] * t3, "inv3": v["inv"] * t3, "invdz": v["inv"] * dz,
            "snow": v["snow"], "Rsnow": R * v["snow"], "dew": v["dew"],
-           "fog": v["fogp"], "fog3": v["fogp"] * t3,
+           "fog": v["fogp"], "fog3": v["fogp"] * t3, "Rfog": R * v["fogp"],
            "eve": v["eve"], "evec": v["evec"] * R, "evetd": v["evetd"]}
     cols = [col[k] for k in F3K]
     for r in REGIMES:
@@ -820,16 +821,16 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
     smeta = json.loads(smeta_p.read_text()) if smeta_p.exists() else {}
     for d in [x for x in have if x <= today] + ([today] if today not in have else []):
         p = store / "sat" / f"{d}.png"
-        ready = now_ts >= datetime(d.year, d.month, d.day, 7, 40, tzinfo=timezone.utc).timestamp()
-        if ready and (not p.exists() or smeta.get(d.isoformat(), {}).get("hours", 0) < 3):
+        ready = now_ts >= datetime(d.year, d.month, d.day, 10, 40, tzinfo=timezone.utc).timestamp()
+        if ready and (not p.exists() or smeta.get(d.isoformat(), {}).get("h") != list(D.FOG_HOURS)):
             try:
-                r = D.sat_fog_day(d, G, hours=(1, 4, 6))
+                r = D.sat_fog_day(d, G)
             except Exception as e:   # noqa: BLE001
                 r = None
                 log(f"  MOS: satélite {d}: {e}")
             if r:
                 enc_u8(p, r[0])
-                smeta[d.isoformat()] = {"hours": 3, "top": r[2]}
+                smeta[d.isoformat()] = {"h": list(D.FOG_HOURS), "top": r[2]}
                 dump_json(smeta_p, smeta)
     for d in [x for x in have if x <= today]:
         for dd in (d - timedelta(days=2), d - timedelta(days=3)):

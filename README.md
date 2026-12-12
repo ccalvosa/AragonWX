@@ -706,11 +706,14 @@ Aprende solo cada día comparando lo previsto con lo medido.
   visible (16 direcciones, 3 km), hondonadas cerradas (inundación del MDT), drenaje del aire frío
   (acumulación de flujo D8), usos del suelo de ESA WorldCover 10 m (árboles, matorral, cultivo, ciudad,
   suelo desnudo, agua) y agua o regadío en 2 km; y la **climatología de nieblas** del satélite
-  (`--fogclim N`: noviembre-febrero de los últimos N inviernos, 4 y 7 UTC).
+  (`--fogclim N`: noviembre-febrero de los últimos N inviernos, 8, 9 y 10 UTC).
 - **Nieve en el suelo**: NOAA IMS 1 km (`snow/DÍA.png`, se usa la de hace 2-3 días, la última publicada).
 - **Niebla observada**: satélite MSG (EUMETSAT, WMS: máscara de nubes y altura de la cima) bajado al
-  relieve: niebla donde hay nube baja (cima < 2200 m) y el terreno está por debajo de la cima; a la 1, 4 y
-  6 UTC (`sat/DÍA.png`, % de horas; en blanco bajo nubes medias o altas).
+  relieve: niebla donde hay nube baja (cima < 2200 m) y el terreno está por debajo de la cima; a las 8, 9 y
+  10 UTC (`sat/DÍA.png`, % de horas; en blanco bajo nubes medias o altas). Con luz: de noche la máscara de
+  nubes de MSG confunde la niebla con el suelo frío (el 8-12-2026 daba niebla en 10 estaciones del llano
+  frente a 276 con las imágenes de la mañana). En las noches radiativas, bajo la niebla AROME acierta o
+  se queda corto de calor, y en despejado se queda corto de frío unos 2 °C: de ahí el término radiativa × niebla.
 - **Modelo de niebla**: regresión logística con cresta (sobre la climatología) aprendida con el satélite
   de los días anteriores (3000 píxeles de Aragón por día): nube baja × saturación de AROME, horas de
   calma y despejadas, inversión, capa límite, viento, niebla de la noche anterior, hondonada, altitud,

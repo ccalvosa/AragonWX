@@ -105,7 +105,13 @@ def fog_on_dem(cloud, top, G, margin=50.0):
     return out
 
 
-def sat_fog_day(day, G, hours=(1, 4, 6)):
+# Horas (UTC) para juzgar la niebla: las primeras de luz. De noche la máscara de nubes de MSG confunde la
+# niebla con el suelo frío (el 4-12-2026 daba despejado el Ebro a las 4 y 6 UTC y nube baja de 8 a 10).
+# Una niebla que sigue a esas horas estaba ya al amanecer (casi nunca se forma después de salir el sol).
+FOG_HOURS = (8, 9, 10)
+
+
+def sat_fog_day(day, G, hours=FOG_HOURS):
     """Niebla en el suelo la madrugada de «day» (UTC de esas horas): fracción de las horas con niebla en cada
     píxel del MDT (nan si ninguna hora se pudo juzgar), la de la última hora (amanecer) y la cima media."""
     acc, n, last, tops = None, None, None, []

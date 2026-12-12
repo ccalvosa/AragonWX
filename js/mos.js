@@ -171,7 +171,7 @@ const Mos = (() => {
       try { await showErr(s, day, mode); } catch { toast("No se ha podido cargar la previsión o las medidas de ese día."); }
       return;
     }
-    if (mode.startsWith("fog")) {   // niebla: nuestra probabilidad o lo que vio el satélite (madrugada: 1, 4 y 6 UTC)
+    if (mode.startsWith("fog")) {   // niebla: nuestra probabilidad o lo que vio el satélite (primeras horas de luz: 8, 9 y 10 UTC)
       const sat = mode === "fog_sat";
       if (sat && !(s.sat || []).includes(day)) return toast(day > s.today ? "La niebla observada de ese día aún no existe." : "No hay imagen de satélite de ese día.");
       let f;
@@ -182,7 +182,7 @@ const Mos = (() => {
       const bar = [5, 15, 30, 45, 60, 75, 90].map(v => `<span style="background:${colorFor("fog", v + 1)};color:${inkFor(colorFor("fog", v + 1))}">${v}</span>`).join("");
       $("#mos-errbox").hidden = false; $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = true;
       $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (sat
-        ? "Niebla o nubes bajas vistas por el satélite (MSG: máscara de nubes y altura de su cima, bajada al relieve a 250 m) a la 1, 4 y 6 UTC: % de esas horas con niebla. Bajo nubes medias o altas no se sabe (en blanco)."
+        ? "Niebla o nubes bajas vistas por el satélite (MSG: máscara de nubes y altura de su cima, bajada al relieve a 250 m) a las 8, 9 y 10 UTC (con luz: de noche el satélite confunde la niebla con el suelo frío): % de esas horas con niebla. Bajo nubes medias o altas no se sabe (en blanco)."
         : "Probabilidad de niebla o estratos al amanecer según nuestro modelo (AROME + relieve + climatología del satélite + niebla de la noche anterior, aprendido con el satélite).");
       map.on("mousemove", hover);
       return;

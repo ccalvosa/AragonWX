@@ -168,7 +168,7 @@ def build(fogclim_years=0):
     log(f"  Guardado {OUT} ({OUT.stat().st_size // 1024} kB): {', '.join(res)}")
 
 
-def fog_climatology(years, months=(11, 12, 1, 2), hours=(4, 7), workers=4):
+def fog_climatology(years, months=(11, 12, 1, 2), hours=None, workers=4):
     """Frecuencia de niebla en el suelo (madrugada) en esos meses de los últimos «years» inviernos."""
     from concurrent.futures import ThreadPoolExecutor
     from datetime import date, timedelta
@@ -187,7 +187,7 @@ def fog_climatology(years, months=(11, 12, 1, 2), hours=(4, 7), workers=4):
 
     def one(d):
         try:
-            return D.sat_fog_day(d, G, hours=hours)
+            return D.sat_fog_day(d, G, hours=hours or D.FOG_HOURS)
         except Exception as e:   # noqa: BLE001
             log(f"  {d}: {e}")
             return None
