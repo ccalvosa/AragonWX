@@ -46,6 +46,9 @@ APIS = {
 KEYS = {"tn": ("tn", "rh"), "wind": ("ws", "u", "v"), "cloud": ("cl", "cm", "ch")}
 
 
+USED = [0.0]   # llamadas gastadas en esta pasada
+
+
 class Quota(Exception):
     pass
 
@@ -183,6 +186,7 @@ def run(store, history_dir, now_doc, budget, sleep_s, months=None):
                             except RuntimeError:
                                 got[s] = {kk: [None] * len(days) for kk in KEYS[part]}
                     used += c
+                    USED[0] = used
                     for s, v in got.items():
                         doc["st"][s].update(v)
                     dirty = True
@@ -209,12 +213,24 @@ def main():
     ap.add_argument("--store", type=Path, required=True)
     ap.add_argument("--history", type=Path, default=ROOT / "history")
     ap.add_argument("--now", type=Path, required=True)
-    ap.add_argument("--budget", type=float, default=2300, help="llamadas (contadas como Open-Meteo) por pasada")
+    ap.add_argument("--budget", type=float, default=4500, help="llamadas como mucho por pasada y por hora")
+    ap.add_argument("--daily", type=float, default=9200, help="llamadas como mucho en 24 h, sumando las pasadas anteriores")
     ap.add_argument("--sleep", type=float, default=15, help="segundos entre peticiones (límite por minuto)")
     ap.add_argument("--months", nargs="*", help="solo estos meses (AAAA-MM)")
     a = ap.parse_args()
-    done = run(a.store, a.history, json.loads(a.now.read_text()), a.budget, a.sleep, a.months)
-    (Path(a.store) / "bf" / "status.json").write_text(json.dumps({"complete": done, "date": date.today().isoformat()}))
+    sp = Path(a.store) / "bf" / "status.json"
+    old = json.loads(sp.read_text()) if sp.exists() else {}
+    now = time.time()
+    runs = [r for r in old.get("runs", []) if r[0] > now - 86400]   # [hora de fin, llamadas]
+    budget = min(a.budget - sum(u for t, u in runs if t > now - 3600), a.daily - sum(u for _, u in runs))
+    log(f"Presupuesto de esta pasada: {budget:.0f} llamadas")
+    done = False
+    try:
+        done = run(a.store, a.history, json.loads(a.now.read_text()), budget, a.sleep, a.months)
+    finally:   # también si falla: lo gastado cuenta para la cuota
+        if USED[0]:
+            runs.append([int(time.time()), round(USED[0])])
+        sp.write_text(json.dumps({"complete": done, "date": date.today().isoformat(), "runs": runs}))
 
 
 if __name__ == "__main__":
