@@ -44,7 +44,7 @@ from .common import dump_json, log
 
 TZ = ZoneInfo("Europe/Madrid")
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = 3
+VERSION = 4
 MOS_L, MOS_G0 = 12.0, 0.3          # km de la gaussiana del resto; peso «sin estaciones» (vuelve a la tendencia)
 RIDGE = 0.5                        # cresta de la regresión del error con el relieve (por estación)
 BAD = 5.0                          # °C de más sobre la tendencia del día: estación descartada ese día
