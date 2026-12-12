@@ -77,11 +77,11 @@ jobs:
           # (un único commit, push forzado), como mucho cada MOS_EVERY segundos
           mos_last=0
           mos_step() {
-            if [ ! -d mosrepo ]; then
+            # siempre lo publicado (por si se ha rehecho a mano entre medias)
+            if git fetch -q --depth=1 origin mos 2>/dev/null; then
+              rm -rf mosrepo && mkdir -p mosrepo && git archive FETCH_HEAD | tar -x -C mosrepo
+            else
               mkdir -p mosrepo
-              if git fetch -q --depth=1 origin mos 2>/dev/null; then
-                git archive FETCH_HEAD | tar -x -C mosrepo
-              fi
             fi
             git fetch -q --depth=1 origin data && git show FETCH_HEAD:now.json > out/mos_now.json || return 1
             git show FETCH_HEAD:series.json > out/mos_series.json 2>/dev/null || rm -f out/mos_series.json
