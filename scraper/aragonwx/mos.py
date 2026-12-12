@@ -149,17 +149,44 @@ class Grid:
         c = np.clip(((np.asarray(lon) - self.W) / self.step).astype(int), 0, self.Wd - 1)
         return r, c
 
+    # Posición topográfica (sobre la media a 1, 3 y 10 km): la parte positiva se limita a lo que cubren las
+    # estaciones (percentil 99: T_CAP m); una cumbre está hasta 1,3 km por encima de su entorno.
+    # dz (relieve real − relieve de AROME) solo por debajo: el aire frío que se acumula en valles y hondonadas
+    # que AROME no ve. Por encima (crestas y cumbres) vale el gradiente estándar, que ya lleva la base: una
+    # recta aprendida con estaciones de valle, prolongada hacia arriba, calentaba las cumbres (+4,7 °C/km).
     def terrain_px(self):
-        """[dz, t1, t3, t10] (km) en todos los píxeles (H×W×4)."""
+        """[dz⁻, t1, t3, t10] (km) en todos los píxeles (H×W×4)."""
         z = self.z
-        return np.stack([(z - self.zs), (z - self.m1), (z - self.m3), (z - self.m10)], -1) * 0.001
+        return np.stack([np.minimum(z - self.zs, 0), np.minimum(z - self.m1, T_CAP[0]), np.minimum(z - self.m3, T_CAP[1]),
+                         np.minimum(z - self.m10, T_CAP[2])], -1) * 0.001
 
     def terrain_at(self, lat, lon, alt):
         """En estaciones: con su altitud real si la hay."""
         r, c = self.rc(lat, lon)
         alt = np.asarray(alt, dtype=float)
         z = np.where(np.isfinite(alt) & (alt > -100), alt, self.z[r, c])
-        return np.stack([z - self.zs[r, c], z - self.m1[r, c], z - self.m3[r, c], z - self.m10[r, c]], -1) * 0.001
+        return np.stack([np.minimum(z - self.zs[r, c], 0), np.minimum(z - self.m1[r, c], T_CAP[0]),
+                         np.minimum(z - self.m3[r, c], T_CAP[1]), np.minimum(z - self.m10[r, c], T_CAP[2])], -1) * 0.001
+
+    def alt_at(self, lat, lon, alt):
+        r, c = self.rc(lat, lon)
+        alt = np.asarray(alt, dtype=float)
+        return np.where(np.isfinite(alt) & (alt > -100), alt, self.z[r, c]), self.zs[r, c]
+
+
+T_CAP = (140.0, 200.0, 250.0)
+LAPSE = -0.0065   # °C/m: AROME llevado del relieve suavizado al real (base del modelo)
+
+
+def aro_at(G, A, geo, lat, lon, alt):
+    """AROME en estaciones llevado a su altitud real con el gradiente estándar."""
+    z, zs = G.alt_at(lat, lon, alt)
+    return sample(A, geo, lat, lon) + LAPSE * (z - zs)
+
+
+def aro_px(G, A, geo):
+    """AROME en el MDT de 250 m con el gradiente estándar."""
+    return (sample_px(A, geo, G) + LAPSE * (G.z - G.zs)).astype(np.float32)
 
 
 def sample(arr, geo, lat, lon):
@@ -472,7 +499,7 @@ class ErrField(Spread):
 
     def __init__(self, G, obs, A, geo):
         ids, lat, lon, alt, t = arrays(obs, G)
-        super().__init__(G, lat, lon, alt, t - sample(A, geo, lat, lon), ids)
+        super().__init__(G, lat, lon, alt, t - aro_at(G, A, geo, lat, lon, alt), ids)
 
 
 def slope(alt, t, lat, lon):
@@ -1078,7 +1105,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
         older = [EF[T - timedelta(days=k)] for k in range(2, 8) if T - timedelta(days=k) in EF] or [f1]
         P1 = f1.at(G, lat, lon, alt)
         Pb = np.mean([f.at(G, lat, lon, alt) for f in older], 0)
-        aT, aP = sample(AR[T], geo, lat, lon), sample(AR[T - timedelta(days=1)], geo, lat, lon)
+        aT, aP = aro_at(G, AR[T], geo, lat, lon, alt), aro_at(G, AR[T - timedelta(days=1)], geo, lat, lon, alt)
         nT = NI[T].at(lat, lon) if T in NI else None
         nP = NI[T - timedelta(days=1)].at(lat, lon) if T - timedelta(days=1) in NI else None
         terr = G.terrain_at(lat, lon, alt).T
@@ -1114,7 +1141,8 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
             names = F3K + [f"{r}:{k}" for r in REGIMES for k in REG_FEATS]
             log(f"  DEBUG {T}: " + ", ".join(f"{names[i]} w={w3[i]:+.2f} |c|={ctr[i]:.2f} sd={np.nanstd(X3[:, i]):.3f}" for i in top))
         o2, o3 = aT + X2 @ w2, aT + X3 @ w3
-        ea, e2, e3 = aT - obs, o2 - obs, o3 - obs
+        ea, e2, e3 = sample(AR[T], geo, lat, lon) - obs, o2 - obs, o3 - obs   # AROME: tal cual, en su relieve
+        e250 = aT - obs
         good = np.isfinite(ea) & np.isfinite(e2) & np.isfinite(e3)
         nets = {}
         for s, a, b, g in zip(ids, ea, e3, good):
@@ -1137,7 +1165,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
                 del fc, pf, pa
         ev = eve_for(T)
         ver.append({"day": T.isoformat(), "provisional": T >= today, "n": int(good.sum()),
-                    "arome": stats(ea[good]), "ours": stats(e3[good]), "v2": stats(e2[good]),
+                    "arome": stats(ea[good]), "ours": stats(e3[good]), "v2": stats(e2[good]), "arome250": stats(e250[good]),
                     "valley": {"n": int((good & valley).sum()), "arome": stats(ea[good & valley]), "ours": stats(e3[good & valley])},
                     "nets": {k: {"n": len(v[0]), "arome": stats(v[0]), "ours": stats(v[1])} for k, v in sorted(nets.items())},
                     "night": {"type": reg[0], "text": reg[1], **reg[2]} if reg else None,
@@ -1173,7 +1201,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
         older = [EF[T - timedelta(days=k)] for k in range(2, 8) if T - timedelta(days=k) in EF] or [f1]
         P1 = f1.field(G, TP)
         Pb = np.mean([f.field(G, TP) for f in older], 0)
-        aT, aP = sample_px(AR[T], geo, G), sample_px(AR[T - timedelta(days=1)], geo, G)
+        aT, aP = aro_px(G, AR[T], geo), aro_px(G, AR[T - timedelta(days=1)], geo)
         fcols = fog_inputs(T)
         fogp = fog_prob(fog_model(T), fcols).astype(np.float32) if fcols is not None else None
         del fcols
@@ -1184,7 +1212,7 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
             if wi != 0:
                 ours += wi * col
         enc_png(store / "fc" / f"{T}.png", ours)
-        enc_png(store / "fc" / f"{T}_arome.png", aT - 6.5 * (G.z - G.zs) * 0.001)   # AROME a 250 m (−6,5 °C/km)
+        enc_png(store / "fc" / f"{T}_arome.png", aT)   # AROME a 250 m (−6,5 °C/km)
         if fogp is not None:
             enc_u8(store / "fc" / f"{T}_fog.png", fogp)
         fc_days.append(T.isoformat())

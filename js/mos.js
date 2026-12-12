@@ -245,6 +245,7 @@ const Mos = (() => {
     const fpool = k => { let n = 0, b = 0;
       for (const v of FV) { const x = v.fog[k]; n += x.n; b += x.n * x.brier; } return n ? b / n : null; };
     const v2 = pool(V.map(v => ({ n: v.n, s: v.v2 })));
+    const a250 = pool(V.map(v => ({ n: v.arome250 ? v.n : 0, s: v.arome250 })));
     const fi = s.fc_info || {};
     const head = `<tr><th></th><th>n</th><th colspan="3">AROME (sesgo · EAM · RECM)</th><th colspan="3">AROME-Aragón</th><th>EAM</th></tr>`;
     const row = (name, x, n) => `<tr><td>${name}</td><td>${n}</td>${cell(x.a)}${cell(x.o, x.a)}${gain(x.a, x.o)}</tr>`;
@@ -256,7 +257,7 @@ const Mos = (() => {
       <h4>Todos los días verificados (${V.length}: ${V[0]?.day || "–"} a ${V[V.length - 1]?.day || "–"})</h4>
       <table class="mos-t">${head}${row("Todas", all, all.a?.n || 0)}${row("Fondos de valle", val, val.a?.n || 0)}
         ${nets.map(k => { const x = P(k); return row(NETN(k), x, x.a?.n || 0); }).join("")}</table>
-      ${v2 ? `<p class="hint">Versión anterior del modelo (v2, sin la tarde, la nieve, la niebla ni el relieve fino) en los mismos días: EAM ${fmt(v2.mae, 2)} °C.</p>` : ""}
+      ${v2 ? `<p class="hint">Versión anterior del modelo (v2, sin la tarde, la nieve, la niebla ni el relieve fino) en los mismos días: EAM ${fmt(v2.mae, 2)} °C.${a250 ? ` AROME llevado a la altitud de cada estación con −6,5 °C/km (la base de nuestro modelo): ${fmt(a250.mae, 2)} °C (de noche, en los valles, el gradiente estándar falla: hay inversión).` : ""}</p>` : ""}
       <h4>Niebla (madrugada) frente al satélite</h4>
       ${FV.length ? `<table class="mos-t"><tr><th>Día</th><th>Niebla obs.</th><th>Brier nuestro</th><th>Brier AROME</th><th>Aciertos (CSI) nuestro · AROME</th><th>Detectadas (POD) · falsas (FAR)</th></tr>
         ${FV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${fmt(100 * v.fog.ours.obs, 1)} %</td><td${v.fog.ours.brier < v.fog.arome.brier ? ' class="mos-win"' : ""}>${fmt(v.fog.ours.brier, 3)}</td><td>${fmt(v.fog.arome.brier, 3)}</td><td>${v.fog.ours.csi ?? "–"} · ${v.fog.arome.csi ?? "–"}</td><td>${v.fog.ours.pod ?? "–"} · ${v.fog.ours.far ?? "–"}</td></tr>`).join("")}

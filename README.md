@@ -726,6 +726,13 @@ Aprende solo cada día comparando lo previsto con lo medido.
 - **Un ajuste por tipo de noche**: además de los pesos comunes, cada tipo de noche (radiativa, ventosa,
   nubosa, niebla, mixta) tiene desviaciones propias en los términos físicos, con una cresta fuerte hacia
   cero (solo se separan cuando hay bastantes noches de ese tipo).
+- **Base: AROME llevado al relieve real** (−6,5 °C/km entre el relieve suavizado de AROME y el MDT de 250 m,
+  igual que «AROME a 250 m»), también en las estaciones; el modelo aprende las desviaciones. Lo aprendido con
+  «relieve real − relieve de AROME» solo actúa por debajo (valles y hondonadas: aire frío que AROME no ve) y la
+  posición topográfica (sobre la media a 1, 3 y 10 km) se limita por arriba al rango de las estaciones
+  (`T_CAP`: 140, 200 y 250 m). Antes partía del AROME sin corregir y una recta aprendida con estaciones de
+  valle, prolongada hacia arriba, calentaba las cumbres (+4,7 °C/km: el Aneto a −8,4 °C frente a −14,0) y
+  dejaba su forma en los bloques de 1,3 km de AROME. La verificación sigue comparando con AROME tal cual.
 - Se sigue calculando la v2 en los mismos días para comparar (columna «v2» del resumen).
 - Página: modos «Niebla prevista (%)» y «Niebla observada (satélite)»; el resumen añade la verificación
   de la niebla, la tarde de las próximas noches, los ajustes por tipo de noche y el modelo de niebla.
