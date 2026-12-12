@@ -400,7 +400,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 115466,ECOWITT,Calanda SE,,40.93839,-0.22589,470,https://www.ecowitt.net/home/index?id=115466,,,,,,,,,1
 131154,ECOWITT,Calanda Sur,,40.93746,-0.23068,480,https://www.ecowitt.net/home/index?id=131154,,,,,,,,,1
 254113,ECOWITT,Calatayud Marivella,,41.37155,-1.58325,580,https://www.ecowitt.net/home/index?id=254113,,,Deficiente,,,,,,1
-66559,ECOWITT,Calatayud PlazaBallesteros,,41.35267,-1.64515,530,https://www.ecowitt.net/home/index?id=66559,,,,,,,,,1
+66559,ECOWITT,Calatayud PlazaBallesteros,,41.35267,-1.64515,530,https://www.ecowitt.net/home/index?id=66559,,,Deficiente,,,,,,1
 213434,ECOWITT,Calatorao NE,,41.52586,-1.33466,350,https://www.ecowitt.net/home/index?id=213434,,,Deficiente,Deficiente,Deficiente,,,,1
 140197,ECOWITT,Caminreal,,40.83877,-1.32211,920,https://www.ecowitt.net/home/index?id=140197,,,,,,,,,1
 151622,ECOWITT,Campo,,42.40502,0.38542,690,https://www.ecowitt.net/home/index?id=151622,,,,,,,,,1
@@ -425,7 +425,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 169940,ECOWITT,Centenero,,42.42622,-0.66487,735,https://www.ecowitt.net/home/index?id=169940,,,,,,,,,1
 233287,ECOWITT,Cetina,,41.29036,-1.96381,675,https://www.ecowitt.net/home/index?id=233287,,,,,,,,,1
 82899,ECOWITT,Chimillas,,42.17043,-0.45206,520,https://www.ecowitt.net/home/index?id=82899,,,,,,,,,1
-84360,ECOWITT,Chodes,,41.48526,-1.47760,410,https://www.ecowitt.net/home/index?id=84360,,,,,,,,,1
+84360,ECOWITT,Chodes,,41.48526,-1.47760,410,https://www.ecowitt.net/home/index?id=84360,,,Deficiente,,,,,,1
 254049,ECOWITT,Cimballa,,41.10126,-1.77354,900,https://www.ecowitt.net/home/index?id=254049,,,Deficiente,,,,,,1
 242689,ECOWITT,Codo,,41.33185,-0.70156,350,https://www.ecowitt.net/home/index?id=242689,,,,,,,,,1
 33034,ECOWITT,Codo Oeste,,41.33215,-0.71655,360,https://www.ecowitt.net/home/index?id=33034,,,,,,,,,1
@@ -513,7 +513,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 189818,ECOWITT,Nueno Urb,,42.26102,-0.45031,720,https://www.ecowitt.net/home/index?id=189818,,,,,,,,,1
 67140,ECOWITT,Ojos Negros Sierra Menera,,40.71610,-1.52418,1250,https://www.ecowitt.net/home/index?id=67140,,,,,,,,,1
 288783,ECOWITT,Ola,,42.09868,-0.30194,615,https://www.ecowitt.net/home/index?id=288783,,,,,,,,,1
-239683,ECOWITT,Olba,,40.13649,-0.63479,660,https://www.ecowitt.net/home/index?id=239683,,,,,,,,,1
+239683,ECOWITT,Olba,,40.13649,-0.63479,660,https://www.ecowitt.net/home/index?id=239683,,,Deficiente,,,,,,1
 253471,ECOWITT,Oliver P.CiudaddeMaska,,41.65583,-0.92846,230,https://www.ecowitt.net/home/index?id=253471,,,Deficiente,,,,,,1
 56625,ECOWITT,Oliver P.CiudaddeMaska2,,41.65577,-0.92908,230,https://www.ecowitt.net/home/index?id=56625,,,,,,,,,1
 122208,ECOWITT,Orba de Gállego,,42.45140,-0.43666,675,https://www.ecowitt.net/home/index?id=122208,,,,,,,,,1
@@ -1114,7 +1114,7 @@ IFISCA2,WU,Fiscal,Huesca,42.49846,-0.11567,785,https://www.wunderground.com/dash
 IFONZ4,WU,Fonz,Huesca,41.99030,0.19935,305,https://www.wunderground.com/dashboard/pws/IFONZ4,,,,,,,,,1
 IFONZ2,WU,Fonz,Huesca,42.00900,0.26200,439,https://www.wunderground.com/dashboard/pws/IFONZ2,,,,,,,,,1
 ISALLE52,WU,FormigalSextas,Huesca,42.77480,-0.36998,1496,https://www.wunderground.com/dashboard/pws/ISALLE52,,,,,,,,,1
-ILAFUE9,WU,Formigales,Huesca,42.33400,0.29700,630,https://www.wunderground.com/dashboard/pws/ILAFUE9,,,,,,,,,1
+ILAFUE9,WU,Formigales,Huesca,42.33400,0.29700,630,https://www.wunderground.com/dashboard/pws/ILAFUE9,,,Deficiente,,,,,,1
 IFRAGA5,WU,Fraga,Huesca,41.52307,0.33633,101,https://www.wunderground.com/dashboard/pws/IFRAGA5,,,,,,,,,1
 IFRAGA15,WU,Fraga Norte,Huesca,41.53318,0.35403,170,https://www.wunderground.com/dashboard/pws/IFRAGA15,,,,,,,,,1
 IFRAGA25,WU,Fraga Oeste,Huesca,41.52515,0.33046,100,https://www.wunderground.com/dashboard/pws/IFRAGA25,,Tambien en WC,,,,,,,1
@@ -1169,7 +1169,7 @@ ICASTE846,WU,Liri,Huesca,42.53496,0.50678,1293,https://www.wunderground.com/dash
 ICASTE1101,WU,Liri,Huesca,42.53204,0.50481,1300,https://www.wunderground.com/dashboard/pws/ICASTE1101,,,,,,,,,1
 IVALLE181,WU,Llert,Huesca,42.43723,0.46491,1024,https://www.wunderground.com/dashboard/pws/IVALLE181,,,,,,,,,1
 ILOPOR2,WU,Loporzano,Huesca,42.18703,-0.27042,588,https://www.wunderground.com/dashboard/pws/ILOPOR2,,,,,,,,,1
-ITOLVA14,WU,Luzas,Huesca,42.15500,0.57700,797,https://www.wunderground.com/dashboard/pws/ITOLVA14,,,,,,,,,1
+ITOLVA14,WU,Luzas,Huesca,42.15500,0.57700,797,https://www.wunderground.com/dashboard/pws/ITOLVA14,,,Deficiente,,,,,,1
 IBOLTA3,WU,Margudgued,Huesca,42.43227,0.08488,577,https://www.wunderground.com/dashboard/pws/IBOLTA3,,,,,,,,,1
 ILAFUE3,WU,Molinias,Huesca,42.44498,0.24375,804,https://www.wunderground.com/dashboard/pws/ILAFUE3,,Tambien EW,,,,,,,1
 IILCHE1,WU,MonesmadeSanJuan1,Huesca,41.92482,0.06161,325,https://www.wunderground.com/dashboard/pws/IILCHE1,,,,,,,,,1
@@ -1314,7 +1314,7 @@ ILAPOR5,WU,La Portellada,Teruel,40.88153,0.05659,576,https://www.wunderground.co
 ILINAR18,WU,Linares de Mora Castelvispal,Teruel,40.27682,-0.51711,1067,https://www.wunderground.com/dashboard/pws/ILINAR18,,Tambien MC WC y EW,,,,,,,1
 ILLED1,WU,Lledo,Teruel,40.95183,0.27400,461,https://www.wunderground.com/dashboard/pws/ILLED1,,,,,,,,,1
 ILLED2,WU,Lledo Norte,Teruel,40.97100,0.28500,395,https://www.wunderground.com/dashboard/pws/ILLED2,,,,,,,,,1
-IMANZA68,WU,Los Cerezos,Teruel,40.04642,-0.86510,1045,https://www.wunderground.com/dashboard/pws/IMANZA68,,,,,,,,,1
+IMANZA68,WU,Los Cerezos,Teruel,40.04642,-0.86510,1045,https://www.wunderground.com/dashboard/pws/IMANZA68,,,Deficiente,,,,,,1
 IMASDE7,WU,Mas de las Matas,Teruel,40.83348,-0.24189,502,https://www.wunderground.com/dashboard/pws/IMASDE7,,,,,,,,,1
 IMAZAL3,WU,Mazaleon Norte,Teruel,41.06533,0.11727,332,https://www.wunderground.com/dashboard/pws/IMAZAL3,,,,,,,,,1
 IMONRE28,WU,Monreal del Campo,Teruel,40.78792,-1.35460,944,https://www.wunderground.com/dashboard/pws/IMONRE28,,,,,,,,,1
@@ -1415,7 +1415,7 @@ IZARAG200,WU,CEIP Tío Jorge,Zaragoza,41.66230,-0.87571,203,https://www.wundergr
 ICADRE4,WU,Cadrete1,Zaragoza,41.54800,-0.97200,309,https://www.wunderground.com/dashboard/pws/ICADRE4,,,,,,Deficiente,,,1
 ICADRE7,WU,Cadrete2,Zaragoza,41.54880,-0.96870,313,https://www.wunderground.com/dashboard/pws/ICADRE7,,Tambien en WC,Deficiente,,,Deficiente,,,1
 ICALAT11,WU,Calatayud Carramolina,Zaragoza,41.32020,-1.67130,585,https://www.wunderground.com/dashboard/pws/ICALAT11,,Tambien en WC,,,,,,,1
-ICALAT19,WU,Calatayud Carramolina,Zaragoza,41.33063,-1.68610,540,https://www.wunderground.com/dashboard/pws/ICALAT19,,,,,,,,,1
+ICALAT19,WU,Calatayud Carramolina,Zaragoza,41.33063,-1.68610,540,https://www.wunderground.com/dashboard/pws/ICALAT19,,,Deficiente,,,,,,1
 ICALAT18,WU,Calatayud Este,Zaragoza,41.34917,-1.61141,535,https://www.wunderground.com/dashboard/pws/ICALAT18,,,Deficiente,,,,,,1
 ICALAT3,WU,Calatayud1,Zaragoza,41.35300,-1.64300,543,https://www.wunderground.com/dashboard/pws/ICALAT3,,Tambien EW,Deficiente,,,,,,1
 ICALAT13,WU,Calatayud2,Zaragoza,41.35310,-1.64530,539,https://www.wunderground.com/dashboard/pws/ICALAT13,,,,,,,,,1
@@ -1434,7 +1434,7 @@ ICASPE12,WU,Caspe Balsa Espes,Zaragoza,41.30418,-0.07381,145,https://www.wunderg
 ICASPE19,WU,Caspe C.Madrid,Zaragoza,41.23800,-0.04600,152,https://www.wunderground.com/dashboard/pws/ICASPE19,,,Deficiente,,,,,,1
 ICASPE1,WU,Caspe Ne1,Zaragoza,41.24320,-0.00560,125,https://www.wunderground.com/dashboard/pws/ICASPE1,,,Deficiente,,,Deficiente,,,1
 ICASPE14,WU,Caspe Ne2,Zaragoza,41.28490,0.04610,116,https://www.wunderground.com/dashboard/pws/ICASPE14,,ERROR HORA WEB (+1h),Deficiente,,Deficiente,Deficiente,1,,1
-ICASPE13,WU,Caspe Norte,Zaragoza,41.27500,-0.05400,150,https://www.wunderground.com/dashboard/pws/ICASPE13,,,,,,Deficiente,,,1
+ICASPE13,WU,Caspe Norte,Zaragoza,41.27500,-0.05400,150,https://www.wunderground.com/dashboard/pws/ICASPE13,,,Contrastada,,,Deficiente,,,1
 ICASPE21,WU,Caspe SE,Zaragoza,41.20500,0.03000,148,https://www.wunderground.com/dashboard/pws/ICASPE21,,,Deficiente,,,Deficiente,,,1
 ICASPE8,WU,Caspe Sur,Zaragoza,41.20020,-0.04280,182,https://www.wunderground.com/dashboard/pws/ICASPE8,,,Deficiente,,,Deficiente,,,1
 ICASPE18,WU,Caspe T.Urbazo,Zaragoza,41.33096,0.04378,160,https://www.wunderground.com/dashboard/pws/ICASPE18,,,,,,,,,1
@@ -1863,7 +1863,7 @@ WL_839716fb869b,WL,Zaragoza (Actur),,41.68323,-0.89554,,https://www.weatherlink.
 272136,ECOWITT,Torregrossa,,41.57871,0.82733,,https://www.ecowitt.net/home/index?id=272136,,,,,,,,,1
 279244,ECOWITT,Rosselló,,41.70011,0.60843,,https://www.ecowitt.net/home/index?id=279244,,,,,,,,,1
 299620,ECOWITT,Guàrdia de Noguera (Castell de Mur),,42.09214,0.87842,,https://www.ecowitt.net/home/index?id=299620,,,,,,,,,1
-322759,ECOWITT,Sástago,,41.32217,-0.34957,,https://www.ecowitt.net/home/index?id=322759,,,,,,,,,1
+322759,ECOWITT,Sástago,,41.32217,-0.34957,,https://www.ecowitt.net/home/index?id=322759,,,Deficiente,,,,,,1
 350740,ECOWITT,Vallmanya (Fraga),,41.57580,0.35552,,https://www.ecowitt.net/home/index?id=350740,,,,,,,,,1
 2492,ECOWITT,Serra,,39.65249,-0.51247,,https://www.ecowitt.net/home/index?id=2492,,,,,,,,,1
 32109,ECOWITT,Algimia de Almonacid,,39.91335,-0.44435,,https://www.ecowitt.net/home/index?id=32109,,,,,,,,,1
@@ -1914,7 +1914,7 @@ WL_7ed55e18b148,WL,Alfajarín,Zaragoza,41.62300,-0.67500,,https://www.weatherlin
 WL_8800c2cf24f1,WL,Almudévar (barrio San Juan),Huesca,42.03697,-0.58071,,https://www.weatherlink.com/bulletin/8800c2cf-24f1-4352-aa44-2585fb073c9f,Davis,,,,,,,,1
 WL_d0c434004486,WL,El Burgo de Ebro (SAICA2),Zaragoza,41.5476195170406,-0.6718137281682962,,https://www.weatherlink.com/bulletin/d0c43400-4486-4ffa-ad5c-8b649e7070e2,Davis,,,,,,,,1
 WL_ae3ac70b43d6,WL,El Burgo de Ebro (SAICA3),Zaragoza,41.54005502882773,-0.6787849359037699,,https://www.weatherlink.com/bulletin/ae3ac70b-43d6-473d-88d3-1af96ef5fd08,Davis,,,,,,,,1
-WL_1c6cc5ecb2b8,WL,Sabiñán,Zaragoza,41.44440,-1.56567,,https://www.weatherlink.com/bulletin/1c6cc5ec-b2b8-4f63-9bca-7cf15ca73461,Davis,,,,,,,,1
+WL_1c6cc5ecb2b8,WL,Sabiñán,Zaragoza,41.44440,-1.56567,,https://www.weatherlink.com/bulletin/1c6cc5ec-b2b8-4f63-9bca-7cf15ca73461,Davis,,Deficiente,,,,,,1
 WL_994c03848dd0,WL,Sofuentes (Sos del Rey Católico),Zaragoza,42.42685,-1.31485,,https://www.weatherlink.com/bulletin/994c0384-8dd0-451f-8e83-9572f0c93017,Davis,,,,,,,,1
 WL_a187256c155d,WL,Mequinenza,Zaragoza,41.34318,0.35164,,https://www.weatherlink.com/bulletin/a187256c-155d-4c3e-a9a4-7c12b1d7fe01,Davis,,,,,,,,1
 WL_8eba26e0a951,WL,Villamayor de Gállego,Zaragoza,41.69587,-0.77403,,https://www.weatherlink.com/bulletin/8eba26e0-a951-468e-9912-9f981c33e89b,Davis,,,,,,,,1
@@ -1948,7 +1948,10 @@ IB_JARQUE,IBERICAM,Jarque de la Val - Prado Bajo,Teruel,40.68304,-0.81112,1120,h
 WL_2b8bd91d1e39,WL,Alcalá de la Selva - Solano,,40.34188,-0.5369,,https://www.weatherlink.com/bulletin/2b8bd91d-1e39-4850-a39b-9aa6b7b97e4b,,,Deficiente,,,,,,1
 322248,ECOWITT,Castillonroy,,41.8791,0.5114,,https://www.ecowitt.net/home/index?id=322248,,,Deficiente,Deficiente,,,,,1
 305038,ECOWITT,Villar del Cobo - Dolina,Teruel,40.42287,-1.68956,,https://www.ecowitt.net/home/index?id=305038,,,,,,,,,1
-324780,ECOWITT,"Playas de Chacón, Caspe",,41.26981,-0.09159,,https://www.ecowitt.net/home/index?id=324780,,,,,,,,,1
+324780,ECOWITT,"Playas de Chacón, Caspe",,41.26981,-0.09159,,https://www.ecowitt.net/home/index?id=324780,,,Deficiente,,,,,,1
 ESARA5000000050014A,MC,Zaragoza - Barrio Jesús,,41.66,-0.87,,https://www.meteoclimatic.net/perfil/ESARA5000000050014A,,,,,,Deficiente,,,1
 WL_b407567ccd86,WL,Geografía_Unizar,,41.64039,-0.89759,,https://www.weatherlink.com/bulletin/b407567c-cd86-42cc-aa8d-853306593037,,,,,,Deficiente,,,1
 376317,ECOWITT,J Ferrando,,42.1504,-0.4179,,https://www.ecowitt.net/home/index?id=376317,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
+208710,ECOWITT,Escuela Politécnica Superior (UZ),,42.11903,-0.44821,,https://www.ecowitt.net/home/index?id=208710,,,Deficiente,,,,,,1
+348642,ECOWITT,Fraga,,41.5339,0.3758,,https://www.ecowitt.net/home/index?id=348642,,,Deficiente,,,,,,1
+318176,ECOWITT,MonzonDSA,,41.90248,0.18892,,https://www.ecowitt.net/home/index?id=318176,,,Deficiente,,,,,,1
