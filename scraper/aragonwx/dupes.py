@@ -16,6 +16,9 @@ las pone el dueño a mano):
     Si aún no hay ≥ 2 días de lluvia en común, se pide más: ≤ 3 km y ≥ 75 % de los días a
     ≤ 0,15 °C en máxima y mínima.
 Se recalcula una vez al día, así que las estaciones nuevas entran cuando acumulan días.
+Atajo para las muy próximas (≤ CLOSE_KM con nombre parecido, o ≤ TWIN_KM aunque no se parezca): bastan
+CLOSE_DAYS días en común si en todos coinciden máxima y mínima a ≤ 0,1 °C (dos vecinas distintas no
+coinciden a la décima tres días seguidos, sobre todo en la mínima).
 
 Grupos: las parejas se unen (si A = B y B = C, las tres son la misma). El orden dentro del
 grupo es la preferencia para enseñar: redes oficiales, luego la que no tiene calidad
@@ -30,6 +33,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 DAYS, MIN_DAYS, MAX_KM = 45, 7, 10
+CLOSE_KM, TWIN_KM, CLOSE_DAYS = 1.0, 0.15, 3
 OFFICIAL = {"AEMET", "SAIH", "SIAR"}
 PREF = ["AEMET", "SAIH", "SIAR", "WL", "MC", "WC", "WU", "IBERICAM", "AVAMET", "HOLFUY", "ECOWITT", "ARANTEC"]
 
@@ -62,9 +66,20 @@ def _median(a):
     return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2
 
 
-def _same(A, B, km):
+def _twins(A, B, km, names_alike):
+    """Atajo de las muy próximas: ≥ CLOSE_DAYS días con máxima y mínima en las dos, todos a ≤ 0,1 °C."""
+    if not (km <= TWIN_KM or (km <= CLOSE_KM and names_alike)):
+        return False
+    com = set(A.get("x", {})) & set(B.get("x", {})) & set(A.get("n", {})) & set(B.get("n", {}))
+    return len(com) >= CLOSE_DAYS and all(abs(A[f][i] - B[f][i]) <= 0.1 for i in com for f in "xn")
+
+
+def _same(A, B, km, names_alike=False):
     """(True/False, resumen) para dos series {campo: {día: valor}}."""
     info = {"km": round(km, 2)}
+    if _twins(A, B, km, names_alike):
+        info["twins"] = len(set(A.get("x", {})) & set(B.get("x", {})))
+        return True, info
     tight = []
     for f in "xn":
         com = set(A.get(f, {})) & set(B.get(f, {}))
@@ -116,7 +131,7 @@ def compute(history_dir, today, meta):
                     km = math.hypot((ma["lat"] - mb["lat"]) * 111.2, (ma["lon"] - mb["lon"]) * 111.2 * k)
                     if km > MAX_KM:
                         continue
-                    ok, info = _same(H[a], H[b], km)
+                    ok, info = _same(H[a], H[b], km, similar_names(ma.get("name"), mb.get("name")))
                     if ok:
                         pairs.append([a, b, info])
                         parent[find(a)] = find(b)
@@ -228,6 +243,48 @@ def live(rows, cols, prev, now):
         if key not in seen and now - prev[key][2] > 3 * 86400:
             del prev[key]
     return prev
+
+
+# ---- por días (en directo): la máxima y la mínima del día de las dos, sin exigir lecturas a la misma hora
+# (Meteoclimatic y otras publican con retraso). Para las muy próximas (≤ CLOSE_KM con nombre parecido o
+# ≤ TWIN_KM): cada pasada se apunta si hoy coinciden (≤ 0,1 °C en las dos; vale la última del día).
+# Repetidas con ≥ CLOSE_DAYS días que coinciden y ninguno que no, en los últimos DAY_KEEP días.
+DAY_KEEP = 10
+
+
+def daily(rows, cols, prev, today):
+    ix = {c: cols.index(c) for c in ("id", "name", "lat", "lon", "st", "tx", "tn")}
+    st = [r for r in rows if r[ix["st"]] == "ok" and r[ix["tx"]] is not None and r[ix["tn"]] is not None
+          and r[ix["lat"]] is not None]
+    cells = {}
+    for r in st:
+        cells.setdefault((int(r[ix["lat"]] * 50), int(r[ix["lon"]] * 50)), []).append(r)
+    for r in st:
+        a = r[ix["id"]]
+        ca, co = int(r[ix["lat"]] * 50), int(r[ix["lon"]] * 50)
+        k = math.cos(math.radians(r[ix["lat"]]))
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                for q in cells.get((ca + dy, co + dx), []):
+                    b = q[ix["id"]]
+                    if b <= a:
+                        continue
+                    km = math.hypot((r[ix["lat"]] - q[ix["lat"]]) * 111.2, (r[ix["lon"]] - q[ix["lon"]]) * 111.2 * k)
+                    if not (km <= TWIN_KM or (km <= CLOSE_KM and similar_names(r[ix["name"]], q[ix["name"]]))):
+                        continue
+                    same = abs(r[ix["tx"]] - q[ix["tx"]]) <= 0.1 and abs(r[ix["tn"]] - q[ix["tn"]]) <= 0.1
+                    prev.setdefault(a + "|" + b, {})[today] = 1 if same else 0
+    lim = (date.fromisoformat(today) - timedelta(days=DAY_KEEP)).isoformat()
+    for key in list(prev):
+        prev[key] = {d: v for d, v in prev[key].items() if d > lim}
+        if not prev[key]:
+            del prev[key]
+    return prev
+
+
+def daily_pairs(prev):
+    return [k.split("|") for k, days in prev.items()
+            if sum(days.values()) >= CLOSE_DAYS and all(days.values())]
 
 
 def live_pairs(prev):

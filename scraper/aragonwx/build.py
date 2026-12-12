@@ -1163,8 +1163,9 @@ def main():
         try:
             from . import dupes
             ix = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "q", "st")}
-            meta = {r[ix["id"]]: {"src": r[ix["src"]], "lat": r[ix["lat"]], "lon": r[ix["lon"]], "q": r[ix["q"]]}
-                    for r in rows if r[ix["st"]] != "na"}
+            ix["name"] = COLS.index("name")
+            meta = {r[ix["id"]]: {"src": r[ix["src"]], "lat": r[ix["lat"]], "lon": r[ix["lon"]], "q": r[ix["q"]],
+                                  "name": r[ix["name"]]} for r in rows if r[ix["st"]] != "na"}
             dp = dupes.compute(a.history_dir, today, meta)
             state["dupes"] = {"day": today, "groups": dp["groups"], "pairs": dp["pairs"]}
             log(f"  Repetidas: {len(dp['groups'])} grupos ({sum(len(g) - 1 for g in dp['groups'])} estaciones ocultas)")
@@ -1176,6 +1177,8 @@ def main():
         from . import dupes
         dl = state["dup_live"] = dupes.live(rows, COLS, state.get("dup_live") or {}, now)
         lp = dupes.live_pairs(dl)
+        dd = state["dup_day"] = dupes.daily(rows, COLS, state.get("dup_day") or {}, today)
+        lp += [p for p in dupes.daily_pairs(dd) if p not in lp]   # muy próximas: máxima y mínima, por días
         if lp:
             ix = {k: COLS.index(k) for k in ("id", "src", "q")}
             meta = {r[ix["id"]]: {"src": r[ix["src"]], "q": r[ix["q"]]} for r in rows}

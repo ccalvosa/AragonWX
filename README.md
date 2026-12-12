@@ -433,6 +433,11 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
   que llueve (≥ 75 %). No se borran de la lista: van en `now.json` (`dup`, grupos en orden
   de preferencia) y la web enseña solo una de cada grupo, que es también la única que usa
   el krigeado. En la ficha se dice con cuál está repetida.
+  Las muy próximas (≤ 1 km con nombre parecido, o ≤ 150 m aunque no se parezca) se dan por repetidas
+  con solo 3 días en común si en todos coinciden máxima y mínima a ≤ 0,1 °C, en el histórico y también en
+  directo (`dup_day` en `state.json`: cada pasada apunta si hoy coinciden; 3 días sí y ninguno no en los
+  últimos 10), sin pedir lecturas a la misma hora (Meteoclimatic publica con retraso). Así las nuevas
+  (Ecowitt, Meteoclimatic…) dejan de salir dobles en unos días en vez de semanas.
 - **Nombres de aparato** («EasyWeatherPro-C27EBF», «GW3000A-431ECF»…, sobre todo en Ecowitt):
   `scraper/aragonwx/names.py` quita el modelo, la MAC y la versión; si queda algo con sentido se
   usa eso y, si no, la población más cercana (`config/places.csv`: núcleos de OpenStreetMap,
