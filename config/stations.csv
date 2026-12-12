@@ -983,12 +983,12 @@ LETL,WC,Teruel Aeropuerto,Teruel,40.41167,-1.21750,1014,https://app.weathercloud
 8478295015,WC,Ejea Farasdues,Zaragoza,42.22560,-1.09690,463,https://app.weathercloud.net/d8478295015#current,,,,,,,,,1
 4812919718,WC,Ejea de los Caballeros,Zaragoza,42.11250,-1.17000,311,https://app.weathercloud.net/d4812919718#current,,,,,,,,,1
 192549261,WC,El Buste,Zaragoza,41.88580,-1.60390,683,https://app.weathercloud.net/d0192549261#current,,,,,,,,,1
-2581083626,WC,El Frasno,Zaragoza,41.41750,-1.50310,668,https://app.weathercloud.net/d2581083626#current,,,,,,,,,1
-5747709532,WC,Epila,Zaragoza,41.57940,-1.28330,326,https://app.weathercloud.net/d5747709532#current,,,,,,,,,1
+2581083626,WC,El Frasno,Zaragoza,41.41750,-1.50310,668,https://app.weathercloud.net/d2581083626#current,,,,,,Deficiente,,,1
+5747709532,WC,Epila,Zaragoza,41.57940,-1.28330,326,https://app.weathercloud.net/d5747709532#current,,,,,,Deficiente,,,1
 724682886,WC,Farlete,Zaragoza,41.68110,-0.50750,409,https://app.weathercloud.net/d0724682886#current,,,,,,,,,1
 49178170,WC,Fuendejalon,Zaragoza,41.76420,-1.47330,449,https://app.weathercloud.net/d0049178170#current,,,,,,,,,1
 9212732558,WC,Gallur Ne,Zaragoza,41.86670,-1.30860,244,https://app.weathercloud.net/d9212732558#current,,,,,,Deficiente,,,1
-5509296641,WC,Gelsa,Zaragoza,41.40500,-0.46417,153,https://app.weathercloud.net/d5509296641#current,,,,,,,,,1
+5509296641,WC,Gelsa,Zaragoza,41.40500,-0.46417,153,https://app.weathercloud.net/d5509296641#current,,,,,,Deficiente,,,1
 3989006882,WC,La Almunia de Doña Godina,Zaragoza,41.47860,-1.37750,368,https://app.weathercloud.net/d3989006882#current,,,,,,,,,1
 3416705920,WC,La Paz Pedrola,Zaragoza,41.62810,-0.87310,242,https://app.weathercloud.net/d3416705920#current,SainlogicWSSeries,Datos precipitacion muy sobreestimados.,,,,Deficiente,,,1
 LEBR,WC,Las Bardenas Reales,Zaragoza,42.11970,-1.26000,314,https://app.weathercloud.net/dLEBR#current,,METAR NOAA,,,,,,,1
@@ -1004,14 +1004,14 @@ LEBR,WC,Las Bardenas Reales,Zaragoza,42.11970,-1.26000,314,https://app.weathercl
 4479144449,WC,Quinto,Zaragoza,41.42694,-0.49667,156,https://app.weathercloud.net/d4479144449#current,,,Deficiente,,,Deficiente,,,1
 5844277490,WC,Ricla,Zaragoza,41.56670,-1.38420,423,https://app.weathercloud.net/d5844277490#current,,,,,,Deficiente,,,1
 813254336,WC,San Jose Maria Moliner,Zaragoza,41.63940,-0.88420,228,https://app.weathercloud.net/d0813254336#current,CCLElectronicsW100,,,,,,,,1
-2565461859,WC,San Martín de la Virgen del Moncayo,Zaragoza,41.83560,-1.79310,829,https://app.weathercloud.net/d2565461859#current,,,,,,,,,1
+2565461859,WC,San Martín de la Virgen del Moncayo,Zaragoza,41.83560,-1.79310,829,https://app.weathercloud.net/d2565461859#current,,,,,,Deficiente,,,1
 1395270742,WC,Santa Isabel-Autovia,Zaragoza,41.66780,-0.81470,212,https://app.weathercloud.net/d1395270742#current,Bresser5-in-1,,Deficiente,,,Deficiente,,,1
 6063469335,WC,Sestricac,Zaragoza,41.48750,-1.59420,540,https://app.weathercloud.net/d6063469335#current,,,,,,,,,1
 1129713306,WC,Sisamon,Zaragoza,41.17130,-2.00390,1050,https://app.weathercloud.net/d1129713306#current,,,,,,,,,1
 9375153895,WC,Tarazona Eguaras,Zaragoza,41.90030,-1.72670,484,https://app.weathercloud.net/d9375153895#current,,,,,,Deficiente,,,1
 6910831551,WC,Tarazona Somanes,Zaragoza,41.89890,-1.69080,485,https://app.weathercloud.net/d6910831551#current,,,,,,,,,1
 8922699637,WC,Tarazona Tortoles,Zaragoza,41.91860,-1.72440,478,https://app.weathercloud.net/d8922699637#current,,,,,,,,,1
-4794151323,WC,Tarazona la Tercia,Zaragoza,41.91140,-1.74140,518,https://app.weathercloud.net/d4794151323#current,,,,,,,,,1
+4794151323,WC,Tarazona la Tercia,Zaragoza,41.91140,-1.74140,518,https://app.weathercloud.net/d4794151323#current,,,,,,Deficiente,,,1
 6959741961,WC,Torralba de Ribota,Zaragoza,41.41860,-1.68470,661,https://app.weathercloud.net/d6959741961#current,,,,,,,,,1
 6967696049,WC,Torrecilla de Valmadrid,Zaragoza,41.53940,-0.81500,328,https://app.weathercloud.net/d6967696049#current,DavisVantageVue,,,,,,,,1
 6807434075,WC,Undues Pintano,Zaragoza,42.53750,-1.04500,662,https://app.weathercloud.net/d6807434075#current,,,,,,,,,1
@@ -1335,25 +1335,25 @@ IRFALE2,WU,Rafales,Teruel,40.83763,0.02148,620,https://www.wunderground.com/dash
 IRILLO1,WU,Rillo,Teruel,40.72334,-0.99589,1272,https://www.wunderground.com/dashboard/pws/IRILLO1,,,,,,,,,1
 IRUBIE5,WU,Rubielos de Mora,Teruel,40.20757,-0.64502,1018,https://www.wunderground.com/dashboard/pws/IRUBIE5,,,Deficiente,,,Deficiente,,,1
 IRUBIE3,WU,Rubielos de Mora NE,Teruel,40.19545,-0.67128,925,https://www.wunderground.com/dashboard/pws/IRUBIE3,,,,,,,,,1
-IARAGNSA3,WU,Samper de Calanda,Teruel,41.18998,-0.39195,235,https://www.wunderground.com/dashboard/pws/IARAGNSA3,,,Deficiente,,,,,,1
+IARAGNSA3,WU,Samper de Calanda,Teruel,41.18998,-0.39195,235,https://www.wunderground.com/dashboard/pws/IARAGNSA3,,,Deficiente,,,Deficiente,,,1
 ISARRI9,WU,Sarrion,Teruel,40.15787,-0.77845,891,https://www.wunderground.com/dashboard/pws/ISARRI9,,,,,,,,,1
 ISARRI18,WU,Sarrión Oeste,Teruel,40.14330,-0.89804,1275,https://www.wunderground.com/dashboard/pws/ISARRI18,,,,,,,,,1
-ISENO1,WU,Seno,Teruel,40.81200,-0.33900,824,https://www.wunderground.com/dashboard/pws/ISENO1,,,,,,,,,1
-ITERUE28,WU,Teruel Alfambra Norte,Teruel,40.36925,-1.11655,903,https://www.wunderground.com/dashboard/pws/ITERUE28,,,Deficiente,,,,,,1
+ISENO1,WU,Seno,Teruel,40.81200,-0.33900,824,https://www.wunderground.com/dashboard/pws/ISENO1,,,,,,Deficiente,,,1
+ITERUE28,WU,Teruel Alfambra Norte,Teruel,40.36925,-1.11655,903,https://www.wunderground.com/dashboard/pws/ITERUE28,,,Deficiente,,,Deficiente,,,1
 ITERUE30,WU,Teruel B.Coscojar,Teruel,40.32200,-1.05700,982,https://www.wunderground.com/dashboard/pws/ITERUE30,,,,,Deficiente,,,,1
-ITERUE17,WU,Teruel B.La Paja,Teruel,40.35739,-1.16894,927,https://www.wunderground.com/dashboard/pws/ITERUE17,,,Deficiente,,Deficiente,,,,1
+ITERUE17,WU,Teruel B.La Paja,Teruel,40.35739,-1.16894,927,https://www.wunderground.com/dashboard/pws/ITERUE17,,,Deficiente,,Deficiente,Deficiente,,,1
 ITERUE35,WU,Teruel C.Viñas de San Cristobal,Teruel,40.35400,-1.11900,960,https://www.wunderground.com/dashboard/pws/ITERUE35,,,,,,,,,1
 ITERUE14,WU,Teruel Centro,Teruel,40.34500,-1.10500,906,https://www.wunderground.com/dashboard/pws/ITERUE14,,Tambien en WC,,,,Deficiente,,,1
 ITERUE7,WU,Teruel Concud,Teruel,40.38028,-1.14513,966,https://www.wunderground.com/dashboard/pws/ITERUE7,,Tambien en WC,,,,,,,1
 ITERUE26,WU,Teruel Este,Teruel,40.33220,-1.07487,980,https://www.wunderground.com/dashboard/pws/ITERUE26,,,,,,,,,1
-ITERUE12,WU,Teruel Guadalaviar Oeste,Teruel,40.35213,-1.14648,909,https://www.wunderground.com/dashboard/pws/ITERUE12,,Tambien en WC,Deficiente,,,,,,1
+ITERUE12,WU,Teruel Guadalaviar Oeste,Teruel,40.35213,-1.14648,909,https://www.wunderground.com/dashboard/pws/ITERUE12,,Tambien en WC,Deficiente,,,Deficiente,,,1
 ITERUE32,WU,Teruel Masia la Gloria,Teruel,40.35136,-1.06370,1128,https://www.wunderground.com/dashboard/pws/ITERUE32,,,,,,,,,1
 ITERUE19,WU,Teruel No,Teruel,40.36937,-1.12562,917,https://www.wunderground.com/dashboard/pws/ITERUE19,,,,,,,,,1
 ITERUE3,WU,Teruel Norte,Teruel,40.34900,-1.11100,929,https://www.wunderground.com/dashboard/pws/ITERUE3,,,,,,,1,,1
 ITERUE2,WU,Teruel San Blas,Teruel,40.35852,-1.17892,924,https://www.wunderground.com/dashboard/pws/ITERUE2,,,,,,,,,1
-ITERUE25,WU,Teruel Se,Teruel,40.32042,-1.09398,928,https://www.wunderground.com/dashboard/pws/ITERUE25,,,,,,,,,1
-ITERUE16,WU,Teruel Urb Llano Alto,Teruel,40.31300,-1.07800,921,https://www.wunderground.com/dashboard/pws/ITERUE16,,,,,,,,,1
-ITERUE21,WU,Teruel Urb Valdelobos,Teruel,40.32300,-1.04500,1025,https://www.wunderground.com/dashboard/pws/ITERUE21,,Tambien WC,,,,,,,1
+ITERUE25,WU,Teruel Se,Teruel,40.32042,-1.09398,928,https://www.wunderground.com/dashboard/pws/ITERUE25,,,,,,Deficiente,,,1
+ITERUE16,WU,Teruel Urb Llano Alto,Teruel,40.31300,-1.07800,921,https://www.wunderground.com/dashboard/pws/ITERUE16,,,,,,Deficiente,,,1
+ITERUE21,WU,Teruel Urb Valdelobos,Teruel,40.32300,-1.04500,1025,https://www.wunderground.com/dashboard/pws/ITERUE21,,Tambien WC,,,,Deficiente,,,1
 ITORIL4,WU,Toril y Masegoso,Teruel,40.24819,-1.48632,1467,https://www.wunderground.com/dashboard/pws/ITORIL4,,,,,,,,,1
 ITORNO9,WU,Tornos,Teruel,40.96118,-1.43497,1023,https://www.wunderground.com/dashboard/pws/ITORNO9,,Tambien WC,,,,,,,1
 ITORNO2,WU,Tornos,Teruel,40.96200,-1.43200,1018,https://www.wunderground.com/dashboard/pws/ITORNO2,,,,,,,,,1
@@ -1392,10 +1392,10 @@ IZARAG194,WU,Arcosur CPI Navales,Zaragoza,41.62298,-0.95224,265,https://www.wund
 IZARRABA5,WU,Arrabal la Azucarera,Zaragoza,41.66530,-0.86990,199,https://www.wunderground.com/dashboard/pws/IZARRABA5,Froggit,Datos precipitacion sobreestimados,Deficiente,,Deficiente,,,,1
 IASN1,WU,Asin,Zaragoza,42.28400,-1.04700,578,https://www.wunderground.com/dashboard/pws/IASN1,,Tambien en WC,,,,,,,1
 IANDEM4,WU,Añon de Moncayo,Zaragoza,41.77660,-1.70380,815,https://www.wunderground.com/dashboard/pws/IANDEM4,,,,,,,,,1
-IANDEM3,WU,Añón de Moncayo,Zaragoza,41.77588,-1.70174,640,https://www.wunderground.com/dashboard/pws/IANDEM3,,,,,,,,,1
+IANDEM3,WU,Añón de Moncayo,Zaragoza,41.77588,-1.70174,640,https://www.wunderground.com/dashboard/pws/IANDEM3,,,,,,Deficiente,,,1
 IANDEM6,WU,Añón de Moncayo,Zaragoza,41.77550,-1.70347,640,https://www.wunderground.com/dashboard/pws/IANDEM6,,,,,,,,,1
 IZARAGOZ123,WU,B.Jesus Carlos,Zaragoza,41.65960,-0.86920,204,https://www.wunderground.com/dashboard/pws/IZARAGOZ123,DavisVantagePro2,Tambien en WC,,,,Deficiente,,,1
-IZARAG52,WU,B.Jesus P.De la Ribera,Zaragoza,41.65760,-0.87220,201,https://www.wunderground.com/dashboard/pws/IZARAG52,,Maximas por encima de lo normal. WeatherCloud,Deficiente,,,,,,1
+IZARAG52,WU,B.Jesus P.De la Ribera,Zaragoza,41.65760,-0.87220,201,https://www.wunderground.com/dashboard/pws/IZARAG52,,Maximas por encima de lo normal. WeatherCloud,Deficiente,,,Deficiente,,,1
 IZARAG59,WU,B.Jesus San Lazaro,Zaragoza,41.65790,-0.87310,200,https://www.wunderground.com/dashboard/pws/IZARAG59,,Maxima por encima de lo normal,Deficiente,,Deficiente,,,,1
 IZARAG185,WU,B.Jesús C.Solans,Zaragoza,41.65700,-0.86700,202,https://www.wunderground.com/dashboard/pws/IZARAG185,,Tambien EW,,,,Deficiente,,,1
 IZARAG198,WU,Balay SantaIsabel,Zaragoza,41.67246,-0.83945,205,https://www.wunderground.com/dashboard/pws/IZARAG198,,,,,,,,,1
@@ -1412,7 +1412,7 @@ IBUJAR11,WU,Bujaraloz,Zaragoza,41.49600,-0.15400,327,https://www.wunderground.co
 IBUJAR16,WU,Bujaraloz Wu,Zaragoza,41.49650,-0.15440,327,https://www.wunderground.com/dashboard/pws/IBUJAR16,,Tambien en WC,,,,,,,1
 IBURET1,WU,Bureta,Zaragoza,41.69600,-1.54300,777,https://www.wunderground.com/dashboard/pws/IBURET1,,,,,,,,,1
 IZARAG200,WU,CEIP Tío Jorge,Zaragoza,41.66230,-0.87571,203,https://www.wunderground.com/dashboard/pws/IZARAG200,,,Deficiente,,,,,,1
-ICADRE4,WU,Cadrete1,Zaragoza,41.54800,-0.97200,309,https://www.wunderground.com/dashboard/pws/ICADRE4,,,,,,,,,1
+ICADRE4,WU,Cadrete1,Zaragoza,41.54800,-0.97200,309,https://www.wunderground.com/dashboard/pws/ICADRE4,,,,,,Deficiente,,,1
 ICADRE7,WU,Cadrete2,Zaragoza,41.54880,-0.96870,313,https://www.wunderground.com/dashboard/pws/ICADRE7,,Tambien en WC,Deficiente,,,Deficiente,,,1
 ICALAT11,WU,Calatayud Carramolina,Zaragoza,41.32020,-1.67130,585,https://www.wunderground.com/dashboard/pws/ICALAT11,,Tambien en WC,,,,,,,1
 ICALAT19,WU,Calatayud Carramolina,Zaragoza,41.33063,-1.68610,540,https://www.wunderground.com/dashboard/pws/ICALAT19,,,,,,,,,1
@@ -1443,7 +1443,7 @@ ICASTE278,WU,Castejon de las Armas,Zaragoza,41.31000,-1.81200,600,https://www.wu
 IZARAG96,WU,Centro Glorieta Esperanto,Zaragoza,41.64660,-0.87710,205,https://www.wunderground.com/dashboard/pws/IZARAG96,,Datos precipitacion muy infraestimados. WeatherCloud.,,,Deficiente,,,,1
 ICETIN1,WU,Cetina,Zaragoza,41.29300,-1.96300,688,https://www.wunderground.com/dashboard/pws/ICETIN1,,,,,,,,,1
 ICODOS1,WU,Codos,Zaragoza,41.29300,-1.37400,751,https://www.wunderground.com/dashboard/pws/ICODOS1,,Tambien WC,,,,,,,1
-ICUART12,WU,Cuarte de Huerva1,Zaragoza,41.58250,-0.95270,293,https://www.wunderground.com/dashboard/pws/ICUART12,,WeatherCloud,,,,,,,1
+ICUART12,WU,Cuarte de Huerva1,Zaragoza,41.58250,-0.95270,293,https://www.wunderground.com/dashboard/pws/ICUART12,,WeatherCloud,,,,Deficiente,,,1
 IDAROC2,WU,Daroca,Zaragoza,41.11070,-1.41560,763,https://www.wunderground.com/dashboard/pws/IDAROC2,,Tambien EW,,,,,,,1
 IZARAG83,WU,Delicias Italia,Zaragoza,41.65190,-0.90060,222,https://www.wunderground.com/dashboard/pws/IZARAG83,AcuRite5-in-1,Datos precipitacion muy sobreestimados. WeatherCloud.,Deficiente,,Deficiente,,,,1
 IZARAG122,WU,Delicias Mompeon Motos,Zaragoza,41.64920,-0.91150,229,https://www.wunderground.com/dashboard/pws/IZARAG122,,Datos de precipitacion sobreestimados. WeatherCloud,,,Deficiente,Deficiente,,,1
@@ -1493,8 +1493,8 @@ ILECIE3,WU,Leciñena Wu2,Zaragoza,41.79610,-0.60770,423,https://www.wunderground
 ILONGA4,WU,Longares,Zaragoza,41.40400,-1.17000,533,https://www.wunderground.com/dashboard/pws/ILONGA4,,,,,,,,,1
 ILUESI1,WU,Luesia,Zaragoza,42.37300,-1.02410,819,https://www.wunderground.com/dashboard/pws/ILUESI1,,Tambien WC,,,,,1,,1
 ILUMPI13,WU,Lumpiaque,Zaragoza,41.63100,-1.30200,310,https://www.wunderground.com/dashboard/pws/ILUMPI13,,,,,,,1,,1
-ILUMPI2,WU,Lumpiaque1,Zaragoza,41.62820,-1.29990,317,https://www.wunderground.com/dashboard/pws/ILUMPI2,,Tambien EW,,,,,,,1
-ILUMPI5,WU,Lumpiaque2,Zaragoza,41.63200,-1.30400,321,https://www.wunderground.com/dashboard/pws/ILUMPI5,,,,,,,,,1
+ILUMPI2,WU,Lumpiaque1,Zaragoza,41.62820,-1.29990,317,https://www.wunderground.com/dashboard/pws/ILUMPI2,,Tambien EW,,,,Deficiente,,,1
+ILUMPI5,WU,Lumpiaque2,Zaragoza,41.63200,-1.30400,321,https://www.wunderground.com/dashboard/pws/ILUMPI5,,,,,,Deficiente,,,1
 ILUNA4,WU,Luna,Zaragoza,42.16400,-0.93100,460,https://www.wunderground.com/dashboard/pws/ILUNA4,,Tambien en WC y EW,,,,,,,1
 IMAELL2,WU,Maella,Zaragoza,41.12400,0.14100,292,https://www.wunderground.com/dashboard/pws/IMAELL2,,Tambien en WC y EW,,,,,,,1
 IMAELL4,WU,Maella Norte,Zaragoza,41.14710,0.13080,278,https://www.wunderground.com/dashboard/pws/IMAELL4,,,Deficiente,,,,,,1
@@ -1528,7 +1528,7 @@ IZARAG80,WU,Parque Venecia,Zaragoza,41.61980,-0.87110,241,https://www.wundergrou
 IPASTR4,WU,Pastriz,Zaragoza,41.61730,-0.78750,187,https://www.wunderground.com/dashboard/pws/IPASTR4,,,,,,,,,1
 IPERDIGU3,WU,Perdiguera,Zaragoza,41.75310,-0.63230,468,https://www.wunderground.com/dashboard/pws/IPERDIGU3,,,,,,,,,1
 IZARAG117,WU,Picarral Monte Perdido,Zaragoza,41.67480,-0.87270,198,https://www.wunderground.com/dashboard/pws/IZARAG117,AmbientWeatherWS-0265,Datos de precipitacion infraestimados,Deficiente,,Deficiente,Deficiente,,,1
-IPINAD10,WU,Pina de Ebro1,Zaragoza,41.48700,-0.53200,164,https://www.wunderground.com/dashboard/pws/IPINAD10,,,Deficiente,,,,,,1
+IPINAD10,WU,Pina de Ebro1,Zaragoza,41.48700,-0.53200,164,https://www.wunderground.com/dashboard/pws/IPINAD10,,,Deficiente,,,Deficiente,,,1
 IPINAD2,WU,Pina de Ebro2,Zaragoza,41.48830,-0.52530,161,https://www.wunderground.com/dashboard/pws/IPINAD2,,Tambien en EW,,,,,,,1
 IPINSE1,WU,Pinseque Norte,Zaragoza,41.74130,-1.09370,225,https://www.wunderground.com/dashboard/pws/IPINSE1,,,,,,Deficiente,,,1
 IPINSE3,WU,Pinseque Pueblo,Zaragoza,41.73690,-1.09740,228,https://www.wunderground.com/dashboard/pws/IPINSE3,,,,,,,,,1
@@ -1563,7 +1563,7 @@ ITERRE64,WU,Terrer,Zaragoza,41.32600,-1.71100,555,https://www.wunderground.com/d
 ITOBED1,WU,Tobed,Zaragoza,41.33900,-1.39800,637,https://www.wunderground.com/dashboard/pws/ITOBED1,,Tambien en WC,,,,,,,1
 IZARAG193,WU,Torre San Ignacio,Zaragoza,41.71169,-0.80585,228,https://www.wunderground.com/dashboard/pws/IZARAG193,,,Deficiente,,,Deficiente,,,1
 ITORRE224,WU,Torrehermosa,Zaragoza,41.23768,-2.12696,835,https://www.wunderground.com/dashboard/pws/ITORRE224,,,,,,,,,1
-IZARAG46,WU,Torrero San Marcial,Zaragoza,41.63110,-0.88920,249,https://www.wunderground.com/dashboard/pws/IZARAG46,DavisVantageVue,WeatherCloud,,,,,,,1
+IZARAG46,WU,Torrero San Marcial,Zaragoza,41.63110,-0.88920,249,https://www.wunderground.com/dashboard/pws/IZARAG46,DavisVantageVue,WeatherCloud,,,,Deficiente,,,1
 ITORRE575,WU,Torres de Berrellén,Zaragoza,41.77800,-1.07200,212,https://www.wunderground.com/dashboard/pws/ITORRE575,,También EW,Deficiente,,,Deficiente,,,1
 ILOSPI1,WU,Undues Pintano,Zaragoza,42.53738,-1.04534,662,https://www.wunderground.com/dashboard/pws/ILOSPI1,,,,,Deficiente,,,,1
 ILOSPI3,WU,Undues Pintano,Zaragoza,42.53774,-1.04486,662,https://www.wunderground.com/dashboard/pws/ILOSPI3,,,,,,,,,1
@@ -1575,7 +1575,7 @@ ILAMUE12,WU,Urb. Alto de la Muela,Zaragoza,41.57200,-1.08700,598,https://www.wun
 IURREA5,WU,Urrea de Jalon,Zaragoza,41.66550,-1.23640,283,https://www.wunderground.com/dashboard/pws/IURREA5,,Tambien en WC,Deficiente,,,Deficiente,,,1
 IUTEBO8,WU,Utebo ParqueCollarada,Zaragoza,41.71409,-1.02432,207,https://www.wunderground.com/dashboard/pws/IUTEBO8,,,Deficiente,,,Deficiente,,,1
 IUTEBO9,WU,Utebo ProtecciónCivil,Zaragoza,41.71155,-0.99733,207,https://www.wunderground.com/dashboard/pws/IUTEBO9,,Tambien EW,Deficiente,Deficiente,Deficiente,Deficiente,,,1
-IUTEBO2,WU,Utebo Sur,Zaragoza,41.70320,-0.99540,213,https://www.wunderground.com/dashboard/pws/IUTEBO2,,También en EW,Deficiente,,Deficiente,,,,1
+IUTEBO2,WU,Utebo Sur,Zaragoza,41.70320,-0.99540,213,https://www.wunderground.com/dashboard/pws/IUTEBO2,,También en EW,Deficiente,,Deficiente,Deficiente,,,1
 IZARAG133,WU,Valdefierro Lucero del Alba,Zaragoza,41.64200,-0.92710,237,https://www.wunderground.com/dashboard/pws/IZARAG133,,,,,,,,,1
 IZARAG57,WU,Valdespartera C Fresas Salvajes,Zaragoza,41.61510,-0.92320,274,https://www.wunderground.com/dashboard/pws/IZARAG57,AmbientWeatherWS-2090,Tambien en WC y EW,Deficiente,,Deficiente,Deficiente,,,1
 IMARAD3,WU,Valmadrid O,Zaragoza,41.44765,-0.91949,664,https://www.wunderground.com/dashboard/pws/IMARAD3,,,,,,,,,1
@@ -1588,7 +1588,7 @@ IVILLA1864,WU,Villanueva de Gállego Aeródromo,Zaragoza,41.78870,-0.85012,287,h
 IZARAG150,WU,Villarrapa,Zaragoza,41.74000,-1.07600,223,https://www.wunderground.com/dashboard/pws/IZARAG150,,,,,Deficiente,,,,1
 IZARAG217,WU,ZaragozaActur,Zaragoza,41.67500,-0.88900,207,https://www.wunderground.com/dashboard/pws/IZARAG217,,,Deficiente,,Deficiente,Deficiente,,,1
 IZARAG203,WU,ZaragozaBombarda,Zaragoza,41.65700,-0.92100,213,https://www.wunderground.com/dashboard/pws/IZARAG203,,,,,,,,,1
-IZARAG207,WU,ZaragozaGomezLaguna,Zaragoza,41.64122,-0.91729,240,https://www.wunderground.com/dashboard/pws/IZARAG207,,,,,,,,,1
+IZARAG207,WU,ZaragozaGomezLaguna,Zaragoza,41.64122,-0.91729,240,https://www.wunderground.com/dashboard/pws/IZARAG207,,,,,,Deficiente,,,1
 IZARAG213,WU,ZaragozaJardAvempace,Zaragoza,41.64400,-0.91000,229,https://www.wunderground.com/dashboard/pws/IZARAG213,,,Deficiente,Deficiente,,Deficiente,,,1
 IZARAG208,WU,ZaragozaLaAzucarera,Zaragoza,41.66300,-0.86700,200,https://www.wunderground.com/dashboard/pws/IZARAG208,,,Deficiente,,,,,,1
 IZARAG204,WU,ZaragozaLaJota,Zaragoza,41.66562,-0.85505,202,https://www.wunderground.com/dashboard/pws/IZARAG204,,,,,,,,,1
@@ -1603,7 +1603,7 @@ IPLASE23,WU,Plasencia de Jalón,Zaragoza,41.68207,-1.22996,275,https://www.wunde
 IALMON50,WU,Almonacid de la Sierra,Zaragoza,41.39829,-1.32676,614,https://www.wunderground.com/dashboard/pws/IALMON50,,,,,,,,,1
 IMARAD5,WU,María de Huerva,Zaragoza,41.54265,-0.99661,351,https://www.wunderground.com/dashboard/pws/IMARAD5,,,,,,Deficiente,,,1
 IMARAD8,WU,María de Huerva,Zaragoza,41.54438,-0.99563,351,https://www.wunderground.com/dashboard/pws/IMARAD8,,,,,,,,,1
-IPILA20,WU,Épila,Zaragoza,41.59800,-1.27600,357,https://www.wunderground.com/dashboard/pws/IPILA20,,,,,,,,,1
+IPILA20,WU,Épila,Zaragoza,41.59800,-1.27600,357,https://www.wunderground.com/dashboard/pws/IPILA20,,,,,,Deficiente,,,1
 IPILA21,WU,Épila,Zaragoza,41.59900,-1.28200,318,https://www.wunderground.com/dashboard/pws/IPILA21,,,,,,,,,1
 ICALAC4,WU,Calaceite,Teruel,41.05770,0.22254,272,https://www.wunderground.com/dashboard/pws/ICALAC4,,,,,,,,,1
 IMONTA330,WU,Castanesa,Huesca,42.49737,0.65743,1490,https://www.wunderground.com/dashboard/pws/IMONTA330,,,,,,,,,1
@@ -1634,7 +1634,7 @@ ITERUE39,WU,Teruel,Teruel,40.32892,-1.10734,915,https://www.wunderground.com/das
 ITERUE36,WU,Teruel,Teruel,40.37024,-1.10820,900,https://www.wunderground.com/dashboard/pws/ITERUE36,,,,,,,,,1
 ITERUE18,WU,San Blas,Teruel,40.35793,-1.17423,933,https://www.wunderground.com/dashboard/pws/ITERUE18,,,,,,,,,1
 ITAUST2,WU,Tauste,Zaragoza,41.92701,-1.23037,300,https://www.wunderground.com/dashboard/pws/ITAUST2,,,,,,,,,0
-IMESON4,WU,Mesones de Isuela,Zaragoza,41.54400,-1.53300,472,https://www.wunderground.com/dashboard/pws/IMESON4,,,Deficiente,,,,,,1
+IMESON4,WU,Mesones de Isuela,Zaragoza,41.54400,-1.53300,472,https://www.wunderground.com/dashboard/pws/IMESON4,,,Deficiente,,,Deficiente,,,1
 ISANTA1809,WU,Santa Cilia,Huesca,42.58848,-0.69269,873,https://www.wunderground.com/dashboard/pws/ISANTA1809,,,,,,,,,1
 IVILLA2240,WU,Villanúa,Huesca,42.67956,-0.53412,958,https://www.wunderground.com/dashboard/pws/IVILLA2240,,,,,,,,,1
 IPANTI1,WU,El Pueyo de Jaca,Huesca,42.72432,-0.29778,1203,https://www.wunderground.com/dashboard/pws/IPANTI1,,,,,,,,,1
