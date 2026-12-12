@@ -1,0 +1,34 @@
+== mismos días que producción (13: 2026-11-29 a 2026-12-11)
+  v4 actual (pocos días)             mae=1.526 sesgo=0.153 valle=1.629 cloud(2)=1.13 mixed(6)=1.68 rad(5)=1.501
+  v4 con 3 meses                     mae=1.479 sesgo=0.014 valle=1.553 cloud(2)=1.116 mixed(6)=1.632 rad(5)=1.439 dif=-0.048 ic90=[-0.095, -0.019] gana=9/13
+  AROME                              mae=1.692 sesgo=0.188 valle=1.944 cloud(2)=1.211 mixed(6)=1.816 rad(5)=1.735 dif=0.165 ic90=[0.108, 0.247] gana=3/13
+  AROME a 250 m                      mae=1.817 sesgo=0.323 valle=2.141 cloud(2)=1.298 mixed(6)=1.923 rad(5)=1.897 dif=0.29 ic90=[0.24, 0.384] gana=1/13
+  comprobación con lo que publica mos.py: [('11-29', 1.2, 1.2), ('11-30', 1.49, 1.49), ('12-01', 1.79, 1.79), ('12-02', 1.11, 1.11), ('12-03', 1.13, 1.13), ('12-04', 2.52, 2.52), ('12-05', 1.23, 1.23), ('12-06', 1.13, 1.13), ('12-07', 1.36, 1.36), ('12-08', 1.72, 1.72), ('12-09', 2.09, 2.09), ('12-10', 1.52, 1.52), ('12-11', 1.56, 1.56)]
+    2026-11-29 mixed v4 actual (pocos días): 1.20 v4 con 3 meses: 1.16 AROME: 1.31 AROME a 250 m: 1.43
+    2026-11-30 mixed v4 actual (pocos días): 1.49 v4 con 3 meses: 1.44 AROME: 1.56 AROME a 250 m: 1.69
+    2026-12-01 rad v4 actual (pocos días): 1.79 v4 con 3 meses: 1.63 AROME: 1.76 AROME a 250 m: 1.91
+    2026-12-02 rad v4 actual (pocos días): 1.11 v4 con 3 meses: 1.19 AROME: 1.36 AROME a 250 m: 1.53
+    2026-12-03 cloud v4 actual (pocos días): 1.13 v4 con 3 meses: 1.10 AROME: 1.27 AROME a 250 m: 1.41
+    2026-12-04 mixed v4 actual (pocos días): 2.52 v4 con 3 meses: 2.44 AROME: 2.82 AROME a 250 m: 2.92
+    2026-12-05 mixed v4 actual (pocos días): 1.23 v4 con 3 meses: 1.30 AROME: 1.49 AROME a 250 m: 1.60
+    2026-12-06 cloud v4 actual (pocos días): 1.13 v4 con 3 meses: 1.13 AROME: 1.16 AROME a 250 m: 1.19
+    2026-12-07 rad v4 actual (pocos días): 1.36 v4 con 3 meses: 1.26 AROME: 1.34 AROME a 250 m: 1.51
+    2026-12-08 rad v4 actual (pocos días): 1.72 v4 con 3 meses: 1.59 AROME: 2.10 AROME a 250 m: 2.27
+    2026-12-09 mixed v4 actual (pocos días): 2.09 v4 con 3 meses: 1.85 AROME: 2.28 AROME a 250 m: 2.43
+    2026-12-10 rad v4 actual (pocos días): 1.52 v4 con 3 meses: 1.52 AROME: 2.12 AROME a 250 m: 2.25
+    2026-12-11 mixed v4 actual (pocos días): 1.56 v4 con 3 meses: 1.60 AROME: 1.44 AROME a 250 m: 1.46
+
+== todo el periodo (71 días: 2026-10-02 a 2026-12-11)
+  v4, últimos 13 días                mae=1.225 sesgo=0.059 valle=1.335 cloud(15)=0.983 fog(2)=1.384 mixed(31)=1.251 rad(18)=1.365 wind(5)=1.217
+  v4, todos los días                 mae=1.202 sesgo=-0.007 valle=1.3 cloud(15)=0.984 fog(2)=1.332 mixed(31)=1.232 rad(18)=1.328 wind(5)=1.17 dif=-0.022 ic90=[-0.03, -0.017] gana=57/71
+  v4, todos, memoria 0,985           mae=1.197 sesgo=-0.019 valle=1.293 cloud(15)=0.984 fog(2)=1.323 mixed(31)=1.227 rad(18)=1.32 wind(5)=1.165 dif=-0.027 ic90=[-0.037, -0.021] gana=56/71
+  v4, todos, sin olvido              mae=1.192 sesgo=-0.031 valle=1.286 cloud(15)=0.983 fog(2)=1.312 mixed(31)=1.221 rad(18)=1.311 wind(5)=1.162 dif=-0.033 ic90=[-0.045, -0.025] gana=57/71
+  v4, todos, sin olvido, cresta/4    mae=1.182 sesgo=-0.037 valle=1.277 cloud(15)=0.983 fog(2)=1.242 mixed(31)=1.213 rad(18)=1.29 wind(5)=1.175 dif=-0.042 ic90=[-0.057, -0.031] gana=56/71
+  v2, últimos 13 días                mae=1.236 sesgo=0.052 valle=1.353 cloud(15)=0.995 fog(2)=1.406 mixed(31)=1.259 rad(18)=1.385 wind(5)=1.216 dif=0.011 ic90=[0.006, 0.014] gana=15/71
+  v2, todos los días                 mae=1.221 sesgo=-0.011 valle=1.323 cloud(15)=1.002 fog(2)=1.394 mixed(31)=1.246 rad(18)=1.356 wind(5)=1.172 dif=-0.003 ic90=[-0.012, 0.001] gana=34/71
+  AROME                              mae=1.328 sesgo=0.132 valle=1.498 cloud(15)=1.017 fog(2)=1.352 mixed(31)=1.364 rad(18)=1.543 wind(5)=1.26 dif=0.104 ic90=[0.08, 0.136] gana=11/71
+  AROME a 250 m                      mae=1.41 sesgo=0.285 valle=1.642 cloud(15)=1.046 fog(2)=1.312 mixed(31)=1.457 rad(18)=1.67 wind(5)=1.32 dif=0.185 ic90=[0.151, 0.232] gana=8/71
+  estaciones por día: 479 - 983 · con noche 0,025: 71 · con satélite: 71
+    | 2026-10 | 30 | días | v4, últimos 13 días: 1.14 | v4, todos los días: 1.11 | v4, todos, memoria 0,985: 1.11 | v4, todos, sin olvido: 1.10 | v4, todos, sin olvido, cresta/4: 1.09 | v2, últimos 13 días: 1.15 | v2, todos los días: 1.13 | AROME: 1.23 | AROME a 250 m: 1.31
+    | 2026-11 | 30 | días | v4, últimos 13 días: 1.20 | v4, todos los días: 1.18 | v4, todos, memoria 0,985: 1.18 | v4, todos, sin olvido: 1.17 | v4, todos, sin olvido, cresta/4: 1.17 | v2, últimos 13 días: 1.21 | v2, todos los días: 1.19 | AROME: 1.28 | AROME a 250 m: 1.35
+    | 2026-12 | 11 | días | v4, últimos 13 días: 1.54 | v4, todos los días: 1.51 | v4, todos, memoria 0,985: 1.50 | v4, todos, sin olvido: 1.49 | v4, todos, sin olvido, cresta/4: 1.48 | v2, últimos 13 días: 1.55 | v2, todos los días: 1.54 | AROME: 1.74 | AROME a 250 m: 1.86
