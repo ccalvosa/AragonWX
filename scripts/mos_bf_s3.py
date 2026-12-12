@@ -9,6 +9,8 @@ de Aragón de cada fichero .om. (Open-Meteo, CC BY 4.0; datos de Météo-France.
 Para cada día D escribe lo mismo que mos.py en su archivo, y se reanuda donde se quedó:
   · runs/D.png + runs/D_night.npz: mínima y noche de la pasada real de la víspera (18Z; si no, 15Z o 12Z), de
     data_run/, que solo guarda unos 3 meses (desde 2026-09-09);
+    runs/D_n25.npz: la noche hora a hora de AROME 0,025° (como mos_data.night25; sin capa límite ni onda larga,
+    que Open-Meteo no guarda);
   · night/D.npz: noche de la serie continua data/ (plazo corto, 2024 en adelante): viento y humedad de AROME HD
     y nubes de AROME 0,025°. La mínima de esos días NO sale de aquí (sería de plazo corto, mejor que la
     previsión real): la baja scraper/aragonwx/mos_bf.py (previous_day1).
@@ -161,6 +163,71 @@ def do_run(d, out):
     return False
 
 
+HL25 = (18, 20, 22, 24, 26, 28, 30)   # mos_data.NIGHT_HL
+BOX25 = (39.4, -2.7, 43.4, 1.3)        # mos_data.BOX25 (S, W, N, E)
+
+
+def read25(key, steps):
+    """{paso: campo BOX25, norte arriba} de un fichero de data_run/ de AROME 0,025°."""
+    st, _, _ = GRID[M25]
+    S, W_, N, E = BOX25
+    r0, r1 = round((S - LAT0) / st), round((N - LAT0) / st) + 1
+    c0, c1 = round((W_ - LON0) / st), round((E - LON0) / st) + 1
+    for k in range(4):
+        try:
+            f = Remote()
+            f.size(key)
+            r = OmFileReader.from_fsspec(f, key)
+            a = np.asarray(r.read_array((slice(r0, r1), slice(c0, c1), slice(min(steps), max(steps) + 1))))[::-1]
+            return {s: a[..., s - min(steps)].astype(np.float32) for s in steps}
+        except FileNotFoundError:
+            raise
+        except Exception:   # noqa: BLE001
+            if k == 3:
+                raise
+
+
+def do_n25(d, out):
+    """Los rasgos de mos_data.night25 con la pasada de la víspera."""
+    pn = out / "runs" / f"{d}_n25.npz"
+    if pn.exists():
+        return True
+    p = d - timedelta(days=1)
+    for hh in (18, 15, 12):
+        base = f"data_run/{M25}/{p:%Y/%m/%d}/{hh:02d}00Z/"
+        r0 = int(datetime(p.year, p.month, p.day, hh, tzinfo=timezone.utc).timestamp()) // 3600
+        st = {h: local0(p) + h - r0 for h in HL25}   # como night25: medianoche local de la víspera + h
+        st = {h: s for h, s in st.items() if s >= 1}
+        try:
+            R = {}
+            for n, v in (("t2", "temperature_2m"), ("rh", "relative_humidity_2m"), ("u", "wind_u_component_10m"),
+                         ("v", "wind_v_component_10m"), ("cl", "cloud_cover_low"), ("cm", "cloud_cover_mid"),
+                         ("ch", "cloud_cover_high"), ("t100", "temperature_100m")):
+                x = read25(base + v + ".om", list(st.values()))
+                R[n] = {h: x[s] for h, s in st.items()}
+        except FileNotFoundError:
+            continue
+        g = {h: np.log(np.clip(R["rh"][h], 1, 100) / 100) + 17.62 * R["t2"][h] / (243.12 + R["t2"][h]) for h in st}
+        td = {h: 243.12 * g[h] / (17.62 - g[h]) for h in st}
+        hh_ = [h for h in st if h >= 20]
+        ws = {h: np.hypot(R["u"][h], R["v"][h]) for h in hh_}
+        cld = {h: np.maximum(np.maximum(R["cl"][h], 0.8 * R["cm"][h]), 0.4 * R["ch"][h]) / 100 for h in hh_}
+        m = lambda f: np.mean([f(h) for h in hh_], 0)
+        o = {"rad": m(lambda h: (1 - np.clip(cld[h], 0, 1)) * np.exp(-ws[h] / 3)), "calm": m(lambda h: ws[h] < 1.5),
+             "clear": m(lambda h: cld[h] < 0.3), "ws_mean": m(lambda h: ws[h]), "ws_min": np.min([ws[h] for h in hh_], 0),
+             "cloud_mean": m(lambda h: cld[h]), "u": m(lambda h: R["u"][h]), "v": m(lambda h: R["v"][h]),
+             "cl_dawn": R["cl"][30] / 100, "tdd_dawn": R["t2"][30] - td[30], "td_dawn": td[30],
+             "inv": np.mean([R["t100"][h] - R["t2"][h] for h in (22, 26, 30)], 0), "inv_dawn": R["t100"][30] - R["t2"][30]}
+        for h in (18, 20, 22):
+            o[f"t{h}"] = R["t2"].get(h, np.full_like(td[30], np.nan))
+            o[f"td{h}"] = td.get(h, np.full_like(td[30], np.nan))
+        tmp = pn.with_suffix(".tmp.npz")
+        np.savez_compressed(tmp, geo=np.array((BOX25[2], BOX25[1], 0.025)), **{k: v.astype(np.float16) for k, v in o.items()})
+        tmp.replace(pn)
+        return True
+    return False
+
+
 def do_chunk(c, days, out):
     """Noches de data/ cuyas horas tocan el fichero c: devuelve {(día, variable): {hora: campo}}."""
     need = {}
@@ -203,6 +270,8 @@ def main():
         rd = [d for d in allday if d >= a.runs_from]
         ok = list(ex.map(lambda d: do_run(d, a.out), rd))
         print(f"pasadas reales: {sum(ok)}/{len(rd)}; faltan {[str(d) for d, o in zip(rd, ok) if not o]}", flush=True)
+        ok = list(ex.map(lambda d: do_n25(d, a.out), rd))
+        print(f"noche 0,025: {sum(ok)}/{len(rd)}; faltan {[str(d) for d, o in zip(rd, ok) if not o]}", flush=True)
         todo = [d for d in allday if not (a.out / "night" / f"{d}.npz").exists()]
         cs = sorted({h // CH for d in todo for h in night_hours(d)})
         acc, left = {}, {d: set(night_hours(d)) for d in todo}
