@@ -1227,6 +1227,32 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
     return summary
 
 
+def adopt_published(store):
+    """Si la copia local del almacén es de una versión anterior del modelo y la rama «mos» publicada ya es
+    de la actual (rehecha a mano con --backfill), se parte de la publicada: así una ejecución que empezó
+    antes del cambio no la machaca."""
+    import subprocess
+    import tarfile
+    store = Path(store)
+    sp = store / "summary.json"
+    try:
+        if sp.exists() and json.loads(sp.read_text()).get("version", 0) >= VERSION:
+            return
+        run_ = lambda *c, **k: subprocess.run(["git", *c], cwd=ROOT, check=True, capture_output=True, **k)
+        run_("fetch", "-q", "--depth=1", "origin", "mos")
+        pub = json.loads(run_("show", "FETCH_HEAD:summary.json").stdout)
+        if pub.get("version", 0) < VERSION:
+            return
+        import shutil
+        import io
+        shutil.rmtree(store, ignore_errors=True)
+        store.mkdir(parents=True)
+        tarfile.open(fileobj=io.BytesIO(run_("archive", "FETCH_HEAD").stdout)).extractall(store)
+        log(f"  MOS: se parte de la rama mos publicada (versión {pub.get('version')})")
+    except Exception as e:   # noqa: BLE001
+        log(f"  MOS: no se ha podido mirar la rama mos publicada ({e})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", type=Path, required=True)
@@ -1235,6 +1261,7 @@ def main():
     ap.add_argument("--series", type=Path)
     ap.add_argument("--backfill", action="store_true")
     a = ap.parse_args()
+    adopt_published(a.store)
     series = json.loads(a.series.read_text()) if a.series and a.series.exists() else None
     s = run(a.store, a.history, json.loads(a.now.read_text()), backfill=a.backfill, series=series)
     if s:
