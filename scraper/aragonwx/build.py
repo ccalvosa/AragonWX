@@ -1159,7 +1159,7 @@ def main():
                                     "timings": timings, "qc": qc_doc["n"]})
 
     # ---- estaciones repetidas (la misma en varias redes): una vez al día con el histórico
-    if closed or state.get("dupes", {}).get("day") != today:
+    if closed or state.get("dupes", {}).get("day") != today or state["dupes"].get("v") != 2:   # v: cambio de método
         try:
             from . import dupes
             ix = {k: COLS.index(k) for k in ("id", "src", "lat", "lon", "q", "st")}
@@ -1167,7 +1167,7 @@ def main():
             meta = {r[ix["id"]]: {"src": r[ix["src"]], "lat": r[ix["lat"]], "lon": r[ix["lon"]], "q": r[ix["q"]],
                                   "name": r[ix["name"]]} for r in rows if r[ix["st"]] != "na"}
             dp = dupes.compute(a.history_dir, today, meta)
-            state["dupes"] = {"day": today, "groups": dp["groups"], "pairs": dp["pairs"]}
+            state["dupes"] = {"day": today, "v": 2, "groups": dp["groups"], "pairs": dp["pairs"]}
             log(f"  Repetidas: {len(dp['groups'])} grupos ({sum(len(g) - 1 for g in dp['groups'])} estaciones ocultas)")
         except Exception as e:
             log(f"  Repetidas: ERROR {type(e).__name__}: {e}")
