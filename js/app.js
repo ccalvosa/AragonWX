@@ -828,7 +828,7 @@ function syncLegendCtl() {
   const qb = $('[data-k="rqc"]', box);
   if (qb) {
     const n = rainVar(def) ? rainRawCount() : 0;
-    qb.hidden = !rainVar(def) || (!n && !S.rainRaw);
+    qb.hidden = !rainVar(def) || (!n && !S.rainRaw) || (typeof Mos !== "undefined" && Mos.active());
     qb.classList.toggle("on", !!S.rainRaw);
     qb.textContent = `Sin control de calidad${n ? ` (${n})` : ""}`;
   }

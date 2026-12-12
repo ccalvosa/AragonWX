@@ -584,7 +584,7 @@ const MapExport = (() => {
     which = two ? "cmp" : "one";
     const es = !S.onlyAr;
     openSide("export", `<div class="eyebrow">${two ? "Exportar comparativa" : "Exportar mapa"}</div>
-      <h2 class="st-name">${two ? "Los dos mapas" : esc(currentDef().label)}</h2>
+      <h2 class="st-name">${two ? "Los dos mapas" : esc((typeof Mos !== "undefined" && Mos.info()?.label) || currentDef().label)}</h2>
       ${comparing() ? `<div class="seg seg-sm sum-seg" id="exp-which"><button data-w="one" class="${two ? "" : "on"}">Solo este mapa</button><button data-w="cmp" class="${two ? "on" : ""}">Los dos mapas</button></div>` : ""}
       <p class="st-status">${es ? "España peninsular y Baleares" : "Aragón"} · ${two ? "lo que se ve en cada mapa, recortado a la misma zona" : "lo que se ve en el mapa, recortado"} y con su leyenda, como imagen PNG.</p>
       <div class="seg seg-sm sum-seg" id="exp-seg"><button data-s="0" class="${withStations ? "" : "on"}">Sin rótulos</button><button data-s="1" class="${withStations ? "on" : ""}">${two ? "Poblaciones principales" : "Poblaciones y destacados"}</button></div>

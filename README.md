@@ -734,5 +734,10 @@ Aprende solo cada día comparando lo previsto con lo medido.
   valle, prolongada hacia arriba, calentaba las cumbres (+4,7 °C/km: el Aneto a −8,4 °C frente a −14,0) y
   dejaba su forma en los bloques de 1,3 km de AROME. La verificación sigue comparando con AROME tal cual.
 - Se sigue calculando la v2 en los mismos días para comparar (columna «v2» del resumen).
+- En el mapa funciona como una variable: al encenderla el mapa pasa a «Ninguna variable» (elegir una variable
+  de arriba la apaga; al apagarla vuelve la de antes), con su leyenda (la diferencia con una escala propia,
+  `mosdiff`: blanco solo entre −0,2 y +0,2 °C), «Exportar imagen» y pantalla dividida (el segundo mapa
+  abre el modo complementario: nuestro ↔ AROME, error nuestro ↔ de AROME, niebla prevista ↔ observada;
+  `?mos=día,modo`), también en la imagen de la comparativa.
 - Página: modos «Niebla prevista (%)» y «Niebla observada (satélite)»; el resumen añade la verificación
   de la niebla, la tarde de las próximas noches, los ajustes por tipo de noche y el modelo de niebla.

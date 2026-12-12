@@ -239,6 +239,9 @@ const Mos = (() => {
     const m = MODES[cur.mode] || MODES.ours, fc = !cur.mode.startsWith("err") && cur.mode !== "fog_sat";
     return { ...m, when: `${dayText(cur.day)}${fc ? " · previsión de la víspera" : ""}`,
              note: cur.mode.startsWith("err") ? `Proyecto AROME-Aragón · ${$("#mos-stat").textContent.split("Azul:")[0].trim()}`
+               : cur.mode === "arome" ? "AROME 1,3 km (Météo-France), última pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
+               : cur.mode === "fog_sat" ? "Satélite MSG (EUMETSAT): nubes bajas bajadas al relieve de 250 m; en blanco, bajo nubes medias o altas"
+               : cur.mode === "diff" ? "Proyecto AROME-Aragón menos AROME llevado al relieve de 250 m (−6,5 °C/km)"
                : "Proyecto AROME-Aragón: AROME corregido con nuestras estaciones y el relieve a 250 m" };
   }
   /* la capa en un lienzo aparte (exportar). o = {w, h, lonAt(x), latAt(y), mask} */
