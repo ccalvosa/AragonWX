@@ -907,7 +907,7 @@ LEHC,WC,Huesca Pirineos Aeropuerto,Huesca,42.08060,-0.32310,537,https://app.weat
 5446598178,WC,Palo Barranco Avizualas,Huesca,42.33860,0.25920,600,https://app.weathercloud.net/d5446598178#current,,,,,,,,,1
 836152776,WC,Pico del Aguila,Huesca,42.30000,-0.40220,1585,https://app.weathercloud.net/d0836152776#current,,1620msnm,,,,,,,1
 807457354,WC,Pueyo de Fañanas,Huesca,42.06560,-0.25890,487,https://app.weathercloud.net/d0807457354#current,,Solo pluviometro,,,,,,,1
-0862679950,WC,Pueyo de Santa Cruz,Huesca,41.85791,0.15679,,https://app.weathercloud.net/d0862679950#current,,,,,,,,,1
+0862679950,WC,Pueyo de Santa Cruz,Huesca,41.85791,0.15679,,https://app.weathercloud.net/d0862679950#current,,,,,,Deficiente,,,1
 4496651114,WC,Rasal,Huesca,42.37500,-0.58140,704,https://app.weathercloud.net/d4496651114#current,,,,,,,,,1
 210304005,WC,San Esteban de Mall,Huesca,42.28420,0.57330,937,https://app.weathercloud.net/d0210304005#current,,,,,,,,,1
 7570069796,WC,Santa Cilia,Huesca,42.56750,-0.72560,684,https://app.weathercloud.net/d7570069796#current,,Solo pluviometro,,,,,,,1
@@ -1691,7 +1691,7 @@ IHUESC47,WU,Bellestar del Flumen,Huesca,42.10933,-0.36367,449,https://www.wunder
 ESARA2200000022141A,MC,Casbas de Huesca,Huesca,42.16000,-0.14000,557,https://www.meteoclimatic.net/perfil/ESARA2200000022141A,,,,,,,,,1
 IBIERG6,WU,Bierge,Huesca,42.16385,-0.08563,600,https://www.wunderground.com/dashboard/pws/IBIERG6,,,,,,,,,1
 IAZARA3,WU,Azara,Huesca,42.06900,-0.03000,436,https://www.wunderground.com/dashboard/pws/IAZARA3,,,,,,,,,1
-IESTAD12,WU,Estadilla,Huesca,42.05347,0.24342,400,https://www.wunderground.com/dashboard/pws/IESTAD12,,,Deficiente,,,,,,1
+IESTAD12,WU,Estadilla,Huesca,42.05347,0.24342,400,https://www.wunderground.com/dashboard/pws/IESTAD12,,,Deficiente,,,Deficiente,,,1
 IESTAD13,WU,Estada,Huesca,42.07186,0.23098,371,https://www.wunderground.com/dashboard/pws/IESTAD13,,,,,,,,,1
 ICASTE1123,WU,Castejón del Puente,Huesca,41.96140,0.16328,348,https://www.wunderground.com/dashboard/pws/ICASTE1123,,,Deficiente,,,,,,1
 IMONZN4,WU,Conchel,Huesca,41.88595,0.14215,279,https://www.wunderground.com/dashboard/pws/IMONZN4,,,,,,,,,1
