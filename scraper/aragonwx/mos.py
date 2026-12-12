@@ -44,7 +44,7 @@ from .common import dump_json, log
 
 TZ = ZoneInfo("Europe/Madrid")
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = 2
+VERSION = 3
 MOS_L, MOS_G0 = 12.0, 0.3          # km de la gaussiana del resto; peso «sin estaciones» (vuelve a la tendencia)
 RIDGE = 0.5                        # cresta de la regresión del error con el relieve (por estación)
 BAD = 5.0                          # °C de más sobre la tendencia del día: estación descartada ese día
@@ -121,6 +121,25 @@ class Grid:
         self.m1, self.m3, self.m10 = (box_mean(self.z, *rr(k)) for k in (1, 3, 10))
         self.lat = N - (np.arange(self.H) + 0.5) * self.step
         self.lon = W + (np.arange(self.Wd) + 0.5) * self.step
+        sp = ROOT / "assets" / "mos_static.npz"
+        self.st = {k: v.astype(np.float32) for k, v in np.load(sp).items()} if sp.exists() else {}
+        self._mask = None
+
+    def aragon(self):
+        """Máscara de Aragón en la rejilla del MDT."""
+        if self._mask is None:
+            from PIL import Image, ImageDraw
+            from .common import _aragon_polys
+            im = Image.new("L", (self.Wd, self.H), 0)
+            dr = ImageDraw.Draw(im)
+            for ring in _aragon_polys():
+                dr.polygon([((lo - self.W) / self.step, (self.N - la) / self.step) for lo, la in ring], fill=1)
+            self._mask = np.asarray(im).astype(bool)
+        return self._mask
+
+    def static_at(self, lat, lon):
+        r, c = self.rc(lat, lon)
+        return {k: v[r, c] for k, v in self.st.items()}
 
     def inside(self, lat, lon):
         return self.S < lat < self.N and self.W < lon < self.E
@@ -419,12 +438,13 @@ def arrays(obs, G, ids=None):
     return ids, lat, lon, alt, t
 
 
-class ErrField:
-    """Error de AROME de un día: tendencia con el relieve + resto gaussiano."""
+class Spread:
+    """Un valor medido en estaciones repartido por el territorio: tendencia con el relieve (cresta) + resto
+    gaussiano de MOS_L km. Se descartan las que se salen."""
 
-    def __init__(self, G, obs, A, geo):
-        ids, lat, lon, alt, t = arrays(obs, G)
-        e = t - sample(A, geo, lat, lon)
+    def __init__(self, G, lat, lon, alt, e, ids=None):
+        ids = list(ids) if ids is not None else list(range(len(e)))
+        e = np.asarray(e, dtype=float)
         F = G.terrain_at(lat, lon, alt)
         good = np.isfinite(e) & (np.abs(e) < 15)
         beta = np.zeros(5)
@@ -447,6 +467,14 @@ class ErrField:
         return (TP @ self.beta[1:] + self.beta[0]).astype(np.float32) + gauss_field(G, self.lat, self.lon, self.res)
 
 
+class ErrField(Spread):
+    """Error de AROME de un día (observada − AROME)."""
+
+    def __init__(self, G, obs, A, geo):
+        ids, lat, lon, alt, t = arrays(obs, G)
+        super().__init__(G, lat, lon, alt, t - sample(A, geo, lat, lon), ids)
+
+
 def slope(alt, t, lat, lon):
     """Pendiente de la mínima con la altitud en la depresión del Ebro (°C/km; > 0: inversión)."""
     S, N, W, E = INV_BOX
@@ -456,9 +484,9 @@ def slope(alt, t, lat, lon):
     return round(float(np.polyfit(alt[k] * 0.001, t[k], 1)[0]), 1)
 
 
-# ------------------------------------------------------------------ el modelo
+# ------------------------------------------------------------------ el modelo v2 (se sigue calculando para comparar)
 def features(P1, m1, Pb, mb, chg, sim, rad, wind, cloud, terr, inv):
-    """Las NW columnas (vectores o campos con la misma forma). terr = [dz, t1, t3, t10] (km)."""
+    """Las NW columnas de la v2 (vectores o campos con la misma forma). terr = [dz, t1, t3, t10] (km)."""
     dz, t1, t3, t10 = terr
     invn = 0.0 if inv is None else min(1.0, max(0.0, inv / 10))
     p1 = P1 - m1
@@ -467,20 +495,180 @@ def features(P1, m1, Pb, mb, chg, sim, rad, wind, cloud, terr, inv):
             rad, rad * t1, rad * t3, rad * t10, rad * dz, wind * dz, wind * t3, cloud, p1 * invn]
 
 
-def learn(rows):
-    """Pesos (mínimos cuadrados ponderados con cresta hacia PRIOR, en variables tipificadas).
-    rows: [(X n×NW, y n, peso del día)]."""
+def learn(rows, prior=None, K=None, Xnew=None):
+    """Pesos (mínimos cuadrados ponderados con cresta hacia «prior», en variables tipificadas).
+    rows: [(X n×p, y n, peso del día)]; K: fuerza de la cresta de cada columna (estaciones·día).
+    Xnew: columnas del día que se prevé (se conocen de antemano): la tipificación usa también su
+    dispersión, para que una columna casi constante en los días de aprendizaje no reciba un peso enorme
+    que luego se dispare."""
+    prior = PRIOR if prior is None else prior
+    if K is None:
+        K = np.array([PK_PERS if i in PERS else PK_PHYS for i in range(len(prior))])
     if not rows:
-        return PRIOR.copy()
+        return prior.copy()
     X = np.vstack([r[0] for r in rows])
     y = np.concatenate([r[1] for r in rows])
     w = np.concatenate([np.full(len(r[1]), r[2]) for r in rows])
-    s = X.std(0) + 1e-6
+    s = X.std(0)
+    if Xnew is not None and len(Xnew):
+        s = np.maximum(s, np.nanstd(Xnew, 0))
+    s = np.maximum(s, 1e-3)
     Xs = X / s
-    K = np.array([PK_PERS if i in PERS else PK_PHYS for i in range(NW)])
     A = (Xs * w[:, None]).T @ Xs + np.diag(K)
-    b = (Xs * w[:, None]).T @ y + K * PRIOR * s
+    b = (Xs * w[:, None]).T @ y + K * prior * s
     return np.linalg.solve(A, b) / s
+
+
+# ------------------------------------------------------------------ el modelo v3
+# (clave, nombre, peso de partida, grupo). Grupos: pers (persistencia, se aprende enseguida), phys (física
+# de la noche, hacen falta muchos días), eve (corrección con lo medido esa tarde), y las desviaciones por tipo
+# de noche (reg) se añaden aparte.
+F3 = [("p1s", "patrón del error de ayer (noche parecida)", 0.6, "pers"),
+      ("p1d", "patrón del error de ayer (noche distinta)", 0.2, "pers"),
+      ("m1", "error medio de ayer", 0.3, "pers"),
+      ("pb", "patrón del error de los días anteriores", 0.25, "pers"),
+      ("p1c", "patrón de ayer × cambio de masa de aire", -0.3, "pers"),
+      ("p1i", "patrón de ayer × inversión observada ayer", 0.1, "pers"),
+      ("R", "noche radiativa (calma y despejada, hora a hora)", 0.0, "phys"),
+      ("Rt1", "radiativa × hondonada a 1 km", 0.0, "phys"),
+      ("Rt3", "radiativa × hondonada a 3 km", 0.0, "phys"),
+      ("Rt10", "radiativa × hondonada a 10 km", 0.0, "phys"),
+      ("Rdz", "radiativa × relieve real − relieve de AROME", 0.0, "phys"),
+      ("Wdz", "viento × relieve real − relieve de AROME", 0.0, "phys"),
+      ("Wt3", "viento × posición a 3 km", 0.0, "phys"),
+      ("C", "nubosidad", 0.0, "phys"),
+      ("Rpool", "radiativa × hondonada cerrada (dolinas, cubetas)", 0.0, "phys"),
+      ("Rdrain", "radiativa × aire frío que baja de las laderas", 0.0, "phys"),
+      ("Rsvf", "radiativa × valle encajado (poco cielo visible)", 0.0, "phys"),
+      ("Rurb", "radiativa × ciudad (isla de calor)", 0.0, "phys"),
+      ("Rwet", "radiativa × agua y regadío cerca", 0.0, "phys"),
+      ("calm3", "horas de calma × hondonada a 3 km", 0.0, "phys"),
+      ("inv3", "inversión de AROME (T a 100 m − T a 2 m) × hondonada a 3 km", 0.0, "phys"),
+      ("invdz", "inversión de AROME × relieve real − relieve de AROME", 0.0, "phys"),
+      ("snow", "nieve en el suelo (satélite)", 0.0, "phys"),
+      ("Rsnow", "radiativa × nieve en el suelo", 0.0, "phys"),
+      ("dew", "AROME baja de su punto de rocío de la tarde", 0.0, "phys"),
+      ("fog", "probabilidad de niebla (nuestro modelo)", 0.0, "phys"),
+      ("fog3", "niebla × hondonada a 3 km", 0.0, "phys"),
+      ("eve", "error de AROME medido esa tarde (20 y 22 h)", 0.4, "eve"),
+      ("evec", "enfriamiento de la tarde medido − AROME × radiativa", 0.3, "eve"),
+      ("evetd", "punto de rocío de la tarde medido − AROME", 0.1, "eve")]
+F3K = [k for k, *_ in F3]
+REGIMES = ["rad", "wind", "cloud", "fog", "mixed"]
+REG_FEATS = ["R", "Rt1", "Rt3", "Rt10", "Rdz", "Wdz", "Wt3", "C", "calm3", "inv3", "fog3", "eve"]
+PK_EVE = float(os.environ.get("MOS_PK_EVE", 8000))
+PK_REG = float(os.environ.get("MOS_PK_REG", 40000))
+PRIOR3 = np.array([p for _, _, p, _ in F3] + [0.0] * (len(REGIMES) * len(REG_FEATS)))
+K3 = np.array([{"pers": PK_PERS, "phys": PK_PHYS, "eve": PK_EVE}[g] for *_, g in F3] +
+              [PK_REG] * (len(REGIMES) * len(REG_FEATS)))
+
+
+def feats3(v, regime):
+    """Columnas v3 desde el diccionario «v» de entradas (vectores o campos con la misma forma)."""
+    p1, sim, chg = v["p1"], v["sim"], v["chg"]
+    R, Wd, C = v["R"], v["W"], v["C"]
+    dz, t1, t3, t10 = v["dz"], v["t1"], v["t3"], v["t10"]
+    one = np.ones_like(p1)
+    col = {"p1s": p1 * sim, "p1d": p1 * (1 - sim), "m1": v["m1"] * one, "pb": v["pb"], "p1c": p1 * chg,
+           "p1i": p1 * v["invn"], "R": R, "Rt1": R * t1, "Rt3": R * t3, "Rt10": R * t10, "Rdz": R * dz,
+           "Wdz": Wd * dz, "Wt3": Wd * t3, "C": C,
+           "Rpool": R * np.minimum(v["pool"], 60) / 10, "Rdrain": R * (v["drain"] - 0.5) / 1.5,
+           "Rsvf": R * (1 - v["svf"]) * 10, "Rurb": R * v["urban"], "Rwet": R * v["wet"],
+           "calm3": v["calm"] * t3, "inv3": v["inv"] * t3, "invdz": v["inv"] * dz,
+           "snow": v["snow"], "Rsnow": R * v["snow"], "dew": v["dew"],
+           "fog": v["fogp"], "fog3": v["fogp"] * t3,
+           "eve": v["eve"], "evec": v["evec"] * R, "evetd": v["evetd"]}
+    cols = [col[k] for k in F3K]
+    for r in REGIMES:
+        on = 1.0 if r == regime else 0.0
+        cols += [col[k] * on for k in REG_FEATS]
+    return cols
+
+
+# ------------------------------------------------------------------ niebla
+# (clave, nombre, peso de partida). Regresión logística con cresta hacia el peso de partida; la base es la
+# climatología de nieblas del satélite (su logit con peso 1).
+FF = [("one", "constante", 0.0),
+      ("clim", "climatología de nieblas (logit)", 1.0),
+      ("aro", "AROME: nube baja al amanecer × aire saturado", 2.5),
+      ("cl", "AROME: nube baja al amanecer", 0.0),
+      ("moist", "AROME: aire saturado al amanecer", 0.8),
+      ("calm", "AROME: horas de calma", 0.5),
+      ("clear", "AROME: horas despejadas", 0.0),
+      ("inv", "AROME: inversión (°C)", 0.1),
+      ("blh", "AROME: capa límite (km)", 0.0),
+      ("ws", "AROME: viento medio (m/s)", -0.15),
+      ("prev", "niebla la noche anterior (satélite)", 2.0),
+      ("t3", "hondonada a 3 km (km)", 0.0),
+      ("t10", "hondonada a 10 km (km)", 0.0),
+      ("z", "altitud (km)", 0.0),
+      ("wet", "agua y regadío cerca", 0.0),
+      ("crop", "cultivos", 0.0),
+      ("snow", "nieve en el suelo", 0.0)]
+FFK = [k for k, *_ in FF]
+PRIOR_F = np.array([p for *_, p in FF])
+PK_FOG = float(os.environ.get("MOS_PK_FOG", 3000))
+FOG_SAMPLE = 3000
+
+
+def logit(p):
+    p = np.clip(p, 0.003, 0.7)
+    return np.log(p / (1 - p))
+
+
+def fog_feats(v):
+    moist = np.exp(-np.clip(v["tdd"], 0, 10) / 1.5)
+    col = {"one": np.ones_like(v["cl"]), "clim": v["clim"], "aro": v["cl"] * moist, "cl": v["cl"], "moist": moist,
+           "calm": v["calm"], "clear": v["clear"], "inv": np.clip(v["inv"], -3, 10), "blh": v["blh"] / 1000,
+           "ws": v["ws"], "prev": v["prev"], "t3": v["t3"], "t10": v["t10"], "z": v["z"] / 1000,
+           "wet": v["wet"], "crop": v["crop"], "snow": v["snow"]}
+    return [col[k] for k in FFK]
+
+
+def fit_logit(X, y, w=None, prior=PRIOR_F, K=PK_FOG):
+    """Logística con cresta hacia «prior» (en tipificadas; la constante sin tipificar)."""
+    if X is None or not len(y):
+        return prior.copy()
+    w = np.ones(len(y)) if w is None else w
+    s = X.std(0) + 1e-6
+    s[0] = 1.0
+    Xs = X / s
+    b = prior * s
+    Kd = np.full(len(prior), K)
+    Kd[0] = K * 0.05
+    for _ in range(30):
+        p = 1 / (1 + np.exp(-np.clip(Xs @ b, -30, 30)))
+        g = Xs.T @ (w * (y - p)) - Kd * (b - prior * s)
+        Hm = (Xs * (w * p * (1 - p))[:, None]).T @ Xs + np.diag(Kd)
+        step = np.linalg.solve(Hm, g)
+        b += step
+        if np.abs(step).max() < 1e-5:
+            break
+    return b / s
+
+
+def fog_prob(W, cols):
+    z = sum(wi * c for wi, c in zip(W, cols))
+    return 1 / (1 + np.exp(-np.clip(z, -30, 30)))
+
+
+def fog_scores(p, y, thr=0.3):
+    """Brier, AUC y tabla de contingencia (niebla: fracción ≥ 0,5 de las horas; previsión: p ≥ thr)."""
+    ok = np.isfinite(p) & np.isfinite(y)
+    p, y = p[ok], y[ok]
+    if not len(y):
+        return None
+    o, f = y >= 0.5, p >= thr
+    hit, miss, fa = int((o & f).sum()), int((o & ~f).sum()), int((~o & f).sum())
+    auc = None
+    if 0 < o.sum() < len(o):   # probabilidad de que un píxel con niebla tenga más p que uno sin ella
+        u, inv, cnt = np.unique(p, return_inverse=True, return_counts=True)
+        r = (np.cumsum(cnt) - (cnt - 1) / 2)[inv]   # rangos medios (empates)
+        auc = round(float((r[o].sum() - o.sum() * (o.sum() + 1) / 2) / (o.sum() * (~o).sum())), 3)
+    return {"n": int(len(y)), "brier": round(float(np.mean((p - y) ** 2)), 4), "obs": round(float(o.mean()), 3),
+            "fc": round(float(f.mean()), 3), "pod": round(hit / (hit + miss), 2) if hit + miss else None,
+            "far": round(fa / (hit + fa), 2) if hit + fa else None,
+            "csi": round(hit / (hit + miss + fa), 2) if hit + miss + fa else None, "auc": auc}
 
 
 def stats(err):
@@ -492,18 +680,87 @@ def stats(err):
             "rmse": round(float(np.sqrt((err ** 2).mean())), 2)}
 
 
-def run(store, history_dir, now_doc, backfill=False, today=None):
+def enc_u8(path, arr, scale=100):
+    from PIL import Image
+    code = np.where(np.isfinite(arr), np.clip(np.round(arr * scale), 0, 254), 255).astype(np.uint8)
+    Image.fromarray(code, mode="L").save(path, optimize=True)
+
+
+def dec_u8(path, scale=100):
+    from PIL import Image
+    c = np.asarray(Image.open(path)).astype(np.float32)
+    return np.where(c == 255, np.nan, c / scale)
+
+
+def box_nanmean(a, km, G):
+    kx = 111.32 * math.cos(math.radians(41.4)) * G.step
+    ry, rx = max(1, round(km / (110.57 * G.step))), max(1, round(km / kx))
+    ok = np.isfinite(a)
+    num = box_mean(np.where(ok, a, 0).astype(np.float32), ry, rx)
+    den = box_mean(ok.astype(np.float32), ry, rx)
+    return np.where(den > 0.2, num / np.maximum(den, 1e-6), np.nan).astype(np.float32)
+
+
+class N25:
+    """Rasgos de la noche de AROME 0,025° (mos_data.night25) de un día."""
+
+    def __init__(self, path):
+        z = np.load(path)
+        self.geo = tuple(float(x) for x in z["geo"])
+        self.f = {k: z[k].astype(np.float32) for k in z.files if k != "geo"}
+
+    def at(self, k, lat, lon):
+        return sample(self.f[k], self.geo, lat, lon) if k in self.f else None
+
+    def px(self, k, G):
+        return sample_px(self.f[k], self.geo, G) if k in self.f else None
+
+    def regime(self):
+        """Tipo de noche en Aragón con los rasgos hora a hora (si no, se usa el de la v2)."""
+        S, N, W, E = AR_BOX
+        N0, W0, st = self.geo
+        h, w = self.f["rad"].shape
+        rows = [j for j in range(h) if S <= N0 - j * st <= N]
+        cols = [i for i in range(w) if W <= W0 + i * st <= E]
+        m = {k: float(np.nanmean(v[np.ix_(rows, cols)])) for k, v in self.f.items() if v.ndim == 2}
+        ws = float(np.nanmedian(self.f["ws_mean"][np.ix_(rows, cols)]))
+        u, v = m.get("u", 0), m.get("v", 0)
+        d = (math.degrees(math.atan2(-u, -v)) + 360) % 360
+        sector = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][round(d / 45) % 8]
+        name = {"NO": "cierzo (NO)", "SE": "bochorno (SE)"}.get(sector, sector)
+        info = {"ws": round(ws, 1), "dir": round(d), "sector": sector, "cloud": round(100 * m.get("cloud_mean", 0)),
+                "cl": round(100 * m.get("cl_dawn", 0)), "calm": round(100 * m.get("calm", 0)),
+                "clear": round(100 * m.get("clear", 0)), "inv": round(m.get("inv", 0), 1),
+                "tdd": round(m.get("tdd_dawn", 0), 1), "blh": round(m.get("blh", 0))}
+        if m.get("cl_dawn", 0) >= 0.5 and m.get("tdd_dawn", 9) <= 1.0:
+            return "fog", "nieblas o estratos bajos", info
+        if m.get("cloud_mean", 0) >= 0.6:
+            return "cloud", "nubosa", info
+        if ws >= 4:
+            return "wind", f"ventosa ({name})", info
+        if m.get("rad", 0) >= 0.45 or (ws < 2.5 and m.get("clear", 0) >= 0.6):
+            return "rad", "radiativa: calma y despejada (inversión probable)", info
+        return "mixed", "mixta", info
+
+
+def run(store, history_dir, now_doc, backfill=False, today=None, series=None, now_ts=None):
+    from . import mos_data as D
     store = Path(store)
-    for d in ("arome", "fc", "obs"):
+    for d in ("arome", "fc", "obs", "sat", "snow", "eve"):
         (store / d).mkdir(parents=True, exist_ok=True)
     today = today or datetime.now(TZ).date()
+    now_ts = now_ts or datetime.now(timezone.utc).timestamp()
     G = Grid()
     sub, geo = arome_grid(G)
     meta_p = store / "arome" / "meta.json"
     ameta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
     if ameta and not isinstance(next(iter(ameta.values())), dict):   # formato v1: {día: pasada}
         ameta = {d: {"tn": r} for d, r in ameta.items()}
-    # 1) archivo de AROME (mínima y noche)
+    old_sum = json.loads((store / "summary.json").read_text()) if (store / "summary.json").exists() else {}
+    if old_sum.get("version", 0) < VERSION:   # modelo nuevo: los mapas de días pasados se rehacen
+        for p in (store / "fc").glob("*.png"):
+            p.unlink()
+    # 1) archivo de AROME (mínima, noche a 0,01° y noche hora a hora a 0,025°)
     try:
         runs = runs_available()
     except Exception as e:   # noqa: BLE001
@@ -513,31 +770,107 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
         first = min(datetime.strptime(r[:10], "%Y-%m-%d").date() for r in runs) + timedelta(days=1)
         d = first if backfill else today - timedelta(days=1)
         while d <= today + timedelta(days=1):
-            pt, pn = store / "arome" / f"{d}.png", store / "arome" / f"{d}_night.npz"
+            pt, pn, p25 = (store / "arome" / f"{d}.png", store / "arome" / f"{d}_night.npz",
+                           store / "arome" / f"{d}_n25.npz")
             m = ameta.get(d.isoformat(), {})
-            done = pt.exists() and pn.exists()
+            done = pt.exists() and pn.exists() and p25.exists()
             if not (done and d < today):
                 picked = pick_run(d, runs)
-                if picked and (not done or m.get("tn") != picked[0] or m.get("night") != picked[0]):
+                if picked:
+                    ch = False
                     if not pt.exists() or m.get("tn") != picked[0]:
                         tn, _ = arome_tn(G, picked)
                         if tn is not None:
                             enc_png(pt, tn)
-                            m["tn"] = picked[0]
+                            m["tn"], ch = picked[0], True
                     if not pn.exists() or m.get("night") != picked[0]:
                         f, g2 = arome_night(G, picked)
                         if f:
                             np.savez_compressed(pn, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
-                            m["night"] = picked[0]
-                    ameta[d.isoformat()] = m
-                    dump_json(meta_p, ameta)
-                    log(f"  MOS: AROME {d} (pasada {picked[0]})")
+                            m["night"], ch = picked[0], True
+                    if not p25.exists() or m.get("n25") != picked[0]:
+                        try:
+                            f, g2 = D.night25(picked[0], d)
+                        except Exception as e:   # noqa: BLE001
+                            f = None
+                            log(f"  MOS: AROME 0,025 {d}: {e}")
+                        if f:
+                            np.savez_compressed(p25, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
+                            m["n25"], ch = picked[0], True
+                    if ch:
+                        ameta[d.isoformat()] = m
+                        dump_json(meta_p, ameta)
+                        log(f"  MOS: AROME {d} (pasada {picked[0]})")
             d += timedelta(days=1)
     have = sorted(date.fromisoformat(p.stem) for p in (store / "arome").glob("????-??-??.png"))
     if not have:
         return None
     AR = {d: dec_png(store / "arome" / f"{d}.png") for d in have}
     NI = {d: Night(store / "arome" / f"{d}_night.npz") for d in have if (store / "arome" / f"{d}_night.npz").exists()}
+    NN = {}
+    for d in have:
+        p = store / "arome" / f"{d}_n25.npz"
+        if p.exists():
+            try:
+                NN[d] = N25(p)
+            except Exception as e:   # noqa: BLE001
+                log(f"  MOS: {p.name}: {e}")
+    # 1b) satélite (niebla de la madrugada), nieve (IMS) y la tarde en las estaciones
+    smeta_p = store / "sat" / "meta.json"
+    smeta = json.loads(smeta_p.read_text()) if smeta_p.exists() else {}
+    for d in [x for x in have if x <= today] + ([today] if today not in have else []):
+        p = store / "sat" / f"{d}.png"
+        ready = now_ts >= datetime(d.year, d.month, d.day, 7, 40, tzinfo=timezone.utc).timestamp()
+        if ready and (not p.exists() or smeta.get(d.isoformat(), {}).get("hours", 0) < 3):
+            try:
+                r = D.sat_fog_day(d, G, hours=(1, 4, 6))
+            except Exception as e:   # noqa: BLE001
+                r = None
+                log(f"  MOS: satélite {d}: {e}")
+            if r:
+                enc_u8(p, r[0])
+                smeta[d.isoformat()] = {"hours": 3, "top": r[2]}
+                dump_json(smeta_p, smeta)
+    for d in [x for x in have if x <= today]:
+        for dd in (d - timedelta(days=2), d - timedelta(days=3)):
+            p = store / "snow" / f"{dd}.png"
+            if not p.exists():
+                try:
+                    sn = D.ims_snow(dd, G)
+                except Exception as e:   # noqa: BLE001
+                    sn = None
+                    log(f"  MOS: nieve {dd}: {e}")
+                if sn is not None:
+                    enc_u8(p, sn)
+    if series:
+        for d in (today, today + timedelta(days=1)):   # tarde de la víspera (y amanecer del día)
+            p = store / "eve" / f"{d}.json"
+            old = json.loads(p.read_text()) if p.exists() else {}
+            new = D.evening_obs(series, d - timedelta(days=1))
+            for sid, row in new.items():
+                o = old.get(sid) or [None] * len(row)
+                old[sid] = [a if a is not None else b for a, b in zip(row, o)]
+            if old:
+                dump_json(p, old)
+    SAT = {date.fromisoformat(p.stem): dec_u8(p) for p in (store / "sat").glob("????-??-??.png")}
+    SNOW = {date.fromisoformat(p.stem): dec_u8(p) for p in (store / "snow").glob("????-??-??.png")}
+    EVE = {date.fromisoformat(p.stem): json.loads(p.read_text()) for p in (store / "eve").glob("????-??-??.json")}
+
+    def snow_for(T):
+        for k in range(2, 6):
+            if T - timedelta(days=k) in SNOW:
+                return SNOW[T - timedelta(days=k)]
+        return None
+    SMOOTH = {}
+
+    def fogprev_for(T):
+        d = T - timedelta(days=1)
+        if d not in SAT:
+            return None
+        if d not in SMOOTH:
+            SMOOTH[d] = box_nanmean(SAT[d], 3, G)
+        return SMOOTH[d]
+
     # 2) observaciones
     meta, dups = station_meta(now_doc)
     aemet = None
@@ -562,18 +895,178 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
     for d in days:
         ids, lat, lon, alt, t = arrays(OB[d], G)
         INV[d] = slope(alt, t, lat, lon) if ids else None
-    REG = {d: NI[d].regime() for d in NI}
+    REG = {}
+    for d in set(NI) | set(NN):
+        try:
+            REG[d] = NN[d].regime() if d in NN and "rad" in NN[d].f else NI[d].regime()
+        except Exception as e:   # noqa: BLE001
+            log(f"  MOS: tipo de noche {d}: {e}")
 
-    def inputs(T, lat, lon, alt, terr_cols, P1f, Pbf, aT, aP, nT, nP):
-        """Columnas del modelo para T (puntos o campos)."""
+    # 2b) la tarde: error de AROME medido a las 20 y 22 h, enfriamiento y punto de rocío
+    EVF = {}
+
+    def eve_for(T):
+        if T in EVF:
+            return EVF[T]
+        E, nn = EVE.get(T), NN.get(T)
+        EVF[T] = None
+        if not E or not nn or "t20" not in nn.f:
+            return None
+        ok = [s for s in E if s in meta and meta[s][3] not in EXCLUDE_NETS and s not in dups and meta[s][4] != "D"
+              and G.inside(meta[s][0], meta[s][1])]
+        if len(ok) < 40:
+            return None
+        lat = np.array([meta[s][0] for s in ok]); lon = np.array([meta[s][1] for s in ok])
+        alt = np.array([meta[s][2] if meta[s][2] is not None else np.nan for s in ok], dtype=float)
+        r, c = G.rc(lat, lon)
+        za = np.where(np.isfinite(alt), alt, G.z[r, c])
+        lapse = -0.0065 * (za - G.zs[r, c])
+        O = np.array([[np.nan if x is None else x for x in E[s]] for s in ok], dtype=float)   # ta18,20,22, td18,20,22
+        A_ = {h: nn.at(f"t{h}", lat, lon) + lapse for h in (18, 20, 22)}
+        Ad = {h: nn.at(f"td{h}", lat, lon) for h in (18, 20, 22)}
+        e = np.nanmean(np.stack([O[:, 1] - A_[20], O[:, 2] - A_[22]]), 0)
+        start = np.where(np.isfinite(O[:, 0]) & np.isfinite(A_[18]), O[:, 0] - A_[18], O[:, 1] - A_[20])
+        c_err = (O[:, 2] - A_[22]) - start
+        tde = np.nanmean(np.stack([O[:, 4] - Ad[20], O[:, 5] - Ad[22]]), 0)
+        out = {}
+        for k, val in (("eve", e), ("evec", c_err), ("evetd", tde)):
+            g = np.isfinite(val) & (np.abs(val) < 12)
+            if g.sum() >= 40:
+                out[k] = Spread(G, lat[g], lon[g], alt[g], val[g], [s for s, x in zip(ok, g) if x])
+        hours = [h for h in (20, 22) if np.isfinite(O[:, 1 + (h - 20) // 2]).sum() >= 40]
+        EVF[T] = (out, {"n": len(ok), "hours": hours, "mean": round(float(np.nanmean(e)), 2) if np.isfinite(e).any() else None}) if out else None
+        return EVF[T]
+
+    # 2c) niebla: muestras de entrenamiento (píxeles de Aragón con el satélite) de cada día
+    AMASK = G.aragon()
+    FROWS = {}
+
+    def fog_inputs(T, pts=None):
+        """Entradas del modelo de niebla del día T en puntos (lat, lon, alt) o en todo el MDT (pts=None)."""
+        nn = NN.get(T)
+        if not nn or "cl_dawn" not in nn.f:
+            return None
+        clim = G.st.get("fogclim")
+        prev = fogprev_for(T)
+        sn = snow_for(T)
+        if pts is None:
+            get = lambda k: nn.px(k, G)
+            stat = lambda k: G.st[k] if k in G.st else np.zeros_like(G.z)
+            TP = G.terrain_px()
+            t3, t10, z = TP[..., 2], TP[..., 3], G.z
+            cl_ = clim if clim is not None else np.full_like(G.z, np.nan)
+            pv = prev if prev is not None else np.full_like(G.z, np.nan)
+            snw = sn if sn is not None else np.zeros_like(G.z)
+        else:
+            lat, lon, alt = pts
+            r, c = G.rc(lat, lon)
+            get = lambda k: nn.at(k, lat, lon)
+            stat = lambda k: G.st[k][r, c] if k in G.st else np.zeros(len(lat))
+            ter = G.terrain_at(lat, lon, alt)
+            t3, t10 = ter[:, 2], ter[:, 3]
+            z = np.where(np.isfinite(alt), alt, G.z[r, c])
+            cl_ = clim[r, c] if clim is not None else np.full(len(lat), np.nan)
+            pv = prev[r, c] if prev is not None else np.full(len(lat), np.nan)
+            snw = np.nan_to_num(sn[r, c]) if sn is not None else np.zeros(len(lat))
+        base = np.nanmean(clim) if clim is not None else 0.03
+        climL = logit(np.where(np.isfinite(cl_), cl_, base))
+        v = {"cl": np.nan_to_num(get("cl_dawn")), "tdd": np.nan_to_num(get("tdd_dawn"), nan=5),
+             "calm": np.nan_to_num(get("calm")), "clear": np.nan_to_num(get("clear")),
+             "inv": np.nan_to_num(get("inv")) if "inv" in nn.f else np.zeros_like(climL),
+             "blh": np.nan_to_num(get("blh"), nan=500) if "blh" in nn.f else np.full_like(climL, 500),
+             "ws": np.nan_to_num(get("ws_mean"), nan=3), "prev": np.where(np.isfinite(pv), pv, np.exp(climL) / (1 + np.exp(climL))),
+             "t3": t3, "t10": t10, "z": z, "wet": stat("wet"), "crop": stat("crop"), "snow": np.nan_to_num(snw),
+             "clim": climL}
+        return fog_feats(v)
+
+    def fog_rows(d):
+        if d in FROWS:
+            return FROWS[d]
+        FROWS[d] = None
+        if d not in SAT or d not in NN:
+            return None
+        y = SAT[d]
+        rr, cc = np.where(AMASK & np.isfinite(y))
+        if len(rr) < 500:
+            return None
+        k = np.random.default_rng(d.toordinal()).choice(len(rr), min(FOG_SAMPLE, len(rr)), replace=False)
+        rr, cc = rr[k], cc[k]
+        cols = fog_inputs(d, (G.lat[rr], G.lon[cc], G.z[rr, cc].astype(float)))
+        if cols is None:
+            return None
+        FROWS[d] = (np.stack(cols, 1), y[rr, cc])
+        return FROWS[d]
+
+    FW = {}
+
+    def fog_model(T):
+        if T not in FW:
+            rows = [fog_rows(d) for d in days if d < T]
+            rows = [(r, DECAY ** (T - d).days) for d, r in zip([d for d in days if d < T], rows) if r is not None]
+            if rows:
+                X = np.vstack([r[0] for r, _ in rows])
+                y = np.concatenate([r[1] for r, _ in rows])
+                w = np.concatenate([np.full(len(r[1]), wd) for r, wd in rows])
+                FW[T] = fit_logit(X, y, w)
+            else:
+                FW[T] = PRIOR_F.copy()
+        return FW[T]
+
+    def inputs3(T, pts, P1f, Pbf, aT, aP, fogp):
+        """Diccionario de entradas v3 del día T en puntos (pts = (lat, lon, alt)) o en el MDT (None)."""
         f1 = EF[T - timedelta(days=1)]
         older = [EF[T - timedelta(days=k)] for k in range(2, 8) if T - timedelta(days=k) in EF] or [f1]
         mb = float(np.mean([f.mean for f in older]))
-        chg = np.minimum(1, np.abs(aT - aP) / 4)
-        rad, wind, cloud = Night.derive(nT) if nT else (0.0 * aT, 0.0 * aT, 0.0 * aT)
-        radP = Night.derive(nP)[0] if nP else rad
-        sim = 1 - np.minimum(1, np.abs(rad - radP) / 0.4)
-        return features(P1f, f1.mean, Pbf, mb, chg, sim, rad, wind, cloud, terr_cols, INV.get(T - timedelta(days=1)))
+        nn, nT, nP = NN.get(T), NI.get(T), NI.get(T - timedelta(days=1))
+        if pts is None:
+            TP = G.terrain_px()
+            ter = [TP[..., k] for k in range(4)]
+            st = G.st
+            n = lambda k: nn.px(k, G) if nn is not None and k in nn.f else None
+            nd = Night.derive(nT.px(G)) if nT else None
+            ndP = Night.derive(nP.px(G))[0] if nP else None
+            sn = snow_for(T)
+            snw = np.nan_to_num(sn) if sn is not None else np.zeros_like(G.z)
+            eve = eve_for(T)
+            ev = {k: (eve[0][k].field(G, TP) if eve and k in eve[0] else np.zeros_like(G.z)) for k in ("eve", "evec", "evetd")}
+            stat = lambda k: st[k] if k in st else np.zeros_like(G.z)
+        else:
+            lat, lon, alt = pts
+            r, c = G.rc(lat, lon)
+            ter = list(G.terrain_at(lat, lon, alt).T)
+            n = lambda k: nn.at(k, lat, lon) if nn is not None and k in nn.f else None
+            nd = Night.derive(nT.at(lat, lon)) if nT else None
+            ndP = Night.derive(nP.at(lat, lon))[0] if nP else None
+            sn = snow_for(T)
+            snw = np.nan_to_num(sn[r, c]) if sn is not None else np.zeros(len(lat))
+            eve = eve_for(T)
+            ev = {k: (eve[0][k].at(G, lat, lon, alt) if eve and k in eve[0] else np.zeros(len(lat))) for k in ("eve", "evec", "evetd")}
+            stat = lambda k: G.st[k][r, c] if k in G.st else np.zeros(len(lat))
+        zero = np.zeros_like(aT)
+        R = n("rad")
+        if R is None:
+            R = nd[0] if nd else zero
+        ws = n("ws_mean")
+        Wd = 1 - np.exp(-ws / 3) if ws is not None else (nd[1] if nd else zero)
+        C = n("cloud_mean")
+        if C is None:
+            C = nd[2] if nd else zero
+        radP = ndP if ndP is not None else (nd[0] if nd else zero)
+        rad01 = nd[0] if nd else R
+        sim = 1 - np.minimum(1, np.abs(rad01 - radP) / 0.4)
+        inv = n("inv")
+        td22 = n("td22")
+        dew = np.maximum(0, np.nan_to_num(td22 - aT)) if td22 is not None else zero
+        invn = 0.0 if INV.get(T - timedelta(days=1)) is None else min(1.0, max(0.0, INV[T - timedelta(days=1)] / 10))
+        return {"p1": P1f - f1.mean, "sim": sim, "chg": np.minimum(1, np.abs(aT - aP) / 4), "m1": f1.mean,
+                "pb": Pbf - mb, "invn": invn, "R": np.nan_to_num(R), "W": np.nan_to_num(Wd), "C": np.nan_to_num(C),
+                "dz": ter[0], "t1": ter[1], "t3": ter[2], "t10": ter[3],
+                "pool": np.nan_to_num(stat("pool")), "drain": np.nan_to_num(stat("drain"), nan=0.5),
+                "svf": np.nan_to_num(stat("svf"), nan=1), "urban": np.nan_to_num(stat("urban")),
+                "wet": np.nan_to_num(stat("wet")), "calm": np.nan_to_num(n("calm")) if n("calm") is not None else zero,
+                "inv": np.nan_to_num(inv) if inv is not None else zero, "snow": snw, "dew": dew,
+                "fogp": fogp if fogp is not None else zero,
+                "eve": np.nan_to_num(ev["eve"]), "evec": np.nan_to_num(ev["evec"]), "evetd": np.nan_to_num(ev["evetd"])}
 
     def station_X(T, ids):
         o = OB[T] if T in OB and all(s in OB[T] for s in ids) else None
@@ -588,81 +1081,145 @@ def run(store, history_dir, now_doc, backfill=False, today=None):
         nT = NI[T].at(lat, lon) if T in NI else None
         nP = NI[T - timedelta(days=1)].at(lat, lon) if T - timedelta(days=1) in NI else None
         terr = G.terrain_at(lat, lon, alt).T
-        return np.stack(inputs(T, lat, lon, alt, terr, P1, Pb, aT, aP, nT, nP), 1), aT, alt, lat, lon
+        # v2
+        mb = float(np.mean([f.mean for f in older]))
+        chg = np.minimum(1, np.abs(aT - aP) / 4)
+        rad, wind, cloud = Night.derive(nT) if nT else (0.0 * aT, 0.0 * aT, 0.0 * aT)
+        radP = Night.derive(nP)[0] if nP else rad
+        sim = 1 - np.minimum(1, np.abs(rad - radP) / 0.4)
+        X2 = np.stack(features(P1, f1.mean, Pb, mb, chg, sim, rad, wind, cloud, terr, INV.get(T - timedelta(days=1))), 1)
+        # niebla y v3
+        fcols = fog_inputs(T, (lat, lon, alt))
+        fogp = fog_prob(fog_model(T), fcols) if fcols is not None else None
+        v = inputs3(T, (lat, lon, alt), P1, Pb, aT, aP, fogp)
+        reg = REG.get(T, ("mixed",))[0]
+        X3 = np.stack(feats3(v, reg), 1)
+        return X2, X3, aT, alt, lat, lon
 
     # 3) verificación día a día (pesos aprendidos solo con días anteriores: previsión honesta)
-    ver, train, WD = [], [], {}
+    ver, train2, train3, WD = [], [], [], {}
     for T in days:
         if T - timedelta(days=1) not in EF or len(OB.get(T, {})) < 50 or T not in EF:
             continue
         ids = [s for s in OB[T] if s in EF[T].ids]   # mismas estaciones de calidad que el error del día
-        X, aT, alt, lat, lon = station_X(T, ids)
+        X2, X3, aT, alt, lat, lon = station_X(T, ids)
         obs = np.array([OB[T][s][0] for s in ids], dtype=float)
-        w = learn([(x, y, DECAY ** (T - d).days) for d, x, y in train])
-        WD[T] = w
-        ours = aT + X @ w
-        ea, eo = aT - obs, ours - obs
-        good = np.isfinite(ea) & np.isfinite(eo)
+        w2 = learn([(x, y, DECAY ** (T - d).days) for d, x, y in train2], Xnew=X2)
+        w3 = learn([(x, y, DECAY ** (T - d).days) for d, x, y in train3], PRIOR3, K3, Xnew=X3)
+        WD[T] = w3
+        if os.environ.get("MOS_DEBUG"):   # qué columnas pesan más ese día
+            ctr = np.nanmean(np.abs(X3 * w3), 0)
+            top = np.argsort(-ctr)[:6]
+            names = F3K + [f"{r}:{k}" for r in REGIMES for k in REG_FEATS]
+            log(f"  DEBUG {T}: " + ", ".join(f"{names[i]} w={w3[i]:+.2f} |c|={ctr[i]:.2f} sd={np.nanstd(X3[:, i]):.3f}" for i in top))
+        o2, o3 = aT + X2 @ w2, aT + X3 @ w3
+        ea, e2, e3 = aT - obs, o2 - obs, o3 - obs
+        good = np.isfinite(ea) & np.isfinite(e2) & np.isfinite(e3)
         nets = {}
-        for s, a, o, g in zip(ids, ea, eo, good):
+        for s, a, b, g in zip(ids, ea, e3, good):
             if g:
                 nets.setdefault(OB[T][s][4], ([], []))
                 nets[OB[T][s][4]][0].append(a)
-                nets[OB[T][s][4]][1].append(o)
+                nets[OB[T][s][4]][1].append(b)
         terr = G.terrain_at(lat, lon, alt)
         valley = terr[:, 2] < -0.03   # 30 m por debajo de la media en 3 km: fondo de valle
         reg = REG.get(T)
+        # niebla: nuestra probabilidad y la de AROME frente al satélite, en Aragón
+        fogv = None
+        if T in SAT and T in NN:
+            fc = fog_inputs(T)
+            if fc is not None:
+                pf = fog_prob(fog_model(T), fc)
+                pa = fc[FFK.index("aro")]
+                m_ = AMASK & np.isfinite(SAT[T])
+                fogv = {"ours": fog_scores(pf[m_], SAT[T][m_]), "arome": fog_scores(pa[m_], SAT[T][m_], 0.5)}
+                del fc, pf, pa
+        ev = eve_for(T)
         ver.append({"day": T.isoformat(), "provisional": T >= today, "n": int(good.sum()),
-                    "arome": stats(ea[good]), "ours": stats(eo[good]),
-                    "valley": {"n": int((good & valley).sum()), "arome": stats(ea[good & valley]), "ours": stats(eo[good & valley])},
+                    "arome": stats(ea[good]), "ours": stats(e3[good]), "v2": stats(e2[good]),
+                    "valley": {"n": int((good & valley).sum()), "arome": stats(ea[good & valley]), "ours": stats(e3[good & valley])},
                     "nets": {k: {"n": len(v[0]), "arome": stats(v[0]), "ours": stats(v[1])} for k, v in sorted(nets.items())},
                     "night": {"type": reg[0], "text": reg[1], **reg[2]} if reg else None,
                     "inv_obs": INV.get(T), "inv_prev": INV.get(T - timedelta(days=1)),
-                    "inv_arome": slope(alt, aT, lat, lon), "inv_ours": slope(alt, ours, lat, lon)})
+                    "inv_arome": slope(alt, aT, lat, lon), "inv_ours": slope(alt, o3, lat, lon),
+                    "fog": fogv, "eve": ev[1] if ev else None})
         if T < today:
-            train.append((T, X[good], (obs - aT)[good]))
-    wlast = learn([(x, y, DECAY ** (today - d).days) for d, x, y in train])
-    # 4) previsión (campo a 250 m) para hoy y mañana
+            train2.append((T, X2[good], (obs - aT)[good]))
+            train3.append((T, X3[good], (obs - aT)[good]))
+    wlast = learn([(x, y, DECAY ** (today - d).days) for d, x, y in train3], PRIOR3, K3)
+    w2last = learn([(x, y, DECAY ** (today - d).days) for d, x, y in train2])
+    # 4) previsión (campo a 250 m) para hoy y mañana, y mapas de los días pasados que falten
     TP = G.terrain_px()
-    terr_px = [TP[..., k] for k in range(4)]
     fc_days, fc_info = [], {}
-    # y los días pasados verificados que aún no tienen mapa (con los pesos que había ese día: lo que se
-    # habría previsto entonces), para revisar el error en el mapa
     past = [T for T in sorted(WD) if T < today and not (store / "fc" / f"{T}.png").exists()]
+    ebro = AMASK & (G.z < 600) & (G.lat[:, None] > 41.0) & (G.lat[:, None] < 42.2)
     for T in past + [today, today + timedelta(days=1)]:
         if T not in AR or T - timedelta(days=1) not in EF or T - timedelta(days=1) not in AR:
             continue
-        w_T = WD[T] if T < today else wlast
+        if T < today:
+            w_T = WD[T]
+        else:
+            ref = OB.get(T) if len(OB.get(T, {})) >= 50 else OB.get(T - timedelta(days=1), {})
+            try:
+                Xn = station_X(T, [s_ for s_ in ref if s_ in OB.get(T - timedelta(days=1), ref)])[1]
+            except Exception as e:   # noqa: BLE001
+                Xn = None
+                log(f"  MOS: columnas del {T}: {e}")
+            w_T = learn([(x, y, DECAY ** (today - d).days) for d, x, y in train3], PRIOR3, K3, Xnew=Xn)
+            if T == today + timedelta(days=1):
+                wlast = w_T
         f1 = EF[T - timedelta(days=1)]
         older = [EF[T - timedelta(days=k)] for k in range(2, 8) if T - timedelta(days=k) in EF] or [f1]
         P1 = f1.field(G, TP)
         Pb = np.mean([f.field(G, TP) for f in older], 0)
         aT, aP = sample_px(AR[T], geo, G), sample_px(AR[T - timedelta(days=1)], geo, G)
-        nT = NI[T].px(G) if T in NI else None
-        nP = NI[T - timedelta(days=1)].px(G) if T - timedelta(days=1) in NI else None
-        F = inputs(T, None, None, None, terr_px, P1, Pb, aT, aP, nT, nP)
-        ours = aT + sum(wi * f for wi, f in zip(w_T, F))
+        fcols = fog_inputs(T)
+        fogp = fog_prob(fog_model(T), fcols).astype(np.float32) if fcols is not None else None
+        del fcols
+        v = inputs3(T, None, P1, Pb, aT, aP, fogp)
+        reg = REG.get(T, ("mixed", "mixta", {}))
+        ours = aT.copy()
+        for wi, col in zip(w_T, feats3(v, reg[0])):
+            if wi != 0:
+                ours += wi * col
         enc_png(store / "fc" / f"{T}.png", ours)
         enc_png(store / "fc" / f"{T}_arome.png", aT - 6.5 * (G.z - G.zs) * 0.001)   # AROME a 250 m (−6,5 °C/km)
+        if fogp is not None:
+            enc_u8(store / "fc" / f"{T}_fog.png", fogp)
         fc_days.append(T.isoformat())
         if T < today:
             log(f"  MOS: mapa del {T} (día pasado, con los pesos de entonces)")
-            del P1, Pb, aT, aP, nT, nP, F, ours
+            del P1, Pb, aT, aP, v, ours
             continue
-        reg = REG.get(T)
-        fc_info[T.isoformat()] = {"night": {"type": reg[0], "text": reg[1], **reg[2]} if reg else None,
-                                  "inv_prev": INV.get(T - timedelta(days=1)), "run": ameta.get(T.isoformat(), {}).get("tn")}
-        log(f"  MOS: previsión de mínimas para el {T}: noche {reg[1] if reg else '?'}")
-        del P1, Pb, aT, aP, nT, nP, F, ours
-    for p in (store / "fc").glob("*.png"):
-        if date.fromisoformat(p.stem[:10]) < today - timedelta(days=KEEP_FC):
-            p.unlink()
+        ev = eve_for(T)
+        fc_info[T.isoformat()] = {"night": {"type": reg[0], "text": reg[1], **reg[2]} if reg[2] else None,
+                                  "inv_prev": INV.get(T - timedelta(days=1)), "run": ameta.get(T.isoformat(), {}).get("tn"),
+                                  "eve": ev[1] if ev else None,
+                                  "fog": {"ebro": round(float(np.mean(fogp[ebro] >= 0.5)), 3),
+                                          "aragon": round(float(np.mean(fogp[AMASK] >= 0.5)), 3)} if fogp is not None else None,
+                                  "issued": int(now_ts)}
+        log(f"  MOS: previsión de mínimas para el {T}: noche {reg[1]}"
+            f"{' · con la tarde (' + str(ev[1]['n']) + ' estaciones)' if ev else ''}")
+        del P1, Pb, aT, aP, v, ours
+    for sd in ("fc", "sat", "snow"):
+        for p in (store / sd).glob("????-??-??*.png"):
+            if date.fromisoformat(p.stem[:10]) < today - timedelta(days=KEEP_FC):
+                p.unlink()
     fcs = sorted({p.stem[:10] for p in (store / "fc").glob("*.png")})
+    nreg = len(REG_FEATS)
+    fwl = fog_model(today + timedelta(days=1))
     summary = {"version": VERSION, "generated": int(datetime.now(timezone.utc).timestamp()), "today": today.isoformat(),
                "grid": {"bbox": [G.S, G.W, G.N, G.E], "step": G.step, "w": G.Wd, "h": G.H, "enc": "t40x2.5"},
                "fc": fcs, "fc_info": fc_info, "arome_runs": ameta,
-               "weights": [round(float(x), 3) for x in wlast], "weights_names": [n for n, _ in FEATS],
-               "train_days": len(train), "inv_obs": {d.isoformat(): v for d, v in INV.items()},
+               "sat": sorted(p.stem for p in (store / "sat").glob("????-??-??.png")),
+               "weights": [round(float(x), 3) for x in wlast[:len(F3)]], "weights_names": [n for _, n, *_ in F3],
+               "weights_groups": [g for *_, g in F3],
+               "weights_reg": {r: [round(float(x), 3) for x in wlast[len(F3) + i * nreg:len(F3) + (i + 1) * nreg]]
+                               for i, r in enumerate(REGIMES)},
+               "weights_reg_names": [dict((k, n) for k, n, *_ in F3)[k] for k in REG_FEATS],
+               "weights_v2": [round(float(x), 3) for x in w2last], "weights_v2_names": [n for n, _ in FEATS],
+               "fog_weights": [round(float(x), 3) for x in fwl], "fog_weights_names": [n for _, n, _ in FF],
+               "train_days": len(train3), "inv_obs": {d.isoformat(): v for d, v in INV.items()},
                "nights": {d.isoformat(): {"type": r[0], "text": r[1], **r[2]} for d, r in REG.items()},
                "obs_n": {d.isoformat(): len(v) for d, v in OB.items()},
                "verif": ver}
@@ -675,15 +1232,21 @@ def main():
     ap.add_argument("--store", type=Path, required=True)
     ap.add_argument("--history", type=Path, default=ROOT / "history")
     ap.add_argument("--now", type=Path, required=True)
+    ap.add_argument("--series", type=Path)
     ap.add_argument("--backfill", action="store_true")
     a = ap.parse_args()
-    s = run(a.store, a.history, json.loads(a.now.read_text()), backfill=a.backfill)
+    series = json.loads(a.series.read_text()) if a.series and a.series.exists() else None
+    s = run(a.store, a.history, json.loads(a.now.read_text()), backfill=a.backfill, series=series)
     if s:
         for v in s["verif"]:
             nt = (v.get("night") or {}).get("text", "?")
+            fg = v.get("fog") or {}
+            fo, fa = fg.get("ours") or {}, fg.get("arome") or {}
+            txt = f" · niebla obs {fo.get('obs')} Brier {fo.get('brier')} (AROME {fa.get('brier')}) CSI {fo.get('csi')}/{fa.get('csi')} AUC {fo.get('auc')}/{fa.get('auc')}" if fo else ""
             log(f"  {v['day']}{' (prov.)' if v['provisional'] else ''}: n={v['n']} AROME {v['arome']['mae']} "
-                f"nuestro {v['ours']['mae']} · noche {nt} · inversión obs {v['inv_obs']}")
+                f"v2 {v['v2']['mae']} v3 {v['ours']['mae']} · {nt}{txt}{' · tarde ' + str(v['eve']) if v.get('eve') else ''}")
         log("  pesos: " + ", ".join(f"{n} {w:+.2f}" for n, w in zip(s["weights_names"], s["weights"])))
+        log("  niebla: " + ", ".join(f"{n} {w:+.2f}" for n, w in zip(s["fog_weights_names"], s["fog_weights"])))
 
 
 if __name__ == "__main__":

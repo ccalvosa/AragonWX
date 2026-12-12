@@ -19,16 +19,19 @@ const Mos = (() => {
     if (!SUM || force) SUM = await getJSON(BASE + "summary.json?t=" + Date.now());
     return SUM;
   }
-  async function field(name) {
+  // pct: campos de probabilidad/fracción (código 0–254 = 0–100 %·2,54/100; 255 = sin dato) → %
+  async function field(name, pct) {
     if (!cache.has(name)) cache.set(name, (async () => {
-      const blob = await (await fetch(BASE + "fc/" + name + ".png?t=" + (SUM?.generated || 0))).blob();
+      const r = await fetch(BASE + (name.includes("/") ? name : "fc/" + name) + ".png?t=" + (SUM?.generated || 0));
+      if (!r.ok) throw new Error(r.status);
+      const blob = await r.blob();
       const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
       const cv = document.createElement("canvas");
       cv.width = bmp.width; cv.height = bmp.height;
       const ctx = cv.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(bmp, 0, 0);
       const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data, out = new Float32Array(bmp.width * bmp.height);
-      for (let i = 0; i < out.length; i++) { const c = px[i * 4]; out[i] = c === 255 ? NaN : c / 2.5 - 40; }
+      for (let i = 0; i < out.length; i++) { const c = px[i * 4]; out[i] = c === 255 ? NaN : pct ? c : c / 2.5 - 40; }
       return out;
     })());
     return cache.get(name);
@@ -158,6 +161,7 @@ const Mos = (() => {
     const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
     $("#mos-errbox").hidden = !mode.startsWith("err");
+    $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
     if (mode.startsWith("err") && day > s.today) {   // mañana aún no tiene medidas: se pasa a hoy
       $("#mos-day").value = s.today;
       toast("Ese día aún no tiene mínimas medidas: se muestra el error de hoy (provisional).");
@@ -167,6 +171,23 @@ const Mos = (() => {
       try { await showErr(s, day, mode); } catch { toast("No se ha podido cargar la previsión o las medidas de ese día."); }
       return;
     }
+    if (mode.startsWith("fog")) {   // niebla: nuestra probabilidad o lo que vio el satélite (madrugada: 1, 4 y 6 UTC)
+      const sat = mode === "fog_sat";
+      if (sat && !(s.sat || []).includes(day)) return toast(day > s.today ? "La niebla observada de ese día aún no existe." : "No hay imagen de satélite de ese día.");
+      let f;
+      try { f = await field(sat ? "sat/" + day : day + "_fog", true); }
+      catch { return toast("No hay previsión de niebla de ese día."); }
+      paint(f, s.grid, "fog", true);
+      vals = { v: f, g: s.grid, fog: sat ? "sat" : "fc" };
+      const bar = [5, 15, 30, 45, 60, 75, 90].map(v => `<span style="background:${colorFor("fog", v + 1)};color:${inkFor(colorFor("fog", v + 1))}">${v}</span>`).join("");
+      $("#mos-errbox").hidden = false; $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = true;
+      $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (sat
+        ? "Niebla o nubes bajas vistas por el satélite (MSG: máscara de nubes y altura de su cima, bajada al relieve a 250 m) a la 1, 4 y 6 UTC: % de esas horas con niebla. Bajo nubes medias o altas no se sabe (en blanco)."
+        : "Probabilidad de niebla o estratos al amanecer según nuestro modelo (AROME + relieve + climatología del satélite + niebla de la noche anterior, aprendido con el satélite).");
+      map.on("mousemove", hover);
+      return;
+    }
+    $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
     let a, o;
     try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
     catch { return toast("No se ha podido cargar la previsión de ese día."); }
@@ -181,7 +202,8 @@ const Mos = (() => {
     const la = e.latlng.lat, lo = e.latlng.lng, x = at(vals.v, vals.g, la, lo);
     if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: la, lon: lo }))) { map.closeTooltip(tip); return; }
     let lbl;
-    if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
+    if (vals.fog) lbl = vals.fog === "sat" ? `Niebla vista por el satélite: ${fmt(x, 0)} % de las horas` : `Probabilidad de niebla: <b>${fmt(x, 0)} %</b>`;
+    else if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
     else {   // siempre las dos previsiones y su diferencia
       const o = at(vals.o, vals.g, la, lo), a = at(vals.a, vals.g, la, lo);
       lbl = `AROME-Aragón <b>${fmt(o, 1)} °C</b> · AROME ${fmt(a, 1)} °C · diferencia ${signed(o - a, 1)} °C`;
@@ -214,7 +236,15 @@ const Mos = (() => {
     const TYPEN = { rad: "Radiativa (calma y despejada)", wind: "Ventosa", cloud: "Nubosa", fog: "Nieblas o estratos", mixed: "Mixta" };
     const byType = types.map(t => { const W = V.filter(v => v.night?.type === t);
       return [TYPEN[t] || t, W.length, { a: pool(W.map(v => ({ n: v.n, s: v.arome }))), o: pool(W.map(v => ({ n: v.n, s: v.ours }))) }]; });
-    const nightTxt = n => n ? `${n.text} · viento ${fmt(n.ws, 1)} m/s del ${n.sector} · nubes ${n.cloud} % (bajas ${n.cl} %) · HR ${n.rh} %` : "–";
+    const nightTxt = n => n ? `${n.text} · viento ${fmt(n.ws, 1)} m/s del ${n.sector} · nubes ${n.cloud} % (bajas ${n.cl} %)` +
+      (n.calm != null ? ` · calma ${n.calm} % de las horas · inversión ${signed(n.inv, 1)} °C (100 m − 2 m)` : ` · HR ${n.rh} %`) : "–";
+    const fogTxt = f => f ? `niebla prevista en el ${fmt(100 * f.ebro, 0)} % del valle del Ebro (${fmt(100 * f.aragon, 0)} % de Aragón)` : "";
+    const eveTxt = e => e ? `corregida con la tarde (${e.n} estaciones, ${e.hours.join(" y ")} h: AROME ${e.mean > 0 ? "se queda frío" : "va cálido"} ${fmt(Math.abs(e.mean), 1)} °C)` : "sin la tarde todavía";
+    // niebla: nuestro modelo frente a AROME (nube baja × saturación) contra el satélite
+    const FV = V.filter(v => v.fog?.ours && v.fog?.arome);
+    const fpool = k => { let n = 0, b = 0;
+      for (const v of FV) { const x = v.fog[k]; n += x.n; b += x.n * x.brier; } return n ? b / n : null; };
+    const v2 = pool(V.map(v => ({ n: v.n, s: v.v2 })));
     const fi = s.fc_info || {};
     const head = `<tr><th></th><th>n</th><th colspan="3">AROME (sesgo · EAM · RECM)</th><th colspan="3">AROME-Aragón</th><th>EAM</th></tr>`;
     const row = (name, x, n) => `<tr><td>${name}</td><td>${n}</td>${cell(x.a)}${cell(x.o, x.a)}${gain(x.a, x.o)}</tr>`;
@@ -222,17 +252,29 @@ const Mos = (() => {
       <div class="mos-head"><b>Proyecto AROME-Aragón · mínimas</b><button class="link-btn" id="mos-x">Cerrar</button></div>
       <p class="hint">Previsión hecha la víspera: AROME (última pasada del día anterior) corregido con el error que ha cometido los días anteriores en nuestras estaciones (con control de calidad), repartido con el relieve a 250 m y según la inversión. Errores en °C (previsto − observado). Pesos aprendidos solo con días anteriores. ⬆: inversión (la mínima sube con la altitud en la depresión del Ebro, °C/km).</p>
       <h4>Próximas noches (según AROME)</h4>
-      <table class="mos-t">${Object.entries(fi).map(([d, x]) => `<tr><td>${d}</td><td style="text-align:left">${nightTxt(x.night)}</td><td>inversión ayer ${invTxt(x.inv_prev)}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
+      <table class="mos-t">${Object.entries(fi).map(([d, x]) => `<tr><td>${d}</td><td style="text-align:left">${nightTxt(x.night)}</td><td>inversión ayer ${invTxt(x.inv_prev)}</td></tr><tr><td></td><td colspan="2" style="text-align:left" class="hint">${[eveTxt(x.eve), fogTxt(x.fog)].filter(Boolean).join(" · ")}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
       <h4>Todos los días verificados (${V.length}: ${V[0]?.day || "–"} a ${V[V.length - 1]?.day || "–"})</h4>
       <table class="mos-t">${head}${row("Todas", all, all.a?.n || 0)}${row("Fondos de valle", val, val.a?.n || 0)}
         ${nets.map(k => { const x = P(k); return row(NETN(k), x, x.a?.n || 0); }).join("")}</table>
+      ${v2 ? `<p class="hint">Versión anterior del modelo (v2, sin la tarde, la nieve, la niebla ni el relieve fino) en los mismos días: EAM ${fmt(v2.mae, 2)} °C.</p>` : ""}
+      <h4>Niebla (madrugada) frente al satélite</h4>
+      ${FV.length ? `<table class="mos-t"><tr><th>Día</th><th>Niebla obs.</th><th>Brier nuestro</th><th>Brier AROME</th><th>Aciertos (CSI) nuestro · AROME</th><th>Detectadas (POD) · falsas (FAR)</th></tr>
+        ${FV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${fmt(100 * v.fog.ours.obs, 1)} %</td><td${v.fog.ours.brier < v.fog.arome.brier ? ' class="mos-win"' : ""}>${fmt(v.fog.ours.brier, 3)}</td><td>${fmt(v.fog.arome.brier, 3)}</td><td>${v.fog.ours.csi ?? "–"} · ${v.fog.arome.csi ?? "–"}</td><td>${v.fog.ours.pod ?? "–"} · ${v.fog.ours.far ?? "–"}</td></tr>`).join("")}
+        <tr><td><b>Todos</b></td><td></td><td><b>${fmt(fpool("ours"), 3)}</b></td><td><b>${fmt(fpool("arome"), 3)}</b></td><td></td><td></td></tr></table>
+        <p class="hint">Píxeles de 250 m de Aragón juzgados por el satélite. Brier: error cuadrático de la probabilidad (menor es mejor). AROME: nube baja al amanecer × aire saturado.</p>` : `<p class="hint">Aún no hay días con niebla verificada.</p>`}
       <h4>Por tipo de noche</h4>
       <table class="mos-t">${head.replace("<th>n</th>", "<th>días · n</th>")}${byType.map(([t, nd, x]) => row(t, x, `${nd} · ${x.a?.n || 0}`)).join("")}</table>
       <h4>Día a día</h4>
-      <table class="mos-t"><tr><th>Día</th><th>n</th><th colspan="3">AROME</th><th colspan="3">AROME-Aragón</th><th>EAM</th><th>Inversión obs. · AROME · nuestra</th><th style="text-align:left">Noche (AROME)</th></tr>
-        ${s.verif.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (prov.)" : ""}</td><td>${v.n}</td>${cell(v.arome)}${cell(v.ours, v.arome)}${gain(v.arome, v.ours)}<td>${invTxt(v.inv_obs)} · ${invTxt(v.inv_arome)} · ${invTxt(v.inv_ours)}</td><td style="text-align:left">${v.night ? `${v.night.text}, ${fmt(v.night.ws, 1)} m/s ${v.night.sector}, nubes ${v.night.cloud} %` : "–"}</td></tr>`).join("")}</table>
+      <table class="mos-t"><tr><th>Día</th><th>n</th><th colspan="3">AROME</th><th colspan="3">AROME-Aragón</th><th>EAM</th><th>v2</th><th>Inversión obs. · AROME · nuestra</th><th style="text-align:left">Noche (AROME)</th></tr>
+        ${s.verif.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (prov.)" : ""}</td><td>${v.n}</td>${cell(v.arome)}${cell(v.ours, v.arome)}${gain(v.arome, v.ours)}<td>${v.v2 ? fmt(v.v2.mae, 2) : "–"}</td><td>${invTxt(v.inv_obs)} · ${invTxt(v.inv_arome)} · ${invTxt(v.inv_ours)}</td><td style="text-align:left">${v.night ? `${v.night.text}, ${fmt(v.night.ws, 1)} m/s ${v.night.sector}, nubes ${v.night.cloud} %` : "–"}</td></tr>`).join("")}</table>
       <h4>Lo aprendido (${s.train_days || 0} días de entrenamiento)</h4>
-      <table class="mos-t">${s.weights.map((w, i) => `<tr><td>${s.weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
+      <table class="mos-t">${s.weights.map((w, i) => `<tr${s.weights_groups && i && s.weights_groups[i] !== s.weights_groups[i - 1] ? ' class="mos-sep"' : ""}><td>${s.weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
+      ${s.weights_reg ? `<h4>Ajuste propio de cada tipo de noche (se suma a lo anterior)</h4>
+        <table class="mos-t"><tr><th></th>${Object.keys(s.weights_reg).map(r => `<th>${(TYPEN[r] || r).split(" (")[0]}</th>`).join("")}</tr>
+        ${s.weights_reg_names.map((n, j) => `<tr><td>${n}</td>${Object.values(s.weights_reg).map(w => `<td>${Math.abs(w[j]) < 0.005 ? "·" : signed(w[j], 2)}</td>`).join("")}</tr>`).join("")}</table>` : ""}
+      ${s.fog_weights ? `<h4>Modelo de niebla</h4>
+        <table class="mos-t">${s.fog_weights.map((w, i) => `<tr><td>${s.fog_weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
+        <p class="hint">Regresión logística aprendida con el satélite (pesos sobre el logaritmo de la razón de probabilidades).</p>` : ""}
       <p class="hint">Persistencia: fracción del error de AROME de ayer que se repite. Términos de la noche: °C por unidad (radiativa y nubosidad de 0 a 1; relieve en km: un fondo de valle 50 m por debajo de su entorno es −0,05).</p>
       ${last ? `<p class="hint">Inversión observada el último día: ${invTxt(s.inv_obs[s.today] ?? last.inv_obs)} °C/km.</p>` : ""}`;
     let box = $("#mos-panel");

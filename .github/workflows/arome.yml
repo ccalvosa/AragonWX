@@ -30,7 +30,8 @@ jobs:
       LOOP_MINUTES: 330
       EVERY: 600
       BUDGET: 480          # segundos de proceso por vuelta
-      MOS_EVERY: 10800     # proyecto AROME-Aragón: cada 3 h
+      MOS_EVERY: 10800     # proyecto AROME-Aragón: cada 3 h…
+      MOS_EVE_EVERY: 3600  # …y cada hora de 19 a 23 h (hora local), para corregir con lo medido esa tarde
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +84,9 @@ jobs:
               fi
             fi
             git fetch -q --depth=1 origin data && git show FETCH_HEAD:now.json > out/mos_now.json || return 1
-            (cd scraper && timeout 1500 python -m aragonwx.mos --store ../mosrepo --now ../out/mos_now.json) || return 1
+            git show FETCH_HEAD:series.json > out/mos_series.json 2>/dev/null || rm -f out/mos_series.json
+            (cd scraper && timeout 2400 python -m aragonwx.mos --store ../mosrepo --now ../out/mos_now.json \
+                --series ../out/mos_series.json) || return 1
             (
               cd mosrepo
               rm -rf .git
@@ -104,7 +107,10 @@ jobs:
                 --published-run "$(cat ../out/arome_run.txt 2>/dev/null)" --budget "${BUDGET}") \
               || echo "::warning::AROME ha fallado"
             [ -f out/arome_ready ] && { publish_arome && rm -f out/arome_ready || echo "::warning::no se pudo publicar AROME"; }
-            if [ $(( $(date +%s) - mos_last )) -ge "${MOS_EVERY}" ]; then
+            lh=$(TZ=Europe/Madrid date +%-H)
+            mos_gap=${MOS_EVERY}
+            [ "$lh" -ge 19 ] && [ "$lh" -le 23 ] && mos_gap=${MOS_EVE_EVERY}
+            if [ $(( $(date +%s) - mos_last )) -ge "${mos_gap}" ]; then
               mos_step && mos_last=$(date +%s) || echo "::warning::MOS ha fallado"
             fi
             echo "::endgroup::"

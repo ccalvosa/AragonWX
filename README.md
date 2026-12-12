@@ -693,3 +693,36 @@ Aprende solo cada día comparando lo previsto con lo medido.
   con un único commit (push forzado).
 - **Página**: capa (nuestro, AROME a 250 m o diferencia) y «Resumen» (próximas noches, verificación por
   redes, tipo de noche y día, y lo aprendido).
+
+### Versión 3 (diciembre de 2026)
+
+- **AROME 0,025° hora a hora** (`mos_data.night25`, `arome/DÍA_n25.npz`): de la misma pasada, cada 2 h de
+  18 h de la víspera a 6 h: T y punto de rocío a 2 m, viento a 10 m, nubes bajas/medias/altas, capa
+  límite, T a 100 m (HP1, con búsqueda por interpolación en el GRIB: ~2 s), onda larga descendente y
+  nieve nueva. Rasgos: noche radiativa hora a hora, horas de calma y despejadas, viento mínimo y medio,
+  nube baja y depresión del punto de rocío al amanecer, inversión prevista (T100 − T2), capa límite,
+  onda larga. El tipo de noche sale de aquí.
+- **Relieve fino** (`mos_static.py` → `assets/mos_static.npz`, se calcula una vez): factor de cielo
+  visible (16 direcciones, 3 km), hondonadas cerradas (inundación del MDT), drenaje del aire frío
+  (acumulación de flujo D8), usos del suelo de ESA WorldCover 10 m (árboles, matorral, cultivo, ciudad,
+  suelo desnudo, agua) y agua o regadío en 2 km; y la **climatología de nieblas** del satélite
+  (`--fogclim N`: noviembre-febrero de los últimos N inviernos, 4 y 7 UTC).
+- **Nieve en el suelo**: NOAA IMS 1 km (`snow/DÍA.png`, se usa la de hace 2-3 días, la última publicada).
+- **Niebla observada**: satélite MSG (EUMETSAT, WMS: máscara de nubes y altura de la cima) bajado al
+  relieve: niebla donde hay nube baja (cima < 2200 m) y el terreno está por debajo de la cima; a la 1, 4 y
+  6 UTC (`sat/DÍA.png`, % de horas; en blanco bajo nubes medias o altas).
+- **Modelo de niebla**: regresión logística con cresta (sobre la climatología) aprendida con el satélite
+  de los días anteriores (3000 píxeles de Aragón por día): nube baja × saturación de AROME, horas de
+  calma y despejadas, inversión, capa límite, viento, niebla de la noche anterior, hondonada, altitud,
+  agua/regadío, cultivo y nieve. Mapa `fc/DÍA_fog.png`; se verifica (Brier, POD, FAR, CSI) frente al
+  satélite y frente a AROME solo. Su probabilidad entra en la mínima.
+- **La tarde**: cada pasada guarda en `eve/DÍA.json` la T y el punto de rocío de las 18, 20 y 22 h de la
+  víspera (de `series.json`); el error de AROME a las 20-22 h, el enfriamiento de la tarde medido frente
+  al previsto y el error del punto de rocío se reparten como el error del día y entran en la previsión.
+  De 19 a 23 h (hora local) el modelo se recalcula cada hora.
+- **Un ajuste por tipo de noche**: además de los pesos comunes, cada tipo de noche (radiativa, ventosa,
+  nubosa, niebla, mixta) tiene desviaciones propias en los términos físicos, con una cresta fuerte hacia
+  cero (solo se separan cuando hay bastantes noches de ese tipo).
+- Se sigue calculando la v2 en los mismos días para comparar (columna «v2» del resumen).
+- Página: modos «Niebla prevista (%)» y «Niebla observada (satélite)»; el resumen añade la verificación
+  de la niebla, la tarde de las próximas noches, los ajustes por tipo de noche y el modelo de niebla.

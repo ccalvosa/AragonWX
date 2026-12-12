@@ -784,3 +784,5 @@ body.mos-err .leaflet-marker-pane .vm-wrap:not(.mos-lbl) { display: none; }
 #mos-stat { margin: 2px 0; }
 .mos-leg { display: flex; margin: 3px 0; font-size: 10px; }
 .mos-leg span { flex: 1; text-align: center; color: #222; padding: 1px 0; }
+
+.mos-t tr.mos-sep td{border-top:1px solid var(--line,#ccc);padding-top:4px}
