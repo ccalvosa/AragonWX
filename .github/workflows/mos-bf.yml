@@ -2,14 +2,11 @@ name: mos-backfill
 
 # EXPERIMENTAL y aislado del resto: relleno hacia atrás de AROME (Open-Meteo) en el punto de cada estación,
 # para entrenar AROME-Aragón con más días (scraper/aragonwx/mos_bf.py). No toca mos.py ni la rama «mos»:
-# guarda en la rama «mos-bf» (un único commit, push forzado). Se programa cada hora porque GitHub
-# se salta muchas pasadas; el script cuenta las llamadas de las últimas 24 h (bf/status.json) para no pasar de
-# la cuota gratuita de Open-Meteo (10 000 llamadas/día) y se reanuda donde se quedó.
-# Cuando esté completo no baja nada más (salvo meses nuevos del histórico).
+# guarda en la rama «mos-bf» (un único commit, push forzado). SIN programación: el relleno se hace fuera de
+# Actions (en el ordenador de trabajo, por lotes), porque GitHub se saltaba casi todas las pasadas. Queda solo
+# para lanzarlo a mano; no usarlo a la vez que el otro (la cuota de Open-Meteo, 10 000 llamadas/día, es una).
 
 on:
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch: {}
 
 permissions:
