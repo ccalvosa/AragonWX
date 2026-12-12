@@ -637,7 +637,7 @@ function render() {
   markersById = new Map();
   if (noVar()) {   // mapa limpio: solo las capas (avisos, radar, satélite, modelo…)
     interpLayer && map.removeLayer(interpLayer); interpLayer = null; INTERP = null;
-    if (S.anim === "arome") Arome.legend(); else $("#legend").innerHTML = "";
+    if (S.anim === "arome") Arome.legend(); else if (typeof Mos !== "undefined" && Mos.active()) Mos.legend(); else $("#legend").innerHTML = "";
     if (S.layers.manual) toggleLayer("manual");
     if (S.layers.cynp) toggleLayer("cynp");
     if (S.layers.refugios) toggleLayer("refugios");
@@ -820,7 +820,7 @@ function syncLegendCtl() {
   const def = currentDef(), img = imageOn();
   if (!img) document.body.classList.remove("hide-img");
   const ib = $('[data-k="interp"]', box), sb = $('[data-k="st"]', box), gb = $('[data-k="img"]', box);
-  ib.hidden = !!def.hydro || S.anim === "arome";
+  ib.hidden = !!def.hydro || S.anim === "arome" || (typeof Mos !== "undefined" && Mos.active());
   ib.classList.toggle("on", !!S.layers.interp);
   sb.hidden = gb.hidden = !img || !!def.hydro;
   sb.classList.toggle("on", stationsHidden());
@@ -2249,6 +2249,7 @@ function toggleCompare(on = !document.body.classList.contains("compare")) {
     const q = new URLSearchParams({ pane: "2", mode: S.mode, v: S.v, hv: S.hv, ar: S.onlyAr ? "1" : "0",
                                     c: `${c.lat.toFixed(4)},${c.lng.toFixed(4)},${map.getZoom()}` });
     if (S.mode === "hist") { q.set("h0", $("#h-start").value); q.set("h1", $("#h-end").value); }
+    if (typeof Mos !== "undefined" && Mos.active()) q.set("mos", Mos.pairState());   // AROME-Aragón: el modo complementario
     const f = document.createElement("iframe");
     f.id = "pane2"; f.title = "Segundo mapa para comparar";
     f.src = `${location.pathname}?${q}`;

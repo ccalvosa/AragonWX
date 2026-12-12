@@ -394,6 +394,15 @@ const MapExport = (() => {
       const inf = Arome.info(), f = inf && Arome.paint(o);
       if (f) { x.drawImage(f.canvas, 0, 0); top = { ...inf, ...f, lscale: legendScale(inf), arome: true }; }
     }
+    // AROME-Aragón (modo edición): la capa que se ve, con su escala
+    if (typeof Mos !== "undefined" && Mos.active()) {
+      const inf = Mos.info(), f = inf && Mos.paint(o);
+      if (f) { x.globalAlpha = f.opacity; x.drawImage(f.canvas, 0, 0); x.globalAlpha = 1; top = { ...inf, ...f, lscale: inf.scale, mos: true }; }
+      else if (inf) {   // error sin interpolar: solo las estaciones (su rango)
+        const es_ = Mos.dots().length ? Mos.errRange() : [-5, 5];
+        top = { ...inf, lscale: inf.scale, vmin: es_[0], vmax: es_[1], mos: true };
+      }
+    }
     // radar
     if (S.layers.radar && typeof Radar !== "undefined") {
       const f = Radar.paint(o), m = Radar.meta();
@@ -431,7 +440,8 @@ const MapExport = (() => {
     const vis = (!def.hydro && !nv ? visibleStations() : []).filter(([s, v]) => Number.isFinite(v) && inside(s.lat, s.lon));
     const pts = vis.map(([s, v]) => ({ lat: s.lat, lon: s.lon, v, s }));
     let dots = [];
-    if (!top?.interp && !top?.arome && !top?.radar) {
+    if (top?.mos) dots = Mos.dots();   // error en las estaciones
+    else if (!top?.interp && !top?.arome && !top?.radar) {
       if (def.hydro && typeof hydroLayer !== "undefined" && hydroLayer) {
         hydroLayer.eachLayer(m => {
           const ll = m.getLatLng?.(), html = m.options?.icon?.options?.html || "", col = /background:\s*([^;"]+)/.exec(html)?.[1];
@@ -453,7 +463,7 @@ const MapExport = (() => {
     let towns = [];
     if (!es && top.scale && !def.hydro) {
       towns = TOWNS.ar.map(([name, ids]) => {
-        if (top.arome) { const s = town(ids); const v = s && Arome.valueAt(s.lat, s.lon); return v != null && { name, lat: s.lat, lon: s.lon, v }; }
+        if (top.arome || top.mos) { const s = town(ids); const v = s && (top.mos ? Mos : Arome).valueAt(s.lat, s.lon); return v != null && { name, lat: s.lat, lon: s.lon, v }; }
         if (top.radar) { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }
         const p = ids.map(id => byId.get(id) || (INTERP && INTERP.parts[0].pts.find(q => q.s.id === id))).find(q => q && Number.isFinite(q.v));
         if (p) return { name, lat: p.lat, lon: p.lon, v: p.v };
@@ -465,7 +475,7 @@ const MapExport = (() => {
       towns = TOWNS.ar.map(([name, ids]) => { const s = town(ids); return s && { name, lat: s.lat, lon: s.lon, v: null }; }).filter(Boolean);
     }
     const both = !/^prec|wind/.test(top.scale || "");
-    const picks = top.scale && !top.arome && !top.radar && !def.hydro
+    const picks = top.scale && !top.arome && !top.mos && !top.radar && !def.hydro
       ? pickStations(pts, fr.xy, 110, { towns: [], skip: SKIP[es ? "" : "ar"] || [], key: es ? "es" : "ar", extra: es ? 18 : 6, both })
           .map(p => ({ name: placeName(p.s), lat: p.lat, lon: p.lon, v: p.v, mark: p.mark }))
       : [];

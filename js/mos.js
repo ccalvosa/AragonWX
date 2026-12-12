@@ -9,7 +9,20 @@
 
 const Mos = (() => {
   const BASE = LOCAL ? "mos/" : `https://raw.githubusercontent.com/${REPO}/mos/`;
-  let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" };
+  let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" }, errPts = [];
+  let prevVar = null;   // la variable que había antes de encender la capa (se vuelve a ella al apagarla)
+  // leyenda (como las demás variables) de cada modo
+  const MODES = {
+    ours: { label: "Mínima prevista · AROME-Aragón", unit: "°C", scale: "temp", dec: 1 },
+    arome: { label: "Mínima prevista · AROME a 250 m", unit: "°C", scale: "temp", dec: 1 },
+    diff: { label: "Diferencia AROME-Aragón − AROME", unit: "°C", scale: "mosdiff", dec: 1, signed: true },
+    err_ours: { label: "Error de AROME-Aragón (previsto − medido)", unit: "°C", scale: "err", dec: 1, signed: true },
+    err_arome: { label: "Error de AROME (previsto − medido)", unit: "°C", scale: "err", dec: 1, signed: true },
+    fog: { label: "Niebla prevista al amanecer · AROME-Aragón", unit: "%", scale: "fog", dec: 0 },
+    fog_sat: { label: "Niebla observada (satélite, 8-10 UTC)", unit: "% de las horas", scale: "fog", dec: 0 },
+  };
+  // en la pantalla dividida, el segundo mapa abre el modo con el que se compara
+  const PAIR = { ours: "arome", arome: "ours", diff: "ours", err_ours: "err_arome", err_arome: "err_ours", fog: "fog_sat", fog_sat: "fog" };
   const ERR_L = 12, ERR_STEP = 0.02;   // interpolación del error: radio gaussiano (km) y paso de la malla (°)
   const NOLEARN = new Set(["ECOWITT"]);   // como en mos.py: fuera de la interpolación del error
   const cache = new Map();
@@ -124,8 +137,8 @@ const Mos = (() => {
     }
     const st = l => { const n = l.length; return n ? [l.reduce((x, p) => x + Math.abs(p.fo - p.t), 0) / n, l.reduce((x, p) => x + Math.abs(p.fa - p.t), 0) / n, l.reduce((x, p) => x + (mine ? p.fo : p.fa) - p.t, 0) / n] : null; };
     const ar = pts.filter(p => !RINGS?.length || inAragon(p)), x = st(ar);
-    const bar = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(v => `<span style="background:${colorFor("err", v)}">${v > 0 ? "+" + v : v}</span>`).join("");
-    $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
+    errPts = ar;
+    $("#mos-stat").innerHTML = (x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
     if ($("#mos-int").checked) {
       const I = errInterp(pts.filter(p => !NOLEARN.has(p.net)), g);
       paint(I.v, I.g, "err", true);
@@ -150,7 +163,7 @@ const Mos = (() => {
     if (lbls) { map.removeLayer(lbls); lbls = null; }
     document.body.classList.remove("mos-err");
     map.off("mousemove", hover); map.closeTooltip(tip);
-    vals = null;
+    vals = null; errPts = [];
   }
 
   async function show() {
@@ -160,6 +173,7 @@ const Mos = (() => {
     if (!s || !s.fc.length) return toast("Aún no hay previsiones del modelo AROME-Aragón.");
     const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
+    legend();
     $("#mos-errbox").hidden = !mode.startsWith("err");
     $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
     if (mode.startsWith("err") && day > s.today) {   // mañana aún no tiene medidas: se pasa a hoy
@@ -179,9 +193,8 @@ const Mos = (() => {
       catch { return toast("No hay previsión de niebla de ese día."); }
       paint(f, s.grid, "fog", true);
       vals = { v: f, g: s.grid, fog: sat ? "sat" : "fc" };
-      const bar = [5, 15, 30, 45, 60, 75, 90].map(v => `<span style="background:${colorFor("fog", v + 1)};color:${inkFor(colorFor("fog", v + 1))}">${v}</span>`).join("");
       $("#mos-errbox").hidden = false; $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = true;
-      $("#mos-stat").innerHTML = `<span class="mos-leg">${bar}</span>` + (sat
+      $("#mos-stat").innerHTML = (sat
         ? "Niebla o nubes bajas vistas por el satélite (MSG: máscara de nubes y altura de su cima, bajada al relieve a 250 m) a las 8, 9 y 10 UTC (con luz: de noche el satélite confunde la niebla con el suelo frío): % de esas horas con niebla. Bajo nubes medias o altas no se sabe (en blanco)."
         : "Probabilidad de niebla o estratos al amanecer según nuestro modelo (AROME + relieve + climatología del satélite + niebla de la noche anterior, aprendido con el satélite).");
       map.on("mousemove", hover);
@@ -192,7 +205,7 @@ const Mos = (() => {
     try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
     catch { return toast("No se ha podido cargar la previsión de ese día."); }
     const v = mode === "arome" ? a : mode === "ours" ? o : o.map((x, i) => x - a[i]);
-    paint(v, s.grid, mode === "diff" ? "anom" : "temp", true);
+    paint(v, s.grid, mode === "diff" ? "mosdiff" : "temp", true);
     vals = { v, g: s.grid, a, o };
     map.on("mousemove", hover);
   }
@@ -210,6 +223,70 @@ const Mos = (() => {
     }
     tip.setLatLng(e.latlng).setContent(lbl);
     if (!map.hasLayer(tip)) tip.addTo(map);
+  }
+
+  /* ---------- como una variable más: leyenda, exportar imagen y pantalla dividida */
+  const active = () => !!$("#mos-on")?.checked && document.body.classList.contains("editing");
+  function legend() {
+    if (!active()) return;
+    renderLegend(MODES[$("#mos-mode").value] || MODES.ours);
+  }
+  function dayText(d) {
+    return new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, m => m.toUpperCase());
+  }
+  function info() {
+    if (!active() || !cur.day) return null;
+    const m = MODES[cur.mode] || MODES.ours, fc = !cur.mode.startsWith("err") && cur.mode !== "fog_sat";
+    return { ...m, when: `${dayText(cur.day)}${fc ? " · previsión de la víspera" : ""}`,
+             note: cur.mode.startsWith("err") ? `Proyecto AROME-Aragón · ${$("#mos-stat").textContent.split("Azul:")[0].trim()}`
+               : "Proyecto AROME-Aragón: AROME corregido con nuestras estaciones y el relieve a 250 m" };
+  }
+  /* la capa en un lienzo aparte (exportar). o = {w, h, lonAt(x), latAt(y), mask} */
+  function paintFrame(o) {
+    if (!active() || !vals) return null;
+    const m = MODES[cur.mode] || MODES.ours, cv = document.createElement("canvas");
+    cv.width = o.w; cv.height = o.h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(o.w, o.h), out = img.data, rgb = new Map();
+    let vmin = Infinity, vmax = -Infinity;
+    for (let y = 0; y < o.h; y++) {
+      const la = o.latAt(y + 0.5);
+      for (let xx = 0; xx < o.w; xx++) {
+        const i = (y * o.w + xx) * 4;
+        if (o.mask && !o.mask[i + 3]) continue;
+        const v = at(vals.v, vals.g, la, o.lonAt(xx + 0.5));
+        if (!Number.isFinite(v)) continue;
+        if (v < vmin) vmin = v;
+        if (v > vmax) vmax = v;
+        const q = Math.round(v * 5);
+        let c = rgb.get(q);
+        if (!c) { const h = colorFor(m.scale, q / 5); c = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; rgb.set(q, c); }
+        out[i] = c[0]; out[i + 1] = c[1]; out[i + 2] = c[2]; out[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return vmin <= vmax ? { canvas: cv, vmin, vmax, opacity: +$("#mos-op").value / 100 } : null;
+  }
+  const valueAt = (la, lo) => { if (!vals) return null; const v = at(vals.v, vals.g, la, lo); return Number.isFinite(v) ? v : null; };
+  const errRange = () => [Math.min(...errPts.map(p => p.e)), Math.max(...errPts.map(p => p.e))];
+  const dots = () => errPts.map(p => ({ lat: p.lat, lon: p.lon, col: colorFor("err", p.e) }));
+  const pairState = () => `${cur.day || ""},${PAIR[cur.mode] || "ours"}`;
+
+  // encender: mapa limpio (sin variable de estaciones ni krigeado); apagar: vuelve la variable de antes.
+  // Elegir una variable con la capa encendida la apaga.
+  function setOn(on) {
+    if (on) {
+      if (prevVar == null) prevVar = S.novar ? "none" : S.v;
+      if (S.anim === "arome") setLayer("arome", false);
+      if (!S.novar) setVar("none");
+    } else {
+      clear();
+      const pv = prevVar; prevVar = null;
+      if (pv != null && pv !== "none" && S.novar) setVar(pv); else render();
+    }
+  }
+  function off() {
+    if (!$("#mos-on").checked) return;
+    $("#mos-on").checked = false; $("#mos-opts").hidden = true; prevVar = null; clear();
   }
 
   /* ---------- resumen de verificación */
@@ -294,15 +371,39 @@ const Mos = (() => {
 
   function init() {
     if (!$("#mos-on")) return;
-    $("#mos-on").addEventListener("change", async () => { $("#mos-opts").hidden = !$("#mos-on").checked; if ($("#mos-on").checked) await fillDays(); show(); });
+    $("#mos-on").addEventListener("change", async () => {
+      const on = $("#mos-on").checked;
+      $("#mos-opts").hidden = !on;
+      setOn(on);
+      if (on) { await fillDays(); show(); }
+    });
     for (const id of ["#mos-day", "#mos-mode", "#mos-int", "#mos-ecw"]) $(id).addEventListener("change", show);
     $("#cluster")?.addEventListener("change", () => { if (lbls) show(); });
     $("#mos-op").addEventListener("input", () => layer?.setOpacity(+$("#mos-op").value / 100));
     $("#mos-rep").addEventListener("click", report);
     // fuera del modo de edición no se ve
-    new MutationObserver(() => { if (!document.body.classList.contains("editing") && $("#mos-on").checked) { $("#mos-on").checked = false; $("#mos-opts").hidden = true; clear(); } })
-      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => {
+      if (!$("#mos-on").checked) return;
+      if (!document.body.classList.contains("editing")) setOn(false), off();
+      else if (!document.body.classList.contains("novar")) off();   // se ha elegido una variable de arriba
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    // segundo mapa de la pantalla dividida: arranca con la capa en el modo pedido (?mos=día,modo)
+    const want = EMBED && PANE.get("mos");
+    if (want) {
+      const [d, m] = want.split(",");
+      const go = async () => {
+        if (!document.body.classList.contains("editing") || $("#mos-on").checked) return false;
+        $("#mos-on").checked = true; $("#mos-opts").hidden = false; setOn(true);
+        await fillDays();
+        if (d && [...$("#mos-day").options].some(o => o.value === d)) $("#mos-day").value = d;
+        if (MODES[m]) $("#mos-mode").value = m;
+        show();
+        return true;
+      };
+      let n = 0;
+      const t = setInterval(async () => { if (await go() || ++n > 60) clearInterval(t); }, 500);
+    }
   }
   init();
-  return { show, report };
+  return { show, report, active, legend, info, paint: paintFrame, valueAt, dots, errRange, pairState };
 })();

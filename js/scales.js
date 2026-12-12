@@ -63,6 +63,10 @@ const SCALES = {
   err: { below: "#053061", stops: [
     [5, "#67001f"], [4, "#b2182b"], [3, "#d6604d"], [2, "#f4a582"], [1, "#fddbc7"], [-1, "#f7f7f7"],
     [-2, "#d1e5f0"], [-3, "#92c5de"], [-4, "#4393c3"], [-5, "#2166ac"]] },
+  // diferencia entre dos previsiones (°C): blanco solo entre −0,2 y +0,2, tramos de medio grado
+  mosdiff: { below: "#053061", stops: [
+    [3, "#67001f"], [2, "#b2182b"], [1.5, "#d6604d"], [1, "#f4a582"], [0.5, "#fbc5a8"], [0.2, "#fde6da"], [-0.2, "#f7f7f7"],
+    [-0.5, "#dbe9f3"], [-1, "#b5d4e9"], [-1.5, "#92c5de"], [-2, "#4393c3"], [-3, "#2166ac"]] },
   fog: { below: "#ffffff", zero: true, stops: [   // probabilidad de niebla (%)
     [90, "#3f007d"], [75, "#6a51a3"], [60, "#807dba"], [45, "#9e9ac8"], [30, "#bcbddc"], [15, "#dadaeb"],
     [5, "#efedf5"]] },
