@@ -1209,6 +1209,12 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
     for T in past + [today, today + timedelta(days=1)]:
         if T not in AR or T - timedelta(days=1) not in EF or T - timedelta(days=1) not in AR:
             continue
+        frozen = store / "fc" / f"{T}.json"
+        if T == today and frozen.exists() and (store / "fc" / f"{T}.png").exists():
+            # la de hoy se emitió la víspera y no se toca: es la que se compara con AROME
+            fc_info[T.isoformat()] = json.loads(frozen.read_text())
+            fc_days.append(T.isoformat())
+            continue
         if T < today:
             w_T = WD[T]
         else:
@@ -1251,12 +1257,17 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
                                   "fog": {"ebro": round(float(np.mean(fogp[ebro] >= 0.5)), 3),
                                           "aragon": round(float(np.mean(fogp[AMASK] >= 0.5)), 3)} if fogp is not None else None,
                                   "issued": int(now_ts)}
+        if T > today:   # la de mañana: la última de la víspera queda congelada para cuando llegue el día
+            dump_json(store / "fc" / f"{T}.json", fc_info[T.isoformat()])
         log(f"  MOS: previsión de mínimas para el {T}: noche {reg[1]}"
             f"{' · con la tarde (' + str(ev[1]['n']) + ' estaciones)' if ev else ''}")
         del P1, Pb, aT, aP, v, ours
     for sd in ("fc", "sat", "snow"):
         for p in (store / sd).glob("????-??-??*.png"):
             if date.fromisoformat(p.stem[:10]) < today - timedelta(days=KEEP_FC):
+                p.unlink()
+        for p in (store / sd).glob("????-??-??.json"):
+            if date.fromisoformat(p.stem) < today - timedelta(days=KEEP_FC):
                 p.unlink()
     fcs = sorted({p.stem[:10] for p in (store / "fc").glob("*.png")})
     nreg = len(REG_FEATS)

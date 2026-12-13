@@ -730,7 +730,8 @@ Aprende solo cada día comparando lo previsto con lo medido.
   el error del punto de rocío se reparten como el error del día y entran en la previsión. **Misma hora de
   emisión que AROME**: solo cuentan las horas medidas antes de que esté disponible la pasada de base
   (`RUN_LAG_H`: ~5 h 45 min tras su hora; 15Z → ~21:45 local: las 18 y las 20 h; 12Z → las 18 h), así
-  que AROME y nuestro modelo se comparan con la misma información. De 19 a 23 h (hora local) el modelo se
+  que AROME y nuestro modelo se comparan con la misma información. La previsión de un día queda **congelada** como se emitió
+  la víspera (`fc/DÍA.json`): las pasadas del propio día no la rehacen. De 19 a 23 h (hora local) el modelo se
   recalcula cada hora.
 - **Un ajuste por tipo de noche**: además de los pesos comunes, cada tipo de noche (radiativa, ventosa,
   nubosa, niebla, mixta) tiene desviaciones propias en los términos físicos, con una cresta fuerte hacia
