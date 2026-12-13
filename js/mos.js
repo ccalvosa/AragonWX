@@ -9,6 +9,9 @@
 
 const Mos = (() => {
   const BASE = LOCAL ? "mos/" : `https://raw.githubusercontent.com/${REPO}/mos/`;
+  // modelo nuevo EN PRUEBAS (filtro de Kalman, scraper/aragonwx/mos_kf.py), en paralelo: rama «mos-kf»
+  const BASE_KF = LOCAL ? "mos-kf/" : `https://raw.githubusercontent.com/${REPO}/mos-kf/`;
+  let KSUM = null;
   let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" }, errPts = [];
   let prevVar = null;   // la variable que había antes de encender la capa (se vuelve a ella al apagarla)
   // leyenda (como las demás variables) de cada modo
@@ -20,9 +23,11 @@ const Mos = (() => {
     err_arome: { label: "Error de AROME (previsto − medido)", unit: "°C", scale: "err", dec: 1, signed: true },
     fog: { label: "Niebla prevista al amanecer · AROME-Aragón", unit: "%", scale: "fog", dec: 0 },
     fog_sat: { label: "Niebla observada (satélite, 8-10 UTC)", unit: "% de las horas", scale: "fog", dec: 0 },
+    kf: { label: "Mínima prevista · modelo nuevo (en pruebas)", unit: "°C", scale: "temp", dec: 1 },
+    kfdiff: { label: "Diferencia modelo nuevo − AROME-Aragón", unit: "°C", scale: "mosdiff", dec: 1, signed: true },
   };
   // en la pantalla dividida, el segundo mapa abre el modo con el que se compara
-  const PAIR = { ours: "arome", arome: "ours", diff: "ours", err_ours: "err_arome", err_arome: "err_ours", fog: "fog_sat", fog_sat: "fog" };
+  const PAIR = { ours: "arome", arome: "ours", diff: "ours", err_ours: "err_arome", err_arome: "err_ours", fog: "fog_sat", fog_sat: "fog", kf: "ours", kfdiff: "kf" };
   const ERR_L = 12, ERR_STEP = 0.02;   // interpolación del error: radio gaussiano (km) y paso de la malla (°)
   const NOLEARN = new Set(["ECOWITT"]);   // como en mos.py: fuera de la interpolación del error
   const cache = new Map();
@@ -32,10 +37,16 @@ const Mos = (() => {
     if (!SUM || force) SUM = await getJSON(BASE + "summary.json?t=" + Date.now());
     return SUM;
   }
+  async function kfSummary(force) {
+    if (!KSUM || force) KSUM = await getJSON(BASE_KF + "summary.json?t=" + Date.now());
+    return KSUM;
+  }
   // pct: campos de probabilidad/fracción (código 0–254 = 0–100 %·2,54/100; 255 = sin dato) → %
   async function field(name, pct) {
     if (!cache.has(name)) cache.set(name, (async () => {
-      const r = await fetch(BASE + (name.includes("/") ? name : "fc/" + name) + ".png?t=" + (SUM?.generated || 0));
+      const kf = name.startsWith("kf:");
+      const r = await fetch(kf ? BASE_KF + "fc/" + name.slice(3) + ".png?t=" + (KSUM?.generated || 0)
+        : BASE + (name.includes("/") ? name : "fc/" + name) + ".png?t=" + (SUM?.generated || 0));
       if (!r.ok) throw new Error(r.status);
       const blob = await r.blob();
       const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
@@ -201,6 +212,16 @@ const Mos = (() => {
       return;
     }
     $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
+    if (mode === "kf" || mode === "kfdiff") {   // modelo nuevo en pruebas, frente al actual
+      let k, o;
+      try { await kfSummary(); [k, o] = await Promise.all([field("kf:" + day), field(day)]); }
+      catch { return toast("El modelo nuevo (en pruebas) no tiene previsión de ese día."); }
+      const v = mode === "kf" ? k : k.map((x, i) => x - o[i]);
+      paint(v, s.grid, mode === "kf" ? "temp" : "mosdiff", true);
+      vals = { v, g: s.grid, k, o };
+      map.on("mousemove", hover);
+      return;
+    }
     let a, o;
     try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
     catch { return toast("No se ha podido cargar la previsión de ese día."); }
@@ -216,6 +237,10 @@ const Mos = (() => {
     if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: la, lon: lo }))) { map.closeTooltip(tip); return; }
     let lbl;
     if (vals.fog) lbl = vals.fog === "sat" ? `Niebla vista por el satélite: ${fmt(x, 0)} % de las horas` : `Probabilidad de niebla: <b>${fmt(x, 0)} %</b>`;
+    else if (vals.k) {
+      const k = at(vals.k, vals.g, la, lo), o = at(vals.o, vals.g, la, lo);
+      lbl = `Modelo nuevo (en pruebas) <b>${fmt(k, 1)} °C</b> · AROME-Aragón ${fmt(o, 1)} °C · diferencia ${signed(k - o, 1)} °C`;
+    }
     else if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
     else {   // siempre las dos previsiones y su diferencia
       const o = at(vals.o, vals.g, la, lo), a = at(vals.a, vals.g, la, lo);
@@ -242,6 +267,8 @@ const Mos = (() => {
                : cur.mode === "arome" ? "AROME 1,3 km (Météo-France), última pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
                : cur.mode === "fog_sat" ? "Satélite MSG (EUMETSAT): nubes bajas bajadas al relieve de 250 m; en blanco, bajo nubes medias o altas"
                : cur.mode === "diff" ? "Proyecto AROME-Aragón menos AROME llevado al relieve de 250 m (−6,5 °C/km)"
+               : cur.mode === "kf" ? "Modelo nuevo en pruebas: AROME + otros seis modelos + sesgos del lugar (filtro de Kalman), a 250 m"
+               : cur.mode === "kfdiff" ? "Modelo nuevo en pruebas menos AROME-Aragón actual"
                : "Proyecto AROME-Aragón: AROME corregido con nuestras estaciones y el relieve a 250 m" };
   }
   /* la capa en un lienzo aparte (exportar). o = {w, h, lonAt(x), latAt(y), mask} */
@@ -357,7 +384,23 @@ const Mos = (() => {
         <table class="mos-t">${s.fog_weights.map((w, i) => `<tr><td>${s.fog_weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
         <p class="hint">Regresión logística aprendida con el satélite (pesos sobre el logaritmo de la razón de probabilidades).</p>` : ""}
       <p class="hint">Persistencia: fracción del error de AROME de ayer que se repite. Términos de la noche: °C por unidad (radiativa y nubosidad de 0 a 1; relieve en km: un fondo de valle 50 m por debajo de su entorno es −0,05).</p>
+      ${kfHtml}
       ${last ? `<p class="hint">Inversión observada el último día: ${invTxt(s.inv_obs[s.today] ?? last.inv_obs)} °C/km.</p>` : ""}`;
+    // modelo nuevo en pruebas: mismas estaciones y días, previsiones hechas la víspera
+    let kfHtml = "";
+    const K = await kfSummary(true).catch(() => null);
+    if (K) {
+      const KV = (K.verif || []).filter(v => !v.late && v.prod_map);
+      const kp = k => pool(KV.map(v => ({ n: v.n, s: v[k] && { ...v[k], rmse: 0 } })));
+      const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
+      const tA = kp("arome250"), tP = kp("prod_map"), tK = kp("kf_map"), tS = kp("kf_st");
+      kfHtml = `<h4>Modelo nuevo en pruebas (filtro de Kalman) frente al actual</h4>
+        <p class="hint">Corre en paralelo desde el ${K.first_live || "13-12-2026"} sin tocar el actual. Además de AROME usa ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI y KNMI (pasadas de las 12Z de la víspera), y aprende el sesgo de cada lugar. Mismas estaciones y días, previsiones hechas la víspera. «Mapa»: el valor del píxel de 250 m (lo que se ve); «estación»: la previsión en la propia estación (con su sesgo aprendido). Sesgo y EAM en °C.</p>
+        ${KV.length ? `<table class="mos-t"><tr><th></th><th>días · n</th><th colspan="2">AROME 250 m</th><th colspan="2">Actual (mapa)</th><th colspan="2">Nuevo (mapa)</th><th colspan="2">Nuevo (estación)</th></tr>
+          <tr><td>Todos</td><td>${KV.length} · ${tA?.n || 0}</td>${c2(tA)}${c2(tP, tA)}${c2(tK, tP)}${c2(tS, tP)}</tr>
+          ${KV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${v.n}</td>${c2(v.arome250)}${c2(v.prod_map, v.arome250)}${c2(v.kf_map, v.prod_map)}${c2(v.kf_st, v.prod_map)}</tr>`).join("")}</table>`
+          : `<p class="hint">Aún no hay días verificados (la primera previsión hecha la víspera se verifica al día siguiente).</p>`}`;
+    }
     let box = $("#mos-panel");
     if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
     box.innerHTML = html; box.hidden = false;

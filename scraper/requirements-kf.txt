@@ -1,0 +1,3 @@
+-r requirements-arome.txt
+scipy>=1.11
+omfiles>=1.0

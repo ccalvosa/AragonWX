@@ -750,3 +750,23 @@ Aprende solo cada día comparando lo previsto con lo medido.
   `?mos=día,modo`), también en la imagen de la comparativa.
 - Página: modos «Niebla prevista (%)» y «Niebla observada (satélite)»; el resumen añade la verificación
   de la niebla, la tarde de las próximas noches, los ajustes por tipo de noche y el modelo de niebla.
+
+### Modelo nuevo EN PRUEBAS, en paralelo (diciembre de 2026)
+
+`scraper/aragonwx/mos_kf.py` (+ `mos_kf_models.py`), workflow `mos-kf.yml`, rama `mos-kf`. No toca el modelo de
+producción: lee la rama `mos` y publica aparte. En la web (modo edición), «AROME-Aragón» → «Modelo nuevo (en pruebas)»
+y «Diferencia (nuevo − actual)»; el «Resumen» añade la comparación día a día en las mismas estaciones.
+
+- **Qué es**: filtro de Kalman espacio-temporal sobre (medida − AROME a 250 m). Columnas de la noche y del relieve de
+  `mos.py`, campos de AROME 0,025° y la mínima de ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI, KNMI y AROME HD 12Z/15Z
+  (pasadas de la víspera, S3 abierto de Open-Meteo); sesgo persistente de cada lugar y error de los últimos días como
+  campos espaciales (distancia, altitud y posición en el relieve). En el mapa, cada píxel es un punto que nunca se mide.
+- **De dónde sale**: estudio de diciembre de 2026 (variante «kf_mod»). En 26 días reservados (16-11 a 11-12), con las
+  estaciones del mapa escondidas: EAM 1,22 °C frente a 1,39 de v4 y 1,51 de AROME; en las estaciones, 1,02.
+  Constantes congeladas en `assets/mos_kf.json` (`scripts/mos_kf_seed.py`). Comprobado: las columnas y el filtro de
+  producción reproducen exactamente los del laboratorio.
+- **Cada día**: archiva las columnas de las estaciones medidas (`days/D.npz`, desde el 12-9-2026), rehace el filtro con
+  todo el archivo, y publica `fc/D.png` (mismo código que `mos.py`), `fc/D_st.json` y `summary.json` (verificación
+  frente al mapa de producción y AROME; `late`: previsión hecha ya empezado el día, fuera de la comparación).
+- **Sin probar todavía**: cumbres (pocas estaciones por encima de 2000 m; allí el nuevo calienta respecto a AROME, como
+  piden esas pocas), nieblas persistentes, pleno invierno y verano.

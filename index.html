@@ -160,7 +160,7 @@
             <label class="check" title="Solo en modo edición: proyecto de modelo propio de mínimas para Aragón (AROME corregido con nuestras estaciones y el relieve, a 250 m)"><input type="checkbox" id="mos-on"> AROME-Aragón: mínima prevista</label>
             <div id="mos-opts" class="sub-check" hidden>
               <select id="mos-day" aria-label="Día"></select>
-              <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option><option value="err_ours">Error de AROME-Aragón (previsto − medido)</option><option value="err_arome">Error de AROME (previsto − medido)</option><option value="fog">Niebla prevista (%)</option><option value="fog_sat">Niebla observada (satélite)</option></select>
+              <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option><option value="err_ours">Error de AROME-Aragón (previsto − medido)</option><option value="err_arome">Error de AROME (previsto − medido)</option><option value="fog">Niebla prevista (%)</option><option value="fog_sat">Niebla observada (satélite)</option><option value="kf">Modelo nuevo (en pruebas)</option><option value="kfdiff">Diferencia (nuevo − actual)</option></select>
               <div id="mos-errbox" hidden><label class="check"><input type="checkbox" id="mos-int" checked> Interpolar el error</label><label class="check" title="Ecowitt no entra en el aprendizaje del modelo (falta revisar la calidad de sus mínimas)"><input type="checkbox" id="mos-ecw"> Ver también Ecowitt (fuera del aprendizaje)</label><p class="hint" id="mos-stat"></p></div>
               <label class="tm-range">Opacidad <input type="range" id="mos-op" min="20" max="100" step="5" value="75"></label>
             </div>
@@ -297,7 +297,7 @@
 <script src="js/rarity.js?v=3"></script>
 <script src="js/summary.js?v=9"></script>
 <script src="js/export.js?v=22"></script>
-<script src="js/mos.js?v=13"></script>
+<script src="js/mos.js?v=14"></script>
 <script src="js/editor.js?v=15"></script>
 <script src="js/tour.js?v=1"></script>
 </body>
