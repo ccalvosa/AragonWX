@@ -185,6 +185,8 @@ const Mos = (() => {
     const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
     legend();
+    const rt = $("#mos-run");
+    if (rt) { rt.textContent = mode === "fog_sat" || mode.startsWith("err") ? "" : runText(day); rt.hidden = !rt.textContent; }
     $("#mos-errbox").hidden = !mode.startsWith("err");
     $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
     if (mode.startsWith("err") && day > s.today) {   // mañana aún no tiene medidas: se pasa a hoy
@@ -259,10 +261,22 @@ const Mos = (() => {
   function dayText(d) {
     return new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, m => m.toUpperCase());
   }
+  // «previsión de la víspera»: qué pasada de AROME la hizo y cuándo estuvo lista (unas 5 h 45 min después)
+  function runText(day, short) {
+    const r = SUM?.arome_runs?.[day]?.tn;
+    if (!r) return short ? "previsión de la víspera" : "";
+    const t = new Date(r), ready = new Date(t.getTime() + 5.75 * 3600e3);
+    const loc = (d, o) => d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", ...o });
+    const utc = t.getUTCHours(), h = loc(t, { hour: "numeric", hour12: false });
+    const wd = loc(t, { weekday: "long", day: "numeric" });
+    const rd = loc(ready, { hour: "2-digit", minute: "2-digit", hour12: false });
+    return short ? `previsión de la víspera (AROME de las ${utc} UTC del ${wd})`
+      : `Previsión de la víspera: sale de la pasada de AROME de las ${utc} UTC (${h} h en España) del ${wd}, que está lista hacia las ${rd}. Se hace esa noche, con lo medido en las estaciones hasta entonces.`;
+  }
   function info() {
     if (!active() || !cur.day) return null;
     const m = MODES[cur.mode] || MODES.ours, fc = !cur.mode.startsWith("err") && cur.mode !== "fog_sat";
-    return { ...m, when: `${dayText(cur.day)}${fc ? " · previsión de la víspera" : ""}`,
+    return { ...m, when: `${dayText(cur.day)}${fc ? " · " + runText(cur.day, true) : ""}`,
              note: cur.mode.startsWith("err") ? `Proyecto AROME-Aragón · ${$("#mos-stat").textContent.split("Azul:")[0].trim()}`
                : cur.mode === "arome" ? "AROME 1,3 km (Météo-France), última pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
                : cur.mode === "fog_sat" ? "Satélite MSG (EUMETSAT): nubes bajas bajadas al relieve de 250 m; en blanco, bajo nubes medias o altas"
@@ -413,6 +427,8 @@ const Mos = (() => {
       <div class="mos-head"><b>¿Qué es esto? Previsión de la temperatura mínima en Aragón</b><button class="link-btn" id="mos-ix">Cerrar</button></div>
       <div class="mos-info">
       <p>Todas las capas de este apartado prevén lo mismo: <b>la temperatura más baja de la noche</b> (la mínima del día) en cada trozo de Aragón de 250 × 250 m. La previsión se hace la víspera por la noche.</p>
+      <h4>¿Qué quiere decir «previsión de la víspera»?</h4>
+      <p>Que la previsión de la noche del <b>martes al miércoles</b> (la mínima del miércoles) se hace el <b>martes por la noche</b>. AROME se calcula varias veces al día (las «pasadas»). Usamos la de las <b>15 UTC</b> (16 h en invierno, 17 h en verano), que Météo-France tiene lista hacia las <b>21:45</b>. Si esa falta, se usa la de las 12 UTC. La de las 18 UTC no sirve porque llega pasada la medianoche. Con la pasada se usan también las mínimas ya medidas en los días anteriores y lo que marcan las estaciones esa tarde, hasta que la pasada está lista. El modelo nuevo usa además las pasadas de las 12 UTC de los otros modelos, que llegan antes de las 22 h. Debajo del menú se ve la pasada exacta de cada día.</p>
       <h4>1. AROME, el punto de partida</h4>
       <p>AROME es el modelo meteorológico de Météo-France, uno de los más finos que hay para España (cuadros de 1,3 km). Aun así se equivoca, sobre todo en las noches de calma y cielo despejado. El aire frío se acumula en los fondos de valle y en las hondonadas, y AROME no ve bien esos detalles del relieve. Para dibujarlo a 250 m se baja 0,65 °C por cada 100 m de altitud.</p>
       <h4>2. AROME-Aragón (el modelo actual)</h4>
