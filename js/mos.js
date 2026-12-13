@@ -368,6 +368,21 @@ const Mos = (() => {
     const v2 = pool(V.map(v => ({ n: v.n, s: v.v2 })));
     const a250 = pool(V.map(v => ({ n: v.arome250 ? v.n : 0, s: v.arome250 })));
     const fi = s.fc_info || {};
+    // modelo nuevo en pruebas: mismas estaciones y días, previsiones hechas la víspera
+    let kfHtml = "";
+    const K = await kfSummary(true).catch(() => null);
+    if (K) {
+      const KV = (K.verif || []).filter(v => !v.late && v.prod_map);
+      const kp = k => pool(KV.map(v => ({ n: v.n, s: v[k] && { ...v[k], rmse: 0 } })));
+      const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
+      const tA = kp("arome250"), tP = kp("prod_map"), tK = kp("kf_map"), tS = kp("kf_st");
+      kfHtml = `<h4>Modelo nuevo en pruebas (filtro de Kalman) frente al actual</h4>
+        <p class="hint">Corre en paralelo desde el ${K.first_live || "13-12-2026"} sin tocar el actual. Además de AROME usa ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI y KNMI (pasadas de las 12Z de la víspera), y aprende el sesgo de cada lugar. Mismas estaciones y días, previsiones hechas la víspera. «Mapa»: el valor del píxel de 250 m (lo que se ve); «estación»: la previsión en la propia estación (con su sesgo aprendido). Sesgo y EAM en °C.</p>
+        ${KV.length ? `<table class="mos-t"><tr><th></th><th>días · n</th><th colspan="2">AROME 250 m</th><th colspan="2">Actual (mapa)</th><th colspan="2">Nuevo (mapa)</th><th colspan="2">Nuevo (estación)</th></tr>
+          <tr><td>Todos</td><td>${KV.length} · ${tA?.n || 0}</td>${c2(tA)}${c2(tP, tA)}${c2(tK, tP)}${c2(tS, tP)}</tr>
+          ${KV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${v.n}</td>${c2(v.arome250)}${c2(v.prod_map, v.arome250)}${c2(v.kf_map, v.prod_map)}${c2(v.kf_st, v.prod_map)}</tr>`).join("")}</table>`
+          : `<p class="hint">Aún no hay días verificados (la primera previsión hecha la víspera se verifica al día siguiente).</p>`}`;
+    }
     const head = `<tr><th></th><th>n</th><th colspan="3">AROME (sesgo · EAM · RECM)</th><th colspan="3">AROME-Aragón</th><th>EAM</th></tr>`;
     const row = (name, x, n) => `<tr><td>${name}</td><td>${n}</td>${cell(x.a)}${cell(x.o, x.a)}${gain(x.a, x.o)}</tr>`;
     const html = `
@@ -400,21 +415,6 @@ const Mos = (() => {
       <p class="hint">Persistencia: fracción del error de AROME de ayer que se repite. Términos de la noche: °C por unidad (radiativa y nubosidad de 0 a 1; relieve en km: un fondo de valle 50 m por debajo de su entorno es −0,05).</p>
       ${kfHtml}
       ${last ? `<p class="hint">Inversión observada el último día: ${invTxt(s.inv_obs[s.today] ?? last.inv_obs)} °C/km.</p>` : ""}`;
-    // modelo nuevo en pruebas: mismas estaciones y días, previsiones hechas la víspera
-    let kfHtml = "";
-    const K = await kfSummary(true).catch(() => null);
-    if (K) {
-      const KV = (K.verif || []).filter(v => !v.late && v.prod_map);
-      const kp = k => pool(KV.map(v => ({ n: v.n, s: v[k] && { ...v[k], rmse: 0 } })));
-      const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
-      const tA = kp("arome250"), tP = kp("prod_map"), tK = kp("kf_map"), tS = kp("kf_st");
-      kfHtml = `<h4>Modelo nuevo en pruebas (filtro de Kalman) frente al actual</h4>
-        <p class="hint">Corre en paralelo desde el ${K.first_live || "13-12-2026"} sin tocar el actual. Además de AROME usa ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI y KNMI (pasadas de las 12Z de la víspera), y aprende el sesgo de cada lugar. Mismas estaciones y días, previsiones hechas la víspera. «Mapa»: el valor del píxel de 250 m (lo que se ve); «estación»: la previsión en la propia estación (con su sesgo aprendido). Sesgo y EAM en °C.</p>
-        ${KV.length ? `<table class="mos-t"><tr><th></th><th>días · n</th><th colspan="2">AROME 250 m</th><th colspan="2">Actual (mapa)</th><th colspan="2">Nuevo (mapa)</th><th colspan="2">Nuevo (estación)</th></tr>
-          <tr><td>Todos</td><td>${KV.length} · ${tA?.n || 0}</td>${c2(tA)}${c2(tP, tA)}${c2(tK, tP)}${c2(tS, tP)}</tr>
-          ${KV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${v.n}</td>${c2(v.arome250)}${c2(v.prod_map, v.arome250)}${c2(v.kf_map, v.prod_map)}${c2(v.kf_st, v.prod_map)}</tr>`).join("")}</table>`
-          : `<p class="hint">Aún no hay días verificados (la primera previsión hecha la víspera se verifica al día siguiente).</p>`}`;
-    }
     let box = $("#mos-panel");
     if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
     box.innerHTML = html; box.hidden = false;
