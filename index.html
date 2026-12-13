@@ -157,7 +157,7 @@
           <label class="check edit-only" title="Solo en modo edición: la situación de cada estación (clic: su página). Sus datos entran en la interpolación pero no se muestran."><input type="checkbox" id="lyr-cynp"> Clima y Nieve Pirineos</label>
           <label class="check edit-only" title="Solo en modo edición: anillos rojos y azules de las estaciones sospechosas del control de calidad. Se encienden solos al abrir la pestaña «Sospechosas» del editor"><input type="checkbox" id="lyr-qcrings"> Anillos de estaciones sospechosas</label>
           <div class="edit-only mos-box">
-            <label class="check" title="Solo en modo edición: proyecto de modelo propio de mínimas para Aragón (AROME corregido con nuestras estaciones y el relieve, a 250 m)"><input type="checkbox" id="mos-on"> AROME-Aragón: mínima prevista</label>
+            <label class="check" title="Solo en modo edición: proyecto de modelo propio de mínimas para Aragón (AROME corregido con nuestras estaciones y el relieve, a 250 m)"><input type="checkbox" id="mos-on"> AROME-Aragón: mínima prevista</label><button type="button" class="mos-i" id="mos-info" title="Qué es esto: explicación sencilla de los modelos" aria-label="Información sobre los modelos de mínimas">i</button>
             <div id="mos-opts" class="sub-check" hidden>
               <select id="mos-day" aria-label="Día"></select>
               <select id="mos-mode" aria-label="Qué se ve"><option value="ours">Nuestro modelo</option><option value="arome">AROME (llevado a 250 m)</option><option value="diff">Diferencia (nuestro − AROME)</option><option value="err_ours">Error de AROME-Aragón (previsto − medido)</option><option value="err_arome">Error de AROME (previsto − medido)</option><option value="fog">Niebla prevista (%)</option><option value="fog_sat">Niebla observada (satélite)</option><option value="kf">Modelo nuevo (en pruebas)</option><option value="kfdiff">Diferencia (nuevo − actual)</option></select>
@@ -297,7 +297,7 @@
 <script src="js/rarity.js?v=3"></script>
 <script src="js/summary.js?v=9"></script>
 <script src="js/export.js?v=22"></script>
-<script src="js/mos.js?v=14"></script>
+<script src="js/mos.js?v=15"></script>
 <script src="js/editor.js?v=15"></script>
 <script src="js/tour.js?v=1"></script>
 </body>

@@ -407,6 +407,40 @@ const Mos = (() => {
     $("#mos-x").onclick = () => { box.hidden = true; };
   }
 
+  /* ---------- explicación sencilla (botón «i») */
+  function explain() {
+    const html = `
+      <div class="mos-head"><b>¿Qué es esto? Previsión de la temperatura mínima en Aragón</b><button class="link-btn" id="mos-ix">Cerrar</button></div>
+      <div class="mos-info">
+      <p>Todas las capas de este apartado prevén lo mismo: <b>la temperatura más baja de la noche</b> (la mínima del día) en cada trozo de Aragón de 250 × 250 m. La previsión se hace la víspera por la noche.</p>
+      <h4>1. AROME, el punto de partida</h4>
+      <p>AROME es el modelo meteorológico de Météo-France, uno de los más finos que hay para España (cuadros de 1,3 km). Aun así se equivoca, sobre todo en las noches de calma y cielo despejado. El aire frío se acumula en los fondos de valle y en las hondonadas, y AROME no ve bien esos detalles del relieve. Para dibujarlo a 250 m se baja 0,65 °C por cada 100 m de altitud.</p>
+      <h4>2. AROME-Aragón (el modelo actual)</h4>
+      <p>Corrige AROME con lo que miden <b>nuestras estaciones</b>. Cada día compara lo que AROME previó con lo que de verdad se midió y aprende sus fallos: dónde suele quedarse corto, cómo depende del relieve y del tipo de noche (calma, viento, nubes, niebla…). Así corrige la noche siguiente. Usa también lo medido a última hora de la tarde, la nieve y la niebla vista por el satélite.</p>
+      <h4>3. Modelo nuevo (en pruebas)</h4>
+      <p>Es una versión mejorada que corre <b>a la vez</b> que el actual, sin sustituirlo, para compararlos con días nuevos. Cambia tres cosas:</p>
+      <ul>
+        <li><b>Escucha a otros modelos.</b> Además de AROME, mira lo que prevén otros siete (el alemán ICON, el británico, el europeo IFS y su versión con inteligencia artificial, el francés ARPEGE, el danés y el neerlandés). Cuando no coinciden, aprende a cuál hacer más caso.</li>
+        <li><b>Recuerda cada sitio.</b> Hay lugares que casi siempre amanecen más fríos o más templados de lo que dice el modelo. El nuevo se lo aprende y lo guarda durante semanas, no solo unos días.</li>
+        <li><b>Rellena el mapa con más cabeza.</b> Donde no hay estación, toma la corrección de las estaciones cercanas que se parecen: a una distancia parecida, a una altitud parecida y en el mismo tipo de terreno (valle, ladera o loma).</li>
+      </ul>
+      <p>En una prueba con 26 días que se guardaron sin mirar, y escondiendo las estaciones para ver cómo acierta donde no las hay, el error medio fue: AROME 1,5 °C, modelo actual 1,4 °C, <b>modelo nuevo 1,2 °C</b>. Le falta por probar con nieblas largas, pleno invierno, verano y en las cumbres, donde hay muy pocas estaciones.</p>
+      <h4>Qué se ve en cada opción</h4>
+      <ul>
+        <li><b>Nuestro modelo / AROME / Modelo nuevo</b>: la mínima prevista por cada uno.</li>
+        <li><b>Diferencia</b>: en azul, donde el primero prevé más frío que el segundo; en rojo, más calor.</li>
+        <li><b>Error (previsto − medido)</b>: en los días ya pasados, cuánto falló cada modelo en cada estación. Azul: previó demasiado frío; rojo: demasiado calor.</li>
+        <li><b>Niebla</b>: probabilidad de niebla al amanecer según nuestro modelo, y la que de verdad vio el satélite.</li>
+        <li><b>Resumen</b>: tablas con el error de cada modelo, día a día y en total, también la comparación del modelo nuevo con el actual.</li>
+      </ul>
+      <p class="hint">Proyecto en pruebas, visible solo en el modo de edición. El error medio (EAM) es cuántos grados se equivoca de media, sin importar si es por arriba o por abajo.</p>
+      </div>`;
+    let box = $("#mos-panel");
+    if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
+    box.innerHTML = html; box.hidden = false;
+    $("#mos-ix").onclick = () => { box.hidden = true; };
+  }
+
   async function fillDays() {
     const s = await summary(true).catch(() => null), sel = $("#mos-day");
     if (!s) return;
@@ -427,6 +461,7 @@ const Mos = (() => {
     $("#cluster")?.addEventListener("change", () => { if (lbls) show(); });
     $("#mos-op").addEventListener("input", () => layer?.setOpacity(+$("#mos-op").value / 100));
     $("#mos-rep").addEventListener("click", report);
+    $("#mos-info")?.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); explain(); });
     // fuera del modo de edición no se ve
     new MutationObserver(() => {
       if (!$("#mos-on").checked) return;

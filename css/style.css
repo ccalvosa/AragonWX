@@ -770,6 +770,11 @@ body:not(.editing) .edit-only { display: none !important; }
 .mos-panel { position: fixed; z-index: 3000; top: 60px; left: 50%; transform: translateX(-50%); width: min(920px, 96vw); max-height: 82vh; overflow: auto;
   background: var(--card); color: var(--fg); border: 1px solid var(--card-2); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.35); padding: 12px 16px; font-size: 13px; }
 .mos-panel h4 { margin: 10px 0 2px; color: var(--fg); }
+.mos-i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; padding: 0;
+  border-radius: 50%; border: 1px solid #c2410c; background: transparent; color: #c2410c; font: italic 700 12px/1 Georgia, serif; cursor: pointer; vertical-align: middle; }
+.mos-i:hover { background: #c2410c; color: #fff; }
+.mos-info p, .mos-info li { line-height: 1.45; }
+.mos-info ul { margin: 4px 0 4px 18px; padding: 0; }
 .mos-panel .hint { color: var(--fg); opacity: .75; }
 .mos-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .mos-t { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
