@@ -7,8 +7,8 @@ dónde depende del TIPO DE NOCHE: en calma y despejada los fondos de valle se en
 AROME (inversión); con viento la mezcla lo iguala; con nubes apenas hay enfriamiento. El modelo aprende
 solo, cada día, comparando lo previsto con lo medido en las estaciones:
 
-  1. Archivo, para cada día D, de la última pasada de AROME del día anterior (18Z de D-1; si no, 15Z o
-     12Z): la mínima (0-24 h local) recortada al MDT de Aragón (arome/D.png, 0,01°) y la noche
+  1. Archivo, para cada día D, de la última pasada de AROME del día anterior (15Z de D-1; si no,
+     12Z: la de 18Z llega pasada la medianoche): la mínima (0-24 h local) recortada al MDT de Aragón (arome/D.png, 0,01°) y la noche
      (arome/D_night.npz, 0,05°: viento a 10 m, nubes bajas, medias y altas y humedad a las 21, 00, 03
      y 06 h locales, en media).
   2. Observaciones de cada día (obs/D.json, todas las redes con control de calidad, también AEMET y las
@@ -44,7 +44,7 @@ from .common import dump_json, log
 
 TZ = ZoneInfo("Europe/Madrid")
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = 4
+VERSION = 5
 MOS_L, MOS_G0 = 12.0, 0.3          # km de la gaussiana del resto; peso «sin estaciones» (vuelve a la tendencia)
 RIDGE = 0.5                        # cresta de la regresión del error con el relieve (por estación)
 BAD = 5.0                          # °C de más sobre la tendencia del día: estación descartada ese día
@@ -234,11 +234,23 @@ def _byh(run, pk):
     return out
 
 
+RUN_LAG_H = 5.75   # una pasada de AROME está completa en Météo-France ~5 h 45 min después de su hora (15Z: ~21:45 local)
+
+
+def run_available_at(run):
+    """Cuándo está disponible una pasada (estimado): la hora de emisión de nuestra previsión."""
+    if not run:
+        return None
+    return datetime.strptime(run, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) + timedelta(hours=RUN_LAG_H)
+
+
 def pick_run(day, runs):
-    """Última pasada del día anterior (18Z, 15Z o 12Z) con todas las horas del día y de la noche:
-    (pasada, {pk: {hora: (url, tamaño)}}, horas del día, horas de la noche) o None."""
+    """Última pasada de AROME disponible el día anterior (15Z; si no, 12Z) con todas las horas del día y de
+    la noche: (pasada, {pk: {hora: (url, tamaño)}}, horas del día, horas de la noche) o None.
+    La de 18Z no: llega a Météo-France pasada la medianoche, así que la víspera nadie la tiene. La
+    comparación es a la misma hora de emisión: AROME y nuestro modelo (esa pasada + lo medido hasta las 22 h)."""
     prev = day - timedelta(days=1)
-    for hh in (18, 15, 12):
+    for hh in (15, 12):
         run = f"{prev.isoformat()}T{hh:02d}:00:00Z"
         if run not in runs:
             continue
@@ -796,40 +808,43 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
         log(f"  MOS: sin lista de pasadas ({e})")
     if runs:
         first = min(datetime.strptime(r[:10], "%Y-%m-%d").date() for r in runs) + timedelta(days=1)
-        d = first if backfill else today - timedelta(days=1)
-        while d <= today + timedelta(days=1):
-            pt, pn, p25 = (store / "arome" / f"{d}.png", store / "arome" / f"{d}_night.npz",
-                           store / "arome" / f"{d}_n25.npz")
-            m = ameta.get(d.isoformat(), {})
-            done = pt.exists() and pn.exists() and p25.exists()
-            if not (done and d < today):
-                picked = pick_run(d, runs)
-                if picked:
-                    ch = False
-                    if not pt.exists() or m.get("tn") != picked[0]:
-                        tn, _ = arome_tn(G, picked)
-                        if tn is not None:
-                            enc_png(pt, tn)
-                            m["tn"], ch = picked[0], True
-                    if not pn.exists() or m.get("night") != picked[0]:
-                        f, g2 = arome_night(G, picked)
-                        if f:
-                            np.savez_compressed(pn, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
-                            m["night"], ch = picked[0], True
-                    if not p25.exists() or m.get("n25") != picked[0]:
-                        try:
-                            f, g2 = D.night25(picked[0], d)
-                        except Exception as e:   # noqa: BLE001
-                            f = None
-                            log(f"  MOS: AROME 0,025 {d}: {e}")
-                        if f:
-                            np.savez_compressed(p25, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
-                            m["n25"], ch = picked[0], True
-                    if ch:
-                        ameta[d.isoformat()] = m
-                        dump_json(meta_p, ameta)
-                        log(f"  MOS: AROME {d} (pasada {picked[0]})")
-            d += timedelta(days=1)
+        d0 = first if backfill else today - timedelta(days=1)
+        todo = [d0 + timedelta(days=k) for k in range((today + timedelta(days=1) - d0).days + 1)]
+        for d in reversed(todo):   # de la más reciente a la más antigua: un corte no deja sin las recientes
+          try:
+              pt, pn, p25 = (store / "arome" / f"{d}.png", store / "arome" / f"{d}_night.npz",
+                             store / "arome" / f"{d}_n25.npz")
+              m = ameta.get(d.isoformat(), {})
+              done = pt.exists() and pn.exists() and p25.exists()
+              if not (done and d < today) or backfill:   # backfill: también comprueba que la pasada sea la que toca
+                  picked = pick_run(d, runs)
+                  if picked:
+                      ch = False
+                      if not pt.exists() or m.get("tn") != picked[0]:
+                          tn, _ = arome_tn(G, picked)
+                          if tn is not None:
+                              enc_png(pt, tn)
+                              m["tn"], ch = picked[0], True
+                      if not pn.exists() or m.get("night") != picked[0]:
+                          f, g2 = arome_night(G, picked)
+                          if f:
+                              np.savez_compressed(pn, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
+                              m["night"], ch = picked[0], True
+                      if not p25.exists() or m.get("n25") != picked[0]:
+                          try:
+                              f, g2 = D.night25(picked[0], d)
+                          except Exception as e:   # noqa: BLE001
+                              f = None
+                              log(f"  MOS: AROME 0,025 {d}: {e}")
+                          if f:
+                              np.savez_compressed(p25, geo=np.array(g2), **{k: v.astype(np.float16) for k, v in f.items()})
+                              m["n25"], ch = picked[0], True
+                      if ch:
+                          ameta[d.isoformat()] = m
+                          dump_json(meta_p, ameta)
+                          log(f"  MOS: AROME {d} (pasada {picked[0]})")
+          except Exception as e:   # noqa: BLE001  (Météo-France a veces se cuelga con las pasadas viejas)
+            log(f"  MOS: AROME {d}: {type(e).__name__}: {e}")
     have = sorted(date.fromisoformat(p.stem) for p in (store / "arome").glob("????-??-??.png"))
     if not have:
         return None
@@ -950,18 +965,27 @@ def run(store, history_dir, now_doc, backfill=False, today=None, series=None, no
         za = np.where(np.isfinite(alt), alt, G.z[r, c])
         lapse = -0.0065 * (za - G.zs[r, c])
         O = np.array([[np.nan if x is None else x for x in E[s]] for s in ok], dtype=float)   # ta18,20,22, td18,20,22
-        A_ = {h: nn.at(f"t{h}", lat, lon) + lapse for h in (18, 20, 22)}
-        Ad = {h: nn.at(f"td{h}", lat, lon) for h in (18, 20, 22)}
-        e = np.nanmean(np.stack([O[:, 1] - A_[20], O[:, 2] - A_[22]]), 0)
-        start = np.where(np.isfinite(O[:, 0]) & np.isfinite(A_[18]), O[:, 0] - A_[18], O[:, 1] - A_[20])
-        c_err = (O[:, 2] - A_[22]) - start
-        tde = np.nanmean(np.stack([O[:, 4] - Ad[20], O[:, 5] - Ad[22]]), 0)
+        # solo lo medido antes de que exista la pasada de AROME que sirve de base: la previsión se emite
+        # entonces, y AROME y la nuestra se comparan con la misma información (15Z: 18 y 20 h; 12Z: 18 h)
+        avail = run_available_at(ameta.get(T.isoformat(), {}).get("n25") or ameta.get(T.isoformat(), {}).get("tn"))
+        prev = T - timedelta(days=1)
+        HS = [h for h in (18, 20, 22) if avail is None
+              or datetime(prev.year, prev.month, prev.day, h, tzinfo=TZ) <= avail]
+        if not HS:
+            return None
+        col = {18: 0, 20: 1, 22: 2}
+        A_ = {h: nn.at(f"t{h}", lat, lon) + lapse for h in HS}
+        Ad = {h: nn.at(f"td{h}", lat, lon) for h in HS}
+        with np.errstate(all="ignore"):
+            e = np.nanmean(np.stack([O[:, col[h]] - A_[h] for h in HS]), 0)
+            c_err = ((O[:, col[HS[-1]]] - A_[HS[-1]]) - (O[:, col[HS[0]]] - A_[HS[0]])) if len(HS) > 1 else np.full(len(ok), np.nan)
+            tde = np.nanmean(np.stack([O[:, 3 + col[h]] - Ad[h] for h in HS]), 0)
         out = {}
         for k, val in (("eve", e), ("evec", c_err), ("evetd", tde)):
             g = np.isfinite(val) & (np.abs(val) < 12)
             if g.sum() >= 40:
                 out[k] = Spread(G, lat[g], lon[g], alt[g], val[g], [s for s, x in zip(ok, g) if x])
-        hours = [h for h in (20, 22) if np.isfinite(O[:, 1 + (h - 20) // 2]).sum() >= 40]
+        hours = [h for h in HS if np.isfinite(O[:, col[h]]).sum() >= 40]
         EVF[T] = (out, {"n": len(ok), "hours": hours, "mean": round(float(np.nanmean(e)), 2) if np.isfinite(e).any() else None}) if out else None
         return EVF[T]
 

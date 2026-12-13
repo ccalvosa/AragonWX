@@ -664,8 +664,9 @@ Modelo propio de temperatura mínima para Aragón, basado en AROME y ajustado co
 (`scraper/aragonwx/mos.py`, `js/mos.js`; solo visible en el modo de edición: Capas → «AROME-Aragón»).
 Aprende solo cada día comparando lo previsto con lo medido.
 
-- **Archivo de AROME** (rama `mos`, `arome/`): para cada día, de la última pasada del día anterior (18Z;
-  si no, 15Z o 12Z), la mínima (0-24 h local, 0,01°) y la noche (`DÍA_night.npz`, 0,05°: viento a 10 m,
+- **Archivo de AROME** (rama `mos`, `arome/`): para cada día, de la última pasada disponible el día anterior
+  (15Z; si no, 12Z: la de 18Z llega a Météo-France pasada la medianoche, así que AROME y nuestro modelo se
+  comparan a la misma hora de emisión, la víspera, con la misma pasada), la mínima (0-24 h local, 0,01°) y la noche (`DÍA_night.npz`, 0,05°: viento a 10 m,
   nubes bajas, medias y altas y humedad, media de las 21, 00, 03 y 06 h). Météo-France guarda ~15 días
   de pasadas: reconstruido desde el 28-11-2026.
 - **Observaciones** (`obs/DÍA.json`): todas las redes con control de calidad (sin deficientes en la
@@ -725,9 +726,12 @@ Aprende solo cada día comparando lo previsto con lo medido.
   agua/regadío, cultivo y nieve. Mapa `fc/DÍA_fog.png`; se verifica (Brier, POD, FAR, CSI) frente al
   satélite y frente a AROME solo. Su probabilidad entra en la mínima.
 - **La tarde**: cada pasada guarda en `eve/DÍA.json` la T y el punto de rocío de las 18, 20 y 22 h de la
-  víspera (de `series.json`); el error de AROME a las 20-22 h, el enfriamiento de la tarde medido frente
-  al previsto y el error del punto de rocío se reparten como el error del día y entran en la previsión.
-  De 19 a 23 h (hora local) el modelo se recalcula cada hora.
+  víspera (de `series.json`); el error de AROME, el enfriamiento de la tarde medido frente al previsto y
+  el error del punto de rocío se reparten como el error del día y entran en la previsión. **Misma hora de
+  emisión que AROME**: solo cuentan las horas medidas antes de que esté disponible la pasada de base
+  (`RUN_LAG_H`: ~5 h 45 min tras su hora; 15Z → ~21:45 local: las 18 y las 20 h; 12Z → las 18 h), así
+  que AROME y nuestro modelo se comparan con la misma información. De 19 a 23 h (hora local) el modelo se
+  recalcula cada hora.
 - **Un ajuste por tipo de noche**: además de los pesos comunes, cada tipo de noche (radiativa, ventosa,
   nubosa, niebla, mixta) tiene desviaciones propias en los términos físicos, con una cresta fuerte hacia
   cero (solo se separan cuando hay bastantes noches de ese tipo).
