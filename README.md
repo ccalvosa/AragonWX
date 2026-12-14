@@ -769,5 +769,9 @@ y «Diferencia (nuevo − actual)»; el «Resumen» añade la comparación día 
 - **Cada día**: archiva las columnas de las estaciones medidas (`days/D.npz`, desde el 12-9-2026), rehace el filtro con
   todo el archivo, y publica `fc/D.png` (mismo código que `mos.py`), `fc/D_st.json` y `summary.json` (verificación
   frente al mapa de producción y AROME; `late`: previsión hecha ya empezado el día, fuera de la comparación).
+- **A la misma hora que el de producción**: `update-arome` lo lanza tras cada MOS de la tarde (19-23 h) y de la
+  mañana. La de mañana se emite con la misma pasada de AROME que el de producción (`fc_info.run`) y, una vez hecha
+  con ella, no se rehace: en cuanto producción pasa a la de 15Z (~21:45-22:45) salen los dos con los mismos datos y
+  quedan congelados.
 - **Sin probar todavía**: cumbres (pocas estaciones por encima de 2000 m; allí el nuevo calienta respecto a AROME, como
   piden esas pocas), nieblas persistentes, pleno invierno y verano.

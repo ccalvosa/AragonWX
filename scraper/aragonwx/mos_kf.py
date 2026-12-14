@@ -532,10 +532,20 @@ def run(prod, state, now_doc, today=None, force=False):
     log(f"  KF: filtro con {len(days)} días ({days[0][0]} a {F.last}), {len(st['ids'])} estaciones")
     # 3) previsiones: hoy si falta (la de la víspera es la que vale) y mañana siempre que se pueda
     made = []
+    old = json.loads((state / "summary.json").read_text()) if (state / "summary.json").exists() else {}
+    pinfo = (json.loads((prod / "summary.json").read_text()).get("fc_info", {})
+             if (prod / "summary.json").exists() else {})
     for T in (today, today + timedelta(days=1)):
         if T not in L["AR"] or T <= F.last:
             continue
         if T <= today and (state / "fc" / f"{T}.png").exists() and not force:
+            continue
+        # mañana: se emite con la misma pasada de AROME que el de producción y, una vez hecha con ella, no se rehace
+        # (la de 15Z llega ~21:45: los dos modelos salen a la vez y con los mismos datos)
+        prun = (pinfo.get(T.isoformat()) or {}).get("run")
+        if (T > today and not force and (state / "fc" / f"{T}.png").exists()
+                and prun and (old.get("fc_info", {}).get(T.isoformat()) or {}).get("run") == prun):
+            log(f"  KF: previsión del {T} ya emitida con la pasada {prun}")
             continue
         try:
             nm = forecast(C, L, T, F, st, state)
@@ -544,11 +554,11 @@ def run(prod, state, now_doc, today=None, force=False):
         except Exception as e:   # noqa: BLE001
             log(f"  KF: previsión del {T} fallida: {type(e).__name__}: {e}")
     # 4) verificación y resumen
-    old = json.loads((state / "summary.json").read_text()) if (state / "summary.json").exists() else {}
     ver = {v["day"]: v for v in old.get("verif", [])}
     info = old.get("fc_info", {})
     for T in made:
-        info[T] = {"issued": int(datetime.now(timezone.utc).timestamp()), "last_obs": F.last.isoformat()}
+        info[T] = {"issued": int(datetime.now(timezone.utc).timestamp()), "last_obs": F.last.isoformat(),
+                   "run": (pinfo.get(T) or {}).get("run")}
     for T in sorted(L["OB"]):
         if T < today:
             try:
