@@ -1,15 +1,16 @@
 /* ==========================================================
-   Proyecto AROME-Aragón (solo en el modo de edición): mínima prevista por nuestro modelo (AROME
-   corregido con el error de los días anteriores en nuestras estaciones y el relieve, a 250 m) y
-   resumen de cómo ha funcionado frente a AROME, por redes.
+   Proyecto AROME-Aragón (solo en el modo de edición): mínima prevista por nuestro modelo y resumen de
+   cómo ha funcionado frente a AROME.
 
-   Lo calcula scraper/aragonwx/mos.py y lo publica en la rama «mos»: summary.json y fc/DÍA.png
-   (nuestra) y fc/DÍA_arome.png (AROME llevado al MDT), código (t + 40)·2,5.
+   Nuestro modelo es el filtro de Kalman (scraper/aragonwx/mos_kf.py, rama «mos-kf»: fc/DÍA.png y
+   summary.json con la verificación). De la rama «mos» (mos.py, que sigue corriendo por debajo) salen
+   AROME llevado al MDT (fc/DÍA_arome.png, la misma pasada), las medidas, la niebla y el satélite.
+   Código de los PNG: (t + 40)·2,5.
    ========================================================== */
 
 const Mos = (() => {
   const BASE = LOCAL ? "mos/" : `https://raw.githubusercontent.com/${REPO}/mos/`;
-  // modelo nuevo EN PRUEBAS (filtro de Kalman, scraper/aragonwx/mos_kf.py), en paralelo: rama «mos-kf»
+  // nuestro modelo (filtro de Kalman, scraper/aragonwx/mos_kf.py): rama «mos-kf»
   const BASE_KF = LOCAL ? "mos-kf/" : `https://raw.githubusercontent.com/${REPO}/mos-kf/`;
   let KSUM = null;
   let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" }, errPts = [];
@@ -23,11 +24,9 @@ const Mos = (() => {
     err_arome: { label: "Error de AROME (previsto − medido)", unit: "°C", scale: "err", dec: 1, signed: true },
     fog: { label: "Niebla prevista al amanecer · AROME-Aragón", unit: "%", scale: "fog", dec: 0 },
     fog_sat: { label: "Niebla observada (satélite, 8-10 UTC)", unit: "% de las horas", scale: "fog", dec: 0 },
-    kf: { label: "Mínima prevista · modelo nuevo (en pruebas)", unit: "°C", scale: "temp", dec: 1 },
-    kfdiff: { label: "Diferencia modelo nuevo − AROME-Aragón", unit: "°C", scale: "mosdiff", dec: 1, signed: true },
   };
   // en la pantalla dividida, el segundo mapa abre el modo con el que se compara
-  const PAIR = { ours: "arome", arome: "ours", diff: "ours", err_ours: "err_arome", err_arome: "err_ours", fog: "fog_sat", fog_sat: "fog", kf: "ours", kfdiff: "kf" };
+  const PAIR = { ours: "arome", arome: "ours", diff: "ours", err_ours: "err_arome", err_arome: "err_ours", fog: "fog_sat", fog_sat: "fog" };
   const ERR_L = 12, ERR_STEP = 0.02;   // interpolación del error: radio gaussiano (km) y paso de la malla (°)
   const NOLEARN = new Set(["ECOWITT"]);   // como en mos.py: fuera de la interpolación del error
   const cache = new Map();
@@ -44,8 +43,9 @@ const Mos = (() => {
   // pct: campos de probabilidad/fracción (código 0–254 = 0–100 %·2,54/100; 255 = sin dato) → %
   async function field(name, pct) {
     if (!cache.has(name)) cache.set(name, (async () => {
-      const kf = name.startsWith("kf:");
-      const r = await fetch(kf ? BASE_KF + "fc/" + name.slice(3) + ".png?t=" + (KSUM?.generated || 0)
+      // «DÍA» a secas: nuestro modelo (rama mos-kf); con sufijo o carpeta: AROME, niebla, satélite (rama mos)
+      const kf = /^\d{4}-\d\d-\d\d$/.test(name);
+      const r = await fetch(kf ? BASE_KF + "fc/" + name + ".png?t=" + (KSUM?.generated || 0)
         : BASE + (name.includes("/") ? name : "fc/" + name) + ".png?t=" + (SUM?.generated || 0));
       if (!r.ok) throw new Error(r.status);
       const blob = await r.blob();
@@ -181,6 +181,7 @@ const Mos = (() => {
     clear();
     if (!$("#mos-on").checked) return;
     const s = await summary().catch(() => null);
+    await kfSummary().catch(() => null);
     if (!s || !s.fc.length) return toast("Aún no hay previsiones del modelo AROME-Aragón.");
     const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
@@ -214,16 +215,6 @@ const Mos = (() => {
       return;
     }
     $("#mos-int").parentElement.hidden = $("#mos-ecw").parentElement.hidden = false;
-    if (mode === "kf" || mode === "kfdiff") {   // modelo nuevo en pruebas, frente al actual
-      let k, o;
-      try { await kfSummary(); [k, o] = await Promise.all([field("kf:" + day), field(day)]); }
-      catch { return toast("El modelo nuevo (en pruebas) no tiene previsión de ese día."); }
-      const v = mode === "kf" ? k : k.map((x, i) => x - o[i]);
-      paint(v, s.grid, mode === "kf" ? "temp" : "mosdiff", true);
-      vals = { v, g: s.grid, k, o };
-      map.on("mousemove", hover);
-      return;
-    }
     let a, o;
     try { [a, o] = await Promise.all([field(day + "_arome"), field(day)]); }
     catch { return toast("No se ha podido cargar la previsión de ese día."); }
@@ -239,10 +230,6 @@ const Mos = (() => {
     if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: la, lon: lo }))) { map.closeTooltip(tip); return; }
     let lbl;
     if (vals.fog) lbl = vals.fog === "sat" ? `Niebla vista por el satélite: ${fmt(x, 0)} % de las horas` : `Probabilidad de niebla: <b>${fmt(x, 0)} %</b>`;
-    else if (vals.k) {
-      const k = at(vals.k, vals.g, la, lo), o = at(vals.o, vals.g, la, lo);
-      lbl = `Modelo nuevo (en pruebas) <b>${fmt(k, 1)} °C</b> · AROME-Aragón ${fmt(o, 1)} °C · diferencia ${signed(k - o, 1)} °C`;
-    }
     else if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
     else {   // siempre las dos previsiones y su diferencia
       const o = at(vals.o, vals.g, la, lo), a = at(vals.a, vals.g, la, lo);
@@ -270,8 +257,9 @@ const Mos = (() => {
     const utc = t.getUTCHours(), h = loc(t, { hour: "numeric", hour12: false });
     const wd = loc(t, { weekday: "long", day: "numeric" });
     const rd = loc(ready, { hour: "2-digit", minute: "2-digit", hour12: false });
+    const iss = KSUM?.fc_info?.[day]?.issued, it = iss ? loc(new Date(iss * 1000), { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
     return short ? `previsión de la víspera (AROME de las ${utc} UTC del ${wd})`
-      : `Previsión de la víspera: sale de la pasada de AROME de las ${utc} UTC (${h} h en España) del ${wd}, que está lista hacia las ${rd}. Se hace esa noche, con lo medido en las estaciones hasta entonces.`;
+      : `Previsión de la víspera: nuestro modelo y AROME salen de la misma pasada de AROME, la de las ${utc} UTC (${h} h en España) del ${wd}, lista hacia las ${rd}${it ? `; nuestro modelo se emitió a las ${it}` : ""}. Después ya no cambia.`;
   }
   function info() {
     if (!active() || !cur.day) return null;
@@ -281,9 +269,8 @@ const Mos = (() => {
                : cur.mode === "arome" ? "AROME 1,3 km (Météo-France), última pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
                : cur.mode === "fog_sat" ? "Satélite MSG (EUMETSAT): nubes bajas bajadas al relieve de 250 m; en blanco, bajo nubes medias o altas"
                : cur.mode === "diff" ? "Proyecto AROME-Aragón menos AROME llevado al relieve de 250 m (−6,5 °C/km)"
-               : cur.mode === "kf" ? "Modelo nuevo en pruebas: AROME + otros seis modelos + sesgos del lugar (filtro de Kalman), a 250 m"
-               : cur.mode === "kfdiff" ? "Modelo nuevo en pruebas menos AROME-Aragón actual"
-               : "Proyecto AROME-Aragón: AROME corregido con nuestras estaciones y el relieve a 250 m" };
+               : cur.mode === "fog" ? "Proyecto AROME-Aragón: niebla al amanecer (AROME + relieve + satélite)"
+               : "Proyecto AROME-Aragón: AROME + otros siete modelos + sesgo de cada lugar aprendido con nuestras estaciones (filtro de Kalman), a 250 m" };
   }
   /* la capa en un lienzo aparte (exportar). o = {w, h, lonAt(x), latAt(y), mask} */
   function paintFrame(o) {
@@ -340,81 +327,41 @@ const Mos = (() => {
     for (const x of list) if (x && x.s) { n += x.n; b += x.n * x.s.bias; a += x.n * x.s.mae; r += x.n * x.s.rmse ** 2; }
     return n ? { n, bias: b / n, mae: a / n, rmse: Math.sqrt(r / n) } : null;
   }
-  const cell = (s, ref) => s ? `<td>${signed(s.bias, 1)}</td><td${ref && s.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(s.mae, 2)}</td><td>${fmt(s.rmse, 2)}</td>` : "<td>–</td><td>–</td><td>–</td>";
   const gain = (a, o) => a && o ? `<td class="${o.mae < a.mae ? "mos-win" : "mos-lose"}">${o.mae < a.mae ? "−" : "+"}${fmt(Math.abs(100 * (o.mae - a.mae) / a.mae), 0)} %</td>` : "<td>–</td>";
-  const invTxt = v => v == null ? "–" : `${v > 0 ? "+" : ""}${fmt(v, 1)}${v >= 3 ? " ⬆" : ""}`;
 
   async function report() {
-    const s = await summary(true).catch(() => null);
-    if (!s) return toast("Aún no hay resumen del modelo AROME-Aragón.");
-    const V = s.verif.filter(v => !v.provisional), last = s.verif[s.verif.length - 1];
-    const nets = [...new Set(V.flatMap(v => Object.keys(v.nets)))];
-    const P = k => ({ a: pool(V.map(v => ({ n: (k ? v.nets[k] : v)?.n || 0, s: (k ? v.nets[k] : v)?.arome }))),
-                      o: pool(V.map(v => ({ n: (k ? v.nets[k] : v)?.n || 0, s: (k ? v.nets[k] : v)?.ours }))) });
-    const all = P(null), val = { a: pool(V.map(v => ({ n: v.valley.n, s: v.valley.arome }))), o: pool(V.map(v => ({ n: v.valley.n, s: v.valley.ours }))) };
-    // por tipo de noche
-    const types = [...new Set(V.map(v => v.night?.type).filter(Boolean))];
-    const TYPEN = { rad: "Radiativa (calma y despejada)", wind: "Ventosa", cloud: "Nubosa", fog: "Nieblas o estratos", mixed: "Mixta" };
-    const byType = types.map(t => { const W = V.filter(v => v.night?.type === t);
-      return [TYPEN[t] || t, W.length, { a: pool(W.map(v => ({ n: v.n, s: v.arome }))), o: pool(W.map(v => ({ n: v.n, s: v.ours }))) }]; });
+    const [s, K] = await Promise.all([summary(true).catch(() => null), kfSummary(true).catch(() => null)]);
+    if (!s || !K) return toast("Aún no hay resumen del modelo AROME-Aragón.");
+    const KV = K.verif || [], OK = KV.filter(v => !v.late);
+    const kp = (W, k) => pool(W.map(v => ({ n: v[k] ? v.n : 0, s: v[k] && { ...v[k], rmse: 0 } })));
+    const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
+    const tA = kp(OK, "arome"), t250 = kp(OK, "arome250"), tK = kp(OK, "kf_map"), tS = kp(OK, "kf_st");
     const nightTxt = n => n ? `${n.text} · viento ${fmt(n.ws, 1)} m/s del ${n.sector} · nubes ${n.cloud} % (bajas ${n.cl} %)` +
-      (n.calm != null ? ` · calma ${n.calm} % de las horas · inversión ${signed(n.inv, 1)} °C (100 m − 2 m)` : ` · HR ${n.rh} %`) : "–";
+      (n.calm != null ? ` · calma ${n.calm} % de las horas` : ` · HR ${n.rh} %`) : "–";
     const fogTxt = f => f ? `niebla prevista en el ${fmt(100 * f.ebro, 0)} % del valle del Ebro (${fmt(100 * f.aragon, 0)} % de Aragón)` : "";
-    const eveTxt = e => e ? `corregida con la tarde (${e.n} estaciones, ${e.hours.join(" y ")} h: AROME ${e.mean > 0 ? "se queda frío" : "va cálido"} ${fmt(Math.abs(e.mean), 1)} °C)` : "sin la tarde todavía";
-    // niebla: nuestro modelo frente a AROME (nube baja × saturación) contra el satélite
-    const FV = V.filter(v => v.fog?.ours && v.fog?.arome);
-    const fpool = k => { let n = 0, b = 0;
-      for (const v of FV) { const x = v.fog[k]; n += x.n; b += x.n * x.brier; } return n ? b / n : null; };
-    const v2 = pool(V.map(v => ({ n: v.n, s: v.v2 })));
-    const a250 = pool(V.map(v => ({ n: v.arome250 ? v.n : 0, s: v.arome250 })));
-    const fi = s.fc_info || {};
-    // modelo nuevo en pruebas: mismas estaciones y días, previsiones hechas la víspera
-    let kfHtml = "";
-    const K = await kfSummary(true).catch(() => null);
-    if (K) {
-      const KV = (K.verif || []).filter(v => !v.late && v.prod_map);
-      const kp = k => pool(KV.map(v => ({ n: v.n, s: v[k] && { ...v[k], rmse: 0 } })));
-      const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
-      const tA = kp("arome250"), tP = kp("prod_map"), tK = kp("kf_map"), tS = kp("kf_st");
-      kfHtml = `<h4>Modelo nuevo en pruebas (filtro de Kalman) frente al actual</h4>
-        <p class="hint">Corre en paralelo desde el ${K.first_live || "13-12-2026"} sin tocar el actual. Además de AROME usa ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI y KNMI (pasadas de las 12Z de la víspera), y aprende el sesgo de cada lugar. Mismas estaciones y días, previsiones hechas la víspera. «Mapa»: el valor del píxel de 250 m (lo que se ve); «estación»: la previsión en la propia estación (con su sesgo aprendido). Sesgo y EAM en °C.</p>
-        ${KV.length ? `<table class="mos-t"><tr><th></th><th>días · n</th><th colspan="2">AROME 250 m</th><th colspan="2">Actual (mapa)</th><th colspan="2">Nuevo (mapa)</th><th colspan="2">Nuevo (estación)</th></tr>
-          <tr><td>Todos</td><td>${KV.length} · ${tA?.n || 0}</td>${c2(tA)}${c2(tP, tA)}${c2(tK, tP)}${c2(tS, tP)}</tr>
-          ${KV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${v.n}</td>${c2(v.arome250)}${c2(v.prod_map, v.arome250)}${c2(v.kf_map, v.prod_map)}${c2(v.kf_st, v.prod_map)}</tr>`).join("")}</table>`
-          : `<p class="hint">Aún no hay días verificados (la primera previsión hecha la víspera se verifica al día siguiente).</p>`}`;
-    }
-    const head = `<tr><th></th><th>n</th><th colspan="3">AROME (sesgo · EAM · RECM)</th><th colspan="3">AROME-Aragón</th><th>EAM</th></tr>`;
-    const row = (name, x, n) => `<tr><td>${name}</td><td>${n}</td>${cell(x.a)}${cell(x.o, x.a)}${gain(x.a, x.o)}</tr>`;
+    const hm = t => t ? new Date(t * 1000).toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+    const runH = r => r ? `${new Date(r).getUTCHours()} UTC` : "–";
+    const FV = s.verif.filter(v => !v.provisional && v.fog?.ours && v.fog?.arome);
+    const fpool = k => { let n = 0, b = 0; for (const v of FV) { const x = v.fog[k]; n += x.n; b += x.n * x.brier; } return n ? b / n : null; };
+    const fi = s.fc_info || {}, ki = K.fc_info || {};
+    const head = `<tr><th></th><th>días · n</th><th colspan="2">AROME</th><th colspan="2">AROME a 250 m</th><th colspan="2">AROME-Aragón (mapa)</th><th colspan="2">En la estación</th><th>EAM frente a AROME</th></tr>`;
     const html = `
       <div class="mos-head"><b>Proyecto AROME-Aragón · mínimas</b><button class="link-btn" id="mos-x">Cerrar</button></div>
-      <p class="hint">Previsión hecha la víspera: AROME (última pasada del día anterior) corregido con el error que ha cometido los días anteriores en nuestras estaciones (con control de calidad), repartido con el relieve a 250 m y según la inversión. Errores en °C (previsto − observado). Pesos aprendidos solo con días anteriores. ⬆: inversión (la mínima sube con la altitud en la depresión del Ebro, °C/km).</p>
-      <h4>Próximas noches (según AROME)</h4>
-      <table class="mos-t">${Object.entries(fi).map(([d, x]) => `<tr><td>${d}</td><td style="text-align:left">${nightTxt(x.night)}</td><td>inversión ayer ${invTxt(x.inv_prev)}</td></tr><tr><td></td><td colspan="2" style="text-align:left" class="hint">${[eveTxt(x.eve), fogTxt(x.fog)].filter(Boolean).join(" · ")}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
-      <h4>Todos los días verificados (${V.length}: ${V[0]?.day || "–"} a ${V[V.length - 1]?.day || "–"})</h4>
-      <table class="mos-t">${head}${row("Todas", all, all.a?.n || 0)}${row("Fondos de valle", val, val.a?.n || 0)}
-        ${nets.map(k => { const x = P(k); return row(NETN(k), x, x.a?.n || 0); }).join("")}</table>
-      ${v2 ? `<p class="hint">Versión anterior del modelo (v2, sin la tarde, la nieve, la niebla ni el relieve fino) en los mismos días: EAM ${fmt(v2.mae, 2)} °C.${a250 ? ` AROME llevado a la altitud de cada estación con −6,5 °C/km (la base de nuestro modelo): ${fmt(a250.mae, 2)} °C (de noche, en los valles, el gradiente estándar falla: hay inversión).` : ""}</p>` : ""}
-      <h4>Niebla (madrugada) frente al satélite</h4>
-      ${FV.length ? `<table class="mos-t"><tr><th>Día</th><th>Niebla obs.</th><th>Brier nuestro</th><th>Brier AROME</th><th>Aciertos (CSI) nuestro · AROME</th><th>Detectadas (POD) · falsas (FAR)</th></tr>
-        ${FV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${fmt(100 * v.fog.ours.obs, 1)} %</td><td${v.fog.ours.brier < v.fog.arome.brier ? ' class="mos-win"' : ""}>${fmt(v.fog.ours.brier, 3)}</td><td>${fmt(v.fog.arome.brier, 3)}</td><td>${v.fog.ours.csi ?? "–"} · ${v.fog.arome.csi ?? "–"}</td><td>${v.fog.ours.pod ?? "–"} · ${v.fog.ours.far ?? "–"}</td></tr>`).join("")}
-        <tr><td><b>Todos</b></td><td></td><td><b>${fmt(fpool("ours"), 3)}</b></td><td><b>${fmt(fpool("arome"), 3)}</b></td><td></td><td></td></tr></table>
-        <p class="hint">Píxeles de 250 m de Aragón juzgados por el satélite. Brier: error cuadrático de la probabilidad (menor es mejor). AROME: nube baja al amanecer × aire saturado.</p>` : `<p class="hint">Aún no hay días con niebla verificada.</p>`}
-      <h4>Por tipo de noche</h4>
-      <table class="mos-t">${head.replace("<th>n</th>", "<th>días · n</th>")}${byType.map(([t, nd, x]) => row(t, x, `${nd} · ${x.a?.n || 0}`)).join("")}</table>
+      <p class="hint">Previsión de la víspera. AROME-Aragón parte de la misma pasada de AROME con la que se compara (la última lista la víspera: 15 UTC, hacia las 21:45) y sale a la vez; una vez emitida ya no cambia. Añade otros siete modelos (ICON-EU, UKMO, IFS, AIFS, ARPEGE, DMI, KNMI, pasadas de 12 UTC) y el sesgo de cada lugar aprendido con nuestras estaciones (filtro de Kalman). Errores en °C (previsto − medido), en las mismas estaciones con control de calidad. «Mapa»: el píxel de 250 m (lo que se ve); «en la estación»: la previsión en la propia estación, con su sesgo aprendido. AROME a 250 m: llevado a la altitud con −6,5 °C/km.</p>
+      <h4>Próximas noches</h4>
+      <table class="mos-t"><tr><th>Día</th><th>Pasada de AROME</th><th>Emitida</th><th style="text-align:left">Noche (según AROME)</th></tr>
+        ${Object.keys(ki).filter(d => d >= s.today).map(d => `<tr><td>${d}</td><td>${runH(ki[d].run || fi[d]?.run)}</td><td>${hm(ki[d].issued)}</td><td style="text-align:left">${nightTxt(fi[d]?.night)}${fi[d]?.fog ? `<br><span class="hint">${fogTxt(fi[d].fog)}</span>` : ""}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
+      <h4>Días verificados (${OK.length}${OK.length ? `: ${OK[0].day} a ${OK[OK.length - 1].day}` : ""})</h4>
+      ${OK.length ? `<table class="mos-t">${head}<tr><td><b>Todos</b></td><td>${OK.length} · ${tA?.n || 0}</td>${c2(tA)}${c2(t250)}${c2(tK, tA)}${c2(tS, tA)}${gain(tA, tK)}</tr></table>`
+        : `<p class="hint">Aún no hay días verificados: la primera previsión hecha la víspera se verifica cuando termina su día.</p>`}
       <h4>Día a día</h4>
-      <table class="mos-t"><tr><th>Día</th><th>n</th><th colspan="3">AROME</th><th colspan="3">AROME-Aragón</th><th>EAM</th><th>v2</th><th>Inversión obs. · AROME · nuestra</th><th style="text-align:left">Noche (AROME)</th></tr>
-        ${s.verif.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (prov.)" : ""}</td><td>${v.n}</td>${cell(v.arome)}${cell(v.ours, v.arome)}${gain(v.arome, v.ours)}<td>${v.v2 ? fmt(v.v2.mae, 2) : "–"}</td><td>${invTxt(v.inv_obs)} · ${invTxt(v.inv_arome)} · ${invTxt(v.inv_ours)}</td><td style="text-align:left">${v.night ? `${v.night.text}, ${fmt(v.night.ws, 1)} m/s ${v.night.sector}, nubes ${v.night.cloud} %` : "–"}</td></tr>`).join("")}</table>
-      <h4>Lo aprendido (${s.train_days || 0} días de entrenamiento)</h4>
-      <table class="mos-t">${s.weights.map((w, i) => `<tr${s.weights_groups && i && s.weights_groups[i] !== s.weights_groups[i - 1] ? ' class="mos-sep"' : ""}><td>${s.weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
-      ${s.weights_reg ? `<h4>Ajuste propio de cada tipo de noche (se suma a lo anterior)</h4>
-        <table class="mos-t"><tr><th></th>${Object.keys(s.weights_reg).map(r => `<th>${(TYPEN[r] || r).split(" (")[0]}</th>`).join("")}</tr>
-        ${s.weights_reg_names.map((n, j) => `<tr><td>${n}</td>${Object.values(s.weights_reg).map(w => `<td>${Math.abs(w[j]) < 0.005 ? "·" : signed(w[j], 2)}</td>`).join("")}</tr>`).join("")}</table>` : ""}
-      ${s.fog_weights ? `<h4>Modelo de niebla</h4>
-        <table class="mos-t">${s.fog_weights.map((w, i) => `<tr><td>${s.fog_weights_names[i]}</td><td>${signed(w, 2)}</td></tr>`).join("")}</table>
-        <p class="hint">Regresión logística aprendida con el satélite (pesos sobre el logaritmo de la razón de probabilidades).</p>` : ""}
-      <p class="hint">Persistencia: fracción del error de AROME de ayer que se repite. Términos de la noche: °C por unidad (radiativa y nubosidad de 0 a 1; relieve en km: un fondo de valle 50 m por debajo de su entorno es −0,05).</p>
-      ${kfHtml}
-      ${last ? `<p class="hint">Inversión observada el último día: ${invTxt(s.inv_obs[s.today] ?? last.inv_obs)} °C/km.</p>` : ""}`;
+      <table class="mos-t">${head.replace("días · n", "n")}
+        ${KV.slice().reverse().map(v => `<tr><td>${v.day}${v.late ? " (hecha ya empezado el día: fuera del total)" : ""}</td><td>${v.n}</td>${c2(v.arome)}${c2(v.arome250)}${c2(v.kf_map, v.arome)}${c2(v.kf_st, v.arome)}${gain(v.arome, v.kf_map)}</tr>`).join("") || "<tr><td>–</td></tr>"}</table>
+      <h4>Niebla (madrugada) frente al satélite</h4>
+      ${FV.length ? `<table class="mos-t"><tr><th>Día</th><th>Niebla obs.</th><th>Brier nuestro</th><th>Brier AROME</th><th>Aciertos (CSI) nuestro · AROME</th></tr>
+        ${FV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${fmt(100 * v.fog.ours.obs, 1)} %</td><td${v.fog.ours.brier < v.fog.arome.brier ? ' class="mos-win"' : ""}>${fmt(v.fog.ours.brier, 3)}</td><td>${fmt(v.fog.arome.brier, 3)}</td><td>${v.fog.ours.csi ?? "–"} · ${v.fog.arome.csi ?? "–"}</td></tr>`).join("")}
+        <tr><td><b>Todos</b></td><td></td><td><b>${fmt(fpool("ours"), 3)}</b></td><td><b>${fmt(fpool("arome"), 3)}</b></td><td></td></tr></table>
+        <p class="hint">Píxeles de 250 m de Aragón juzgados por el satélite (8-10 UTC). Brier: error cuadrático de la probabilidad (menor es mejor). AROME: nube baja al amanecer × aire saturado.</p>` : `<p class="hint">Aún no hay días con niebla verificada.</p>`}`;
     let box = $("#mos-panel");
     if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
     box.innerHTML = html; box.hidden = false;
@@ -428,26 +375,24 @@ const Mos = (() => {
       <div class="mos-info">
       <p>Todas las capas de este apartado prevén lo mismo: <b>la temperatura más baja de la noche</b> (la mínima del día) en cada trozo de Aragón de 250 × 250 m. La previsión se hace la víspera por la noche.</p>
       <h4>¿Qué quiere decir «previsión de la víspera»?</h4>
-      <p>Que la previsión de la noche del <b>martes al miércoles</b> (la mínima del miércoles) se hace el <b>martes por la noche</b>. AROME se calcula varias veces al día (las «pasadas»). Usamos la de las <b>15 UTC</b> (16 h en invierno, 17 h en verano), que Météo-France tiene lista hacia las <b>21:45</b>. Si esa falta, se usa la de las 12 UTC. La de las 18 UTC no sirve porque llega pasada la medianoche. Con la pasada se usan también las mínimas ya medidas en los días anteriores y lo que marcan las estaciones esa tarde, hasta que la pasada está lista. El modelo nuevo usa además las pasadas de las 12 UTC de los otros modelos, que llegan antes de las 22 h. Debajo del menú se ve la pasada exacta de cada día.</p>
+      <p>Que la previsión de la noche del <b>martes al miércoles</b> (la mínima del miércoles) se hace el <b>martes por la noche</b>. AROME se calcula varias veces al día (las «pasadas»). Usamos la de las <b>15 UTC</b> (16 h en invierno, 17 h en verano), que Météo-France tiene lista hacia las <b>21:45</b>. Si esa falta, se usa la de las 12 UTC. La de las 18 UTC no sirve porque llega pasada la medianoche. Con la pasada se usan también las mínimas ya medidas en los días anteriores y las pasadas de las 12 UTC de los otros modelos, que llegan antes de las 22 h. Debajo del menú se ve la pasada exacta de cada día.</p>
       <h4>1. AROME, el punto de partida</h4>
       <p>AROME es el modelo meteorológico de Météo-France, uno de los más finos que hay para España (cuadros de 1,3 km). Aun así se equivoca, sobre todo en las noches de calma y cielo despejado. El aire frío se acumula en los fondos de valle y en las hondonadas, y AROME no ve bien esos detalles del relieve. Para dibujarlo a 250 m se baja 0,65 °C por cada 100 m de altitud.</p>
-      <h4>2. AROME-Aragón (el modelo actual)</h4>
-      <p>Corrige AROME con lo que miden <b>nuestras estaciones</b>. Cada día compara lo que AROME previó con lo que de verdad se midió y aprende sus fallos: dónde suele quedarse corto, cómo depende del relieve y del tipo de noche (calma, viento, nubes, niebla…). Así corrige la noche siguiente. Usa también lo medido a última hora de la tarde, la nieve y la niebla vista por el satélite.</p>
-      <h4>3. Modelo nuevo (en pruebas)</h4>
-      <p>Es una versión mejorada que corre <b>a la vez</b> que el actual, sin sustituirlo, para compararlos con días nuevos. Cambia tres cosas:</p>
+      <h4>2. AROME-Aragón, nuestro modelo</h4>
+      <p>Corrige AROME con lo que miden <b>nuestras estaciones</b> y con lo que prevén otros modelos:</p>
       <ul>
         <li><b>Escucha a otros modelos.</b> Además de AROME, mira lo que prevén otros siete (el alemán ICON, el británico, el europeo IFS y su versión con inteligencia artificial, el francés ARPEGE, el danés y el neerlandés). Cuando no coinciden, aprende a cuál hacer más caso.</li>
-        <li><b>Recuerda cada sitio.</b> Hay lugares que casi siempre amanecen más fríos o más templados de lo que dice el modelo. El nuevo se lo aprende y lo guarda durante semanas, no solo unos días.</li>
-        <li><b>Rellena el mapa con más cabeza.</b> Donde no hay estación, toma la corrección de las estaciones cercanas que se parecen: a una distancia parecida, a una altitud parecida y en el mismo tipo de terreno (valle, ladera o loma).</li>
+        <li><b>Recuerda cada sitio.</b> Hay lugares que casi siempre amanecen más fríos o más templados de lo que dice el modelo. Se lo aprende y lo guarda durante semanas, y también el error de los últimos días.</li>
+        <li><b>Rellena el mapa con cabeza.</b> Donde no hay estación, toma la corrección de las estaciones cercanas que se parecen: a una distancia parecida, a una altitud parecida y en el mismo tipo de terreno (valle, ladera o loma).</li>
       </ul>
-      <p>En una prueba con 26 días que se guardaron sin mirar, y escondiendo las estaciones para ver cómo acierta donde no las hay, el error medio fue: AROME 1,5 °C, modelo actual 1,4 °C, <b>modelo nuevo 1,2 °C</b>. Le falta por probar con nieblas largas, pleno invierno, verano y en las cumbres, donde hay muy pocas estaciones.</p>
+      <p><b>Comparación justa:</b> sale a la vez que la última pasada de AROME de la víspera y parte de ella, así que los dos se comparan con los mismos datos. Una vez emitida, la previsión ya no cambia. En una prueba con 26 días guardados sin mirar, escondiendo las estaciones para ver cómo acierta donde no las hay, el error medio fue de 1,2 °C frente a 1,5 de AROME. Le falta por probar con nieblas largas, pleno invierno, verano y en las cumbres, donde hay muy pocas estaciones.</p>
       <h4>Qué se ve en cada opción</h4>
       <ul>
-        <li><b>Nuestro modelo / AROME / Modelo nuevo</b>: la mínima prevista por cada uno.</li>
-        <li><b>Diferencia</b>: en azul, donde el primero prevé más frío que el segundo; en rojo, más calor.</li>
+        <li><b>Nuestro modelo / AROME</b>: la mínima prevista por cada uno.</li>
+        <li><b>Diferencia</b>: en azul, donde nuestro modelo prevé más frío que AROME; en rojo, más calor.</li>
         <li><b>Error (previsto − medido)</b>: en los días ya pasados, cuánto falló cada modelo en cada estación. Azul: previó demasiado frío; rojo: demasiado calor.</li>
         <li><b>Niebla</b>: probabilidad de niebla al amanecer según nuestro modelo, y la que de verdad vio el satélite.</li>
-        <li><b>Resumen</b>: tablas con el error de cada modelo, día a día y en total, también la comparación del modelo nuevo con el actual.</li>
+        <li><b>Resumen</b>: tablas con el error de nuestro modelo y de AROME, día a día y en total.</li>
       </ul>
       <p class="hint">Proyecto en pruebas, visible solo en el modo de edición. El error medio (EAM) es cuántos grados se equivoca de media, sin importar si es por arriba o por abajo.</p>
       </div>`;
@@ -458,11 +403,12 @@ const Mos = (() => {
   }
 
   async function fillDays() {
-    const s = await summary(true).catch(() => null), sel = $("#mos-day");
+    const [s, K] = await Promise.all([summary(true).catch(() => null), kfSummary(true).catch(() => null)]), sel = $("#mos-day");
     if (!s) return;
-    const prev = sel.value;
-    sel.innerHTML = s.fc.slice().reverse().map(d => `<option value="${d}">${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}${d === s.today ? " (hoy)" : d > s.today ? " (mañana)" : ""}</option>`).join("");
-    if (prev && s.fc.includes(prev)) sel.value = prev;
+    const prev = sel.value, kd = new Set(K?.fc || []);
+    const days = s.fc.filter(d => kd.has(d));   // los días con previsión de nuestro modelo
+    sel.innerHTML = days.slice().reverse().map(d => `<option value="${d}">${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}${d === s.today ? " (hoy)" : d > s.today ? " (mañana)" : ""}</option>`).join("");
+    if (prev && days.includes(prev)) sel.value = prev;
   }
 
   function init() {

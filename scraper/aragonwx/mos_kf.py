@@ -480,14 +480,15 @@ def verify(L, T, st, state, prod, info):
         rows.append((v[0], kst[s], kmap[r, c], vmap[r, c] if vmap is not None else np.nan,
                      amap[r, c] if amap is not None else np.nan,
                      float(M.aro_at(G, L["AR"][T], L["geo"], np.array([v[1]]), np.array([v[2]]),
-                                    np.array([np.nan if v[3] is None else v[3]], float))[0])))
+                                    np.array([np.nan if v[3] is None else v[3]], float))[0]),
+                     float(M.sample(L["AR"][T], L["geo"], np.array([v[1]]), np.array([v[2]]))[0])))   # AROME tal cual
     if len(rows) < 30:
         return None
     A = np.array(rows, float)
-    ok = np.isfinite(A).all(1) if vmap is not None else np.isfinite(A[:, [0, 1, 2, 5]]).all(1)
+    ok = np.isfinite(A).all(1) if vmap is not None else np.isfinite(A[:, [0, 1, 2, 5, 6]]).all(1)
     A = A[ok]
     e = lambda k: {"mae": round(float(np.mean(np.abs(A[:, k] - A[:, 0]))), 3), "bias": round(float(np.mean(A[:, k] - A[:, 0])), 3)}
-    out = {"day": T.isoformat(), "n": int(len(A)), "kf_st": e(1), "kf_map": e(2), "arome250": e(5)}
+    out = {"day": T.isoformat(), "n": int(len(A)), "kf_st": e(1), "kf_map": e(2), "arome250": e(5), "arome": e(6)}
     iss = (info.get(T.isoformat()) or {}).get("issued")
     out["late"] = bool(iss and iss > datetime(T.year, T.month, T.day, tzinfo=M.TZ).timestamp())
     if vmap is not None:

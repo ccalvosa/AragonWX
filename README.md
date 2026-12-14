@@ -752,7 +752,15 @@ Aprende solo cada día comparando lo previsto con lo medido.
 - Página: modos «Niebla prevista (%)» y «Niebla observada (satélite)»; el resumen añade la verificación
   de la niebla, la tarde de las próximas noches, los ajustes por tipo de noche y el modelo de niebla.
 
-### Modelo nuevo EN PRUEBAS, en paralelo (diciembre de 2026)
+### AROME-Aragón = filtro de Kalman (desde el 14-12-2026)
+
+Desde el 14-12-2026 la web enseña solo este modelo como «Nuestro modelo» (antes «modelo nuevo en pruebas»); el
+anterior (`mos.py`) sigue corriendo por debajo porque de él salen el archivo de AROME, las medidas, la niebla y el
+satélite, pero ya no se muestra. En `js/mos.js`, `field("DÍA")` lee `mos-kf/fc/DÍA.png`; AROME (`DÍA_arome`), niebla
+y satélite siguen en la rama `mos`. El resumen compara con AROME tal cual y a 250 m en las mismas estaciones, solo
+con previsiones hechas la víspera (`late` fuera del total); `verify` guarda también AROME tal cual (`arome`).
+
+### Modelo nuevo EN PRUEBAS, en paralelo (diciembre de 2026, historia)
 
 `scraper/aragonwx/mos_kf.py` (+ `mos_kf_models.py`), workflow `mos-kf.yml`, rama `mos-kf`. No toca el modelo de
 producción: lee la rama `mos` y publica aparte. En la web (modo edición), «AROME-Aragón» → «Modelo nuevo (en pruebas)»
