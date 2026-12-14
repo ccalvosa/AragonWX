@@ -1720,7 +1720,7 @@ SIAR_HU06,SIAR,Selgua,Huesca,41.93970,0.12647,306,https://servicio.mapa.gob.es/s
 SIAR_HU07,SIAR,Barbastro,Huesca,42.01333,0.11250,410,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_HU08,SIAR,Sariñena,Huesca,41.77139,-0.17639,288,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_HU09,SIAR,Huesca,Huesca,42.10528,-0.37750,429,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
-SIAR_HU10,SIAR,Candasnos,Huesca,41.45972,0.09417,307,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
+SIAR_HU10,SIAR,Candasnos,Huesca,41.45972,0.09417,307,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,Deficiente,Deficiente,,,,,1
 SIAR_HU12,SIAR,Huerto,Huesca,41.94778,-0.13722,395,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_HU13,SIAR,Gurrea de Gállego,Huesca,41.99278,-0.73111,364,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
 SIAR_HU14,SIAR,Banastón,Huesca,42.39028,0.16917,559,https://servicio.mapa.gob.es/siarweb/consultaDatos/inicio,,,,,,,,,1
