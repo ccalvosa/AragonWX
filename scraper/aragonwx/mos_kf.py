@@ -490,6 +490,7 @@ def verify(L, T, st, state, prod, info):
     e = lambda k: {"mae": round(float(np.mean(np.abs(A[:, k] - A[:, 0]))), 3), "bias": round(float(np.mean(A[:, k] - A[:, 0])), 3)}
     out = {"day": T.isoformat(), "n": int(len(A)), "kf_st": e(1), "kf_map": e(2), "arome250": e(5), "arome": e(6)}
     iss = (info.get(T.isoformat()) or {}).get("issued")
+    out["provisional"] = T >= datetime.now(M.TZ).date()
     out["late"] = bool(iss and iss > datetime(T.year, T.month, T.day, tzinfo=M.TZ).timestamp())
     if vmap is not None:
         out["prod_map"] = e(3)
@@ -561,7 +562,7 @@ def run(prod, state, now_doc, today=None, force=False):
         info[T] = {"issued": int(datetime.now(timezone.utc).timestamp()), "last_obs": F.last.isoformat(),
                    "run": (pinfo.get(T) or {}).get("run")}
     for T in sorted(L["OB"]):
-        if T < today:
+        if T <= today:   # hoy, provisional (la mínima puede bajar aún)
             try:
                 v = verify(L, T, st, state, prod, info)
             except Exception as e:   # noqa: BLE001

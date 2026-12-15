@@ -332,7 +332,7 @@ const Mos = (() => {
   async function report() {
     const [s, K] = await Promise.all([summary(true).catch(() => null), kfSummary(true).catch(() => null)]);
     if (!s || !K) return toast("Aún no hay resumen del modelo AROME-Aragón.");
-    const KV = K.verif || [], OK = KV.filter(v => !v.late);
+    const KV = K.verif || [], OK = KV.filter(v => !v.late && !v.provisional);
     const kp = (W, k) => pool(W.map(v => ({ n: v[k] ? v.n : 0, s: v[k] && { ...v[k], rmse: 0 } })));
     const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
     const tA = kp(OK, "arome"), t250 = kp(OK, "arome250"), tK = kp(OK, "kf_map"), tS = kp(OK, "kf_st");
@@ -356,7 +356,7 @@ const Mos = (() => {
         : `<p class="hint">Aún no hay días verificados: la primera previsión hecha la víspera se verifica cuando termina su día.</p>`}
       <h4>Día a día</h4>
       <table class="mos-t">${head.replace("días · n", "n")}
-        ${KV.slice().reverse().map(v => `<tr><td>${v.day}${v.late ? " (hecha ya empezado el día: fuera del total)" : ""}</td><td>${v.n}</td>${c2(v.arome)}${c2(v.arome250)}${c2(v.kf_map, v.arome)}${c2(v.kf_st, v.arome)}${gain(v.arome, v.kf_map)}</tr>`).join("") || "<tr><td>–</td></tr>"}</table>
+        ${KV.slice().reverse().map(v => `<tr><td>${v.day}${v.provisional ? " (hoy, provisional)" : ""}${v.late ? " (hecha ya empezado el día: fuera del total)" : ""}</td><td>${v.n}</td>${c2(v.arome)}${c2(v.arome250)}${c2(v.kf_map, v.arome)}${c2(v.kf_st, v.arome)}${gain(v.arome, v.kf_map)}</tr>`).join("") || "<tr><td>–</td></tr>"}</table>
       <h4>Niebla (madrugada) frente al satélite</h4>
       ${FV.length ? `<table class="mos-t"><tr><th>Día</th><th>Niebla obs.</th><th>Brier nuestro</th><th>Brier AROME</th><th>Aciertos (CSI) nuestro · AROME</th></tr>
         ${FV.slice().reverse().map(v => `<tr><td>${v.day}</td><td>${fmt(100 * v.fog.ours.obs, 1)} %</td><td${v.fog.ours.brier < v.fog.arome.brier ? ' class="mos-win"' : ""}>${fmt(v.fog.ours.brier, 3)}</td><td>${fmt(v.fog.arome.brier, 3)}</td><td>${v.fog.ours.csi ?? "–"} · ${v.fog.arome.csi ?? "–"}</td></tr>`).join("")}
