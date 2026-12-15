@@ -441,7 +441,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 176393,ECOWITT,El Pobo,,40.50835,-0.86154,1400,https://www.ecowitt.net/home/index?id=176393,,,,,,,,,1
 145581,ECOWITT,El Sabinar Ejea,,42.07267,-1.18141,390,https://www.ecowitt.net/home/index?id=145581,,,,,,,,,1
 248569,ECOWITT,El Sisallete,,41.56901,-0.94837,290,https://www.ecowitt.net/home/index?id=248569,,,,,,,,,1
-136720,ECOWITT,El Villarejo,,40.27061,-1.52601,1530,https://www.ecowitt.net/home/index?id=136720,,,,,,,,,1
+136720,ECOWITT,El Villarejo,,40.27061,-1.52601,1530,https://www.ecowitt.net/home/index?id=136720,,,Deficiente,,,,,,1
 212577,ECOWITT,Fañanás,,42.08197,-0.25838,490,https://www.ecowitt.net/home/index?id=212577,,,,,,,,,1
 276720,ECOWITT,Fenés,,42.49442,-0.18069,915,https://www.ecowitt.net/home/index?id=276720,,,,,,,,,1
 235674,ECOWITT,Fraga,,41.51961,0.34797,120,https://www.ecowitt.net/home/index?id=235674,,,,,,,,,1
@@ -1328,7 +1328,7 @@ IOLIET3,WU,Oliete,Teruel,40.99767,-0.67163,526,https://www.wunderground.com/dash
 IORIHU60,WU,Orihuela del Tremedal Centro,Teruel,40.55096,-1.65128,1466,https://www.wunderground.com/dashboard/pws/IORIHU60,,,,,,,,,1
 IPANCR1,WU,Pancrudo Cuevas Portalrubio,Teruel,40.81774,-0.99157,1112,https://www.wunderground.com/dashboard/pws/IPANCR1,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 IPERALES2,WU,Perales del Alfambra,Teruel,40.63982,-1.02891,1174,https://www.wunderground.com/dashboard/pws/IPERALES2,,Tambien en WC,,,,,,,1
-IPEARR4,WU,Peñarroya de Tastavins,Teruel,40.75544,0.04025,763,https://www.wunderground.com/dashboard/pws/IPEARR4,,,,,,,1,,1
+IPEARR4,WU,Peñarroya de Tastavins,Teruel,40.75544,0.04025,763,https://www.wunderground.com/dashboard/pws/IPEARR4,,,Deficiente,,,,1,,1
 IPEARR1,WU,Peñarroya de Tastavins,Teruel,40.75576,0.03995,746,https://www.wunderground.com/dashboard/pws/IPEARR1,,,,,,,1,,1
 IPUERT172,WU,Puertomingalvo,Teruel,40.26420,-0.45897,1449,https://www.wunderground.com/dashboard/pws/IPUERT172,,,,,,,,,1
 IRFALE2,WU,Rafales,Teruel,40.83763,0.02148,620,https://www.wunderground.com/dashboard/pws/IRFALE2,,Tambien en WC,,,,,,,1
@@ -1901,7 +1901,7 @@ WL_839716fb869b,WL,Zaragoza (Actur),,41.68323,-0.89554,,https://www.weatherlink.
 3685,ECOWITT,Cunchillos (Tarazona),,41.89727,-1.68795,,https://www.ecowitt.net/home/index?id=3685,,,,,,,,,1
 199845,ECOWITT,Ojuel (Cabrejas del Campo),,41.71663,-2.27608,,https://www.ecowitt.net/home/index?id=199845,,,,,,,,,1
 44866,ECOWITT,Garrapinillos (Zaragoza),,41.69649,-1.06845,,https://www.ecowitt.net/home/index?id=44866,,,,,,,,,1
-315789,ECOWITT,Zaragoza (Miralbueno),,41.65660,-0.93003,,https://www.ecowitt.net/home/index?id=315789,,,,,,,,,1
+315789,ECOWITT,Zaragoza (Miralbueno),,41.65660,-0.93003,,https://www.ecowitt.net/home/index?id=315789,,,Deficiente,,,,,,1
 349486,ECOWITT,Zaragoza (San Juan de Mozarrifar),,41.73793,-0.85735,,https://www.ecowitt.net/home/index?id=349486,,,,,,,,,1
 46306,ECOWITT,Garínoain (Barásoain),,42.60203,-1.64543,,https://www.ecowitt.net/home/index?id=46306,,,,,,,,,1
 167886,ECOWITT,San Martín de Unx,,42.52297,-1.56517,,https://www.ecowitt.net/home/index?id=167886,,,,,,,,,1
