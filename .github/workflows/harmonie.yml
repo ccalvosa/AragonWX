@@ -71,6 +71,30 @@ jobs:
             ) && python -c "import json; print(json.load(open('out/harmonie_pub/manifest.json'))['id'])" > out/harmonie_run.txt \
               && echo "publicada la pasada ${run}"
           }
+          # archivo de HARMONIE-AROME-Aragón (harmonie_arch.py): commits que se suman en la rama «harmonie-mos», sin
+          # forzar, para no perder nunca lo guardado (AEMET no guarda pasadas viejas). Si algo falla, los ficheros se
+          # quedan en out/hmos_pending y se reintenta en la vuelta siguiente.
+          archive() {
+            [ -n "$(find out/hmos_pending -type f 2>/dev/null | head -1)" ] || return 0
+            remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            rm -rf hmos
+            git ls-remote --exit-code --heads "$remote" harmonie-mos >/dev/null 2>&1; rc=$?
+            if [ $rc -eq 0 ]; then
+              git clone -q --depth=1 --branch harmonie-mos "$remote" hmos || return 1
+            elif [ $rc -eq 2 ]; then
+              mkdir hmos && (cd hmos && git init -q && git checkout -q -b harmonie-mos)
+            else
+              return 1
+            fi
+            cp -r out/hmos_pending/. hmos/
+            (
+              cd hmos
+              git add -A
+              git diff --cached --quiet && exit 0
+              git commit -q -m "harmonie-mos: $(cd ../out/hmos_pending && find . -type f -name '*.npz' | sed 's|.*/||' | tr '\n' ' ')[bot]"
+              git push -q "$remote" HEAD:harmonie-mos
+            ) && rm -rf out/hmos_pending && echo "archivo de HARMONIE-AROME-Aragón subido"
+          }
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
           while :; do
             start=$(date +%s)
@@ -80,6 +104,7 @@ jobs:
                 --published-run "$(cat ../out/harmonie_run.txt 2>/dev/null)" --budget "${BUDGET}") \
               || echo "::warning::HARMONIE ha fallado"
             [ -f out/harmonie_ready ] && { publish && rm -f out/harmonie_ready || echo "::warning::no se pudo publicar HARMONIE"; }
+            archive || echo "::warning::no se pudo subir el archivo de HARMONIE-AROME-Aragón (se reintenta)"
             echo "::endgroup::"
             now=$(date +%s)
             [ $(( now + EVERY )) -lt $end ] || break

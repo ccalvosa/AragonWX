@@ -12,11 +12,12 @@ real va en el nombre del fichero (fc2026121712+012h00m_11.grb). Rejilla lat/lon 
 de 0,025°, 1171×701 puntos, de 30,5 a 48°N y de 19,5°W a 9,75°E, con las filas de sur a
 norte. Pasadas cada 6 h, de H+00 a H+72, completas ~3–4 h después.
 
-Parámetros que se usan (indicatorOfParameter):
+Parámetros que se usan (indicatorOfParameter; el 71 y la T a 850 hPa, solo para el archivo de harmonie_arch.py):
   11     temperatura (K): el mensaje a 2 m (también trae 850, 500 y 300 hPa)
   61     precipitación total acumulada desde H+00 (kg/m²)
   33-34  viento u/v (m/s) a 10, 80 y 100 m: se usa 10 m (hay que pedirlos juntos: «33-34»)
   228    racha máxima a 10 m en la última hora (m/s)
+  71     nubosidad total (0-1)
 
 Campos que se publican (mismos PNG y códigos que AROME, ver arome.py):
   t2m, pr1, pacc, wind (viento medio a 10 m, km/h, código = km/h), gust, y por día tx, tn, gx.
@@ -42,6 +43,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
+from . import harmonie_arch as HA
 from .arome import carry_history, daily_extremes, to_png
 from .common import dump_json, log
 
@@ -53,7 +55,7 @@ BRANCH = "harmonie"
 LAT_S, LON_W, STEP, NI, NJ = 30.5, -19.5, 0.025, 1171, 701
 # recorte: Península y Baleares con algo de margen (en la vista «Aragón» la web lo recorta a Aragón)
 S, N, W, E = 35.0, 44.5, -10.5, 5.0
-PARAMS = ("11", "61", "33-34", "228")
+PARAMS = ("11", "61", "33-34", "228", "71")   # 71 (nubosidad total): solo para el archivo de HARMONIE-AROME-Aragón
 PACE = 1.2         # segundos mínimos entre peticiones a la API (cupo de la clave)
 
 http = requests.Session()
@@ -69,6 +71,7 @@ def crop_index():
 
 
 (J_S, J_N), IS = crop_index()
+AR = HA.ar_index(N, W, STEP)   # recuadro de Aragón dentro del recorte
 
 
 def ident(run):
@@ -210,6 +213,12 @@ def process(stage, publish, published_run, budget):
             prev = sdir / f"acc{hour - 1:02d}.npy"
             to_png(sdir / f"pr1_{hour:02d}.png", np.clip(acc - np.load(prev), 0, None), "pr1")
         to_png(sdir / f"wind_{hour:02d}.png", np.hypot(u, v) * 3.6, "gust")
+        # archivo de HARMONIE-AROME-Aragón: recorte de Aragón de esta hora (harmonie_arch.py)
+        if int(run[11:13]) in HA.ARCH_RUNS:
+            nan = np.full(t2.shape, np.nan, np.float32)
+            HA.save_hour(sdir, hour, {k: a[AR] for k, a in (
+                ("t2m", t2 - 273.15), ("u10", u), ("v10", v), ("tcc", f.get((71, "sfc", 0), nan)),
+                ("t850", f.get((11, "pl", 850), nan + 273.15) - 273.15), ("acc", acc))})
         if hour > 0:   # en H+00 la racha de «la última hora» no tiene sentido
             to_png(sdir / f"gust_{hour:02d}.png", g * 3.6, "gust")
         (sdir / f"h{hour:02d}.done").touch()
@@ -221,6 +230,12 @@ def process(stage, publish, published_run, budget):
     cover = daily_extremes(sdir, run)
     if nprev:
         log(f"  HARMONIE: {nprev} horas de hoy de pasadas anteriores para los extremos del día")
+    try:
+        a = HA.build(sdir, run, publish.parent / "hmos_pending")
+        if a:
+            log(f"  HARMONIE: archivo de la noche {a.name} ({a.stat().st_size / 1e3:.0f} kB)")
+    except Exception as e:   # noqa: BLE001  (el archivo no debe impedir publicar el mapa)
+        log(f"  HARMONIE: no se pudo archivar ({type(e).__name__}: {e})")
     if publish.exists():
         shutil.rmtree(publish)
     publish.mkdir(parents=True)

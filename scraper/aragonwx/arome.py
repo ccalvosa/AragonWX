@@ -102,8 +102,10 @@ def carry_history(sdir, publish, run, branch="arome"):
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         try:
-            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", f"+{branch}:refs/remotes/origin/{branch}"], check=True, timeout=120)
-            tar = subprocess.run(["git", "archive", f"origin/{branch}"], check=True, capture_output=True, timeout=120).stdout
+            # desde la raíz del repo: en una subcarpeta (el flujo corre en scraper/) git archive solo da esa subcarpeta
+            root = Path(__file__).resolve().parents[2]
+            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", f"+{branch}:refs/remotes/origin/{branch}"], check=True, timeout=120, cwd=root)
+            tar = subprocess.run(["git", "archive", f"origin/{branch}"], check=True, capture_output=True, timeout=120, cwd=root).stdout
             with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
                 tf.extractall(tmp, members=[m for m in tf.getmembers()
                                             if re.match(r"(manifest\.json|t2m_\d+\.png|gust_\d+\.png|h[tg]_\d+\.png)$", m.name)])

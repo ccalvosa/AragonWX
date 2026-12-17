@@ -500,6 +500,12 @@ Una pasada se da por completa cuando su H+72 ya está en OpenData (unas 4 h desp
 si hay una pasada nueva (1 petición), la baja (4 peticiones por hora, ~17 MB, unos 6–7 min en total) y
 la publica en la rama `harmonie` (~27 MB).
 
+**Archivo para HARMONIE-AROME-Aragón** (`scraper/aragonwx/harmonie_arch.py`): AEMET no guarda pasadas viejas, así
+que de cada pasada de 12Z y 18Z se guarda la noche siguiente sobre Aragón (recuadro del MDT, rejilla nativa de
+0,025°): T2m, viento a 10 m, nubosidad total y T a 850 hPa a las 18, 21, 00, 03, 06 y 09 h locales, mínima, máxima y
+mínima de la noche, y lluvia de la noche y del día (`runs/<día>_<HH>z.npz`, ~0,4 MB). Va a la rama `harmonie-mos`
+con commits que se suman (nunca push forzado), desde el 18-12-2026. Las medidas ya están en la rama `mos`.
+
 ## AROME 1,3 km (`scraper/aragonwx/arome.py`)
 
 Los paquetes horarios de Météo-France (`SP1`, `SP2`) cubren toda Francia a 0,01°. No se
