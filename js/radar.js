@@ -56,7 +56,7 @@ const Radar = (() => {
      ecos fijos —parques eólicos, montañas: celdas con eco más del 50 % del tiempo en ~7 días sin lluvia, del mapa
      clutter.png que calcula radar.py— ni manchas sueltas de menos de 12 km² ni rayas finas a lo largo de un rayo) */
   const FILT_KEY = "aragonwx-radar-filt";
-  let filt = { neg: false, fix: true };   // por defecto, filtrado (se puede quitar para comparar)
+  let filt = { neg: false, low: false, fix: true };   // low: sin ecos de menos de 10 dBZ   // por defecto, filtrado (se puede quitar para comparar)
   try { filt = { ...filt, ...JSON.parse(localStorage.getItem(FILT_KEY) || "{}") }; } catch {}
   // mismo umbral que radar.py; el mapa solo aprende donde no llueve (ver radar.py)
   const CLUTTER_ON = 0.5, CLUTTER_PRONE = 0.08, PRONE_KM2 = 60;
@@ -70,7 +70,7 @@ const Radar = (() => {
   document.querySelector(".mapapp").appendChild(tip);
 
   const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
-  const zmin = () => (filt.neg ? 0 : ZMIN);
+  const zmin = () => (filt.low ? 10 : filt.neg ? 0 : ZMIN);
   const zLut = () => { const t = new Uint8ClampedArray(256 * 4); for (let c = 1; c < 256; c++) { const v = c / 2 - 32; if (v >= zmin()) t.set(zColor(v), c * 4); } return t; };
   const LUT = {
     z: zLut(),
@@ -456,7 +456,7 @@ const Radar = (() => {
     return { label: `Radar · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.q === "z" ? 0 : 1, when: when.replace(/^./, m => m.toUpperCase()),
              note: `Radar de ${M.site.name} (AEMET, EUMETNET OPERA)` };
   }
-  for (const [id, k] of [["#radar-neg", "neg"], ["#radar-fix", "fix"]]) {
+  for (const [id, k] of [["#radar-neg", "neg"], ["#radar-low", "low"], ["#radar-fix", "fix"]]) {
     const el = $(id);
     if (!el) continue;
     el.checked = filt[k];

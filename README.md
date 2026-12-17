@@ -308,7 +308,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   (quita la interpolación, el radar, el satélite o el modelo para ver solo las estaciones).
 - **Satélite hacia atrás**: animación de las últimas 1, 3, 6, 12 o 24 h (cada 10 min hasta 6 h y
   cada 30 min en 12 y 24 h), recordada en el navegador.
-- **Filtros del radar** (reflectividad; recordados en el navegador): *quitar los dBZ negativos* (< 0
+- **Filtros del radar** (reflectividad; recordados en el navegador): *quitar los menores de 10 dBZ* (ecos débiles: llovizna muy floja, nubes o ruido; desmarcado por defecto), *quitar los dBZ negativos* (< 0
   dBZ) y *quitar ecos fijos y píxeles sueltos*: las celdas con eco más del 50 % del tiempo en ~7 días sin lluvia
   (parques eólicos, montañas; `clutter.png` de radar.py); las manchas de menos de 60 km² sobre celdas
   con eco al menos un 8 % del tiempo; las manchas sueltas de menos de 12 km² (salvo núcleo ≥ 35 dBZ y
