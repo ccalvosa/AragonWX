@@ -2,7 +2,8 @@ name: update-mos-kf
 
 # AROME-Aragón, modelo nuevo EN PRUEBAS (scraper/aragonwx/mos_kf.py: filtro de Kalman con otros modelos),
 # en paralelo al de producción y sin tocarlo: lee la rama «mos» (solo lectura) y publica en «mos-kf»
-# (un único commit, push forzado). Lo lanza update-arome tras publicar el MOS de la noche (22 y 23 h) y
+# (un único commit, push forzado). Después, HARMONIE-AROME-Aragón (mos_kf_h.py) en «mos-kf-h».
+# Lo lanza update-arome tras publicar el MOS de la noche (22 y 23 h) y
 # de la mañana; el cron es la red de seguridad.
 
 on:
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   kf:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,3 +57,31 @@ jobs:
           git add .
           git -c user.name=aragonwx-bot -c user.email=actions@users.noreply.github.com commit -q -m "mos-kf: modelo nuevo en pruebas [bot]"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mos-kf
+
+      # HARMONIE-AROME-Aragón (scraper/aragonwx/mos_kf_h.py): el mismo filtro con HARMONIE de AEMET como base, con su
+      # archivo (rama «harmonie-mos»). Va después y aparte: si falla, AROME-Aragón ya está publicado.
+      - name: HARMONIE-AROME-Aragón
+        id: kfh
+        continue-on-error: true
+        run: |
+          mkdir -p harm stateh
+          git fetch -q --depth=1 origin harmonie-mos && git archive FETCH_HEAD | tar -x -C harm
+          if git ls-remote --exit-code --heads origin mos-kf-h >/dev/null; then
+            git fetch -q --depth=1 origin mos-kf-h && git archive FETCH_HEAD | tar -x -C stateh
+          fi
+          cd scraper && OMP_NUM_THREADS=4 python -m aragonwx.mos_kf_h --prod ../prod --state ../stateh --harm ../harm \
+            --kf ../state --now ../now.json
+
+      - name: Publicar en mos-kf-h
+        if: steps.kfh.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f stateh/summary.json ] || { echo "sin resumen: nada que publicar"; exit 0; }
+          cd stateh
+          git init -q
+          git checkout -q -b mos-kf-h
+          git add .
+          git -c user.name=aragonwx-bot -c user.email=actions@users.noreply.github.com commit -q -m "mos-kf-h: HARMONIE-AROME-Aragón [bot]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mos-kf-h

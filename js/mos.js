@@ -1,6 +1,8 @@
 /* ==========================================================
    Proyecto AROME-Aragón (solo en el modo de edición): mínima prevista por nuestro modelo y resumen de
-   cómo ha funcionado frente a AROME.
+   cómo ha funcionado frente a AROME. Con una segunda pestaña, HARMONIE-AROME-Aragón: el mismo filtro con
+   HARMONIE-AROME de AEMET como base (scraper/aragonwx/mos_kf_h.py, rama «mos-kf-h»: fc/DÍA.png,
+   fc/DÍA_harm.png = HARMONIE a 250 m, y summary.json).
 
    Nuestro modelo es el filtro de Kalman (scraper/aragonwx/mos_kf.py, rama «mos-kf»: fc/DÍA.png y
    summary.json con la verificación). De la rama «mos» (mos.py, que sigue corriendo por debajo) salen
@@ -12,6 +14,16 @@ const Mos = (() => {
   const BASE = LOCAL ? "mos/" : `https://raw.githubusercontent.com/${REPO}/mos/`;
   // nuestro modelo (filtro de Kalman, scraper/aragonwx/mos_kf.py): rama «mos-kf»
   const BASE_KF = LOCAL ? "mos-kf/" : `https://raw.githubusercontent.com/${REPO}/mos-kf/`;
+  const BASE_KH = LOCAL ? "mos-kf-h/" : `https://raw.githubusercontent.com/${REPO}/mos-kf-h/`;
+  // pestaña: «arome» (AROME-Aragón) o «harmonie» (HARMONIE-AROME-Aragón), recordada en el navegador
+  const SRC_KEY = "aragonwx-mos-src";
+  let src = "arome";
+  try { if (localStorage.getItem(SRC_KEY) === "harmonie") src = "harmonie"; } catch {}
+  const H = () => src === "harmonie";
+  const NM = () => H() ? { m: "HARMONIE-AROME-Aragón", b: "HARMONIE" } : { m: "AROME-Aragón", b: "AROME" };
+  // los textos de AROME-Aragón pasados a la pestaña que se ve
+  const tx = t => H() ? t.replace(/AROME-Aragón/g, "\u0001").replace(/AROME/g, "HARMONIE").replace(/\u0001/g, "HARMONIE-AROME-Aragón") : t;
+  const KS = { arome: null, harmonie: null };
   let KSUM = null;
   let SUM = null, layer = null, lbls = null, vals = null, cur = { day: null, mode: "ours" }, errPts = [];
   let prevVar = null;   // la variable que había antes de encender la capa (se vuelve a ella al apagarla)
@@ -37,15 +49,21 @@ const Mos = (() => {
     return SUM;
   }
   async function kfSummary(force) {
-    if (!KSUM || force) KSUM = await getJSON(BASE_KF + "summary.json?t=" + Date.now());
-    return KSUM;
+    const k = src;
+    if (!KS[k] || force) KS[k] = await getJSON((k === "harmonie" ? BASE_KH : BASE_KF) + "summary.json?t=" + Date.now());
+    if (k === src) KSUM = KS[k];
+    return KS[k];
   }
+  const modeDef = m => { const d = MODES[m] || MODES.ours; return { ...d, label: tx(d.label) }; };
   // pct: campos de probabilidad/fracción (código 0–254 = 0–100 %·2,54/100; 255 = sin dato) → %
   async function field(name, pct) {
-    if (!cache.has(name)) cache.set(name, (async () => {
-      // «DÍA» a secas: nuestro modelo (rama mos-kf); con sufijo o carpeta: AROME, niebla, satélite (rama mos)
-      const kf = /^\d{4}-\d\d-\d\d$/.test(name);
-      const r = await fetch(kf ? BASE_KF + "fc/" + name + ".png?t=" + (KSUM?.generated || 0)
+    const ck = src + "|" + name;
+    if (!cache.has(ck)) cache.set(ck, (async () => {
+      // «DÍA» a secas: nuestro modelo (rama mos-kf o mos-kf-h); con sufijo o carpeta: AROME, niebla, satélite (rama mos);
+      // en la pestaña de HARMONIE, «DÍA_arome» es HARMONIE a 250 m (rama mos-kf-h, fc/DÍA_harm.png)
+      const kf = /^\d{4}-\d\d-\d\d$/.test(name), hb = H() && /^\d{4}-\d\d-\d\d_arome$/.test(name);
+      const r = await fetch(kf ? (H() ? BASE_KH : BASE_KF) + "fc/" + name + ".png?t=" + (KSUM?.generated || 0)
+        : hb ? BASE_KH + "fc/" + name.slice(0, 10) + "_harm.png?t=" + (KSUM?.generated || 0)
         : BASE + (name.includes("/") ? name : "fc/" + name) + ".png?t=" + (SUM?.generated || 0));
       if (!r.ok) throw new Error(r.status);
       const blob = await r.blob();
@@ -58,7 +76,7 @@ const Mos = (() => {
       for (let i = 0; i < out.length; i++) { const c = px[i * 4]; out[i] = c === 255 ? NaN : pct ? c : c / 2.5 - 40; }
       return out;
     })());
-    return cache.get(name);
+    return cache.get(ck);
   }
 
   async function obsDay(day) {
@@ -149,7 +167,7 @@ const Mos = (() => {
     const st = l => { const n = l.length; return n ? [l.reduce((x, p) => x + Math.abs(p.fo - p.t), 0) / n, l.reduce((x, p) => x + Math.abs(p.fa - p.t), 0) / n, l.reduce((x, p) => x + (mine ? p.fo : p.fa) - p.t, 0) / n] : null; };
     const ar = pts.filter(p => !RINGS?.length || inAragon(p)), x = st(ar);
     errPts = ar;
-    $("#mos-stat").innerHTML = (x ? `${ar.length} estaciones en Aragón · error medio absoluto: AROME-Aragón <b>${fmt(x[0], 2)}</b>, AROME <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
+    $("#mos-stat").innerHTML = (x ? `${ar.length} estaciones en Aragón · error medio absoluto: ${NM().m} <b>${fmt(x[0], 2)}</b>, ${NM().b} <b>${fmt(x[1], 2)}</b> °C · sesgo ${signed(x[2], 2)} °C<br>Azul: previó más frío de lo medido; rojo: más cálido.` : "");
     if ($("#mos-int").checked) {
       const I = errInterp(pts.filter(p => !NOLEARN.has(p.net)), g);
       paint(I.v, I.g, "err", true);
@@ -161,7 +179,7 @@ const Mos = (() => {
       const c = colorFor("err", p.e), name = BYID.get(p.id)?.name || p.id;
       L.marker([p.lat, p.lon], { v: p.e, dec: 1, keyboard: false, riseOnHover: true, icon: L.divIcon({ className: "vm-wrap mos-lbl", iconSize: null,
         html: `<span class="vm${NOLEARN.has(p.net) ? " mos-nolearn" : ""}" style="background:${c};color:${inkFor(c)}">${signed(p.e, 1)}</span>` }) })
-        .bindTooltip(`<b>${name}</b> (${NETN(p.net)})<br>Medida ${fmt(p.t, 1)} °C<br>AROME-Aragón ${fmt(p.fo, 1)} (${signed(p.fo - p.t, 1)})<br>AROME ${fmt(p.fa, 1)} (${signed(p.fa - p.t, 1)})${NOLEARN.has(p.net) ? "<br><i>Ecowitt: fuera del aprendizaje y de la interpolación del error</i>" : ""}`, { direction: "top", offset: [0, -8] })
+        .bindTooltip(`<b>${name}</b> (${NETN(p.net)})<br>Medida ${fmt(p.t, 1)} °C<br>${NM().m} ${fmt(p.fo, 1)} (${signed(p.fo - p.t, 1)})<br>${NM().b} ${fmt(p.fa, 1)} (${signed(p.fa - p.t, 1)})${NOLEARN.has(p.net) ? "<br><i>Ecowitt: fuera del aprendizaje y de la interpolación del error</i>" : ""}`, { direction: "top", offset: [0, -8] })
         .addTo(lbls);
     }
     document.body.classList.add("mos-err");
@@ -182,8 +200,9 @@ const Mos = (() => {
     if (!$("#mos-on").checked) return;
     const s = await summary().catch(() => null);
     await kfSummary().catch(() => null);
-    if (!s || !s.fc.length) return toast("Aún no hay previsiones del modelo AROME-Aragón.");
-    const day = $("#mos-day").value || s.fc[s.fc.length - 1], mode = $("#mos-mode").value;
+    if (!s || !s.fc.length || (H() && !KSUM?.fc?.length)) return toast(`Aún no hay previsiones del modelo ${NM().m}.`);
+    if (H() && $("#mos-mode").value.startsWith("fog")) $("#mos-mode").value = "ours";   // HARMONIE-AROME-Aragón no prevé niebla
+    const day = $("#mos-day").value || (H() ? KSUM.fc : s.fc)[(H() ? KSUM.fc : s.fc).length - 1], mode = $("#mos-mode").value;
     cur = { day, mode };
     legend();
     const rt = $("#mos-run");
@@ -230,10 +249,10 @@ const Mos = (() => {
     if (!Number.isFinite(x) || (RINGS?.length && !inAragon({ lat: la, lon: lo }))) { map.closeTooltip(tip); return; }
     let lbl;
     if (vals.fog) lbl = vals.fog === "sat" ? `Niebla vista por el satélite: ${fmt(x, 0)} % de las horas` : `Probabilidad de niebla: <b>${fmt(x, 0)} %</b>`;
-    else if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? "AROME-Aragón" : "AROME"}: ${signed(x, 1)} °C`;
+    else if (vals.err) lbl = `Error interpolado de ${cur.mode === "err_ours" ? NM().m : NM().b}: ${signed(x, 1)} °C`;
     else {   // siempre las dos previsiones y su diferencia
       const o = at(vals.o, vals.g, la, lo), a = at(vals.a, vals.g, la, lo);
-      lbl = `AROME-Aragón <b>${fmt(o, 1)} °C</b> · AROME ${fmt(a, 1)} °C · diferencia ${signed(o - a, 1)} °C`;
+      lbl = `${NM().m} <b>${fmt(o, 1)} °C</b> · ${NM().b} ${fmt(a, 1)} °C · diferencia ${signed(o - a, 1)} °C`;
     }
     tip.setLatLng(e.latlng).setContent(lbl);
     if (!map.hasLayer(tip)) tip.addTo(map);
@@ -243,13 +262,21 @@ const Mos = (() => {
   const active = () => !!$("#mos-on")?.checked && document.body.classList.contains("editing");
   function legend() {
     if (!active()) return;
-    renderLegend(MODES[$("#mos-mode").value] || MODES.ours);
+    renderLegend(modeDef($("#mos-mode").value));
   }
   function dayText(d) {
     return new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, m => m.toUpperCase());
   }
   // «previsión de la víspera»: qué pasada de AROME la hizo y cuándo estuvo lista (unas 5 h 45 min después)
   function runText(day, short) {
+    if (H()) {   // HARMONIE: la pasada de la víspera (12Z, lista en AEMET hacia las 17-18 h)
+      const fi = KSUM?.fc_info?.[day], r = fi?.run;
+      if (!r) return short ? "previsión de la víspera" : "";
+      const t = new Date(r), loc = (d, o) => d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", ...o });
+      const it = fi.issued ? loc(new Date(fi.issued * 1000), { weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false }) : null;
+      return short ? `previsión de la víspera (HARMONIE de las ${t.getUTCHours()} UTC del ${loc(t, { weekday: "long", day: "numeric" })})`
+        : `Previsión de la víspera: nuestro modelo y HARMONIE salen de la misma pasada de HARMONIE-AROME (AEMET), la de las ${t.getUTCHours()} UTC del ${loc(t, { weekday: "long", day: "numeric" })}${it ? `; nuestro modelo se emitió el ${it}` : ""}.`;
+    }
     const r = SUM?.arome_runs?.[day]?.tn;
     if (!r) return short ? "previsión de la víspera" : "";
     const t = new Date(r), ready = new Date(t.getTime() + 5.75 * 3600e3);
@@ -263,7 +290,12 @@ const Mos = (() => {
   }
   function info() {
     if (!active() || !cur.day) return null;
-    const m = MODES[cur.mode] || MODES.ours, fc = !cur.mode.startsWith("err") && cur.mode !== "fog_sat";
+    const m = modeDef(cur.mode), fc = !cur.mode.startsWith("err") && cur.mode !== "fog_sat";
+    if (H()) return { ...m, when: `${dayText(cur.day)}${fc ? " · " + runText(cur.day, true) : ""}`,
+             note: cur.mode.startsWith("err") ? `Proyecto HARMONIE-AROME-Aragón · ${$("#mos-stat").textContent.split("Azul:")[0].trim()}`
+               : cur.mode === "arome" ? "HARMONIE-AROME 2,5 km (AEMET), pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
+               : cur.mode === "diff" ? "Proyecto HARMONIE-AROME-Aragón menos HARMONIE llevado al relieve de 250 m (−6,5 °C/km)"
+               : "Proyecto HARMONIE-AROME-Aragón: HARMONIE-AROME (AEMET) + la noche de AROME + otros siete modelos + sesgo de cada lugar aprendido con nuestras estaciones (filtro de Kalman), a 250 m" };
     return { ...m, when: `${dayText(cur.day)}${fc ? " · " + runText(cur.day, true) : ""}`,
              note: cur.mode.startsWith("err") ? `Proyecto AROME-Aragón · ${$("#mos-stat").textContent.split("Azul:")[0].trim()}`
                : cur.mode === "arome" ? "AROME 1,3 km (Météo-France), última pasada de la víspera, llevado al relieve de 250 m con −6,5 °C/km"
@@ -275,7 +307,7 @@ const Mos = (() => {
   /* la capa en un lienzo aparte (exportar). o = {w, h, lonAt(x), latAt(y), mask} */
   function paintFrame(o) {
     if (!active() || !vals) return null;
-    const m = MODES[cur.mode] || MODES.ours, cv = document.createElement("canvas");
+    const m = modeDef(cur.mode), cv = document.createElement("canvas");
     cv.width = o.w; cv.height = o.h;
     const ctx = cv.getContext("2d"), img = ctx.createImageData(o.w, o.h), out = img.data, rgb = new Map();
     let vmin = Infinity, vmax = -Infinity;
@@ -300,7 +332,7 @@ const Mos = (() => {
   const valueAt = (la, lo) => { if (!vals) return null; const v = at(vals.v, vals.g, la, lo); return Number.isFinite(v) ? v : null; };
   const errRange = () => [Math.min(...errPts.map(p => p.e)), Math.max(...errPts.map(p => p.e))];
   const dots = () => errPts.map(p => ({ lat: p.lat, lon: p.lon, col: colorFor("err", p.e) }));
-  const pairState = () => `${cur.day || ""},${PAIR[cur.mode] || "ours"}`;
+  const pairState = () => `${cur.day || ""},${PAIR[cur.mode] || "ours"},${src}`;
 
   // encender: mapa limpio (sin variable de estaciones ni krigeado); apagar: vuelve la variable de antes.
   // Elegir una variable con la capa encendida la apaga.
@@ -330,6 +362,7 @@ const Mos = (() => {
   const gain = (a, o) => a && o ? `<td class="${o.mae < a.mae ? "mos-win" : "mos-lose"}">${o.mae < a.mae ? "−" : "+"}${fmt(Math.abs(100 * (o.mae - a.mae) / a.mae), 0)} %</td>` : "<td>–</td>";
 
   async function report() {
+    if (H()) return reportH();
     const [s, K] = await Promise.all([summary(true).catch(() => null), kfSummary(true).catch(() => null)]);
     if (!s || !K) return toast("Aún no hay resumen del modelo AROME-Aragón.");
     const KV = K.verif || [], OK = KV.filter(v => !v.late && !v.provisional);
@@ -368,6 +401,38 @@ const Mos = (() => {
     $("#mos-x").onclick = () => { box.hidden = true; };
   }
 
+  /* resumen de HARMONIE-AROME-Aragón: frente a HARMONIE (tal cual y a 250 m), AROME a 250 m y AROME-Aragón */
+  async function reportH() {
+    const K = await kfSummary(true).catch(() => null);
+    if (!K) return toast("Aún no hay resumen del modelo HARMONIE-AROME-Aragón.");
+    const KV = K.verif || [], OK = KV.filter(v => !v.late && !v.provisional);
+    const kp = (W, k) => pool(W.map(v => ({ n: v[k] ? v.n : 0, s: v[k] && { ...v[k], rmse: 0 } })));
+    const c2 = (x, ref) => x ? `<td>${signed(x.bias, 2)}</td><td${ref && x.mae < ref.mae ? ' class="mos-win"' : ""}>${fmt(x.mae, 2)}</td>` : "<td>–</td><td>–</td>";
+    const hm = t => t ? new Date(t * 1000).toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+    const runH = r => r ? `${new Date(r).getUTCHours()} UTC del ${new Date(r).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "UTC" })}` : "–";
+    const T = ["harm", "harm250", "kf_map", "kf_st", "arome250", "akf_map"].map(k => kp(OK, k)), ki = K.fc_info || {};
+    const head = `<tr><th></th><th>días · n</th><th colspan="2">HARMONIE</th><th colspan="2">HARMONIE a 250 m</th><th colspan="2">H.-A.-Aragón (mapa)</th><th colspan="2">En la estación</th><th>EAM frente a HARMONIE</th><th>AROME a 250 m (EAM)</th><th>AROME-Aragón (mapa, EAM)</th></tr>`;
+    const c1 = x => `<td>${x ? fmt(x.mae, 2) : "–"}</td>`;
+    const row = (lbl, n, x) => `<tr><td>${lbl}</td><td>${n}</td>${c2(x[0])}${c2(x[1])}${c2(x[2], x[0])}${c2(x[3], x[0])}${gain(x[0], x[2])}${c1(x[4])}${c1(x[5])}</tr>`;
+    const html = `
+      <div class="mos-head"><b>Proyecto HARMONIE-AROME-Aragón · mínimas</b><button class="link-btn" id="mos-x">Cerrar</button></div>
+      <p class="hint">El mismo modelo que AROME-Aragón (filtro de Kalman con otros siete modelos y el sesgo de cada lugar aprendido con nuestras estaciones), pero con HARMONIE-AROME de AEMET (2,5 km) como base en lugar de AROME: pasada de las 12 UTC de la víspera (si falta, la de 18 UTC). Aprende desde cero desde el ${K.harm_days?.[0] || "–"} (AEMET no guarda pasadas viejas): las primeras noches es casi HARMONIE con el sesgo de los últimos días. Errores en °C (previsto − medido: sesgo y error medio absoluto, EAM) en las mismas estaciones con control de calidad. «H.-A.-Aragón (mapa)»: el píxel de 250 m de HARMONIE-AROME-Aragón; «en la estación»: con su sesgo aprendido. ${K.days || 0} días aprendidos.</p>
+      <h4>Próximas noches</h4>
+      <table class="mos-t"><tr><th>Día</th><th>Pasada de HARMONIE</th><th>Emitida</th></tr>
+        ${Object.keys(ki).filter(d => d >= K.today).map(d => `<tr><td>${d}</td><td>${runH(ki[d].run)}</td><td>${hm(ki[d].issued)}</td></tr>`).join("") || "<tr><td>–</td></tr>"}</table>
+      <h4>Días verificados (${OK.length}${OK.length ? `: ${OK[0].day} a ${OK[OK.length - 1].day}` : ""})</h4>
+      ${OK.length ? `<table class="mos-t">${head}${row("<b>Todos</b>", `${OK.length} · ${T[0]?.n || 0}`, T)}</table>`
+        : `<p class="hint">Aún no hay días verificados: la primera previsión hecha la víspera se verifica cuando termina su día.</p>`}
+      <h4>Día a día</h4>
+      <table class="mos-t">${head.replace("días · n", "n")}
+        ${KV.slice().reverse().map(v => row(`${v.day}${v.provisional ? " (hoy, provisional)" : ""}${v.late ? " (hecha ya empezado el día: fuera del total)" : ""}`, v.n,
+          ["harm", "harm250", "kf_map", "kf_st", "arome250", "akf_map"].map(k => v[k]))).join("") || "<tr><td>–</td></tr>"}</table>`;
+    let box = $("#mos-panel");
+    if (!box) { box = document.createElement("div"); box.id = "mos-panel"; box.className = "mos-panel"; document.body.appendChild(box); }
+    box.innerHTML = html; box.hidden = false;
+    $("#mos-x").onclick = () => { box.hidden = true; };
+  }
+
   /* ---------- explicación sencilla (botón «i») */
   function explain() {
     const html = `
@@ -394,6 +459,8 @@ const Mos = (() => {
         <li><b>Niebla</b>: probabilidad de niebla al amanecer según nuestro modelo, y la que de verdad vio el satélite.</li>
         <li><b>Resumen</b>: tablas con el error de nuestro modelo y de AROME, día a día y en total.</li>
       </ul>
+      <h4>3. HARMONIE-AROME-Aragón (segunda pestaña)</h4>
+      <p>Es el mismo modelo, pero parte de <b>HARMONIE-AROME</b>, el modelo de AEMET (cuadros de 2,5 km), en lugar de AROME. Usa su pasada de las 12 UTC de la víspera, que AEMET tiene lista hacia las 17-18 h. Sirve para ver cuál de los dos modelos, ya corregidos con nuestras estaciones, acierta más en Aragón. Como AEMET no guarda las pasadas antiguas, empezó a aprender el 18 de diciembre de 2026: las primeras noches se parece mucho a HARMONIE y va mejorando con los días. No prevé niebla.</p>
       <p class="hint">Proyecto en pruebas, visible solo en el modo de edición. El error medio (EAM) es cuántos grados se equivoca de media, sin importar si es por arriba o por abajo.</p>
       </div>`;
     let box = $("#mos-panel");
@@ -406,13 +473,32 @@ const Mos = (() => {
     const [s, K] = await Promise.all([summary(true).catch(() => null), kfSummary(true).catch(() => null)]), sel = $("#mos-day");
     if (!s) return;
     const prev = sel.value, kd = new Set(K?.fc || []);
-    const days = s.fc.filter(d => kd.has(d));   // los días con previsión de nuestro modelo
+    const days = H() ? [...kd].sort() : s.fc.filter(d => kd.has(d));   // los días con previsión de nuestro modelo
     sel.innerHTML = days.slice().reverse().map(d => `<option value="${d}">${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })}${d === s.today ? " (hoy)" : d > s.today ? " (mañana)" : ""}</option>`).join("");
     if (prev && days.includes(prev)) sel.value = prev;
   }
 
+  /* pestañas AROME-Aragón / HARMONIE-AROME-Aragón */
+  function syncSrc() {
+    $$("#mos-src button").forEach(b => b.classList.toggle("on", b.dataset.s === src));
+    const o = $("#mos-mode option[value=arome]");
+    if (o) o.textContent = H() ? "HARMONIE (llevado a 250 m)" : "AROME (llevado a 250 m)";
+    $$("#mos-mode option").forEach(x => { x.textContent = x.value === "arome" ? x.textContent : tx(x.dataset.t ||= x.textContent); x.hidden = H() && x.value.startsWith("fog"); });
+    $("#mos-rep").textContent = H() ? "Resumen: HARMONIE-AROME-Aragón frente a HARMONIE" : "Resumen: AROME-Aragón frente a AROME";
+  }
+  async function setSrc(v) {
+    if (v === src) return;
+    src = v;
+    try { localStorage.setItem(SRC_KEY, v); } catch {}
+    KSUM = KS[v];
+    syncSrc();
+    if ($("#mos-on").checked) { await fillDays(); show(); }
+  }
+
   function init() {
     if (!$("#mos-on")) return;
+    $$("#mos-src button").forEach(b => b.addEventListener("click", () => setSrc(b.dataset.s)));
+    syncSrc();
     $("#mos-on").addEventListener("change", async () => {
       const on = $("#mos-on").checked;
       $("#mos-opts").hidden = !on;
@@ -433,7 +519,8 @@ const Mos = (() => {
     // segundo mapa de la pantalla dividida: arranca con la capa en el modo pedido (?mos=día,modo)
     const want = EMBED && PANE.get("mos");
     if (want) {
-      const [d, m] = want.split(",");
+      const [d, m, sr] = want.split(",");
+      if (sr === "harmonie" || sr === "arome") { src = sr; KSUM = KS[sr]; syncSrc(); }
       const go = async () => {
         if (!document.body.classList.contains("editing") || $("#mos-on").checked) return false;
         $("#mos-on").checked = true; $("#mos-opts").hidden = false; setOn(true);

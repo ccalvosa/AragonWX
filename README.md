@@ -506,6 +506,14 @@ que de cada pasada de 12Z y 18Z se guarda la noche siguiente sobre Aragón (recu
 mínima de la noche, y lluvia de la noche y del día (`runs/<día>_<HH>z.npz`, ~0,4 MB). Va a la rama `harmonie-mos`
 con commits que se suman (nunca push forzado), desde el 18-12-2026. Las medidas ya están en la rama `mos`.
 
+**HARMONIE-AROME-Aragón** (`scraper/aragonwx/mos_kf_h.py`, en pruebas, modo edición): el filtro de Kalman de
+AROME-Aragón (`mos_kf.py`, mismas columnas, constantes y filtro) con HARMONIE a 250 m como base en lugar de AROME:
+mínima de la pasada de 12Z de la víspera (si falta, 18Z), interpolada al MDT y llevada a la altitud real con
+−6,5 °C/km desde un relieve suavizado a 5 km. Aprende desde cero con los días archivados. Corre en `mos-kf.yml`
+detrás de AROME-Aragón (si falla, no le afecta) y publica en la rama `mos-kf-h` (fc/D.png, fc/D_harm.png = HARMONIE
+a 250 m, fc/D_st.json, summary.json con la verificación frente a HARMONIE, AROME y AROME-Aragón). En la web, segunda
+pestaña de la caja de mínimas previstas (`js/mos.js`); no prevé niebla.
+
 ## AROME 1,3 km (`scraper/aragonwx/arome.py`)
 
 Los paquetes horarios de Météo-France (`SP1`, `SP2`) cubren toda Francia a 0,01°. No se
