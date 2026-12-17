@@ -1019,13 +1019,13 @@ function drawInterp() {
   const token = (drawInterp.n = (drawInterp.n || 0) + 1);
   // temperatura y rachas: se espera al modelo del terreno (una sola descarga); si falla, krigeado sin altitud
   // lluvia en directo: fuera los pluviómetros que han estado en la nieve (ver snowGauges)
-  let snowOut = [], snowField = null;
+  let snowOut = [];
   const dems = zone.map(() => null);
   const live = kind === "prec" && S.mode !== "hist";
   const ready = Promise.all([
     es ? loadSpain() : null,
     ...(kind === "temp" || kind === "wind" || live ? zone.map((z, i) => Interp.loadDEM(z.dem).then(d => { dems[i] = d; }).catch(e => console.warn("DEM", z.dem, e))) : []),
-    live ? snowGauges(groups.flat(), S.v).then(o => { snowOut = S.rainRaw ? [] : o.out; snowField = o.field; }).catch(e => console.warn("cota de nieve", e)) : null,
+    live ? snowGauges(groups.flat(), S.v).then(o => { snowOut = S.rainRaw ? [] : o.out; }).catch(e => console.warn("cota de nieve", e)) : null,
   ]);
   ready.then(() => setTimeout(() => {
     if (token !== drawInterp.n) return;   // ya se pidió otro dibujo
@@ -1034,7 +1034,6 @@ function drawInterp() {
     zone.forEach((z, i) => {
       const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
       const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: kind === "prec" ? null : dems[i], box: z.box }) : null;
-      if (mod && snowField && dems[i]) mod.snow = { cota: snowField, dem: dems[i] };   // trama donde ha podido nevar
       if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box });
       else if (!z.optional) parts.length = 0;
     });
@@ -1044,9 +1043,8 @@ function drawInterp() {
     interpLayer && map.removeLayer(interpLayer);
     const dec = def.scale === "wind" || def.scale === "hum" ? 0 : 1;
     interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
-    const hatchTxt = mod.snow ? "Trama rayada: por encima de la cota de nieve de AROME; si nevó, la cantidad puede estar infravalorada (pesan más los pluviómetros calefactados: AEMET, CyNP y SAIH)" : "";
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
-      : [snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : "", hatchTxt].filter(Boolean).join(". "),
+      : [snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : ""].filter(Boolean).join(". "),
       snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
     exportLink();
     applyHide();

@@ -335,9 +335,8 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Lluvia que puede haber sido nieve** (interpolación en directo): los pluviómetros calefactados
   (AEMET, Clima y Nieve Pirineos y SAIH) no se quitan nunca y, si algún pluviómetro ha estado por
   encima de la cota de nieve de AROME, pesan mucho más: los demás llevan un error de medida propio
-  (4 veces la meseta los que estaban en la nieve, 1 el resto). Sobre la interpolación, una trama
-  rayada marca el terreno (MDT) por encima de la cota de nieve más baja de AROME en el periodo
-  (−100 m): ahí, si nevó, la cantidad puede estar infravalorada. Sale también en la imagen exportada.
+  (4 veces la meseta los que estaban en la nieve, 1 el resto). (La trama rayada por encima de la cota
+  de nieve se quitó en diciembre de 2026.)
 - **Anomalía de la máxima y la mínima** también en las estaciones no oficiales
   (`scraper/aragonwx/anoms.py`, una vez al día; columnas `xn`/`nn` y `xq`/`nq` de now.json): las
   normales diarias de AEMET (`assets/normals.json`) se interpolan a cada estación con el relieve
