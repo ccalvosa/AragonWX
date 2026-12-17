@@ -444,7 +444,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 136720,ECOWITT,El Villarejo,,40.27061,-1.52601,1530,https://www.ecowitt.net/home/index?id=136720,,,Deficiente,,,,,,1
 212577,ECOWITT,Fañanás,,42.08197,-0.25838,490,https://www.ecowitt.net/home/index?id=212577,,,,,,,,,1
 276720,ECOWITT,Fenés,,42.49442,-0.18069,915,https://www.ecowitt.net/home/index?id=276720,,,,,,,,,1
-235674,ECOWITT,Fraga,,41.51961,0.34797,120,https://www.ecowitt.net/home/index?id=235674,,,,,,,,,1
+235674,ECOWITT,Fraga,,41.51961,0.34797,120,https://www.ecowitt.net/home/index?id=235674,,,,,Deficiente,,,,1
 40961,ECOWITT,Fraga Norte,,41.53619,0.32698,250,https://www.ecowitt.net/home/index?id=40961,,,,,Deficiente,,,,1
 154574,ECOWITT,Fraga Sur,,41.51605,0.35251,115,https://www.ecowitt.net/home/index?id=154574,,,,,,,,,1
 285458,ECOWITT,Fréscano,,41.87564,-1.45242,300,https://www.ecowitt.net/home/index?id=285458,,,,,,,,,1
@@ -628,7 +628,7 @@ IB_PUERTO,IBERICAM,Puertomigalvo - Hotel Mas de Cebrían,Teruel,40.32356,-0.4899
 IB_SANAGU,IBERICAM,San Agustín,Teruel,40.05776,-0.69190,954,https://ibericam.com/el-tiempo/widget.php?station=san-agustin,Davis Vantage VUE,ALTITUD: 959 ZONA HABITADA: SI,,,,,,,1
 IB_SARRION,IBERICAM,Sarrión,Teruel,40.14116,-0.81155,979,https://ibericam.com/el-tiempo/widget.php?station=sarrion,Davis Vantage VUE,ALTITUD: 991 ZONA HABITADA: SI,,,,,,,1
 IB_TORRI,IBERICAM,Torrijas,Teruel,40.02252,-0.95728,1368,https://ibericam.com/el-tiempo/widget.php?station=torrijas,Davis Vantage VUE,ALTITUD: 1359 ZONA HABITADA: SI,,,,,,,1
-IB_LANAVA,IBERICAM,Torrijas - la Nava,Teruel,39.97595,-0.94047,1378,https://ibericam.com/el-tiempo/widget.php?station=torrijas-la-nava,Davis Vantage VUE,ALTITUD: 1490 ZONA HABITADA: NO,,,,,,,1
+IB_LANAVA,IBERICAM,Torrijas - la Nava,Teruel,39.97595,-0.94047,1378,https://ibericam.com/el-tiempo/widget.php?station=torrijas-la-nava,Davis Vantage VUE,ALTITUD: 1490 ZONA HABITADA: NO,,,Deficiente,,,,1
 IB_VALD,IBERICAM,Valdelinares,Teruel,40.39201,-0.60476,1692,https://ibericam.com/el-tiempo/widget.php?station=valdelinares,Davis VP2,ALTITUD: 1692 ZONA HABITADA: SI,,,,,,,1
 IB_PRADO,IBERICAM,Valdelinares - Cuarto del Prado,Teruel,40.42030,-0.60180,1810,https://ibericam.com/el-tiempo/widget.php?station=valdelinares-cuarto-del-prado,Arduino,ALTITUD: 1800 ZONA HABITADA: NO,,,Deficiente,,,,1
 IB_COLLA,IBERICAM,Valdelinares-Collado,Teruel,40.40407,-0.62706,1779,https://ibericam.com/el-tiempo/widget.php?station=valdelinares-collado,Davis VP2,ALTITUD: 1789 ZONA HABITADA: NO Tambien en WC,,,,,,,1
@@ -645,7 +645,7 @@ ESARA2200000022131A,MC,Berbegal,Huesca,41.96100,-0.00200,522,https://www.meteocl
 ESARA2200000022480A,MC,Capella,Huesca,42.19435,0.39520,504,https://www.meteoclimatic.net/perfil/ESARA2200000022480A,,,,,,,,,1
 ESARA2200000022002A,MC,Huesca Centro2,Huesca,42.13978,-0.41051,475,https://www.meteoclimatic.net/perfil/ESARA2200000022002A,,Tambien en WU,,,,,,,1
 ESARA2200000022623A,MC,Laguarta,Huesca,42.42963,-0.11262,1639,https://www.meteoclimatic.net/perfil/ESARA2200000022623A,,,,,,,,,1
-ESARA2200000022125A,MC,Laluenga,Huesca,42.00512,-0.04783,486,https://www.meteoclimatic.net/perfil/ESARA2200000022125A,,Tambien en WC,,,,Deficiente,,,1
+ESARA2200000022125A,MC,Laluenga,Huesca,42.00512,-0.04783,486,https://www.meteoclimatic.net/perfil/ESARA2200000022125A,,Tambien en WC,,,Deficiente,Deficiente,,,1
 ESARA2200000022761B,MC,Larues2,Huesca,42.51595,-0.84800,742,https://www.meteoclimatic.net/perfil/ESARA2200000022761B,,Tambien CNP,,,,,,,1
 ESARA2200000022132A,MC,Pertusa,Huesca,42.00124,-0.12873,363,https://www.meteoclimatic.net/perfil/ESARA2200000022132A,,,,,,,,,1
 ESARA2200000022600A,MC,Sabinanigo,Huesca,42.51094,-0.35755,771,https://www.meteoclimatic.net/perfil/ESARA2200000022600A,,Tambien en WC,,,,,,,1
@@ -915,7 +915,7 @@ LEHC,WC,Huesca Pirineos Aeropuerto,Huesca,42.08060,-0.32310,537,https://app.weat
 193624992,WC,Santa Eulalia de la Peña,Huesca,42.26140,-0.40310,1054,https://app.weathercloud.net/d0193624992#current,,,,,,,,,1
 1962785795,WC,Sariñena,Huesca,41.79920,-0.15470,283,https://app.weathercloud.net/d1962785795#current,,,,,,,,,1
 5513091906,WC,Somanes,Huesca,42.60000,-0.60000,1038,https://app.weathercloud.net/d5513091906#current,,,,,,,,,1
-5982694596,WC,Tamarite de Litera,Huesca,41.84750,0.42970,308,https://app.weathercloud.net/d5982694596#current,,,,,,,,,1
+5982694596,WC,Tamarite de Litera,Huesca,41.84750,0.42970,308,https://app.weathercloud.net/d5982694596#current,,,,,Deficiente,,,,1
 4110772573,WC,Tardienta,Huesca,41.97440,-0.53560,386,https://app.weathercloud.net/d4110772573#current,,,,,,,,,1
 9005080500,WC,Tolva,Huesca,42.11060,0.56670,669,https://app.weathercloud.net/d9005080500#current,,,,,,,,,1
 9084668710,WC,Tramacastilla de Tena,Huesca,42.71170,-0.31720,1220,https://app.weathercloud.net/d9084668710#current,,,,,,,,,1
@@ -1187,7 +1187,7 @@ INOVAL59,WU,Novales,Huesca,42.02797,-0.28297,439,https://www.wunderground.com/da
 INUENO4,WU,Nueno,Huesca,42.26684,-0.43894,744,https://www.wunderground.com/dashboard/pws/INUENO4,,Tambien en WU,Deficiente,,,,,,1
 INUENO8,WU,Nueno Urb,Huesca,42.26087,-0.45018,731,https://www.wunderground.com/dashboard/pws/INUENO8,,Tambien en WU,,,,,,,1
 INUENO11,WU,Nueno Urbanización,Huesca,42.26500,-0.45100,726,https://www.wunderground.com/dashboard/pws/INUENO11,,,Deficiente,,,,,,1
-IANSAS26,WU,Olson,Huesca,42.28800,0.13400,536,https://www.wunderground.com/dashboard/pws/IANSAS26,,,,,,,,,1
+IANSAS26,WU,Olson,Huesca,42.28800,0.13400,536,https://www.wunderground.com/dashboard/pws/IANSAS26,,,,,Deficiente,,,,1
 ISABIN21,WU,Orna de Gallego,Huesca,42.45148,-0.43792,755,https://www.wunderground.com/dashboard/pws/ISABIN21,,,,,,,,,1
 IBIESC6,WU,Oros Alto,Huesca,42.60754,-0.31390,845,https://www.wunderground.com/dashboard/pws/IBIESC6,,,,,,,,,1
 IVALLE265,WU,Padarniu,Huesca,42.39263,0.48282,1167,https://www.wunderground.com/dashboard/pws/IVALLE265,,,,,,,,,1
@@ -1701,7 +1701,7 @@ IBINFA7,WU,Binéfar,Huesca,41.82214,0.31759,247,https://www.wunderground.com/das
 ITAMAR22,WU,Tamarite de Litera,Huesca,41.87844,0.38200,413,https://www.wunderground.com/dashboard/pws/ITAMAR22,,,,,,,,,1
 IAZARA1,WU,Azara,Huesca,42.05942,-0.05138,515,https://www.wunderground.com/dashboard/pws/IAZARA1,,,,,,,,,1
 ILAPERDI2,WU,Laperdiguera,Huesca,41.99303,-0.04295,450,https://www.wunderground.com/dashboard/pws/ILAPERDI2,,,,,,,,,1
-IBARBA100,WU,Barbastro,Huesca,42.03366,0.12230,381,https://www.wunderground.com/dashboard/pws/IBARBA100,,,Deficiente,,,,,,1
+IBARBA100,WU,Barbastro,Huesca,42.03366,0.12230,381,https://www.wunderground.com/dashboard/pws/IBARBA100,,,Deficiente,,Deficiente,,,,1
 IZAIDN31,WU,Zaidín,Huesca,41.66442,0.25868,246,https://www.wunderground.com/dashboard/pws/IZAIDN31,,,,,,,,,1
 ITORRE510,WU,Torrente de Cinca,Huesca,41.47700,0.33600,27,https://www.wunderground.com/dashboard/pws/ITORRE510,,,,,,,,,1
 ESARA5000000050170A,MC,Mequinenza (Centro),Zaragoza,41.37000,0.30000,88,https://www.meteoclimatic.net/perfil/ESARA5000000050170A,,,,,,,,,1
@@ -1827,7 +1827,7 @@ IZARAG225,WU,Delicias,Zaragoza,41.64900,-0.91700,223,https://www.wunderground.co
 326676,ECOWITT,EasyWeatherPro-31A7FA,,40.3812,-1.1529,,https://www.ecowitt.net/home/index?id=326676,,,Deficiente,Deficiente,,,,,1
 371654,ECOWITT,Torrecilla del Rebollar,,41.66747,-0.89346,,https://www.ecowitt.net/home/index?id=371654,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 151057,ECOWITT,EasyWeather-WIFID6FA-TORRE,,41.63660,-0.94340,,https://www.ecowitt.net/home/index?id=151057,,,Deficiente,Deficiente,Deficiente,Deficiente,,,0
-361349,ECOWITT,EasyWeatherPro-747CEC,,41.6948,-0.8999,,https://www.ecowitt.net/home/index?id=361349,,,Deficiente,Deficiente,,,,,1
+361349,ECOWITT,EasyWeatherPro-747CEC,,41.6948,-0.8999,,https://www.ecowitt.net/home/index?id=361349,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 362664,ECOWITT,Arens de Lledó,,40.99248,0.27092,,https://www.ecowitt.net/home/index?id=362664,,,,,,,,,1
 307385,ECOWITT,Teruel-Norte_EW,,40.37059,-1.10792,,https://www.ecowitt.net/home/index?id=307385,,,,,,,,,1
 262677,ECOWITT,GW3000A-WIFI0D53,,41.656,-0.9135,,https://www.ecowitt.net/home/index?id=262677,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
@@ -1953,7 +1953,8 @@ ESARA5000000050014A,MC,Zaragoza - Barrio Jesús,,41.66,-0.87,,https://www.meteoc
 WL_b407567ccd86,WL,Geografía_Unizar,,41.64039,-0.89759,,https://www.weatherlink.com/bulletin/b407567c-cd86-42cc-aa8d-853306593037,,,,,,Deficiente,,,1
 376317,ECOWITT,J Ferrando,,42.1504,-0.4179,,https://www.ecowitt.net/home/index?id=376317,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 208710,ECOWITT,Escuela Politécnica Superior (UZ),,42.11903,-0.44821,,https://www.ecowitt.net/home/index?id=208710,,,Deficiente,,,,,,1
-348642,ECOWITT,Fraga,,41.5339,0.3758,,https://www.ecowitt.net/home/index?id=348642,,,Deficiente,,,,,,1
+348642,ECOWITT,Fraga,,41.5339,0.3758,,https://www.ecowitt.net/home/index?id=348642,,,Deficiente,,Deficiente,,,,1
 318176,ECOWITT,MonzonDSA,,41.90248,0.18892,,https://www.ecowitt.net/home/index?id=318176,,,Deficiente,,,,,,1
 335512,ECOWITT,Tierz,,42.13197,-0.35378,,https://www.ecowitt.net/home/index?id=335512,,,Deficiente,,,,,,1
 308271,ECOWITT,Huesca,,42.1188,-0.4262,,https://www.ecowitt.net/home/index?id=308271,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
+340644,ECOWITT,Polígono Barbastro,,42.01245,0.09477,,https://www.ecowitt.net/home/index?id=340644,,,,,,,,,1
