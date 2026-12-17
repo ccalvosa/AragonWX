@@ -8,7 +8,7 @@ Avisos de fallo como incidencias de GitHub (llegan por correo a quien vigila el 
 
   python -m aragonwx.alerts --watchdog
         Desde el workflow watchdog (cada 30 min): comprueba que los bucles siguen vivos
-        (now.json con menos de 40 min, AROME publicado hace menos de 9 h). Si no, relanza
+        (now.json con menos de 40 min, AROME publicado hace menos de 9 h, HARMONIE hace menos de 14 h). Si no, relanza
         el workflow y abre una incidencia; la cierra cuando vuelve a funcionar.
 
 Necesita GH_TOKEN (o GITHUB_TOKEN) y GITHUB_REPOSITORY.
@@ -129,6 +129,9 @@ def watchdog():
          "Los datos de las estaciones no se actualizan"),
         ("[alerta] update-arome parado", "arome.yml", f"{raw}/arome/manifest.json", "generated", 9 * 3600,
          "AROME no publica una pasada nueva"),
+        # HARMONIE: pasadas cada 6 h, completas en OpenData ~4 h después
+        ("[alerta] update-harmonie parado", "harmonie.yml", f"{raw}/harmonie/manifest.json", "generated", 14 * 3600,
+         "HARMONIE-AROME (AEMET) no publica una pasada nueva"),
         # el radar publica una imagen cada 5 min (llegan con ~6 min de retraso)
         ("[alerta] update-radar parado", "radar.yml", f"{raw}/radar/manifest.json", radar_ts, 40 * 60,
          "El radar de Zaragoza no publica imágenes nuevas"),

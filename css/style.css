@@ -329,6 +329,9 @@ body.side-open .map-tools { right: 404px; }
 #radar-gif { margin-top: 0.45rem; }
 .tm-title small { display: block; color: var(--muted); font-weight: 500; font-size: 0.7rem; }
 .tm-extra { margin-top: 0.6rem; }
+.tm-tabs { display: flex; margin-bottom: 0.3rem; }
+.tm-tabs button { flex: 1; font-weight: 700; }
+.tm-tabs + .tm-title { margin-bottom: 0.45rem; }
 .tm-extra .hint { margin-top: 0.4rem; }
 .tool-btn.on { background: var(--accent); color: var(--accent-fg); }
 

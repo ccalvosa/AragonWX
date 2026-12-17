@@ -1281,7 +1281,7 @@ function initToolMenus() {
   syncTools();
 }
 const SATNAME = { ir: "Infrarrojo", vis: "Visible", geo: "GeoColor" };
-const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", t2m: "temperatura", snow: "nieve", cota: "cota de nieve", tx: "máxima del día", tn: "mínima del día", gx: "racha máxima del día" };
+const MODELNAME = { pr1: "lluvia 1 h", pacc: "acumulada", gust: "racha", wind: "viento", t2m: "temperatura", snow: "nieve", cota: "cota de nieve", tx: "máxima del día", tn: "mínima del día", gx: "racha máxima del día" };
 function syncTools() {
   if (!$("#btn-radar")) return;
   const rm = S.layers.radar ? Radar.mode() : "off", sm = S.layers.sat ? S.sat : "off", am = S.layers.arome ? Arome.current() : "off";
@@ -1294,7 +1294,7 @@ function syncTools() {
   const state = (btn, on, txt) => { $(btn).classList.toggle("on", on); $(btn + " .tool-state").textContent = txt; };
   state("#btn-radar", rm !== "off", ({ zh: "alta resolución", zl: "baja resolución", v: "velocidad" }[rm] || (rm.startsWith("a") ? `lluvia ${rm.slice(1)} h` : "")));
   state("#btn-sat", sm !== "off" || !!S.layers.li, [sm !== "off" && SATNAME[sm].toLowerCase(), S.layers.li && "rayos"].filter(Boolean).join(" + "));
-  state("#btn-model", am !== "off", am !== "off" ? "AROME · " + MODELNAME[am] : "");
+  state("#btn-model", am !== "off", am !== "off" ? Arome.modelShort() + " · " + MODELNAME[am] : "");
   applyHide();
 }
 

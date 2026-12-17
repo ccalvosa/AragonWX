@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=59">
+<link rel="stylesheet" href="css/style.css?v=60">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- visitas (GoatCounter: sin cookies; no cuenta localhost ni el iframe de comparar) -->
@@ -251,7 +251,11 @@
       <div class="tm-extra"><button class="btn ghost sm" id="sat-anim" title="Vídeo (para WhatsApp) o GIF de la animación de la vista actual, con las estaciones si quieres">Exportar animación</button></div>
     </div>
     <div class="tool-menu" id="menu-model" hidden>
-      <div class="tm-title">AROME 1,3 km <small>Météo-France · hasta 51 h</small></div>
+      <div class="seg seg-sm tm-tabs" id="model-tabs" role="tablist" aria-label="Modelo">
+        <button data-m="arome" title="AROME France HD de Météo-France, 0,01° (1,3 km), hasta 51 h">AROME 1,3 km</button>
+        <button data-m="harmonie" title="HARMONIE-AROME de AEMET (OpenData), 0,025° (2,5 km), hasta 72 h">HARMONIE-AROME 2,5 km</button>
+      </div>
+      <div class="tm-title"><small id="model-sub">Météo-France · hasta 51 h</small></div>
       <input type="checkbox" id="lyr-arome" hidden>
       <div class="seg seg-sm seg-wrap tm-opts" id="model-opts">
         <button data-v="off">Apagado</button>
@@ -259,6 +263,7 @@
         <button data-v="pacc">Acumulada</button>
         <button data-v="snow">Nieve</button>
         <button data-v="cota">Cota de nieve</button>
+        <button data-v="wind" hidden>Viento 10 m</button>
         <button data-v="gust">Racha</button>
         <button data-v="t2m">Temperatura</button>
         <button data-v="tx" title="Máxima de cada día (de la temperatura de cada hora del modelo)">Máxima del día</button>
@@ -290,8 +295,8 @@
 <script src="js/scales.js?v=19"></script>
 <script src="js/kriging.js?v=21"></script>
 <script src="js/forecast.js?v=4"></script>
-<script src="js/app.js?v=97"></script>
-<script src="js/arome.js?v=17"></script>
+<script src="js/app.js?v=98"></script>
+<script src="js/arome.js?v=18"></script>
 <script src="js/radar.js?v=15"></script>
 <script src="js/animexport.js?v=5"></script>
 <script src="js/aemethist.js?v=3"></script>

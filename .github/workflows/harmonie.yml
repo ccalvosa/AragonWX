@@ -1,0 +1,93 @@
+name: update-harmonie
+
+# HARMONIE-AROME 2,5 km de AEMET (OpenData, dominio Península y Baleares) para la capa de
+# modelos del mapa, junto a AROME. Va aparte de update-data y de update-arome para que su
+# descarga (~17 MB por hora de previsión, 73 horas) o sus fallos no afecten a nada más.
+# Mismo esquema que arome.yml: un bucle de ~5,5 h que cada 10 min mira si OpenData ya
+# tiene una pasada nueva completa (con su H+72), la procesa por partes y, cuando tiene
+# las 73 horas, la publica en la rama «harmonie» (un único commit, push forzado). Al
+# terminar se relanza a sí mismo; el cron queda como red de seguridad.
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-harmonie
+  cancel-in-progress: false
+
+jobs:
+  harmonie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      LOOP_MINUTES: 330
+      EVERY: 600
+      BUDGET: 480          # segundos de proceso por vuelta
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements-arome.txt
+
+      - run: pip install -r scraper/requirements-arome.txt
+
+      - name: Pasada ya publicada
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin harmonie 2>/dev/null; then
+            git show FETCH_HEAD:manifest.json 2>/dev/null \
+              | python -c "import json,sys; print(json.load(sys.stdin).get('id', ''))" > out/harmonie_run.txt || true
+          fi
+          echo "publicada: $(cat out/harmonie_run.txt 2>/dev/null || echo ninguna)"
+
+      - name: Bucle de proceso y publicación
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+        run: |
+          git config --global user.name "aragonwx-bot"
+          git config --global user.email "actions@users.noreply.github.com"
+          publish() {
+            rm -rf pubhm && cp -r out/harmonie_pub pubhm
+            run=$(python -c "import json; print(json.load(open('out/harmonie_pub/manifest.json'))['run'])")
+            (
+              cd pubhm
+              git init -q
+              git checkout -q -b harmonie
+              git add .
+              git commit -q -m "harmonie: pasada ${run} [bot]"
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" harmonie
+            ) && python -c "import json; print(json.load(open('out/harmonie_pub/manifest.json'))['id'])" > out/harmonie_run.txt \
+              && echo "publicada la pasada ${run}"
+          }
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          while :; do
+            start=$(date +%s)
+            echo "::group::$(date -u +%FT%TZ)"
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" || echo "::warning::no se pudo actualizar el código"
+            (cd scraper && python -m aragonwx.harmonie --stage ../out/harmonie_stage --publish ../out/harmonie_pub \
+                --published-run "$(cat ../out/harmonie_run.txt 2>/dev/null)" --budget "${BUDGET}") \
+              || echo "::warning::HARMONIE ha fallado"
+            [ -f out/harmonie_ready ] && { publish && rm -f out/harmonie_ready || echo "::warning::no se pudo publicar HARMONIE"; }
+            echo "::endgroup::"
+            now=$(date +%s)
+            [ $(( now + EVERY )) -lt $end ] || break
+            sleep $(( EVERY - (now - start) > 0 ? EVERY - (now - start) : 1 ))
+          done
+
+      - name: Relanzar la cadena
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run harmonie.yml --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"

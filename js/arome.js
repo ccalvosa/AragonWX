@@ -1,5 +1,6 @@
 /* ==========================================================
-   AROME France HD 1,3 km (Météo-France) sobre el mapa.
+   Modelos sobre el mapa: AROME France HD 1,3 km (Météo-France) y
+   HARMONIE-AROME 2,5 km (AEMET), con una pestaña para cada uno.
 
    Los PNG traen un valor codificado por píxel (escala de grises,
    255 = sin dato) en una rejilla de 0,01° cuyas filas ya están
@@ -8,14 +9,25 @@
    celda nativa que lo contiene (sin interpolar ni suavizar), así a
    cualquier zoom se ve la resolución real del modelo.
 
-   Lo publica scraper/aragonwx/arome.py en la rama «arome».
+   Los publican scraper/aragonwx/arome.py en la rama «arome» y
+   scraper/aragonwx/harmonie.py en la rama «harmonie» (mismo formato).
    ========================================================== */
 
 const Arome = (() => {
+  const MODELS = {
+    arome:    { branch: "arome", name: "AROME 1,3 km", short: "AROME", src: "Météo-France", sub: "Météo-France · hasta 51 h",
+                note: "AROME (Météo-France)", vars: ["pr1", "pacc", "snow", "cota", "gust", "t2m", "tx", "tn", "gx"] },
+    harmonie: { branch: "harmonie", name: "HARMONIE-AROME 2,5 km", short: "HARMONIE", src: "AEMET", sub: "AEMET · hasta 72 h",
+                note: "HARMONIE-AROME (AEMET)", vars: ["pr1", "pacc", "wind", "gust", "t2m", "tx", "tn", "gx"] },
+  };
+  const MODEL_KEY = "aragonwx-model-src";
+  let model = "arome";
+  try { const m = localStorage.getItem(MODEL_KEY); if (MODELS[m]) model = m; } catch {}
   const VARS = {
     pr1:  { label: "Lluvia en 1 hora", unit: "mm", scale: "prec1h", dec: 1, dec0: c => (c / 25) ** 2, min: 0.1 },
     pacc: { label: "Lluvia acumulada desde el inicio", unit: "mm", scale: "prec", dec: 1, dec0: c => (c / 16) ** 2, min: 0.1 },
     gust: { label: "Racha máxima en la hora", unit: "km/h", scale: "wind", dec: 0, dec0: c => c, min: -1 },
+    wind: { label: "Viento medio a 10 m", unit: "km/h", scale: "wind", dec: 0, dec0: c => c, min: -1 },
     snow: { label: "Nieve acumulada desde el inicio", unit: "cm", scale: "snow", dec: 1, dec0: c => (c / 25) ** 2, min: 0.2 },
     cota: { label: "Cota de nieve si precipita (calculada a 2,5 km)", unit: "m", scale: "cota", dec: 0, dec0: c => c * 20, min: -1 },
     t2m:  { label: "Temperatura a 2 m", unit: "°C", scale: "temp", dec: 1, dec0: c => c / 2.5 - 40, min: -99 },
@@ -44,7 +56,7 @@ const Arome = (() => {
   tip.className = "arome-tip"; tip.hidden = true;
   document.querySelector(".mapapp").appendChild(tip);
 
-  const base = () => (LOCAL ? "out/arome_pub/" : `https://raw.githubusercontent.com/${REPO}/arome/`);
+  const base = (mdl = model) => (LOCAL ? `out/${MODELS[mdl].branch}_pub/` : `https://raw.githubusercontent.com/${REPO}/${MODELS[mdl].branch}/`);
   const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 
   /* tabla de color por tramos indexada por código·SUB (SUB da precisión a los bordes) */
@@ -152,7 +164,7 @@ const Arome = (() => {
 
   /* ---------- fotogramas ---------- */
   function frame(key, h, m = M) {
-    const k = `${m.run}|${key}:${h}`;
+    const k = `${m._base}|${m.run}|${key}:${h}`;
     if (cache.has(k)) return cache.get(k);
     const p = new Promise((res, rej) => {
       const img = new Image();
@@ -168,7 +180,7 @@ const Arome = (() => {
         res(codes);
       };
       img.onerror = () => rej(new Error("no se pudo cargar " + k));
-      img.src = `${base()}${key}_${String(h).padStart(2, "0")}.png?r=${encodeURIComponent(m.run)}`;
+      img.src = `${m._base}${key}_${String(h).padStart(2, "0")}.png?r=${encodeURIComponent(m.run)}`;
     });
     cache.set(k, p);
     p.catch(() => cache.delete(k));
@@ -179,16 +191,24 @@ const Arome = (() => {
   async function start() {
     if (S.anim === "obs10") stopTimebar();
     for (const k of ["radar", "sat", "li"]) if (S.layers[k]) { S.layers[k] = false; $("#lyr-" + k).checked = false; await toggleLayer(k); }
-    try { M = await getJSON(base() + "manifest.json" + bust()); }
-    catch { S.layers.arome = false; $("#lyr-arome").checked = false; $("#arome-mode").hidden = true; return toast("AROME todavía no está disponible."); }
+    const mdl = model;
+    let m;
+    try { m = await getJSON(base(mdl) + "manifest.json" + bust()); m._base = base(mdl); }
+    catch {
+      S.layers.arome = false; $("#lyr-arome").checked = false; stop(); syncModelUI();
+      if (typeof syncTools === "function") syncTools();
+      return toast(`${MODELS[mdl].name} todavía no está disponible.`);
+    }
+    if (mdl !== model) return;   // se ha cambiado de pestaña mientras cargaba
+    M = m;
     cache.clear();
     // variables que no trae esta pasada (p. ej. la nieve, antes de la primera pasada que la incluye): sin botón
     const has = k => (M.hours[k] || []).length > 0;
     $$("#model-opts button").forEach(b => { if (VARS[b.dataset.v]) b.hidden = !has(b.dataset.v); });
-    if (!has(v)) v = "pr1";
+    if (!has(v)) v = has("pr1") ? "pr1" : "t2m";
     $("#arome-mode").hidden = false;
     const run = new Date(M.run);
-    $("#arome-info").textContent = `Pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC (${run.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })} hora peninsular) del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })} · hasta H+${String(Math.max(...Object.values(M.hours).flat())).padStart(2, "0")} · Météo-France`;
+    $("#arome-info").textContent = `Pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC (${run.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })} hora peninsular) del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })} · hasta H+${String(Math.max(...Object.values(M.hours).flat())).padStart(2, "0")} · ${MODELS[model].src}`;
     applyHide();
     field ||= new FieldLayer();
     if (!map.hasLayer(field)) field.addTo(map);
@@ -196,6 +216,7 @@ const Arome = (() => {
   }
 
   function setVar(key, first) {
+    if (M && !(M.hours[key] || []).length) key = (M.hours.pr1 || []).length ? "pr1" : "t2m";   // variable que este modelo no tiene
     v = key;
     $$("#arome-mode button").forEach(b => b.classList.toggle("on", b.dataset.av === key));
     if (!M) return;
@@ -212,7 +233,7 @@ const Arome = (() => {
     TB.i = Math.max(0, Math.min(TB.i, TB.frames.length - 1));
     r.value = TB.i;
     $("#timebar").hidden = false;
-    $("#tb-what").textContent = "AROME 1,3 km";
+    $("#tb-what").textContent = MODELS[model].name;
     legend();
     show(TB.i);
   }
@@ -245,7 +266,7 @@ const Arome = (() => {
 
   function legend() {
     const d = VARS[v];
-    renderLegend({ label: `AROME 1,3 km · ${d.label}`, unit: d.unit, scale: d.scale });
+    renderLegend({ label: `${MODELS[model].name} · ${d.label}`, unit: d.unit, scale: d.scale });
   }
 
   /* valor bajo el ratón: la misma celda que se dibuja */
@@ -265,7 +286,7 @@ const Arome = (() => {
     if (val == null) { tip.hidden = true; return; }
     const d = VARS[v];
     tip.textContent = v === "cota" && val < 20 ? "AROME: nieve hasta el suelo si precipita"
-      : `AROME${d.daily ? " " + d.label.toLowerCase() : ""} ${fmt(d.scale === "temp" ? val : Math.max(val, 0), d.dec)} ${d.unit}`;
+      : `${MODELS[model].short}${d.daily ? " " + d.label.toLowerCase() : ""} ${fmt(d.scale === "temp" ? val : Math.max(val, 0), d.dec)} ${d.unit}`;
     tip.style.left = e.containerPoint.x + 14 + "px";
     tip.style.top = e.containerPoint.y - 10 + "px";
     tip.hidden = false;
@@ -287,7 +308,7 @@ const Arome = (() => {
      Devuelve un array (m o null por punto) o null si no hay AROME. */
   let MC = null, MCt = 0;
   async function cotaMin(points, t0, t1) {
-    if (!MC || Date.now() - MCt > 600e3) { MC = await getJSON(base() + "manifest.json" + bust()); MCt = Date.now(); }
+    if (!MC || Date.now() - MCt > 600e3) { MC = await getJSON(base("arome") + "manifest.json" + bust()); MC._base = base("arome"); MCt = Date.now(); }
     const m = MC, hs = m.hours?.cota || [], r0 = Date.parse(m.run), at = h => r0 + h * 3600e3;
     if (!hs.length || m.grid !== "latlon") return null;
     let sel = hs.filter(h => at(h) >= t0 - 1800e3 && at(h) <= t1 + 1800e3);
@@ -307,7 +328,7 @@ const Arome = (() => {
   /* Campo de la cota de nieve más baja de AROME entre t0 y t1 (ms), en su rejilla nativa (m; Infinity sin
      dato), para la trama de «puede haber nevado» de la interpolación de la lluvia. null si no hay AROME. */
   async function cotaField(t0, t1) {
-    if (!MC || Date.now() - MCt > 600e3) { MC = await getJSON(base() + "manifest.json" + bust()); MCt = Date.now(); }
+    if (!MC || Date.now() - MCt > 600e3) { MC = await getJSON(base("arome") + "manifest.json" + bust()); MC._base = base("arome"); MCt = Date.now(); }
     const m = MC, hs = m.hours?.cota || [], r0 = Date.parse(m.run), at = h => r0 + h * 3600e3;
     if (!hs.length || m.grid !== "latlon") return null;
     let sel = hs.filter(h => at(h) >= t0 - 1800e3 && at(h) <= t1 + 1800e3);
@@ -358,11 +379,31 @@ const Arome = (() => {
     if (!M || !f) return null;
     const run = new Date(M.run), tz = { timeZone: "Europe/Madrid" };
     const when = new Date(f.t).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", ...tz });
-    return { label: `AROME 1,3 km · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.dec,
+    return { label: `${MODELS[model].name} · ${d.label}`, unit: d.unit, scale: d.scale, dec: d.dec,
              when: d.daily ? dayText(f, true).replace(/^./, m => m.toUpperCase())
                : `${when.replace(/^./, m => m.toUpperCase())} · H+${String(f.h).padStart(2, "0")}`,
-             note: `Previsión de AROME (Météo-France), pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", ...tz })}` };
+             note: `Previsión de ${MODELS[model].note}, pasada de las ${String(run.getUTCHours()).padStart(2, "0")} UTC del ${run.toLocaleDateString("es-ES", { day: "numeric", month: "short", ...tz })}` };
   }
-  return { start, stop, show, setVar, legend, cotaMin, cotaField, paint, info, valueAt,
-           redraw: () => field?._draw(), current: () => v, active: () => S.anim === "arome" };
+  /* pestañas AROME / HARMONIE-AROME: con la capa encendida se cambia al momento (misma variable y hora
+     si el otro modelo la tiene); apagada, solo se elige el modelo para la próxima vez */
+  function syncModelUI() {
+    $$("#model-tabs button").forEach(b => b.classList.toggle("on", b.dataset.m === model));
+    $("#model-sub").textContent = MODELS[model].sub;
+    if (!S.layers.arome || !M) $$("#model-opts button").forEach(b => { if (VARS[b.dataset.v]) b.hidden = !MODELS[model].vars.includes(b.dataset.v); });
+  }
+  async function setModel(mdl) {
+    if (!MODELS[mdl] || mdl === model) return;
+    model = mdl;
+    try { localStorage.setItem(MODEL_KEY, mdl); } catch {}
+    M = null;
+    syncModelUI();
+    if (S.layers.arome) await start();
+    if (typeof syncTools === "function") syncTools();
+  }
+  $$("#model-tabs button").forEach(b => b.addEventListener("click", () => setModel(b.dataset.m)));
+  syncModelUI();
+
+  return { start, stop, show, setVar, setModel, legend, cotaMin, cotaField, paint, info, valueAt,
+           redraw: () => field?._draw(), current: () => v, active: () => S.anim === "arome",
+           model: () => model, modelShort: () => MODELS[model].short };
 })();

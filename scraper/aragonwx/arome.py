@@ -85,7 +85,7 @@ ENC = {
 DAY_COVER = (6, 18)   # horas locales que tiene que cubrir la pasada para dar la máxima y la mínima de un día
 
 
-def carry_history(sdir, publish, run):
+def carry_history(sdir, publish, run, branch="arome"):
     """Horas de hoy (hora peninsular) anteriores al inicio de esta pasada, de las pasadas anteriores, para
     que la máxima, la mínima y la racha máxima del día en curso tengan el día entero: ht_<s>.png (t2m) y
     hg_<s>.png (racha), con s = hora UTC en segundos / 3600. De la publicada: sus horas (la más reciente
@@ -102,14 +102,14 @@ def carry_history(sdir, publish, run):
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         try:
-            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", "+arome:refs/remotes/origin/arome"], check=True, timeout=120)
-            tar = subprocess.run(["git", "archive", "origin/arome"], check=True, capture_output=True, timeout=120).stdout
+            subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", f"+{branch}:refs/remotes/origin/{branch}"], check=True, timeout=120)
+            tar = subprocess.run(["git", "archive", f"origin/{branch}"], check=True, capture_output=True, timeout=120).stdout
             with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
                 tf.extractall(tmp, members=[m for m in tf.getmembers()
                                             if re.match(r"(manifest\.json|t2m_\d+\.png|gust_\d+\.png|h[tg]_\d+\.png)$", m.name)])
             prev = tmp if (tmp / "manifest.json").exists() else None
         except Exception as e:   # noqa: BLE001
-            log(f"  AROME: sin la pasada anterior ({type(e).__name__}: {e})")
+            log(f"  {branch}: sin la pasada anterior ({type(e).__name__}: {e})")
     for p in list(sdir.glob("ht_*.png")) + list(sdir.glob("hg_*.png")):
         p.unlink()
     if prev is None:

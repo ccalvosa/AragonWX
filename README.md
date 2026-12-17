@@ -32,6 +32,10 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   hora a hora hasta H+51, con animación y el valor de AROME bajo el ratón. Datos
   abiertos de Météo-France (Licence Ouverte 2.0) procesados en Actions y publicados
   en la rama `arome`. En la vista «Aragón» se recorta al contorno de Aragón; el resto, desde «España».
+- **HARMONIE-AROME 2,5 km de AEMET sobre el mapa** (segunda pestaña del menú *Modelos*):
+  temperatura a 2 m, lluvia en 1 h y acumulada, viento medio a 10 m, racha, y máxima, mínima y
+  racha máxima de cada día, hasta H+72, igual que AROME (misma capa, escalas, recorte a Aragón y
+  animación). De AEMET OpenData, en la rama `harmonie`.
 - **Avisos de AEMET** (Meteoalerta, toda España, cada 30 min): zonas coloreadas por nivel
   (continuas si el aviso está en vigor, discontinuas si es para más tarde), un botón con
   las zonas en aviso en Aragón y el detalle de cada aviso.
@@ -478,6 +482,23 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
 5. **Dominio propio** (opcional): en Settings → Pages → Custom domain, poner
    `estacioneszgz.meteozgz.eu`. En el DNS de meteozgz.eu, crear un `CNAME` de
    `estacioneszgz` a `ccalvosa.github.io`.
+
+## HARMONIE-AROME 2,5 km (`scraper/aragonwx/harmonie.py`)
+
+AEMET OpenData, `/api/modelos/numericos/harmonie/pb/pasada/{00|06|12|18}/alcance/{0..72}/parametro/{p}/formato/grib`
+(clave `AEMET_API_KEY`). Cada petición da un `.tar.gz` con un GRIB1 (tabla local 253) de una pasada,
+un alcance y un parámetro, de **la última pasada de esa hora** (no se puede pedir fecha; la fecha va en
+el nombre del fichero). Se usan 11 (temperatura: el mensaje de 2 m), 61 (precipitación acumulada),
+33-34 (viento u/v a 10, 80 y 100 m; hay que pedirlos juntos, `33-34`, sueltos dan 400) y 228 (racha
+máxima de la última hora). Rejilla lat/lon de 0,025° (30,5–48°N, 19,5°O–9,75°E, filas de sur a norte;
+Península y Baleares, sin Canarias), recortada a 35–44,5°N, 10,5°O–5°E y guardada en los mismos PNG
+que AROME (+ `wind_HH.png`, km/h). La máxima, la mínima y la racha máxima del día salen igual que en
+AROME (`daily_extremes`/`carry_history`, con las horas de hoy de la pasada anterior).
+
+Una pasada se da por completa cuando su H+72 ya está en OpenData (unas 4 h después). Su workflow,
+`.github/workflows/harmonie.yml` (**update-harmonie**), es un bucle como el de AROME: cada 10 min mira
+si hay una pasada nueva (1 petición), la baja (4 peticiones por hora, ~17 MB, unos 6–7 min en total) y
+la publica en la rama `harmonie` (~27 MB).
 
 ## AROME 1,3 km (`scraper/aragonwx/arome.py`)
 
