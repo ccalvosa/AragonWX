@@ -794,3 +794,19 @@ body.mos-err .leaflet-marker-pane .vm-wrap:not(.mos-lbl) { display: none; }
 .mos-leg span { flex: 1; text-align: center; color: #222; padding: 1px 0; }
 
 .mos-t tr.mos-sep td{border-top:1px solid var(--line,#ccc);padding-top:4px}
+
+/* leyenda de la fase de la precipitación (radar) */
+.fase-lg { position: absolute; right: 12px; bottom: 118px; z-index: 600; width: 236px; padding: 0.5rem 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: inherit; font-size: 0.76rem; cursor: pointer; }
+.fase-lg.min > :not(b) { display: none !important; }
+.fase-lg.min { width: auto; }
+.fase-lg > b::after { content: " ▾"; }
+.fase-lg.min > b::after { content: " ▴"; }
+.fase-lg small { color: var(--muted); font-size: 0.66rem; line-height: 1.3; }
+.fase-lg > small:last-child { display: block; margin-top: 0.35rem; }
+.fl-r { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.22rem; }
+.fl-r > span { width: 5.4rem; flex: none; }
+.fl-r > i { display: flex; flex: 1; height: 10px; border-radius: 3px; overflow: hidden; }
+.fl-r em { flex: 1; font-style: normal; }
+.fl-t { margin-top: 0; }
+.fl-t > i { height: auto; overflow: visible; font-size: 0.6rem; color: var(--muted); }
+@media (max-width: 720px) { .fase-lg { bottom: 150px; right: 8px; width: 200px; } }

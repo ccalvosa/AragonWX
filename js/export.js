@@ -563,7 +563,8 @@ const MapExport = (() => {
       // leyenda: solo sus tramos
       const LY = oy + fr.h + 40, cells = d.lscale ? legendCells(d.lscale, d.vmin, d.vmax, String(d.scale).startsWith("prec")) : [];
       if (d.unit) text(`${d.label.replace(/^(AROME 1,3 km|Radar) · /, "")} (${d.unit})`, ox, LY, F(700, 20), c("--fg"), "left", MW);
-      if (cells.length) {
+      if (d.fase) Radar.faseDraw(x, ox, LY + 14, two ? 1.6 : 2.2, c("--muted"));
+      else if (cells.length) {
         const cw = Math.min(70, MW / cells.length), by = LY + 14, every = Math.ceil(cells.length / (two ? 10 : 12));
         cells.forEach(([t, col], i) => {
           x.fillStyle = col; x.fillRect(ox + i * cw, by, cw, 26);

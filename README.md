@@ -324,6 +324,8 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   Activado por defecto; desmarcándolo se ve el radar tal cual. En la **lluvia estimada** el servidor
   publica también el acumulado sin quitar los ecos fijos (`r{h}h_*.png`, clave `raw` de `acc.per`), que es
   el que se enseña con el filtro desmarcado.
+- **Lluvia, aguanieve o nieve** (casilla del menú del radar, apagada por defecto; solo en reflectividad): cada celda
+  se pinta con la paleta de su fase en superficie, calculada con las estaciones. Ver «Fase de la precipitación».
 - **Ocultar las estaciones** también con el satélite y, en el radar, siempre visible en su menú.
 - **Cortes de nuestras lecturas** (redes como el SAIH, que solo dan el dato del momento y cuya
   máxima y mínima calculamos nosotros): si el bucle se queda > 1 h sin leerlas, la máxima (mínima)
@@ -531,6 +533,38 @@ Va en su propio workflow, `.github/workflows/arome.yml` (**update-arome**), sepa
 las estaciones: un bucle que cada 10 min mira si hay una pasada nueva completa (cada 3 h,
 H+00 a H+51), la procesa (unos 3 min, con un máximo de 8 por vuelta) y la publica en la
 rama `arome` (~30 MB). Dependencias en `scraper/requirements-arome.txt`.
+
+## Fase de la precipitación (`scraper/aragonwx/fase_precip.py`)
+
+Distingue lluvia, aguanieve y nieve sobre el radar, al estilo del «Rain or Snow» del Servei Meteorològic de
+Catalunya (Casellas et al. 2021, doi:10.1016/j.jhydrol.2020.125780 y doi:10.1002/qj.4121). El radar es de
+polarización simple: solo dice dónde precipita. La fase sale de las estaciones:
+
+1. Ta y Td de AEMET, SAIH y SIAR (Td de Ta y HR, Magnus/Lawrence 2005), la lectura más cercana en ±30 min. Clima y
+   Nieve Pirineos entra solo con Ta. Se descartan HR < 5 o > 100 %, Td > Ta y lo que se sale de rango.
+2. Regresión lineal con la altitud + IDW de los residuos, a 0,01° (~1 km), con `assets/dem_es.png`.
+3. Tw con la ecuación psicrométrica y la presión estándar a la altitud de cada celda.
+4. Esquema de `CONFIG`: `dt_tw` (nieve si Tw ≤ 0,7 °C, lluvia si ≥ 1,0 °C; el de por defecto), `dt_ks`
+   (Koistinen-Saltikoff: nieve si p ≥ 0,58, lluvia si ≤ 0,40) o `combinado` (si no coinciden, aguanieve).
+
+Todos los parámetros (fuentes, ventana, umbrales, colores…) están en `CONFIG`; al cambiarlo se rehacen las 24 h.
+`update-data` publica en la rama `data`, carpeta `fase/`, una rejilla cada 10 min y `manifest.json`; `js/radar.js` la
+cruza con cada celda del radar, después del filtro de ecos fijos. Por debajo de 10 dBZ, gris (sin clasificar). A rayas,
+**incierta**: a más de 30 km de una estación con humedad o fuera de su rango de altitudes ± 300 m.
+
+**Aficionados**: apagados (`usar_aficionados_ta`). Validación cruzada del 20-12-2026 en las oficiales (un solo
+día): con ellos el EAM de Td sube de 0,81 a 0,95 °C y el de Ta por encima de 1000 m, de 0,80 a 0,91 (0,83 filtrados).
+
+**Limitaciones**
+- Solo usa información de superficie: no detecta capas cálidas en altura ni la lluvia engelante.
+- Los umbrales varían de un episodio a otro; no están calibrados para Aragón.
+- Lejos del radar el haz va alto (unos 2300 m a 100 km y 3500 m a 150 km): puede haber virga o que el viento desplace
+  la precipitación antes de llegar al suelo.
+- Con inversiones, el gradiente único con la altitud es malo lejos de las estaciones; en Francia casi todo es incierto.
+
+**Pruebas**: `python -m unittest discover -s tests`. **Diagnóstico** (PNG de Ta, Td, Tw, fase e incertidumbre, y tabla
+por estación, de cualquier hora de las últimas 24 h; necesita matplotlib):
+`python scripts/diag_fase.py --datos out --hora 2026-12-20T13:10 --salida diag`.
 
 ## SAIH desde GitHub Actions
 

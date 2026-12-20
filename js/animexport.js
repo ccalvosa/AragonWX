@@ -358,7 +358,8 @@ const AnimExport = (() => {
       // banda inferior: leyenda, estaciones y créditos
       ctx.fillStyle = "#fff"; ctx.fillRect(0, H, W, LEG);
       ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#495057";
-      if (stops) {
+      if (info?.fase) Radar.faseDraw(ctx, 8, H + 6, 1, "#495057");
+      else if (stops) {
         const bw = Math.min(16, (W * 0.45) / stops.length);
         stops.forEach(([, c], j) => { ctx.fillStyle = c; ctx.fillRect(8 + j * bw, H + 6, bw, 10); });
         ctx.fillStyle = "#495057";

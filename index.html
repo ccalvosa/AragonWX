@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="css/style.css?v=60">
+<link rel="stylesheet" href="css/style.css?v=61">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- visitas (GoatCounter: sin cookies; no cuenta localhost ni el iframe de comparar) -->
@@ -229,6 +229,9 @@
         <label class="check" title="Reflectividad por debajo de 0 dBZ: casi nunca es precipitación"><input type="checkbox" id="radar-neg"> Quitar los dBZ negativos</label>
         <label class="check" title="Ecos débiles (por debajo de 10 dBZ): llovizna muy floja, nubes o ruido"><input type="checkbox" id="radar-low"> Quitar los menores de 10 dBZ</label>
       </div>
+      <div class="tm-extra">
+        <label class="check" title="Colorea la reflectividad según sea lluvia, aguanieve o nieve en superficie, con la temperatura y la humedad de las estaciones. Es una estimación. No se aplica a la velocidad ni a la lluvia estimada"><input type="checkbox" id="radar-fase"> Distinguir lluvia, aguanieve y nieve</label>
+      </div>
       <div id="radar-mode" class="tm-extra" hidden>
         <div class="radar-info" id="radar-info"></div>
         <label class="tm-range">Opacidad <input type="range" id="radar-op" min="20" max="100" step="5" aria-label="Opacidad del radar"> <span id="radar-op-v"></span></label>
@@ -301,13 +304,13 @@
 <script src="js/forecast.js?v=4"></script>
 <script src="js/app.js?v=99"></script>
 <script src="js/arome.js?v=18"></script>
-<script src="js/radar.js?v=15"></script>
-<script src="js/animexport.js?v=5"></script>
+<script src="js/radar.js?v=16"></script>
+<script src="js/animexport.js?v=6"></script>
 <script src="js/aemethist.js?v=3"></script>
 <script src="js/avisos.js?v=4"></script>
 <script src="js/rarity.js?v=3"></script>
 <script src="js/summary.js?v=9"></script>
-<script src="js/export.js?v=22"></script>
+<script src="js/export.js?v=23"></script>
 <script src="js/mos.js?v=20"></script>
 <script src="js/editor.js?v=15"></script>
 <script src="js/tour.js?v=1"></script>
