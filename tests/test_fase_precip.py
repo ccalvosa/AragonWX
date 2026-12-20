@@ -35,7 +35,8 @@ class Termodinamica(unittest.TestCase):
 
 class Clasificacion(unittest.TestCase):
     def test_bordes_tw(self):
-        self.assertEqual(F.fase_tw(np.array([0.7, 0.701, 0.999, 1.0])).tolist(), [F.NIEVE, F.AGUANIEVE, F.AGUANIEVE, F.LLUVIA])
+        n, ll = CFG["tw_nieve"], CFG["tw_lluvia"]
+        self.assertEqual(F.fase_tw(np.array([n, n + 0.001, ll - 0.001, ll])).tolist(), [F.NIEVE, F.AGUANIEVE, F.AGUANIEVE, F.LLUVIA])
 
     def test_bordes_ks(self):
         def ta(p, hr=90.0):   # Ta que da esa probabilidad

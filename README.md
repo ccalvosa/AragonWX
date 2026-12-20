@@ -544,7 +544,7 @@ polarización simple: solo dice dónde precipita. La fase sale de las estaciones
    Nieve Pirineos entra solo con Ta. Se descartan HR < 5 o > 100 %, Td > Ta y lo que se sale de rango.
 2. Regresión lineal con la altitud + IDW de los residuos, a 0,01° (~1 km), con `assets/dem_es.png`.
 3. Tw con la ecuación psicrométrica y la presión estándar a la altitud de cada celda.
-4. Esquema de `CONFIG`: `dt_tw` (nieve si Tw ≤ 0,7 °C, lluvia si ≥ 1,0 °C; el de por defecto), `dt_ks`
+4. Esquema de `CONFIG`: `dt_tw` (nieve si Tw ≤ 1,2 °C, lluvia si ≥ 1,5 °C; el de por defecto), `dt_ks`
    (Koistinen-Saltikoff: nieve si p ≥ 0,58, lluvia si ≤ 0,40) o `combinado` (si no coinciden, aguanieve).
 
 Todos los parámetros (fuentes, ventana, umbrales, colores…) están en `CONFIG`; al cambiarlo se rehacen las 24 h.
@@ -557,7 +557,8 @@ día): con ellos el EAM de Td sube de 0,81 a 0,95 °C y el de Ta por encima de 1
 
 **Limitaciones**
 - Solo usa información de superficie: no detecta capas cálidas en altura ni la lluvia engelante.
-- Los umbrales varían de un episodio a otro; no están calibrados para Aragón.
+- Los umbrales varían de un episodio a otro. Los de Tw eran 0,7 y 1,0 °C y se subieron a 1,2 y 1,5 °C el 20-12-2026
+  porque nevaba en Jaca con Tw de 1,1 °C: es un ajuste con un solo episodio, no una calibración.
 - Lejos del radar el haz va alto (unos 2300 m a 100 km y 3500 m a 150 km): puede haber virga o que el viento desplace
   la precipitación antes de llegar al suelo.
 - Con inversiones, el gradiente único con la altitud es malo lejos de las estaciones; en Francia casi todo es incierto.

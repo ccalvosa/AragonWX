@@ -59,7 +59,9 @@ CONFIG = {
     "psicrometro": 6.62e-4,                     # 1/°C, psicrómetro ventilado
     # --- clasificación ---
     "esquema": "dt_tw",                         # dt_tw | dt_ks | combinado
-    "tw_nieve": 0.7, "tw_lluvia": 1.0,          # °C: nieve si Tw <= ; lluvia si Tw >=
+    # °C: nieve si Tw <= ; lluvia si Tw >= . Subidos de 0,7 y 1,0 (Casellas et al.) el 20-12-2026: nevaba en Jaca
+    # y el esquema daba lluvia con Tw de 1,1 °C. Ajuste con un solo episodio.
+    "tw_nieve": 1.2, "tw_lluvia": 1.5,
     "ks_nieve": 0.58, "ks_lluvia": 0.40,        # p(nieve): nieve si >= ; lluvia si <=
     # --- radar y colores (los usa la web) ---
     "dbz_min": 10.0,
