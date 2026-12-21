@@ -155,6 +155,8 @@ const Rarity = (() => {
     return r;
   }
 
+  /* «1,9 °C por debajo de lo normal» */
+  const rel = a => (Math.abs(a) < 0.05 ? "en lo normal" : `${fmt(Math.abs(a))} °C por ${a > 0 ? "encima" : "debajo"} de lo normal`);
   const badge = r => `<span class="badge rare-b" style="--c:${LV[r.level].col}">${LV[r.level].name}</span>`;
 
   function stationHTML(s) {
@@ -166,7 +168,7 @@ const Rarity = (() => {
     const out = ["x", "n"].map(k => judge(s, k)).filter(Boolean);
     if (!out.length) return "";
     return `<div class="rare-box"><h3 class="block-title">¿Cómo de raro es hoy?</h3>
-      ${out.map(r => `<p class="small"><b>${r.word[0].toUpperCase() + r.word.slice(1)} ${fmt(r.v)} °C</b> (${signed(r.a)} °C sobre la normal)</p>
+      ${out.map(r => `<p class="small"><b>${r.word[0].toUpperCase() + r.word.slice(1)} ${fmt(r.v)} °C</b> (${rel(r.a)})</p>
         <div class="rare-line">${badge(r)} ${r.text}</div>`).join("")}
       <p class="hint">Comparado con los ${out[0].nyears} años de la serie de AEMET (desde ${out[0].y0}), ±${R.half} días alrededor de hoy. Máxima y mínima de hoy hasta ahora.</p></div>`;
   }
@@ -195,7 +197,7 @@ const Rarity = (() => {
     if (gen && (!top || gen.level >= top.level)) {
       b.style.setProperty("--c", LV[gen.level].col);
       b.dataset.id = ""; b.dataset.reg = reg;
-      b.querySelector(".tl-txt").textContent = `${REG[reg]} hoy: ${gen.word} ${signed(gen.a)} °C sobre lo normal · ${LV[gen.level].name.toLowerCase()}`;
+      b.querySelector(".tl-txt").textContent = `${REG[reg]} hoy: ${gen.word} ${rel(gen.a)} · ${LV[gen.level].name.toLowerCase()}`;
       b.title = `${REG[reg]} en conjunto (${gen.n} estaciones de AEMET): ${gen.text}`;
     } else {
       b.style.setProperty("--c", LV[top.level].col);
@@ -209,7 +211,7 @@ const Rarity = (() => {
     const rs = ["x", "n"].map(k => general(reg, k)).filter(Boolean);
     if (!rs.length) return "";
     return `<div class="rare-gen"><b>${REG[reg]} en conjunto</b> <span class="muted small">(media de ${rs[0].n} estaciones de AEMET)</span>
-      ${rs.map(r => `<div class="rare-line">${badge(r)} <b>${r.word[0].toUpperCase() + r.word.slice(1)} ${signed(r.a)} °C</b> sobre lo normal. ${r.text}</div>`).join("")}</div>`;
+      ${rs.map(r => `<div class="rare-line">${badge(r)} <b>${r.word[0].toUpperCase() + r.word.slice(1)} ${rel(r.a)}</b>. ${r.text}</div>`).join("")}</div>`;
   }
 
   function summaryHTML() {

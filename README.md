@@ -50,7 +50,13 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
 - **Récords de cada estación** en su ficha: máxima y mínima más altas y más bajas, lluvia
   en un día y racha, con su fecha. Para AEMET, de su serie oficial completa
   (aemet-explorer); para el resto, de `history/` filtrado de errores (`records.py`).
-  «¡Récord hoy!» si el valor del día ya lo supera.
+  «¡Récord hoy!» si el valor del día ya lo supera. Con menos de un año de datos se llaman
+  «Extremos registrados», sin pestañas ni aviso de récord.
+- **Móvil** (≤ 820 px): barra inferior con Variable, Radar, Satélite, Modelos, Resumen y Ranking;
+  paneles y menús son hojas que suben desde abajo, de una en una (se cierran con ✕ o deslizando
+  hacia abajo). La lupa abre el buscador a todo el ancho. Leyenda, barra de tiempo, créditos y
+  escala van apilados con los altos que mide `Mobile` (`app.js`). Comparar y el tema están al
+  final del panel «Variable»; al comparar dos mapas se usa la disposición compacta, sin barra.
 - **App instalable** (PWA: `manifest.webmanifest`, `sw.js`): en el móvil, «Añadir a
   pantalla de inicio». El código se pide siempre a la red primero (sin versiones viejas)
   y la web abre sin conexión; los datos nunca se guardan.
@@ -350,7 +356,7 @@ descarga los datos cada 10 minutos y los publica en la rama `data`.
   aemet-explorer); con ≥ 30 días y estable. Probado con las estaciones de AEMET como si fueran de
   aficionado (82 de Aragón, 9/12/2026): error de la normal de la máxima 0,65 → 0,56 °C y de la
   mínima 0,98 → 0,51 °C (las inversiones salen en el desfase de cada sitio). En el mapa, las que
-  solo tienen la normal interpolada llevan borde punteado y en la ficha «normal ≈ … ?»; en la
+  solo tienen la normal interpolada llevan borde punteado y en la ficha «≈ …, poco fiable»; en la
   interpolación de la anomalía pesan menos (error propio 1 o 3 veces la meseta).
 - **«Polos del frío» de Ibericam** (Ababuj, Alfambra, Aguilar, Cedrillas-Las Ventanas, Fortanete-Las
   Dehesas, Jarque, Javalambre, La Cespedosa, El Portero, Las Motorritas, Hoyalta, Torrijas-La Nava,

@@ -203,7 +203,7 @@ async function loadNow(first) {
     BYID = new Map(STATIONS.map(s => [s.id, s]));
     applyRainRaw();
     applyNormals();
-    $("#updated").textContent = `Datos de las ${hhmm(doc.ts)}`;
+    $("#updated").innerHTML = `<span class="lp-long">Datos de las </span>${hhmm(doc.ts)}`;
     $("#live-pill").classList.toggle("stale", Date.now() / 1000 - doc.ts > 40 * 60);
     $("#live-pill").title = `Generado ${new Date(doc.ts * 1000).toLocaleString("es-ES")} (${ago(doc.ts)})`;
     renderStats();
@@ -248,14 +248,19 @@ function applyNormals() {
     if (n.n) { s.nn = normalAt(n.n, doy); s.nnp = n.np; s.na = s.tn != null ? Math.round((s.tn - s.nn) * 10) / 10 : null; }
   }
 }
-/* «normal 8,4» (AEMET) o «normal ≈ 8,4» (estimada) con su explicación */
+/* «0,6° más de lo normal (11,0)»; la normal es la de AEMET o, en el resto de redes, una estimada («≈») con su explicación */
 function normTxt(s, k) {
-  const v = s[k + "n"];
-  if (s.src === "AEMET") return `normal ${fmt(v)}`;
+  const v = s[k + "n"], a = s[k + "a"];
+  const say = (n, why) => {
+    const ref = why ? `<span title="${why}">${n}</span>` : n;
+    if (a == null) return `lo normal: ${ref}`;
+    return a === 0 ? `<b>igual</b> que lo normal (${ref})` : `<b>${fmt(Math.abs(a))}° ${a > 0 ? "más" : "menos"}</b> de lo normal (${ref})`;
+  };
+  if (s.src === "AEMET") return say(fmt(v), "");
   const q = s[k + "q"], why = q === "c"
     ? "Normal estimada: normales de AEMET interpoladas con el relieve y corregidas con el histórico de esta estación (su desfase habitual)"
     : "Normal estimada solo con las normales de AEMET interpoladas con el relieve (sin histórico suficiente para corregirla): menos fiable, error típico de 1 °C y más en valles con inversión";
-  return `<span title="${why}">normal ≈ ${fmt(Math.round(v * 10) / 10 + 0)}${q === "c" ? "" : " ?"}</span>`;
+  return say(`≈ ${fmt(Math.round(v * 10) / 10 + 0)}${q === "c" ? "" : ", poco fiable"}`, why);
 }
 const signed = (v, d = 1) => (v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d));
 
@@ -371,7 +376,7 @@ function buildControls() {
   $("#btn-sum").addEventListener("click", () => (S.side === "summary" ? closeSide() : Summary.open()));
   $("#side-close").addEventListener("click", closeSide);
   const togglePanel = () => {
-    if (innerWidth <= 820) return document.body.classList.toggle("controls-open");
+    if (isMobile()) return Mobile.panel();
     S.ctlHidden = !S.ctlHidden;
     syncPanel();
     savePrefs();
@@ -394,6 +399,7 @@ function buildControls() {
     if ((e.key !== "p" && e.key !== "P") || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
     e.preventDefault(); togglePanel();
   });
+  Mobile.init(togglePanel);
   $("#btn-locate").addEventListener("click", () => {
     if (!navigator.geolocation) return toast("Tu navegador no permite la geolocalización.");
     navigator.geolocation.getCurrentPosition(p => map.flyTo([p.coords.latitude, p.coords.longitude], 11),
@@ -1237,7 +1243,10 @@ function initToolMenus() {
   $$(".map-tools [data-menu]").forEach(b => b.addEventListener("click", async e => {
     e.stopPropagation();
     const kind = TOOL_KIND[b.id];
-    if (kind && !e.target.closest(".caret")) {
+    if (isMobile()) { Mobile.closePanel(); if (S.side) closeSide(); }
+    // en la barra inferior del móvil no hay flecha: encendido, el botón abre o cierra su menú (que tiene «Apagado»)
+    const tab = isMobile() && !document.body.classList.contains("compare") && toolOn(kind);
+    if (kind && !tab && !e.target.closest(".caret")) {
       const m = $("#" + b.dataset.menu);
       closeMenus();
       if (toolOn(kind)) {   // encendido: se apaga
@@ -1522,14 +1531,91 @@ function showObs10Frame(k) {
   stationsLayer.addTo(map);
 }
 
+/* ---------------------------------------------------------- móvil */
+/* Barra inferior con los botones, hojas que suben desde abajo (de una en una) y buscador a todo el ancho.
+   Al comparar (dos mapas) la pantalla es pequeña y se mantiene la disposición compacta de siempre. */
+const isMobile = () => innerWidth <= 820;
+const Mobile = (() => {
+  const body = document.body;
+  let moving = false;
+  map.on("movestart", () => (moving = true)).on("moveend", () => (moving = false));
+  const syncBtn = () => {
+    const on = body.classList.contains("controls-open");
+    $("#btn-vars").classList.toggle("on", on);
+    $("#btn-vars").setAttribute("aria-expanded", String(on));
+  };
+  function closePanel() { body.classList.remove("controls-open"); syncBtn(); }
+  function panel() {
+    const open = !body.classList.contains("controls-open");
+    if (open) { closeMenus(); if (S.side) closeSide(); }
+    body.classList.toggle("controls-open", open);
+    syncBtn();
+  }
+  function search(open) {
+    body.classList.toggle("search-open", open);
+    $("#btn-search").setAttribute("aria-expanded", String(open));
+    if (open) $("#search").focus(); else { $("#search").value = ""; $("#search-results").hidden = true; }
+  }
+  /* la estación elegida no se queda debajo de su ficha */
+  function reveal(lat, lon) {
+    if (!isMobile()) return;
+    const go = () => {
+      if (!S.side || $("#side").hidden) return;
+      const free = $("#side").getBoundingClientRect().top - $("#map").getBoundingClientRect().top;
+      const p = map.latLngToContainerPoint([lat, lon]);
+      if (free > 90 && (p.y > free - 30 || p.y < 50)) map.panBy([0, p.y - free / 2 - 15]);
+    };
+    if (moving) map.once("moveend", go); else setTimeout(go, 60);   // si el mapa vuela hacia ella, se coloca al llegar
+  }
+  /* deslizar hacia abajo desde la parte alta de una hoja la cierra */
+  function swipe(el, close) {
+    let y0 = null, x0 = 0;
+    el.addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      y0 = e.touches.length === 1 && t.clientY - el.getBoundingClientRect().top < 64 && $(".dock-scroll", el).scrollTop <= 0 ? t.clientY : null;
+      x0 = t.clientX;
+    }, { passive: true });
+    el.addEventListener("touchend", e => {
+      if (y0 == null || !isMobile()) return;
+      const t = e.changedTouches[0], dy = t.clientY - y0;
+      if (dy > 60 && dy > 2 * Math.abs(t.clientX - x0)) close();
+      y0 = null;
+    }, { passive: true });
+  }
+  function init(toggle) {
+    $("#btn-vars").addEventListener("click", toggle);
+    $("#btn-search").addEventListener("click", () => search(true));
+    // en «click» y no antes: si se quitara al tocar, el mismo toque caería en la lupa que hay debajo
+    $("#search-close").addEventListener("mousedown", e => e.preventDefault());
+    $("#search-close").addEventListener("click", () => { search(false); $("#search").blur(); });
+    $("#search").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("#search")) search(false); }, 200));
+    $("#m-compare").addEventListener("click", () => { closePanel(); $("#btn-compare").click(); });
+    $("#m-theme").addEventListener("click", () => $("#theme-toggle").click());
+    // al elegir variable se cierra el panel para ver el mapa; tocar el mapa también lo cierra
+    $("#var-groups").addEventListener("click", e => { if (isMobile() && e.target.closest("button")) closePanel(); });
+    $("#map").addEventListener("pointerdown", () => { if (isMobile()) closePanel(); });
+    swipe($("#controls"), closePanel);
+    swipe($("#side"), closeSide);
+    // la leyenda y la barra de tiempo cambian de alto: lo que va encima se coloca con estas medidas
+    const ro = new ResizeObserver(() => {
+      body.style.setProperty("--lg-h", $("#legend").offsetHeight + "px");
+      body.style.setProperty("--tb-h", ($("#timebar").offsetHeight ? $("#timebar").offsetHeight + 6 : 0) + "px");
+    });
+    ro.observe($("#legend")); ro.observe($("#timebar"));
+  }
+  return { init, panel, closePanel, reveal };
+})();
+
 /* ---------------------------------------------------------- panel lateral */
 function openSide(kind, html) {
+  if (isMobile()) { Mobile.closePanel(); closeMenus(); }
   S.side = kind;
   document.body.classList.toggle("side-wide", S.wide && (kind === "station" || kind === "point"));
   $("#side-body").innerHTML = html;
   $("#side").hidden = false;
   document.body.classList.add("side-open");
   $("#btn-rank").classList.toggle("on", kind === "rank");
+  $("#btn-sum").classList.toggle("on", kind === "summary");
 }
 function closeSide() {
   S.side = null; S.sel = null;
@@ -1537,6 +1623,7 @@ function closeSide() {
   $("#side").hidden = true;
   document.body.classList.remove("side-open");
   $("#btn-rank").classList.remove("on");
+  $("#btn-sum").classList.remove("on");
   selMarker && map.removeLayer(selMarker);
   if (location.hash.includes("/")) history.replaceState(null, "", location.pathname + location.search);
 }
@@ -1566,8 +1653,8 @@ function openStation(id, fly = true) {
   const ok = st.st === "ok";
   const tiles = [
     tile("Actual", fmt(st.ta), "°C", st.ta != null && colorFor("temp", st.ta), st.t ? hhmm(st.t) : ""),
-    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), [st.tx != null && st.xt ? `a las ${hhmm(st.xt)}` : "", st.xn != null ? `${normTxt(st, "x")} · <b>${signed(st.xa)}</b>` : ""].filter(Boolean).join("<br>")),
-    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), [st.tn != null && st.nt ? `a las ${hhmm(st.nt)}` : "", st.nn != null ? `${normTxt(st, "n")} · <b>${signed(st.na)}</b>` : ""].filter(Boolean).join("<br>")),
+    tile("Máxima", fmt(st.tx), "°C", st.tx != null && colorFor("temp", st.tx), [st.tx != null && st.xt ? `a las ${hhmm(st.xt)}` : "", st.xn != null ? normTxt(st, "x") : ""].filter(Boolean).join("<br>")),
+    tile("Mínima", fmt(st.tn), "°C", st.tn != null && colorFor("temp", st.tn), [st.tn != null && st.nt ? `a las ${hhmm(st.nt)}` : "", st.nn != null ? normTxt(st, "n") : ""].filter(Boolean).join("<br>")),
     tile("Lluvia hoy", fmt(st.pr), "mm", st.pr != null && colorFor("prec", st.pr)),
     tile("Última hora", fmt(st.p1), "mm", st.p1 != null && colorFor("prec1h", st.p1)),
     tile("24 horas", fmt(st.p24), "mm", st.p24 != null && colorFor("prec", st.p24)),
@@ -1590,7 +1677,6 @@ function openStation(id, fly = true) {
       (coinciden la máxima, la mínima y la lluvia día a día): en el mapa y en la interpolación solo se usa una.</p>` : ""}
     ${isRef ? `<div id="ref-box"></div>` : ok ? `<div class="tiles">${tiles}</div>` : ""}
     ${ok && !isRef && st.pj?.length ? `<p class="hint rain-when" title="Cuándo ha ido subiendo hoy la lluvia de esta estación (lecturas cada ~10 min; lo que sube de golpe sin que llueva en las vecinas se oculta)"><b>Cuándo ha sumado lluvia hoy:</b> ${st.pj.map(([t, mm]) => `${hhmm(t)} <span class="${mm >= 1 ? "bad-txt" : ""}">+${fmt(mm)}</span>`).join(" · ")}</p>` : ""}
-    ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
     <div class="badges">${qbadge("Máx", 0)}${qbadge("Mín", 1)}${qbadge("Lluvia", 2)}${qbadge("Viento", 3)}
       ${st.rq ? `<span class="badge warn" title="Lluvia oculta por el control automático: ${esc(st.rq)}">${S.rainRaw && st.rqv ? "Lluvia que se oculta" : "Lluvia oculta"}</span>` : ""}
       ${st.gq ? `<span class="badge warn" title="Racha oculta por el control automático: ${esc(st.gq)}">${S.rainRaw && st.gqv ? "Racha que se oculta" : "Racha oculta"}</span>` : ""}
@@ -1600,16 +1686,19 @@ function openStation(id, fly = true) {
       ${st.tzs ? `<span class="badge warn" title="El contador de lluvia de esta estación se reinicia a otra hora; la lluvia de hoy se calcula sumando incrementos">Lluvia recalculada</span>` : ""}</div>
     ${st.qc?.length ? `<div class="qc-box" id="qc-box"></div>` : ""}
     ${st.notes && !/^tag=/.test(st.notes) ? `<p class="note">${esc(st.notes.replace(/\s*tag=\S+/, ""))}</p>` : ""}
-    <div id="rec-box"></div>
     ${forecastTabsHTML(true)}
     <div class="chart-block" id="tab-obs"><div class="chart-title" id="chart-title"></div><div class="plot" id="plot-a"></div><div class="plot plot-sm" id="plot-b"></div></div>
     ${forecastBodyHTML(st.alt != null)}
+    ${ok && !isRef && typeof Rarity !== "undefined" ? Rarity.stationHTML(st) : ""}
+    <div id="rec-box"></div>
     <div class="side-actions">
       ${st.link ? `<a class="btn" href="${esc(st.link)}" target="_blank" rel="noopener">Ver en ${esc(src.name)} ↗</a>` : ""}
       <button class="btn ghost" id="btn-share">Copiar enlace</button>
       <button class="btn ghost" id="btn-hide" title="Ocultar esta estación del mapa hasta recargar la página (tecla Supr)">Ocultar <kbd>Supr</kbd></button>
     </div>`;
   openSide("station", html);
+  $("#side-body").scrollTop = 0;
+  Mobile.reveal(st.lat, st.lon);
   $$("#side-body [data-goto]").forEach(b => b.addEventListener("click", () => openStation(b.dataset.goto)));
   $("#btn-share").addEventListener("click", () => {
     navigator.clipboard?.writeText(location.href).then(() => toast("Enlace copiado."));
@@ -1673,25 +1762,27 @@ async function showRecords(st) {
   const dfmt = (d, y = true) => new Date(d + "T12:00:00").toLocaleDateString("es-ES", y ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "long" });
   const now = new Date();
   const monthName = now.toLocaleDateString("es-ES", { month: "long" });
-  const TABS = [["day", "Diarios"], ["mon", "Mensuales"], ["abs", "Absolutos"]].filter(([k]) => all[k]);
+  // con menos de un año de datos no son récords: se enseñan como extremos, sin pestañas ni «¡Récord hoy!»
+  const young = !official && all.abs?.from && (now - new Date(all.abs.from + "T12:00:00")) / 864e5 < 365;
+  const TABS = young ? [["abs", ""]] : [["day", "Diarios"], ["mon", "Mensuales"], ["abs", "Absolutos"]].filter(([k]) => all[k]);
   if (!TABS.length) return;
-  if (!TABS.some(([k]) => k === S.rtab)) S.rtab = TABS[TABS.length - 1][0];
+  if (!young && !TABS.some(([k]) => k === S.rtab)) S.rtab = TABS[TABS.length - 1][0];
   const draw = () => {
-    const sc = S.rtab, r = all[sc];
+    const sc = young ? "abs" : S.rtab, r = all[sc];
     const today = st.st === "ok";
     const tiles = RECDEF.filter(([k]) => r[k]).map(([k, label, unit, scale, live, dir]) => {
       const [v, d] = r[k], cur = today ? st[live] : null;
       // «¡Récord hoy!» solo donde el valor del día ya no puede deshacerse: la máxima solo sube,
       // la mínima solo baja, y lluvia y racha solo crecen (máxima más baja o mínima más alta no)
-      const beat = cur != null && ["x_hi", "n_lo", "p_hi", "w_hi"].includes(k) && (dir > 0 ? cur > v : cur < v);
+      const beat = !young && cur != null && ["x_hi", "n_lo", "p_hi", "w_hi"].includes(k) && (dir > 0 ? cur > v : cur < v);
       return `<div class="tile rec ${beat ? "beat" : ""}" style="--c:${colorFor(scale, v)}"><span class="tl">${label}</span>
         <span class="tv num">${fmt(v, unit === "km/h" ? 0 : 1)}<small>${unit}</small></span>
         <span class="ts">${beat ? `<b class="rec-new">¡Récord hoy! ${fmt(cur, unit === "km/h" ? 0 : 1)} ${unit}</b>` : sc === "day" ? d.slice(0, 4) : dfmt(d)}</span></div>`;
     }).join("");
     const what = sc === "day" ? `de un ${dfmt(now.toISOString().slice(0, 10), false)} · ${r.n} ${r.n === 1 ? "año" : "años"} con datos`
       : sc === "mon" ? `de ${monthName} · ${r.n.toLocaleString("es-ES")} días` : `desde el ${dfmt(r.from)} · ${r.n.toLocaleString("es-ES")} días`;
-    box.innerHTML = `<div class="rec-head"><h3 class="block-title">Récords</h3>
-        <div class="seg seg-sm" id="rec-tabs">${TABS.map(([k, l]) => `<button data-k="${k}" class="${k === sc ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    box.innerHTML = `<div class="rec-head"><h3 class="block-title">${young ? "Extremos registrados" : "Récords"}</h3>
+        ${young ? "" : `<div class="seg seg-sm" id="rec-tabs">${TABS.map(([k, l]) => `<button data-k="${k}" class="${k === sc ? "on" : ""}">${l}</button>`).join("")}</div>`}</div>
       <p class="r-meta rec-what">${what}${official ? " · serie oficial de AEMET" : " · según los datos de la estación"}</p>
       <div class="tiles rec-tiles">${tiles || `<p class="st-status">Sin datos.</p>`}</div>`;
     $$("#rec-tabs button").forEach(btn => btn.addEventListener("click", () => { S.rtab = btn.dataset.k; savePrefs(); draw(); }));
@@ -2354,7 +2445,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 (async function init() {
   const c0 = (PANE.get("c") || "").split(",").map(Number);
   if (EMBED && c0.length === 3 && c0.every(Number.isFinite)) map.setView([c0[0], c0[1]], c0[2], { animate: false });
-  else if (innerWidth < 820) map.fitBounds(ZONES["Aragón"], { padding: [4, 4] });
+  else if (isMobile()) map.fitBounds(ZONES["Aragón"], { paddingTopLeft: [4, 44], paddingBottomRight: [4, 175] });
   setBase(S.base);
   buildControls();
   setupCompare();
