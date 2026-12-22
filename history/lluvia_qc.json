@@ -22106,5 +22106,447 @@
 0.0,
 "0.0 mm con sus vecinos mojados (mediana 4.2 mm a menos de 15 km) y el radar ve 15.5 mm: pluviómetro atascado"
 ]
+},
+"2026-12-22": {
+"10121": [
+6.4,
+"13.9 mm con 0.0 mm como mucho en los pluviómetros a menos de 3 km"
+],
+"109270": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 5.6 mm: pluviómetro atascado"
+],
+"114054": [
+0.5,
+"17.0 mm con 0.0 mm como mucho en los pluviómetros a menos de 3 km"
+],
+"116341": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 4.3 mm: pluviómetro atascado"
+],
+"120980": [
+2.5,
+"+1.5 mm de golpe a las 08:30 sin que subiera la lluvia en ninguno de sus 5 vecinos a menos de 8 km en ±1 h"
+],
+"123507": [
+4.0,
+"+1.0 mm de golpe a las 04:30 sin que subiera la lluvia en ninguno de sus 5 vecinos a menos de 8 km en ±1 h"
+],
+"125828": [
+20.8,
+"43.5 mm con 4.6 mm como mucho en los pluviómetros a menos de 3 km"
+],
+"157560": [
+0.2,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 46 mm en esos días)"
+],
+"176358": [
+2.8,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 9.8 mm: pluviómetro atascado"
+],
+"186306": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 13 mm en esos días)"
+],
+"187474": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 21 mm en esos días)"
+],
+"2180452871": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 4 días de lluvia de los últimos 60 (sus vecinos, 17 mm en esos días)"
+],
+"241910": [
+9.1,
+"0.0 mm con sus vecinos mojados (mediana 3.7 mm a menos de 15 km) y el radar ve 9.4 mm: pluviómetro atascado"
+],
+"243429": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.5 mm a menos de 15 km) y el radar ve 19.7 mm: pluviómetro atascado"
+],
+"249825": [
+11.7,
+"+1.5 mm de golpe a las 01:58 sin que subiera la lluvia en ninguno de sus 3 vecinos a menos de 8 km en ±1 h"
+],
+"262642": [
+0.7,
+"0.2 mm con sus vecinos mojados (mediana 3.6 mm a menos de 15 km) y el radar ve 8.6 mm: pluviómetro atascado"
+],
+"271830": [
+3.1,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 10.6 mm: pluviómetro atascado"
+],
+"272771": [
+346.4,
+"346.4 mm con 0.0 mm como mucho en los pluviómetros a menos de 3 km"
+],
+"276975": [
+6.1,
+"0.0 mm con sus vecinos mojados (mediana 3.5 mm a menos de 15 km) y el radar ve 1.4 mm: pluviómetro atascado"
+],
+"283807": [
+0.2,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 16 mm en esos días)"
+],
+"297223": [
+10.0,
+"0.0 mm con sus vecinos mojados (mediana 5.3 mm a menos de 15 km) y el radar ve 23.8 mm: pluviómetro atascado"
+],
+"299759": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 21.4 mm: pluviómetro atascado"
+],
+"308112": [
+1.8,
+"+1.3 mm de golpe a las 03:28 sin que subiera la lluvia en ninguno de sus 18 vecinos a menos de 8 km en ±1 h"
+],
+"3118183212": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.2 mm a menos de 15 km) y el radar ve 13.1 mm: pluviómetro atascado"
+],
+"312161": [
+11.7,
+"13.8 mm con 0.2 mm como mucho en los pluviómetros a menos de 20 km, y el radar solo ve 0.4 mm"
+],
+"314956": [
+30.5,
+"+1.9 mm de golpe a las 06:00 sin que subiera la lluvia en ninguno de sus 3 vecinos a menos de 8 km en ±1 h"
+],
+"326232": [
+22.1,
+"+1.8 mm de golpe a las 05:00 sin que subiera la lluvia en ninguno de sus 3 vecinos a menos de 8 km en ±1 h"
+],
+"333674": [
+2.8,
+"+1.8 mm de golpe a las 03:28 sin que subiera la lluvia en ninguno de sus 12 vecinos a menos de 8 km en ±1 h"
+],
+"340208": [
+0.2,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 21 mm en esos días)"
+],
+"348642": [
+2.8,
+"+1.5 mm de golpe a las 03:28 sin que subiera la lluvia en ninguno de sus 12 vecinos a menos de 8 km en ±1 h"
+],
+"3564303976": [
+8.4,
+"+2.1 mm de golpe a las 13:12 sin que subiera la lluvia en ninguno de sus 4 vecinos a menos de 8 km en ±1 h"
+],
+"360362": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 6.6 mm a menos de 15 km) y el radar ve 64.0 mm: pluviómetro atascado"
+],
+"371654": [
+0.3,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 16 mm en esos días)"
+],
+"37954": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 19 mm en esos días)"
+],
+"4812919718": [
+2.7,
+"+2.4 mm de golpe a las 12:32, cuando lo que más sumó alguno de sus 5 vecinos a menos de 8 km en ±1 h fue 0.2 mm"
+],
+"5385266475": [
+10.2,
+"+4.5 mm de golpe a las 13:22, cuando lo que más sumó alguno de sus 14 vecinos a menos de 8 km en ±1 h fue 0.2 mm"
+],
+"5513091906": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 6.9 mm: pluviómetro atascado"
+],
+"76741": [
+18.6,
+"0.0 mm con sus vecinos mojados (mediana 3.2 mm a menos de 15 km) y el radar ve 1.0 mm: pluviómetro atascado"
+],
+"8424937550": [
+0.0,
+"+2.1 mm de golpe a las 12:22 sin que subiera la lluvia en ninguno de sus 4 vecinos a menos de 8 km en ±1 h"
+],
+"85881": [
+6.9,
+"+1.3 mm de golpe a las 02:28 sin que subiera la lluvia en ninguno de sus 5 vecinos a menos de 8 km en ±1 h"
+],
+"9122068903": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 17.5 mm: pluviómetro atascado"
+],
+"9562X": [
+8.0,
+"0.2 mm con sus vecinos mojados (mediana 4.8 mm a menos de 15 km) y el radar ve 10.6 mm: pluviómetro atascado"
+],
+"98325": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.2 mm a menos de 15 km) y el radar ve 8.6 mm: pluviómetro atascado"
+],
+"9839V": [
+0.1,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 29.6 mm: pluviómetro atascado"
+],
+"9982110869": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 15 mm en esos días)"
+],
+"9994X": [
+18.6,
+"0.2 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 4.8 mm: pluviómetro atascado"
+],
+"CASALLERA": [
+0.0,
+"7.6 mm con 0.0 mm como mucho en los pluviómetros a menos de 10 km y nada en el radar"
+],
+"ESARA2200000022558C": [
+0.3,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 21 mm en esos días)"
+],
+"ESARA2200000022623A": [
+37.0,
+"+1.6 mm de golpe a las 16:05 sin que subiera la lluvia en ninguno de sus 5 vecinos a menos de 8 km en ±1 h"
+],
+"ESARA2200000022638A": [
+14.2,
+"+8.8 mm de golpe a las 08:10, cuando lo que más sumó alguno de sus 7 vecinos a menos de 8 km en ±1 h fue 0.8 mm"
+],
+"ESARA4400000044114A": [
+3.2,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 1.3 mm: pluviómetro atascado"
+],
+"ESARA4400000044330C": [
+3.2,
+"1.8 mm con 0.3 mm como mucho en los pluviómetros a menos de 10 km y nada en el radar"
+],
+"ESARA4400000044367A": [
+2.6,
+"0.0 mm con sus vecinos mojados (mediana 3.3 mm a menos de 15 km) y el radar ve 2.1 mm: pluviómetro atascado"
+],
+"ESCAT2500000025530A": [
+11.7,
+"13.8 mm con 0.2 mm como mucho en los pluviómetros a menos de 20 km, y el radar solo ve 0.2 mm"
+],
+"FONFRIA": [
+6.6,
+"0.2 mm con sus vecinos mojados (mediana 3.7 mm a menos de 15 km) y el radar ve 42.2 mm: pluviómetro atascado"
+],
+"IALBER73": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 20 mm en esos días)"
+],
+"IALCAI23": [
+35.3,
+"+4.0 mm de golpe a las 11:52 sin que subiera la lluvia en ninguno de sus 19 vecinos a menos de 8 km en ±1 h"
+],
+"IALCAL258": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 6.6 mm: pluviómetro atascado"
+],
+"IALPAR5": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 7 días de lluvia de los últimos 60 (sus vecinos, 38 mm en esos días)"
+],
+"IARAGNHU4": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 13 días de lluvia de los últimos 60 (sus vecinos, 98 mm en esos días)"
+],
+"IASA2": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 6.6 mm: pluviómetro atascado"
+],
+"IBARBA75": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 9 días de lluvia de los últimos 60 (sus vecinos, 91 mm en esos días)"
+],
+"IBENAS6": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 21 mm en esos días)"
+],
+"IBIELS58": [
+4.0,
+"7.9 mm con 0.3 mm como mucho en los pluviómetros a menos de 10 km y nada en el radar"
+],
+"IB_AGUILAR": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.3 mm a menos de 15 km) y el radar ve 7.9 mm: pluviómetro atascado"
+],
+"IB_COLLA": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 9.4 mm: pluviómetro atascado"
+],
+"IB_HOYALTA": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.7 mm a menos de 15 km) y el radar ve 11.0 mm: pluviómetro atascado"
+],
+"IB_LANAVA": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 9 mm en esos días)"
+],
+"IB_PRADO": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 9 mm en esos días)"
+],
+"ICALAT11": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 4.5 mm a menos de 15 km) y el radar ve 9.0 mm: pluviómetro atascado"
+],
+"ICALDE85": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 6.9 mm a menos de 15 km) y el radar ve 31.6 mm: pluviómetro atascado"
+],
+"ICALOM1": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 7 días de lluvia de los últimos 60 (sus vecinos, 48 mm en esos días)"
+],
+"ICASCA2": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 7 días de lluvia de los últimos 60 (sus vecinos, 40 mm en esos días)"
+],
+"ICASPE19": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 5 días de lluvia de los últimos 60 (sus vecinos, 43 mm en esos días)"
+],
+"IESTAD12": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 20 mm en esos días)"
+],
+"IFORMI41": [
+176.3,
+"+6.4 mm de golpe a las 06:10, cuando lo que más sumó alguno de sus 3 vecinos a menos de 8 km en ±1 h fue 1.0 mm"
+],
+"IGISTA2": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 17.5 mm: pluviómetro atascado"
+],
+"IGISTA3": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 4.0 mm a menos de 15 km) y el radar ve 20.8 mm: pluviómetro atascado"
+],
+"IJACA23": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 15 días de lluvia de los últimos 60 (sus vecinos, 141 mm en esos días)"
+],
+"ILAIGL7": [
+7.6,
+"+1.3 mm de golpe a las 07:10 sin que subiera la lluvia en ninguno de sus 3 vecinos a menos de 8 km en ±1 h"
+],
+"ILAMUE11": [
+2.0,
+"+1.8 mm de golpe a las 10:42 sin que subiera la lluvia en ninguno de sus 11 vecinos a menos de 8 km en ±1 h"
+],
+"ILASOT1": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 12 días de lluvia de los últimos 60 (sus vecinos, 115 mm en esos días)"
+],
+"ILOARR1": [
+8.1,
+"mide sistemáticamente de más: el doble que sus vecinas (2024-2026)"
+],
+"ILOSPI1": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 45 mm en esos días)"
+],
+"IPANCR1": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.2 mm a menos de 15 km) y el radar ve 13.1 mm: pluviómetro atascado"
+],
+"ISABIN19": [
+1.0,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 4.8 mm: pluviómetro atascado"
+],
+"ISABIN20": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 14 días de lluvia de los últimos 60 (sus vecinos, 126 mm en esos días)"
+],
+"ISABIN38": [
+0.2,
+"0.0 mm con sus vecinos mojados (mediana 3.3 mm a menos de 15 km) y el radar ve 5.3 mm: pluviómetro atascado"
+],
+"ISAHN4": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 14 días de lluvia de los últimos 60 (sus vecinos, 200 mm en esos días)"
+],
+"ISANJU379": [
+0.2,
+"pluviómetro sin funcionar: 0 mm en 6 días de lluvia de los últimos 60 (sus vecinos, 50 mm en esos días)"
+],
+"ITELLA14": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 38.3 mm: pluviómetro atascado"
+],
+"ITERUE17": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 4 días de lluvia de los últimos 60 (sus vecinos, 24 mm en esos días)"
+],
+"ITORIL4": [
+4.8,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 1.6 mm: pluviómetro atascado"
+],
+"IUNCAS1": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 18 mm en esos días)"
+],
+"IZAIDN31": [
+1.3,
+"2.8 mm con 0.0 mm como mucho en los pluviómetros a menos de 10 km y nada en el radar"
+],
+"IZARAG137": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 8 días de lluvia de los últimos 60 (sus vecinos, 41 mm en esos días)"
+],
+"IZARAG239": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 16 mm en esos días)"
+],
+"IZARAG71": [
+4.3,
+"+1.3 mm de golpe a las 12:02 sin que subiera la lluvia en ninguno de sus 42 vecinos a menos de 8 km en ±1 h"
+],
+"SIAR_Z07": [
+0.2,
+"0.0 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 18.6 mm: pluviómetro atascado"
+],
+"SIAR_Z17": [
+0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 15 mm en esos días)"
+],
+"SIAR_Z24": [
+4.4,
+"0.0 mm con sus vecinos mojados (mediana 3.3 mm a menos de 15 km) y el radar ve 12.7 mm: pluviómetro atascado"
+],
+"TORRALBA": [
+2.6,
+"0.2 mm con sus vecinos mojados (mediana 3.0 mm a menos de 15 km) y el radar ve 2.8 mm: pluviómetro atascado"
+],
+"WL_0149ec4ef927": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 4.8 mm a menos de 15 km) y el radar ve 5.9 mm: pluviómetro atascado"
+],
+"WL_0a706b6aa35a": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.2 mm a menos de 15 km) y el radar ve 11.8 mm: pluviómetro atascado"
+],
+"WL_1c6cc5ecb2b8": [
+0.0,
+"pluviómetro sin funcionar: 0 mm en 3 días de lluvia de los últimos 60 (sus vecinos, 16 mm en esos días)"
+],
+"WL_3945bd623452": [
+1.5,
+"0.0 mm con sus vecinos mojados (mediana 4.6 mm a menos de 15 km) y el radar ve 7.6 mm: pluviómetro atascado"
+],
+"WL_6e1ca4173c93": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 4.6 mm a menos de 15 km) y el radar ve 19.1 mm: pluviómetro atascado"
+],
+"WL_a94000eaab17": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.1 mm a menos de 15 km) y el radar ve 19.1 mm: pluviómetro atascado"
+],
+"WL_b1cb94955e9f": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.8 mm a menos de 15 km) y el radar ve 11.4 mm: pluviómetro atascado"
+],
+"cynp-baqueira": [
+0.0,
+"0.0 mm con sus vecinos mojados (mediana 3.5 mm a menos de 15 km) y el radar ve 5.3 mm: pluviómetro atascado"
+]
 }
 }
