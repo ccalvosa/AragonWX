@@ -25,7 +25,7 @@ const Summary = (() => {
   ];
 
   function pool() {
-    return STATIONS.filter(s => s.st === "ok" && !S.hidden.has(s.id) && inAragon(s) && (!official || SOURCES[s.src]?.official));
+    return STATIONS.filter(s => s.st === "ok" && !S.hidden.has(s.id) && inAragon(s) && !OUTSIDE.has(s.prov) && (!official || SOURCES[s.src]?.official));
   }
   function top(c, n = 10) {
     return dedupe(pool().filter(s => s[c.k] != null && (c.min == null || s[c.k] >= c.min)

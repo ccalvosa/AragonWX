@@ -962,7 +962,8 @@ async function runHistory() {
 /* ---------------------------------------------------------- interpolación */
 /* zonas del krigeado: Aragón (con su franja exterior) o España en dos piezas independientes,
    península y Baleares por un lado y Canarias por otro (cada una con su terreno y su recorte) */
-// provincias de fuera con estaciones en la lista (Deza): se ven en «Aragón», pero no entran en su krigeado
+// provincias de fuera con estaciones en la lista (Deza): se ven en «Aragón», pero no entran en su
+// krigeado, ni en el resumen, ni en la clasificación (en «España» sí cuentan)
 const OUTSIDE = new Set(["S"]);
 const INTERP_PARTS = {
   ar: [{ key: "ar", dem: "", box: [[39.84, -2.18], [42.94, 0.78]], rings: () => RINGS, take: s => s.ar && !OUTSIDE.has(s.prov) }],
@@ -2246,7 +2247,7 @@ function openRanking() {
   else if (def.hydro === "reservoirs" && HYDRO) items = HYDRO.meta.reservoirs.map(r => [r, HYDRO.reservoirs[r.id]?.pct]).filter(x => x[1] != null).map(([r, v]) => ({ id: r.id, name: r.name, v, kind: "reservoirs" }));
   else {
     const view = map.getBounds();
-    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon])).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt, t: rankTime(s), d: currentDef().dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? s[currentDef().dir] : null }));
+    items = visibleStations().filter(([s]) => view.contains([s.lat, s.lon]) && !(S.onlyAr && OUTSIDE.has(s.prov))).map(([s, v]) => ({ id: s.id, name: s.name, v, src: s.src, alt: s.alt, t: rankTime(s), d: currentDef().dir && S.mode !== "hist" && qFlag(s.q, 3) !== "D" ? s[currentDef().dir] : null }));
   }
   items.sort((a, b) => b.v - a.v);
   const row = (it, i) => `<tr data-id="${esc(it.id)}" data-kind="${it.kind || ""}"><td class="muted num">${i + 1}</td>
