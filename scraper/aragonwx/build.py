@@ -51,7 +51,8 @@ NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarg
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
         "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd", "sq", "sqv"]
 QMAP = {"Contrastada": "C", "Deficiente": "D"}
-PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T"}
+PROV = {"Huesca": "H", "Zaragoza": "Z", "Teruel": "T",
+        "Soria": "S"}   # de fuera de Aragón: se ve en «Aragón», pero no entra en su krigeado (OUTSIDE en js/app.js)
 
 LIMITS = {"ta": (-39.9, 50), "tx": (-39.9, 50), "tn": (-39.9, 50), "pr": (0, 600), "p1": (0, 200), "p24": (0, 800),
           "gust": (0, 250), "wg": (0, 250), "ws": (0, 200), "wd": (0, 360), "gd": (0, 360), "hr": (0, 100), "pres": (500, 1100), "snow": (0, 1500)}

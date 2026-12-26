@@ -962,8 +962,10 @@ async function runHistory() {
 /* ---------------------------------------------------------- interpolación */
 /* zonas del krigeado: Aragón (con su franja exterior) o España en dos piezas independientes,
    península y Baleares por un lado y Canarias por otro (cada una con su terreno y su recorte) */
+// provincias de fuera con estaciones en la lista (Deza): se ven en «Aragón», pero no entran en su krigeado
+const OUTSIDE = new Set(["S"]);
 const INTERP_PARTS = {
-  ar: [{ key: "ar", dem: "", box: [[39.84, -2.18], [42.94, 0.78]], rings: () => RINGS, take: s => s.ar }],
+  ar: [{ key: "ar", dem: "", box: [[39.84, -2.18], [42.94, 0.78]], rings: () => RINGS, take: s => s.ar && !OUTSIDE.has(s.prov) }],
   es: [{ key: "pen", dem: "es", box: [[35.9, -9.4], [43.9, 4.4]], rings: () => ES_RINGS.pen, take: s => s.lat > 34.5 && s.lon > -10 },
        { key: "ic", dem: "ic", box: [[27.55, -18.25], [29.5, -13.3]], rings: () => ES_RINGS.ic, optional: true,
          take: s => s.lat > 27.4 && s.lat < 29.7 && s.lon > -18.5 && s.lon < -13.2 }],
@@ -1667,7 +1669,7 @@ function openStation(id, fly = true) {
   const status = isRef ? (st.t ? `Último parte: ${new Date(st.t * 1000).toLocaleDateString("es-ES")} (de las 10 h del día anterior a las 10 h)` : "Sin partes recientes")
     : st.st === "ok" ? `Último dato ${ago(st.t)}` : st.st === "off" ? `<b class="bad-txt">Sin datos recientes</b>${st.t ? ` (último ${ago(st.t)})` : ""}` : "Esta red no se descarga ahora mismo";
   const html = `
-    <div class="eyebrow"><span class="src-dot" style="--c:${src.color || "#888"}"></span>${esc(src.name)}${st.prov ? ` · ${({ H: "Huesca", Z: "Zaragoza", T: "Teruel" })[st.prov] || ""}` : ""}</div>
+    <div class="eyebrow"><span class="src-dot" style="--c:${src.color || "#888"}"></span>${esc(src.name)}${st.prov ? ` · ${({ H: "Huesca", Z: "Zaragoza", T: "Teruel", S: "Soria" })[st.prov] || ""}` : ""}</div>
     <h2 class="st-name">${esc(st.name)}</h2>
     <div class="st-meta">${st.alt != null ? `<span class="tag"${st.ae ? ' title="Estimada con el modelo digital del terreno"' : ""}>${st.ae ? "≈ " : ""}${Math.round(st.alt)} m</span>` : ""}<span class="tag mono">${esc(st.id)}</span>${st.n0 ? `<span class="tag" title="Nombre en la red">${esc(st.n0)}</span>` : ""}
       ${st.model ? `<span class="tag">${esc(st.model)}</span>` : ""}</div>
