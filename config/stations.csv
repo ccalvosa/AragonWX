@@ -926,7 +926,7 @@ LEHC,WC,Huesca Pirineos Aeropuerto,Huesca,42.08060,-0.32310,537,https://app.weat
 770949794,WC,Allepuz,Teruel,40.49111,-0.72528,1416,https://app.weathercloud.net/d0770949794#current,,,,,,,,,1
 1461637004,WC,Alobras,Teruel,40.17778,-1.38833,1110,https://app.weathercloud.net/d1461637004#current,,,,,,,,,1
 9625105096,WC,Andorra,Teruel,40.98222,-0.44667,691,https://app.weathercloud.net/d9625105096#current,,,,,,Deficiente,,,1
-4233884560,WC,Arens de Lledo,Teruel,41.00139,0.25000,495,https://app.weathercloud.net/d4233884560#current,,,,,,,,,1
+4233884560,WC,Arens de Lledo,Teruel,41.00139,0.25000,495,https://app.weathercloud.net/d4233884560#current,,,,,,Deficiente,,,1
 5670611687,WC,Barrachina,Teruel,40.89667,-1.13833,1045,https://app.weathercloud.net/d5670611687#current,,,,,,,,,1
 95274603,WC,Calaceite,Teruel,40.99083,0.21500,436,https://app.weathercloud.net/d0095274603#current,,,,,,,,,1
 2096620535,WC,Calamocha,Teruel,40.91610,-1.29920,890,https://app.weathercloud.net/d2096620535#current,,,,,,,,,1
@@ -1431,7 +1431,7 @@ IZARAG89,WU,Casetas Iessanz Briz,Zaragoza,41.72200,-1.02400,210,https://www.wund
 IZARAG209,WU,CasetasOeste,Zaragoza,41.72113,-1.03075,221,https://www.wunderground.com/dashboard/pws/IZARAG209,,,,,,,,,1
 ICASPE5,WU,Caspe,Zaragoza,41.23190,-0.04360,160,https://www.wunderground.com/dashboard/pws/ICASPE5,,Tambien en WC,,,,Deficiente,,,1
 ICASPE12,WU,Caspe Balsa Espes,Zaragoza,41.30418,-0.07381,145,https://www.wunderground.com/dashboard/pws/ICASPE12,,,,,,,,,1
-ICASPE19,WU,Caspe C.Madrid,Zaragoza,41.23800,-0.04600,152,https://www.wunderground.com/dashboard/pws/ICASPE19,,,Deficiente,,,,,,1
+ICASPE19,WU,Caspe C.Madrid,Zaragoza,41.23800,-0.04600,152,https://www.wunderground.com/dashboard/pws/ICASPE19,,,Deficiente,,,Deficiente,,,1
 ICASPE1,WU,Caspe Ne1,Zaragoza,41.24320,-0.00560,125,https://www.wunderground.com/dashboard/pws/ICASPE1,,,Deficiente,,,Deficiente,,,1
 ICASPE14,WU,Caspe Ne2,Zaragoza,41.28490,0.04610,116,https://www.wunderground.com/dashboard/pws/ICASPE14,,ERROR HORA WEB (+1h),Deficiente,,Deficiente,Deficiente,1,,1
 ICASPE13,WU,Caspe Norte,Zaragoza,41.27500,-0.05400,150,https://www.wunderground.com/dashboard/pws/ICASPE13,,,Deficiente,,,Deficiente,,,1
