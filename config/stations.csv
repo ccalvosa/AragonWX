@@ -1278,7 +1278,7 @@ IANDOR4,WU,Andorra Norte,Teruel,41.01517,-0.48028,710,https://www.wunderground.c
 IARGEN81,WU,Argente,Teruel,40.69008,-1.16106,1227,https://www.wunderground.com/dashboard/pws/IARGEN81,,,,,,,,,1
 IAZAILA2,WU,Azaila,Teruel,41.29100,-0.49500,269,https://www.wunderground.com/dashboard/pws/IAZAILA2,,,,,,,1,,1
 IBARRA112,WU,Barrachina,Teruel,40.89701,-1.14045,1048,https://www.wunderground.com/dashboard/pws/IBARRA112,,Tambien EW,,,,,,,1
-IBECEI1,WU,Beceite,Teruel,40.83400,0.17900,556,https://www.wunderground.com/dashboard/pws/IBECEI1,,Tambien en WC,,,,,,,1
+IBECEI1,WU,Beceite,Teruel,40.83400,0.17900,556,https://www.wunderground.com/dashboard/pws/IBECEI1,,Tambien en WC,,,,Deficiente,,,1
 IBERRU3,WU,Berrueco,Teruel,40.99009,-1.47117,1072,https://www.wunderground.com/dashboard/pws/IBERRU3,,,,,,,,,1
 IBEZAS1,WU,Bezas,Teruel,40.33100,-1.32500,1175,https://www.wunderground.com/dashboard/pws/IBEZAS1,,Tambien en WC,Deficiente,,,,,,1
 IBURBG1,WU,Burbaguena,Teruel,41.01868,-1.33973,816,https://www.wunderground.com/dashboard/pws/IBURBG1,,Tambien en WC,,,,,,,1
@@ -1331,7 +1331,7 @@ IPERALES2,WU,Perales del Alfambra,Teruel,40.63982,-1.02891,1174,https://www.wund
 IPEARR4,WU,Peñarroya de Tastavins,Teruel,40.75544,0.04025,763,https://www.wunderground.com/dashboard/pws/IPEARR4,,,Deficiente,,,,1,,1
 IPEARR1,WU,Peñarroya de Tastavins,Teruel,40.75576,0.03995,746,https://www.wunderground.com/dashboard/pws/IPEARR1,,,,,,,1,,1
 IPUERT172,WU,Puertomingalvo,Teruel,40.26420,-0.45897,1449,https://www.wunderground.com/dashboard/pws/IPUERT172,,,,,,,,,1
-IRFALE2,WU,Rafales,Teruel,40.83763,0.02148,620,https://www.wunderground.com/dashboard/pws/IRFALE2,,Tambien en WC,,,,,,,1
+IRFALE2,WU,Rafales,Teruel,40.83763,0.02148,620,https://www.wunderground.com/dashboard/pws/IRFALE2,,Tambien en WC,,,,Deficiente,,,1
 IRILLO1,WU,Rillo,Teruel,40.72334,-0.99589,1272,https://www.wunderground.com/dashboard/pws/IRILLO1,,,,,,,,,1
 IRUBIE5,WU,Rubielos de Mora,Teruel,40.20757,-0.64502,1018,https://www.wunderground.com/dashboard/pws/IRUBIE5,,,Deficiente,,,Deficiente,,,1
 IRUBIE3,WU,Rubielos de Mora NE,Teruel,40.19545,-0.67128,925,https://www.wunderground.com/dashboard/pws/IRUBIE3,,,,,,,,,1
