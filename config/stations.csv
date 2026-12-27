@@ -1420,7 +1420,7 @@ ICALAT18,WU,Calatayud Este,Zaragoza,41.34917,-1.61141,535,https://www.wundergrou
 ICALAT3,WU,Calatayud1,Zaragoza,41.35300,-1.64300,543,https://www.wunderground.com/dashboard/pws/ICALAT3,,Tambien EW,Deficiente,,,,,,1
 ICALAT13,WU,Calatayud2,Zaragoza,41.35310,-1.64530,539,https://www.wunderground.com/dashboard/pws/ICALAT13,,,,,,,,,1
 ICAMPI147,WU,Campillo de Aragon,Zaragoza,41.12600,-1.84500,1058,https://www.wunderground.com/dashboard/pws/ICAMPI147,,,,,,,,,1
-ICARIE2,WU,Cariñena,Zaragoza,41.33800,-1.22400,596,https://www.wunderground.com/dashboard/pws/ICARIE2,,Tambien en WC,,,,,,,1
+ICARIE2,WU,Cariñena,Zaragoza,41.33800,-1.22400,596,https://www.wunderground.com/dashboard/pws/ICARIE2,,Tambien en WC,,,,Deficiente,,,1
 IARAGNZA17,WU,Casablanca,Zaragoza,41.63170,-0.91010,244,https://www.wunderground.com/dashboard/pws/IARAGNZA17,AmbientWeatherWS-2090,WeatherCloud,,,,,,,1
 IZARAG42,WU,Casco Boteron,Zaragoza,41.65470,-0.87290,209,https://www.wunderground.com/dashboard/pws/IZARAG42,,Datos erroneos de precipitacion infraestimados.,Deficiente,,Deficiente,Deficiente,,,1
 IZARAG136,WU,Casco Coso San Vte de Paul,Zaragoza,41.65100,-0.87700,222,https://www.wunderground.com/dashboard/pws/IZARAG136,,Datos erroneos de precipitacion muy exagerados.,,,Deficiente,Deficiente,,,1
@@ -1492,7 +1492,7 @@ ILECIE1,WU,Leciñena Wu,Zaragoza,41.80100,-0.61200,421,https://www.wunderground.
 ILECIE3,WU,Leciñena Wu2,Zaragoza,41.79610,-0.60770,423,https://www.wunderground.com/dashboard/pws/ILECIE3,,Tambien WC,Deficiente,,Deficiente,Deficiente,1,,1
 ILONGA4,WU,Longares,Zaragoza,41.40400,-1.17000,533,https://www.wunderground.com/dashboard/pws/ILONGA4,,,,,,Deficiente,,,1
 ILUESI1,WU,Luesia,Zaragoza,42.37300,-1.02410,819,https://www.wunderground.com/dashboard/pws/ILUESI1,,Tambien WC,,,,,1,,1
-ILUMPI13,WU,Lumpiaque,Zaragoza,41.63100,-1.30200,310,https://www.wunderground.com/dashboard/pws/ILUMPI13,,,,,,,1,,1
+ILUMPI13,WU,Lumpiaque,Zaragoza,41.63100,-1.30200,310,https://www.wunderground.com/dashboard/pws/ILUMPI13,,,,,,Deficiente,1,,1
 ILUMPI2,WU,Lumpiaque1,Zaragoza,41.62820,-1.29990,317,https://www.wunderground.com/dashboard/pws/ILUMPI2,,Tambien EW,,,,Deficiente,,,1
 ILUMPI5,WU,Lumpiaque2,Zaragoza,41.63200,-1.30400,321,https://www.wunderground.com/dashboard/pws/ILUMPI5,,,,,,Deficiente,,,1
 ILUNA4,WU,Luna,Zaragoza,42.16400,-0.93100,460,https://www.wunderground.com/dashboard/pws/ILUNA4,,Tambien en WC y EW,,,,,,,1
@@ -1595,7 +1595,7 @@ IZARAG204,WU,ZaragozaLaJota,Zaragoza,41.66562,-0.85505,202,https://www.wundergro
 IZARAG221,WU,ZaragozaMontecanal,Zaragoza,41.62500,-0.93100,259,https://www.wunderground.com/dashboard/pws/IZARAG221,,,Deficiente,,,Deficiente,,,1
 IZARAG218,WU,ZaragozaTiernoGalvan,Zaragoza,41.62927,-0.87509,238,https://www.wunderground.com/dashboard/pws/IZARAG218,,,Deficiente,,,,,,1
 IZUERA8,WU,Zuera,Zaragoza,41.80250,-0.81570,292,https://www.wunderground.com/dashboard/pws/IZUERA8,,,Deficiente,,,Deficiente,,,1
-IPILA8,WU,Épila Sur,Zaragoza,41.58313,-1.28202,336,https://www.wunderground.com/dashboard/pws/IPILA8,,,,,,,,,1
+IPILA8,WU,Épila Sur,Zaragoza,41.58313,-1.28202,336,https://www.wunderground.com/dashboard/pws/IPILA8,,,,,,Deficiente,,,1
 ICUEVA35,WU,Cuevas Labradas,Teruel,40.45448,-1.05080,962,https://www.wunderground.com/dashboard/pws/ICUEVA35,,,,,,,,,1
 IZARAG239,WU,Actur-Rey Fernando,Zaragoza,41.67072,-0.89442,207,https://www.wunderground.com/dashboard/pws/IZARAG239,,,Deficiente,,Deficiente,Deficiente,,,1
 IZARAG242,WU,Zaragoza,Zaragoza,41.63300,-0.94400,246,https://www.wunderground.com/dashboard/pws/IZARAG242,,,,,,,,,1
