@@ -1414,7 +1414,7 @@ IBURET1,WU,Bureta,Zaragoza,41.69600,-1.54300,777,https://www.wunderground.com/da
 IZARAG200,WU,CEIP Tío Jorge,Zaragoza,41.66230,-0.87571,203,https://www.wunderground.com/dashboard/pws/IZARAG200,,,Deficiente,,,,,,1
 ICADRE4,WU,Cadrete1,Zaragoza,41.54800,-0.97200,309,https://www.wunderground.com/dashboard/pws/ICADRE4,,,,,,Deficiente,,,1
 ICADRE7,WU,Cadrete2,Zaragoza,41.54880,-0.96870,313,https://www.wunderground.com/dashboard/pws/ICADRE7,,Tambien en WC,Deficiente,,,Deficiente,,,1
-ICALAT11,WU,Calatayud Carramolina,Zaragoza,41.32020,-1.67130,585,https://www.wunderground.com/dashboard/pws/ICALAT11,,Tambien en WC,,,,,,,1
+ICALAT11,WU,Calatayud Carramolina,Zaragoza,41.32020,-1.67130,585,https://www.wunderground.com/dashboard/pws/ICALAT11,,Tambien en WC,Deficiente,,,,,,1
 ICALAT19,WU,Calatayud Carramolina,Zaragoza,41.33063,-1.68610,540,https://www.wunderground.com/dashboard/pws/ICALAT19,,,Deficiente,,,,,,1
 ICALAT18,WU,Calatayud Este,Zaragoza,41.34917,-1.61141,535,https://www.wunderground.com/dashboard/pws/ICALAT18,,,Deficiente,,,,,,1
 ICALAT3,WU,Calatayud1,Zaragoza,41.35300,-1.64300,543,https://www.wunderground.com/dashboard/pws/ICALAT3,,Tambien EW,Deficiente,,,,,,1
@@ -1667,7 +1667,7 @@ IFABAR3,WU,Fabara,Zaragoza,41.17711,0.17351,256,https://www.wunderground.com/das
 IVILLA2010,WU,Villamayor,Zaragoza,41.68666,-0.77146,253,https://www.wunderground.com/dashboard/pws/IVILLA2010,,,Deficiente,,,Deficiente,,,1
 IVILLA521,WU,Villamayor de Gállego,Zaragoza,41.68700,-0.76900,254,https://www.wunderground.com/dashboard/pws/IVILLA521,,,,,,Deficiente,,,1
 IMALLN16,WU,Mallén,Zaragoza,41.90200,-1.42100,285,https://www.wunderground.com/dashboard/pws/IMALLN16,,,,,,,,,1
-IALCAI36,WU,Alcañiz,Teruel,41.03925,-0.13530,315,https://www.wunderground.com/dashboard/pws/IALCAI36,,,,,,Deficiente,,,1
+IALCAI36,WU,Alcañiz,Teruel,41.03925,-0.13530,315,https://www.wunderground.com/dashboard/pws/IALCAI36,,,Deficiente,,,Deficiente,,,1
 IALCAI38,WU,Alcañiz,Teruel,41.04631,-0.15793,322,https://www.wunderground.com/dashboard/pws/IALCAI38,,,,,,,,,1
 ESARA4400000044600A,MC,Alcañiz,Teruel,41.05000,-0.13000,329,https://www.meteoclimatic.net/perfil/ESARA4400000044600A,,,,,,Deficiente,,,1
 ICASTE862,WU,Castelserás,Teruel,40.98168,-0.15254,358,https://www.wunderground.com/dashboard/pws/ICASTE862,,,,,,,,,1
