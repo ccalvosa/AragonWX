@@ -509,7 +509,7 @@ Mosqueruela_ErmitaSanAntonio,AVAMET,Mosqueruela ErmitaSanAntonio,Teruel,40.36123
 183646,ECOWITT,Movera O,,41.65249,-0.83600,195,https://www.ecowitt.net/home/index?id=183646,,,Deficiente,Deficiente,Deficiente,Deficiente,,,1
 62652,ECOWITT,Movera TorreHornero,,41.65173,-0.81935,190,https://www.ecowitt.net/home/index?id=62652,,,,,Deficiente,,,,1
 260474,ECOWITT,Nonaspe,,41.20818,0.24217,175,https://www.ecowitt.net/home/index?id=260474,,,Deficiente,,,,,,1
-134544,ECOWITT,Novales,,42.03225,-0.28701,460,https://www.ecowitt.net/home/index?id=134544,,,,,,,,,1
+134544,ECOWITT,Novales,,42.03225,-0.28701,460,https://www.ecowitt.net/home/index?id=134544,,,Deficiente,,,,,,1
 189818,ECOWITT,Nueno Urb,,42.26102,-0.45031,720,https://www.ecowitt.net/home/index?id=189818,,,,,,,,,1
 67140,ECOWITT,Ojos Negros Sierra Menera,,40.71610,-1.52418,1250,https://www.ecowitt.net/home/index?id=67140,,,,,,,,,1
 288783,ECOWITT,Ola,,42.09868,-0.30194,615,https://www.ecowitt.net/home/index?id=288783,,,,,,,,,1
@@ -913,7 +913,7 @@ LEHC,WC,Huesca Pirineos Aeropuerto,Huesca,42.08060,-0.32310,537,https://app.weat
 7570069796,WC,Santa Cilia,Huesca,42.56750,-0.72560,684,https://app.weathercloud.net/d7570069796#current,,Solo pluviometro,,,,,,,1
 4563940570,WC,Santa Engracia de Jaca,Huesca,42.59390,-0.81030,658,https://app.weathercloud.net/d4563940570#current,,,,,,,,,1
 193624992,WC,Santa Eulalia de la Peña,Huesca,42.26140,-0.40310,1054,https://app.weathercloud.net/d0193624992#current,,,,,,,,,1
-1962785795,WC,Sariñena,Huesca,41.79920,-0.15470,283,https://app.weathercloud.net/d1962785795#current,,,,,,,,,1
+1962785795,WC,Sariñena,Huesca,41.79920,-0.15470,283,https://app.weathercloud.net/d1962785795#current,,,,,,Deficiente,,,1
 5513091906,WC,Somanes,Huesca,42.60000,-0.60000,1038,https://app.weathercloud.net/d5513091906#current,,,,,,,,,1
 5982694596,WC,Tamarite de Litera,Huesca,41.84750,0.42970,308,https://app.weathercloud.net/d5982694596#current,,,,,Deficiente,,,,1
 4110772573,WC,Tardienta,Huesca,41.97440,-0.53560,386,https://app.weathercloud.net/d4110772573#current,,,,,,,,,1
@@ -1223,7 +1223,7 @@ ISANTA475,WU,Santaliestra y San Quilez,Huesca,42.30700,0.36400,553,https://www.w
 ISANTA149,WU,Santaliestra y San Quílez,Huesca,42.30695,0.36420,565,https://www.wunderground.com/dashboard/pws/ISANTA149,,,,,,,,,1
 IPLAN33,WU,Saravillo,Huesca,42.55425,0.25784,991,https://www.wunderground.com/dashboard/pws/IPLAN33,,,,,,,,,1
 ILAPUE29,WU,Secastilla,Huesca,42.16801,0.29158,548,https://www.wunderground.com/dashboard/pws/ILAPUE29,,,,,,,,,1
-ISEIRA1,WU,Seira,Huesca,42.47724,0.43284,804,https://www.wunderground.com/dashboard/pws/ISEIRA1,,,,,,,,,1
+ISEIRA1,WU,Seira,Huesca,42.47724,0.43284,804,https://www.wunderground.com/dashboard/pws/ISEIRA1,,,Deficiente,,,,,,1
 ISEIRA4,WU,Seira1,Huesca,42.47645,0.43307,859,https://www.wunderground.com/dashboard/pws/ISEIRA4,,,,,,,,,1
 ISEIRA7,WU,Seira2,Huesca,42.47664,0.43130,859,https://www.wunderground.com/dashboard/pws/ISEIRA7,,,Deficiente,,,,,,1
 IMONZN6,WU,Selgua,Huesca,41.93136,0.11309,284,https://www.wunderground.com/dashboard/pws/IMONZN6,,Tambien en WC,,,,,,,1
@@ -1687,7 +1687,7 @@ ISIERR11,WU,Sierra de Luna,Zaragoza,42.04832,-0.90913,458,https://www.wundergrou
 IHUESC40,WU,Huesca,Huesca,42.08892,-0.41660,413,https://www.wunderground.com/dashboard/pws/IHUESC40,,,Deficiente,,,,,,1
 ISITAM1,WU,Siétamo,Huesca,42.12480,-0.28188,535,https://www.wunderground.com/dashboard/pws/ISITAM1,,,Deficiente,,,Deficiente,,,1
 ITIERZ1,WU,Tierz,Huesca,42.13767,-0.35523,459,https://www.wunderground.com/dashboard/pws/ITIERZ1,,,,,,,,,1
-IHUESC47,WU,Bellestar del Flumen,Huesca,42.10933,-0.36367,449,https://www.wunderground.com/dashboard/pws/IHUESC47,,,,,,,,,1
+IHUESC47,WU,Bellestar del Flumen,Huesca,42.10933,-0.36367,449,https://www.wunderground.com/dashboard/pws/IHUESC47,,,Deficiente,,,,,,1
 ESARA2200000022141A,MC,Casbas de Huesca,Huesca,42.16000,-0.14000,557,https://www.meteoclimatic.net/perfil/ESARA2200000022141A,,,,,,,,,1
 IBIERG6,WU,Bierge,Huesca,42.16385,-0.08563,600,https://www.wunderground.com/dashboard/pws/IBIERG6,,,,,,,,,1
 IAZARA3,WU,Azara,Huesca,42.06900,-0.03000,436,https://www.wunderground.com/dashboard/pws/IAZARA3,,,,,,,,,1
