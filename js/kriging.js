@@ -234,13 +234,13 @@ const Interp = (() => {
 
 
   /* ---------- modelo digital del terreno (assets/dem.png: altitud + 500 en R·256 + G)
-     "" = Aragón (paso 0,0025°), "es" = península y Baleares (paso 0,01°) */
+     "" = Aragón (paso 0,0025°), "es" = península y Baleares (paso 0,01°; de cerca, teselas a 0,0025°: ver refiner) */
   const DEMS = {}, demP = {};
   function loadDEM(zone = "") {
     const f = zone ? "dem_" + zone : "dem";
     return demP[zone] ||= (async () => {
-      const meta = await (await fetch(`assets/${f}.json`)).json();
-      const blob = await (await fetch(`assets/${f}.png`)).blob();
+      const meta = await (await fetch(`assets/${f}.json?v=2`)).json();
+      const blob = await (await fetch(`assets/${f}.png?v=2`)).blob();
       const bmp = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
       const cv = document.createElement("canvas");
       cv.width = bmp.width; cv.height = bmp.height;
@@ -249,9 +249,10 @@ const Interp = (() => {
       const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
       const z = new Int16Array(meta.cols * meta.rows);
       for (let i = 0; i < z.length; i++) z[i] = px[i * 4] * 256 + px[i * 4 + 1] - meta.offset;
-      return (DEMS[zone] = { ...meta, z, t: tpiOf(z, meta) });
+      return (DEMS[zone] = makeDEM(z, meta));
     })().catch(e => { delete demP[zone]; throw e; });
   }
+  const makeDEM = (z, meta) => ({ ...meta, z, t: tpiOf(z, meta) });
   /* posición topográfica: altitud menos la media del terreno en un cuadrado de ±TPI_KM (m).
      Negativa en fondos de valle y cubetas (donde se estanca el aire frío), positiva en lomas. */
   const TPI_KM = 3;
@@ -343,7 +344,7 @@ const Interp = (() => {
     const th = { cell };
     for (;;) {
       pts = decluster(pin, cell).concat(decluster(pout, cell * 3));
-      if (pts.length <= MAXPTS3 || cell > 0.5) break;
+      if (pts.length <= (opts.maxPts || MAXPTS3) || cell > 0.5) break;
       cell *= 1.2;
     }
     th.cell = cell;
@@ -369,7 +370,7 @@ const Interp = (() => {
     // rejilla geográfica × niveles de altitud sobre el modelo del terreno: en cada nodo y nivel,
     // A = perfil + residuo krigeado (a posición topográfica 0) y C = °C por km de posición topográfica
     const [S0, W0, N0, E0] = DEM.bbox;
-    const step = Math.max(0.04, Math.sqrt((N0 - S0) * (E0 - W0) / MAXNODES3));
+    const step = opts.fine ? 0.04 : Math.max(0.04, Math.sqrt((N0 - S0) * (E0 - W0) / MAXNODES3));
     const nx = Math.ceil((E0 - W0) / step) + 1, ny = Math.ceil((N0 - S0) / step) + 1;
     let zmin = Infinity, zmax = -Infinity;
     for (const v of DEM.z) { if (v > -200 && v < zmin) zmin = v; if (v > zmax) zmax = v; }
@@ -596,7 +597,7 @@ const Interp = (() => {
     if (!m) return null;
     // rejilla geográfica × niveles de altitud (como la temperatura): A = residuo + bz·z (con z acotada), C = bt
     const [S0, W0, N0, E0] = DEM.bbox;
-    const step = Math.max(WCELL, Math.sqrt((N0 - S0) * (E0 - W0) / MAXNODES3));
+    const step = opts.fine ? WCELL : Math.max(WCELL, Math.sqrt((N0 - S0) * (E0 - W0) / MAXNODES3));
     const nx = Math.ceil((E0 - W0) / step) + 1, ny = Math.ceil((N0 - S0) / step) + 1;
     let zmin = Infinity, zmax = -Infinity, tmin = 0, tmax = 0;
     for (const v of DEM.z) { if (v > -200 && v < zmin) zmin = v; if (v > zmax) zmax = v; }
@@ -684,9 +685,9 @@ const Interp = (() => {
      interpolación bilineal del valor hasta cada píxel, más la tendencia con la altitud
      del terreno en ese píxel, color por tramos y recorte exacto con el contorno (Aragón o España). */
   const MAXNODES = 22000;
-  const Layer = L.Layer.extend({
+  const Layer = typeof L === "undefined" ? null : L.Layer.extend({   // sin Leaflet: en interp-worker.js
     initialize(model, rings, opts = {}) {
-      this._mod = model; this._rings = rings; this._opacity = opts.opacity ?? 0.62;
+      this._mod = this._base = model; this._refine = opts.refine || null; this._rings = rings; this._opacity = opts.opacity ?? 0.62;
       this._unit = opts.unit || ""; this._dec = opts.dec ?? 1;
       // la rejilla solo cubre el contorno (más un margen), no toda la caja de la zona
       this._bbox = ringsBox(rings) || opts.bbox || [[39.84, -2.18], [42.94, 0.78]];
@@ -712,6 +713,8 @@ const Interp = (() => {
       map.off("mouseout", this._out, this);
       this._cv.remove();
       this._tip.remove();
+      this._gone = true;
+      this._refine?.stop();
     },
     _out() { this._tip.hidden = true; },
     /* valor bajo el ratón: el mismo cálculo que el dibujo (sin la interpolación de la rejilla) */
@@ -740,7 +743,16 @@ const Interp = (() => {
       tip.hidden = false;
     },
     _hide() { this._cv.style.visibility = "hidden"; },
+    /* de cerca, el modelo fino de la zona visible (refiner): si ya cubre la vista se dibuja con él; si no,
+       se dibuja el general y se pide el fino, que lo sustituye al llegar */
+    _pick() {
+      if (!this._refine) return;
+      const b = this._map.getBounds().pad(0.15), v = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()];
+      const f = this._refine(v, this._map.getZoom(), () => { if (!this._gone) this._draw(); });
+      this._mod = f || this._base;
+    },
     _draw() {
+      this._pick();
       const map = this._map, cv = this._cv, { m, kind, scale } = this._mod;
       const size = map.getSize(), pad = 0.15;
       const px = Math.round(size.x * pad), py = Math.round(size.y * pad);
@@ -938,6 +950,107 @@ const Interp = (() => {
     return predict(mod.m, lat, lon);
   }
 
+  /* ---------- España de cerca con la resolución de Aragón
+     El modelo de toda España usa un terreno de ~1 km, nodos cada ~0,1° y estaciones más agrupadas (hacerlo
+     fino entero bloquearía el navegador). Al acercarse, la zona visible (más un margen) se recalcula con los
+     parámetros de Aragón: terreno a 0,0025° (assets/dem_es/, teselas de 1°), nodos cada 0,04° (rachas 0,03°)
+     y las estaciones hasta FAR grados alrededor, para que el borde no influya. Lo hace interp-worker.js.
+     refiner(pts, opts, box) -> f([S, O, N, E], zoom, listo): el modelo fino si cubre esa vista, o null (y lo pide). */
+  const FINE_ZOOM = 7.5, FINE_AREA = 75, FAR = 1.2, EDGE = 0.12;   // EDGE: borde del recorte donde el relieve no es fiable
+  const FT = {};
+  let fineIdx = null, WK = null, wkId = 0, wkDem = "";
+  const wkWait = new Map();
+  const fineVer = () => (document.querySelector('script[src*="js/kriging.js"]')?.src.split("?")[1] || "");
+  function worker() {
+    if (WK) return WK;
+    WK = new Worker("js/interp-worker.js?" + fineVer());
+    WK.onmessage = e => { const p = wkWait.get(e.data.id); wkWait.delete(e.data.id); e.data.error ? p?.[1](new Error(e.data.error)) : p?.[0](e.data); };
+    WK.onerror = e => { for (const p of wkWait.values()) p[1](new Error(e.message || "worker")); wkWait.clear(); WK = null; wkDem = ""; };
+    return WK;
+  }
+  function fineTile(key, idx) {
+    return FT[key] ||= (async () => {
+      const r = await fetch(`assets/dem_es/${key}.png?v=1`);
+      if (!r.ok) throw new Error("MDT " + key);
+      const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+      const cv = document.createElement("canvas"), n = idx.n;
+      cv.width = cv.height = n;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(bmp, 0, 0);
+      const px = ctx.getImageData(0, 0, n, n).data, z = new Int16Array(n * n);
+      for (let i = 0; i < z.length; i++) z[i] = px[i * 4] * 256 + px[i * 4 + 1] - idx.offset;
+      return z;
+    })().catch(e => { delete FT[key]; throw e; });
+  }
+  /* terreno fino de la caja [S, O, N, E] (múltiplos de 0,2°); el mar y lo que no hay, a 0 */
+  async function fineDEM([S, W, N, E]) {
+    const idx = await (fineIdx ||= fetch("assets/dem_es/index.json?v=1").then(r => r.json()).catch(e => { fineIdx = null; throw e; }));
+    const { step, n } = idx, cols = Math.round((E - W) / step), rows = Math.round((N - S) / step), z = new Int16Array(cols * rows);
+    const have = new Set(idx.tiles), jobs = [];
+    for (let la = Math.ceil(N - 1e-9); la > S + 1e-9; la--) for (let lo = Math.floor(W + 1e-9); lo < E - 1e-9; lo++) {
+      const key = la + "_" + lo;
+      if (!have.has(key)) continue;
+      jobs.push(fineTile(key, idx).then(T => {
+        const r0 = Math.round((N - la) / step), c0 = Math.round((lo - W) / step);   // esquina de la tesela en la caja
+        const ca = Math.max(0, c0), cb = Math.min(cols, c0 + n);
+        for (let r = Math.max(0, r0); r < Math.min(rows, r0 + n); r++) z.set(T.subarray((r - r0) * n + ca - c0, (r - r0) * n + cb - c0), r * cols + ca);
+      }));
+    }
+    await Promise.all(jobs);
+    return { z, meta: { bbox: [S, W, N, E], step, cols, rows } };
+  }
+  function refiner(points, opts, box) {
+    if (typeof Worker === "undefined") return null;
+    const pts = points.filter(p => Number.isFinite(p.v)).map(({ lat, lon, alt, v, off, err, urb, dir }) => ({ lat, lon, alt, v, off, err, urb, dir }));
+    let have = null, busy = null, want = null, bad = 0, dead = false;
+    const covers = (b, v) => b && b[0] + EDGE <= v[0] && b[1] + EDGE <= v[1] && b[2] - EDGE >= v[2] && b[3] - EDGE >= v[3];
+    const area = b => (b[2] - b[0]) * (b[3] - b[1]);
+    async function run() {
+      const b = busy, key = b.box.join();
+      try {
+        const D = await fineDEM(b.box);
+        if (want || dead) return;   // la vista (o la variable) ya es otra
+        const near = pts.filter(p => p.lat > b.box[0] - FAR && p.lat < b.box[2] + FAR && p.lon > b.box[1] - FAR && p.lon < b.box[3] + FAR);
+        const id = ++wkId, w = worker(), send = wkDem !== key, t0 = performance.now();
+        const res = await new Promise((ok, ko) => {
+          wkWait.set(id, [ok, ko]);
+          w.postMessage({ id, key, dem: send ? D : null, pts: near, opts: { ...opts, fine: true, maxPts: 1800, box: [[b.box[0], b.box[1]], [b.box[2], b.box[3]]] } });
+          wkDem = key;
+        });
+        if (!res.mod?.grid) { bad++; return; }
+        res.mod.dem = { ...D.meta, z: D.z, [res.tk]: res.t };
+        have = { box: b.box, mod: res.mod };
+        console.info(`krigeado fino: ${res.mod.n} puntos en ${Math.round(performance.now() - t0)} ms`);
+      } catch (e) { if (!dead) { bad++; wkDem = ""; console.warn("krigeado fino", e); } }
+      finally {
+        busy = dead ? null : want; want = null;
+        if (busy) run(); else if (!dead) b.done();
+      }
+    }
+    const ask = (view, zoom, done) => {
+      if (dead || zoom < FINE_ZOOM || bad > 2) return null;
+      const v = [Math.max(view[0], box[0][0]), Math.max(view[1], box[0][1]), Math.min(view[2], box[1][0]), Math.min(view[3], box[1][1])];
+      if (v[0] >= v[2] || v[1] >= v[3]) return null;
+      if (covers(have?.box, v)) return have.mod;
+      const mk = k => { const h = (v[2] - v[0]) * k + EDGE, w = (v[3] - v[1]) * k + EDGE, f = (x, g) => Math.round(g(x * 5)) / 5;
+        return [f(v[0] - h, Math.floor), f(v[1] - w, Math.floor), f(v[2] + h, Math.ceil), f(v[3] + w, Math.ceil)]; };
+      let b = mk(0.2);
+      if (area(b) > FINE_AREA) b = mk(0);
+      if (area(b) > FINE_AREA) return null;   // pantalla enorme de lejos: el general
+      const job = { box: b, done };
+      if (!busy) { busy = job; run(); }
+      else if (!covers(busy.box, v)) want = job;
+      else { busy.done = done; want = null; }
+      return null;
+    };
+    /* la capa se ha quitado: se corta el cálculo en marcha para no retrasar el siguiente */
+    ask.stop = () => {
+      dead = true;
+      if (busy && wkWait.size) { WK?.terminate(); WK = null; wkDem = ""; for (const p of wkWait.values()) p[1](new Error("cancelado")); wkWait.clear(); }
+    };
+    return ask;
+  }
+
   /* altitud del MDT en un punto (Aragón a 0,0025°; si no, península o Canarias) o null */
   async function altAt(lat, lon) {
     for (const z of ["", "es", "ic"]) {
@@ -946,5 +1059,5 @@ const Interp = (() => {
     }
     return null;
   }
-  return { fit, Layer, loadDEM, paint, ringsBox, valueAt, altAt };
+  return { fit, Layer, loadDEM, makeDEM, refiner, paint, ringsBox, valueAt, altAt };
 })();

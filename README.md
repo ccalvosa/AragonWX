@@ -462,6 +462,9 @@ No se usa Selenium: una pasada completa tarda unos 20 segundos.
   del día se calcula sumando incrementos entre pasadas.
 - La lluvia de 1 h y de 24 h sale de esos incrementos, salvo en AEMET, donde se usan sus
   datos de 10 minutos y horarios.
+- **Interpolación de España de cerca** (temperatura y rachas, zoom ≥ 7,5): la zona visible se recalcula con la resolución de Aragón
+  (terreno a 0,0025° en `assets/dem_es/`, nodos cada 0,04° / 0,03°) en un Web Worker (`js/interp-worker.js`, `Interp.refiner`); mientras
+  llega se ve la general (terreno a 0,01°). Teselas: `python scripts/make_dem.py es_fino`.
 - Las fuentes sin máxima ni mínima propias (el SAIH) usan los extremos de nuestras lecturas.
 
 ## Estructura

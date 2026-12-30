@@ -1043,7 +1043,9 @@ function drawInterp() {
     zone.forEach((z, i) => {
       const used = snowOut.length ? groups[i].filter(p => !snowOut.includes(p)) : groups[i];
       const rings = z.rings(), mod = rings?.length ? Interp.fit(used, { scale: def.scale, kind, dem: kind === "prec" ? null : dems[i], box: z.box }) : null;
-      if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box });
+      // península: de cerca, con la resolución de Aragón (ver Interp.refiner)
+      const refine = z.key === "pen" && mod?.grid ? Interp.refiner(used, { scale: def.scale, kind }, z.box) : null;
+      if (mod) parts.push({ key: z.key, mod, pts: used, rings, box: z.box, refine });
       else if (!z.optional) parts.length = 0;
     });
     if (!parts.length || parts[0].key === "ic") return toast("No hay estaciones suficientes para interpolar.");
@@ -1051,7 +1053,7 @@ function drawInterp() {
     INTERP = { parts, es, def, n: parts.reduce((a, p) => a + p.mod.n, 0) };
     interpLayer && map.removeLayer(interpLayer);
     const dec = def.scale === "wind" || def.scale === "hum" ? 0 : 1;
-    interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box }))).addTo(map);
+    interpLayer = L.layerGroup(parts.map(p => new Interp.Layer(p.mod, p.rings, { opacity: 0.62, unit: def.unit, dec, bbox: p.box, refine: p.refine }))).addTo(map);
     interpNote(mod.trend ? `Krigeado con altitud: ${mod.note}${parts[1]?.mod.trend ? ` · Canarias: ${parts[1].mod.note}` : ""}`
       : [snowOut.length ? `Krigeado sin ${snowOut.length} ${snowOut.length === 1 ? "pluviómetro" : "pluviómetros"} en la nieve (por encima de la cota de AROME y por debajo de sus vecinas)` : ""].filter(Boolean).join(". "),
       snowOut.map(p => `${p.s.name}${SOURCES[p.s.src]?.hidden ? "" : `: ${fmt(p.v, 1)} mm`}`).join("\n"));
