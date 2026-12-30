@@ -3679,6 +3679,7 @@ IABANI4,Abanilla
 IABANT3,Abanto
 IABARN17,Abarán
 IABEJU8,Abejuela
+IABENG1,Abengibre
 IABIEG3,Abiego
 IABIZA1,Abizanda
 IABIZA2,Abizanda
@@ -3688,6 +3689,7 @@ IABRUC13,Abrucena
 IABRUC5,Abrucena
 IADRA2,Adra
 IAGERO5,Agüero
+IAGOST11,Agost
 IAGUAT1,Aguatón
 IAGUIL34,Aguilón
 IAGUIL35,Aguilón
@@ -3697,6 +3699,9 @@ IAIGES6,Aguas de Busot
 IAINZN1,Ainzón
 IAINZN3,Ainzón
 IALAGN13,Alagón
+IALBAC107,Albacete
+IALBAC67,Albacete
+IALBAC84,Albacete
 IALBAL19,Albalate del Arzobispo
 IALBAL45,Albalate del Arzobispo
 IALBAN170,Albánchez
@@ -3718,6 +3723,7 @@ IALBOX45,Albox
 IALBOX63,Albox
 IALBOX69,Albox
 IALBOX71,Albox
+IALBUO6,Albuñol
 IALBUU2,Albuñuelas
 IALBUU4,Albuñuelas
 IALCAI13,Alcañiz
@@ -3733,17 +3739,21 @@ IALCAL188,Alcalá del Obispo
 IALCAL193,Alcalá del Obispo
 IALCAL257,Alcalalí
 IALCAL258,Alcalá de la Selva
+IALCAU13,Alcaudete
+IALCAU4,Alcaudete
 IALCNT7,Alcóntar
 IALCOI17,Alcoy
 IALCOI18,Alcoy
 IALCOI8,Alcoy
 IALCOI80,Alcoy
 IALCOL17,Alcolea
+IALCOL18,Alcolea de Calatrava
 IALCON1,Alconchel de Ariza
 IALCORIS2,Alcorisa
 IALCOS2,Alcocer de Planes
 IALCUD2,Alcudia de Monteagud
 IALCUD3,Tahal
+IALCZA45,Alcázar de San Juan
 IALDEI15,Aldeire
 IALEDO4,Aledo
 IALEDO9,Aledo
@@ -3757,6 +3767,7 @@ IALFAM1,Alfamén
 IALFAM3,Alfambra
 IALFAM5,Alfambra
 IALFAM6,Alfambra
+IALFAR19,Alfarnate
 IALGAR4,Algarinejo
 IALHAB2,Alhabia
 IALHAB5,Alhabia
@@ -3774,9 +3785,12 @@ IALICA22,Alicante
 IALLEP1,Allepuz
 IALMAN14,Almansa
 IALMAN15,Almansa
+IALMAN23,Almansa
+IALMED3,Almedinilla
 IALMER236,Almería
 IALMER279,Almería
 IALMER300,Almería
+IALMER447,Almería
 IALMER449,Almería
 IALMER52,Almería
 IALMER600,Almería
@@ -3785,6 +3799,7 @@ IALMER617,Almería
 IALMER623,Almería
 IALMER63,Almería
 IALMERIA1,Albox
+IALMOD8,Almodóvar del Campo
 IALMON50,Almonacid de la Sierra
 IALMUC18,Almuñécar
 IALMUC25,Almuñécar
@@ -3794,6 +3809,7 @@ IALMUN1,Almuniente
 IALMUN3,Almunia de San Juan
 IALPAR5,Alpartir
 IALPAR6,Alpartir
+IALPER19,Alpera
 IALPUJ3,Alpujarra de la Sierra
 IALQUI6,Alquife
 IALSOD3,Alsodux
@@ -3811,6 +3827,7 @@ IANDALUS8,Gor
 IANDEM3,Añón de Moncayo
 IANDEM4,Añón de Moncayo
 IANDEM6,Añón de Moncayo
+IANDJA1,Andújar
 IANDOR4,Andorra
 IANDOR42,Andorra
 IANENT3,Anento
@@ -3846,6 +3863,7 @@ IARBOL6,Arboleas
 IARBOL7,Arboleas
 IARCHE11,Archena
 IARENS3,Arens de Lledó
+IARGAM15,Argamasilla de Alba
 IARGEN81,Argente
 IARGUI2,Arguis
 IARJON3,Arjona
@@ -3860,6 +3878,7 @@ IASN1,Asín
 IASPE15,Aspe
 IATARF11,Atarfe
 IATARF7,Atarfe
+IAYORA25,Ayora
 IAZAILA2,Azaila
 IAZANU1,Azanuy-Alins
 IAZANU2,Azanuy-Alins
@@ -3867,11 +3886,15 @@ IAZANU5,Azanuy-Alins
 IAZARA1,Azara
 IAZARA3,Azara
 IBACAR3,Bacares
+IBAENA11,Baena
 IBAEZA11,Baeza
+IBAEZA22,Baeza
+IBAILN2,Bailén
 IBAILO1,Bailo
 IBAILO2,Bailo
 IBAILO3,Bailo
 IBALAN32,Balanegra
+IBALAZ6,Balazote
 IBALLS3,Baells
 IBAOSD8,Baños de la Encina
 IBARBA100,Barbastro
@@ -3892,6 +3915,9 @@ IBDAR4,Bédar
 IBDAR6,Bédar
 IBECEI1,Beceite
 IBEDA65,Úbeda
+IBEDA73,Úbeda
+IBEDMA2,Bedmar y Garcíez
+IBEDMA4,Bedmar y Garcíez
 IBELCH10,Belchite
 IBELCH11,Belchite
 IBELCH12,Belchite
@@ -3944,12 +3970,14 @@ IBINFA9,Binéfar
 IBIOTA1,Biota
 IBISAU1,Bisaurri
 IBLANC15,Blanca
+IBLMEZ4,Bélmez de la Moraleda
 IBOCAI40,Bocairent
 IBOLTA3,Boltaña
 IBOLTA4,Boltaña
 IBOLTA5,Boltaña
 IBOLTA6,Boltaña
 IBONAN4,Bonansa
+IBONET2,Bonete
 IBORDA7,Bordalba
 IBORJA1,Borja
 IBORJA3,Borja
@@ -4021,11 +4049,13 @@ ICALAT3,Calatayud
 ICALDE85,Caldearenas
 ICALOM1,Calomarde
 ICALP32,Calpe
+ICALZA6,Calzada de Calatrava
 ICAMBI19,Cambil
 ICAMPI147,Campillo de Aragón
 ICAMPI58,Campillo de Arenas
 ICAMPI59,Campillo de Arenas
 ICAMPO335,-
+ICAMPO354,Campo de Criptana
 ICAMPO357,-
 ICAMPO478,Campos del Río
 ICANDA13,Candasnos
@@ -4039,9 +4069,12 @@ ICANTO23,Cantoria
 ICANTO26,Cantoria
 ICANTO3,Cantoria
 ICAPDE21,Capdesaso
+ICARAV52,Caravaca de la Cruz
+ICARAV69,Caravaca de la Cruz
 ICARAV78,Caravaca de la Cruz
 ICARBO19,Carboneras
 ICARIE2,Cariñena
+ICARRI101,Carrizosa
 ICARTA137,Cartagena
 ICARTA14,Cartagena
 ICARTA149,Cartagena
@@ -4050,7 +4083,10 @@ ICARTA211,Cartagena
 ICARTA50,Cartagena
 ICARTA55,Cartagena
 ICARTA73,Cartagena
+ICARTA83,Cartagena
 ICARTAGE19,Cartagena
+ICASAS10,Casas de Lázaro
+ICASAS13,Casas-Ibáñez
 ICASCA2,Cascante del Río
 ICASCA42,Cascante del Río
 ICASPE1,Caspe
@@ -4066,11 +4102,13 @@ ICASTA108,Castalla
 ICASTA93,Castalla
 ICASTE1101,Castejón de Sos
 ICASTE1123,Castejón del Puente
+ICASTE1153,Castell de Castells
 ICASTE278,Castejón de las Armas
 ICASTE658,Castejón de Sos
 ICASTE846,Castejón de Sos
 ICASTE862,Castelserás
 ICASTE955,Castejón de Valdejasa
+ICASTI105,Castilléjar
 ICASTI209,Castigaleu
 ICASTR128,Castro de Filabres
 ICASTR35,Castril
@@ -4090,7 +4128,10 @@ ICENES2,Cenes de la Vega
 ICETIN1,Cetina
 ICHERC7,Chercos
 ICHERC8,Chercos
+ICHICL8,Chiclana de Segura
 ICHIMI5,Chimillas
+ICHINC62,Chinchilla de Montearagón
+ICHINC82,Chinchilla de Montearagón
 ICHIPR7,Chiprana
 ICHIRI14,Chirivel
 ICHIRI15,Chirivel
@@ -4109,6 +4150,8 @@ ICOCEN6,Cocentaina
 ICODOS1,Codos
 ICOGOL56,Cogollos de Guadix
 ICOLOM100,Colomera
+ICOMAR13,Comares
+ICORRA23,Corral-Rubio
 ICORTE54,Cortes de Aragón
 ICRETA4,Cretas
 ICREVI1,Crevillente
@@ -4117,6 +4160,9 @@ ICUART12,Cuarte de Huerva
 ICUEVA19,Cuevas del Almanzora
 ICUEVA23,Cuevas de Almudén
 ICUEVA35,Cuevas Labradas
+ICZAR2,Cózar
+IDAIMI12,Daimiel
+IDAIMI9,Daimiel
 IDALAS11,Dalías
 IDALAS12,Dalías
 IDALAS13,Dalías
@@ -4129,6 +4175,7 @@ IDDAR9,Dúdar
 IDEIFO2,Deifontes
 IDEZA5,Deza
 IDNIA19,Denia
+IDOMIN36,Domingo Pérez de Granada
 IDRCAL3,Dúrcal
 IEJEAD12,Ejea de los Caballeros
 IEJEAD14,Ejea de los Caballeros
@@ -4163,6 +4210,8 @@ IELGRA7,El Grado
 IELPAD6,Padul
 IELPUE77,El Pueyo de Araguás
 IELVAL3,El Valle
+IENGUE13,Enguera
+IENGUERA2,Enguera
 IENIX2,Enix
 IENIX3,Enix
 IESCAT5,Escatrón
@@ -4196,11 +4245,13 @@ IFRAGA15,Fraga
 IFRAGA25,Fraga
 IFRAGA5,Fraga
 IFREIL9,Freila
+IFUENS5,Fuensanta
 IFUENT114,Fuentes Claras
 IFUENT139,Fuente Álamo de Murcia
 IFUENT165,Fuente Álamo de Murcia
 IFUENT173,Fuentes de Rubielos
 IFUENT175,Fuentes Claras
+IFUENT246,Fuente-Tójar
 IFUENT61,Fuente Álamo de Murcia
 IGALLU1,Gallur
 IGALLU6,Gallur
@@ -4215,6 +4266,7 @@ IGJARS12,Güéjar Sierra
 IGJARS2,Güéjar Sierra
 IGJARS9,Güéjar Sierra
 IGLESUELA DEL CID,La Iglesuela del Cid
+IGNAVE1,Génave
 IGOBER13,Gobernador
 IGOR4,Gor
 IGRAN95,Grañén
@@ -4244,10 +4296,14 @@ IGUADI14,Guadix
 IGUADI2,Guadix
 IGUADI3,Guadix
 IGUADI8,Guadix
+IGUARR4,Guarromán
 IGUILA10,Águilas
 IGUILA14,Águilas
+IGUILA2,Águilas
 IHELLN31,Hellín
 IHELLN6,Hellín
+IHEREN58,Herencia
+IHIGUE5,Higueruela
 IHIGUE9,Higuera de Calatrava
 IHINOJ11,Hinojosa de Jarque
 IHJAR2,Híjar
@@ -4283,6 +4339,7 @@ IHURCA29,Huércal-Overa
 IHURCA33,Huércal-Overa
 IHURCA39,Huércal-Overa
 IHUSCA11,Huéscar
+IHUSCA17,Puebla de Don Fadrique
 IHUSCA7,Huéscar
 IHUTOR20,Huétor Vega
 IHUTOR37,Huétor de Santillán
@@ -4297,6 +4354,7 @@ IISBEN2,Isábena
 IISBEN3,Isábena
 IISBEN4,Isábena
 IIZNAL8,Iznalloz
+IIZNAT6,Iznate
 IJACA11,Jaca
 IJACA23,Jaca
 IJACA24,Jaca
@@ -4305,6 +4363,7 @@ IJACA28,Jaca
 IJACA29,Jaca
 IJACA6,Jaca
 IJACA8,Jaca
+IJALAN3,Jalance
 IJAN116,Jaén
 IJAN28,Jaén
 IJAN29,Jaén
@@ -4316,6 +4375,10 @@ IJREZD4,Jérez del Marquesado
 IJREZD7,Jérez del Marquesado
 IJUMIL29,Jumilla
 IJUMIL31,Jumilla
+IJUMIL56,Jumilla
+IJUMIL57,Jumilla
+IJUMIL67,Jumilla
+IJUMIL7,Jumilla
 IJUMIL80,Jumilla
 IJUMIL86,Jumilla
 IJUMIL92,Jumilla
@@ -4325,6 +4388,7 @@ ILABUE3,Labuerda
 ILABUE4,Labuerda
 ILABUE5,Labuerda
 ILACAN14,Cañada
+ILACAR10,La Carolina
 ILACEROL2,La Cerollera
 ILAFRE29,La Fresneda
 ILAFUE1,La Fueva
@@ -4336,10 +4400,12 @@ ILAFUE4,La Fueva
 ILAFUE5,La Fueva
 ILAFUE8,La Fueva
 ILAFUE9,La Fueva
+ILAGIN2,La Gineta
 ILAGUA5,La Guardia de Jaén
 ILAGUARD3,La Guardia de Jaén
 ILAHIG1,Lahiguera
 ILAIGL7,La Iglesuela del Cid
+ILAIRU1,La Iruela
 ILALUE4,Lalueza
 ILAMAL7,La Malahá
 ILAMOJ2,La Mojonera
@@ -4357,12 +4423,15 @@ ILAPOR5,La Portellada
 ILAPUE19,La Puebla de Alfindén
 ILAPUE21,La Puebla de Alfindén
 ILAPUE29,La Puebla de Castro
+ILAPUE44,La Puerta de Segura
 ILAROM42,La Romana
 ILAROY1,Laroya
 ILAROY2,Laroya
 ILASCE5,Lascellas-Ponzano
 ILASCU1,Lascuarre
 ILASGA5,Las Gabias
+ILASME1,Las Mesas
+ILASOL1,La Solana
 ILASOT1,La Sotonera
 ILASOT3,La Sotonera
 ILASPE31,Las Pedrosas
@@ -4382,13 +4451,16 @@ ILCAR21,Lúcar
 ILCAR24,Lúcar
 ILECIE1,Leciñena
 ILECIE3,Leciñena
+ILEDAA1,Ledaña
 ILESAK6,Lesaca
 ILETUR8,Letur
 ILINAR18,Linares de Mora
 ILINAR22,Linares
 ILINAR37,Linares
+ILINAR51,Linares
 ILITAG3,Litago
 ILJAR6,Líjar
+ILLANO13,Llanos del Caudillo
 ILLAR1,Íllar
 ILLED1,Lledó
 ILLED2,Lledó
@@ -4399,9 +4471,12 @@ ILOJA23,Loja
 ILOJA28,Loja
 ILOJA30,Loja
 ILONGA4,Longares
+ILOPER14,Lopera
 ILOPOR2,Loporzano
 ILORCA108,Lorca
+ILORCA120,Lorca
 ILORCA19,Lorca
+ILORCA55,Lorca
 ILORCA84,Lorca
 ILORCA98,Lorca
 ILORCA99,Lorca
@@ -4439,12 +4514,17 @@ IMACAE22,Macael
 IMACAE24,Macael
 IMACAE5,Macael
 IMACAE6,Macael
+IMACAS11,Macastre
 IMAELL15,Maella
 IMAELL2,Maella
 IMAELL4,Maella
+IMAHOR11,Mahora
+IMALAG11,Malagón
+IMALAG3,Malagón
 IMALAN56,Malanquilla
 IMALLN16,Mallén
 IMALON20,Malón
+IMANCH137,Mancha Real
 IMANZA68,Manzanera
 IMARA6,María
 IMARAD3,María de Huerva
@@ -4454,10 +4534,13 @@ IMARMO26,Marmolejo
 IMARTN42,Montalbán
 IMASDE7,Mas de las Matas
 IMAZAL3,Mazaleón
+IMAZAR20,Mazarrón
 IMEDIA5,Mediana de Aragón
 IMELIL30,Melilla
+IMENGB1,Mengíbar
 IMESON4,Mesones de Isuela
 IMIEDE4,Miedes de Aragón
+IMINAY9,Casas de Haro
 IMIRAM50,Mirambel
 IMOCLN2,Moclín
 IMOCLN3,Moclín
@@ -4465,6 +4548,7 @@ IMOJCA15,Mojácar
 IMOJCA17,Mojácar
 IMOJCA18,Mojácar
 IMOLIN25,Molina de Segura
+IMOLIN98,Molinicos
 IMONAC14,Monachil
 IMONAC15,Monachil
 IMONRE28,Monreal del Campo
@@ -4473,6 +4557,8 @@ IMONRO2,Monroyo
 IMONTA330,Montanuy
 IMONTA443,Montanuy
 IMONTA445,Montanuy
+IMONTE738,Montealegre del Castillo
+IMONTI269,Montizón
 IMONVE19,Monóvar
 IMONVE8,Monóvar
 IMONZN10,Monzón
@@ -4484,7 +4570,9 @@ IMONZN8,Monzón
 IMONZN9,Monzón
 IMORAD3,Mora de Rubielos
 IMORAL26,Moraleda de Zafayona
+IMORAL7,Moral de Calatrava
 IMORAT14,Moratalla
+IMORAT28,Moratalla
 IMORAT29,Moratalla
 IMORAT38,Moratalla
 IMORAT47,Moratalla
@@ -4530,6 +4618,7 @@ INJAR56,Níjar
 INJAR57,Níjar
 INJAR58,Níjar
 INJAR59,Níjar
+INJAR61,Níjar
 INJAR80,Níjar
 INJAR84,Níjar
 INJAR9,Níjar
@@ -4573,8 +4662,10 @@ IORIA34,Oria
 IORIA41,Oria
 IORIA44,Oria
 IORIA46,Oria
+IORIHU118,Orihuela
 IORIHU142,Orihuela
 IORIHU60,Orihuela del Tremedal
+IORIHUEL72,Orihuela
 IOSERA1,Osera de Ebro
 IOTVAR1,Otívar
 IPADUL7,Padules
@@ -4594,12 +4685,15 @@ IPASTR12,Pastriz
 IPASTR4,Pastriz
 IPATER144,Paterna del Río
 IPEALB3,Peñalba
+IPEALD5,Peal de Becerro
 IPEARR1,Peñarroya de Tastavins
 IPEARR4,Peñarroya de Tastavins
+IPEASD10,Peñas de San Pedro
 IPECHI2,Pechina
 IPECHI6,Pechina
 IPEDRO45,Pedro Martínez
 IPEDRO46,Pedro Martínez
+IPEDRO84,Pedro Muñoz
 IPELIG5,Peligros
 IPERAC5,Peracense
 IPERAL24,Peraltilla
@@ -4611,6 +4705,7 @@ IPERALTA6,Peralta de Calasanz
 IPERDIGU3,Perdiguera
 IPETRE37,Petrel
 IPETRE5,Petrel
+IPIEDR26,Piedrabuena
 IPILA13,Épila
 IPILA17,Épila
 IPILA20,Épila
@@ -4627,10 +4722,18 @@ IPLAN29,Plan
 IPLAN33,Plan
 IPLASE23,Plasencia de Jalón
 IPLIEG3,Pliego
+IPOLOP16,Polopos
 IPOLOP20,Polop
 IPOMER14,Pomer
+IPORZU4,Porzuna
 IPOZND1,Pozán de Vero
 IPOZOA15,Pozo Alcón
+IPOZOC5,Pozo Cañada
+IPOZOH3,Pozohondo
+IPOZUE23,Pozuelo
+IPRIEG66,Priego de Córdoba
+IPTROL8,Pétrola
+IPUEBL108,Puebla del Príncipe
 IPUEBL117,Puebla de Albortón
 IPUEBL22,Puebla de Don Fadrique
 IPUEBL38,Puebla de Don Fadrique
@@ -4651,8 +4754,11 @@ IPURTO4,Puértolas
 IPURTO6,Puértolas
 IPURUL6,Purullena
 IQUESA10,Quesada
+IQUESA4,Quesada
 IQUNTA2,Quéntar
 IREGINDE33,Murcia
+IRELLE8,Relleu
+IREQUE27,Requena
 IRFALE2,Ráfales
 IRILLO1,Rillo
 IRIOJA1,Rioja
@@ -4665,6 +4771,7 @@ IROQUE216,Roquetas de Mar
 IROQUE223,Roquetas de Mar
 IRUBIE3,Rubielos de Mora
 IRUBIE5,Rubielos de Mora
+IRUTE27,Rute
 ISABIN18,Sabiñánigo
 ISABIN19,Sabiñánigo
 ISABIN20,Sabiñánigo
@@ -4679,6 +4786,7 @@ ISABIO1,Sabiote
 ISAHN1,Sahún
 ISAHN2,Sahún
 ISAHN4,Sahún
+ISALAR4,Salares
 ISALAR7,Salar
 ISALAS42,Salas Bajas
 ISALLE16,Sallent de Gállego
@@ -4686,14 +4794,18 @@ ISALLE37,Sallent de Gállego
 ISALLE42,Sallent de Gállego
 ISALLE52,Sallent de Gállego
 ISALOB20,Salobreña
+ISALOB28,Ossa de Montiel
+ISANCL23,San Clemente
 ISANES10,San Esteban de Litera
 ISANES35,San Esteban de Litera
 ISANES37,San Esteban de Litera
 ISANES9,San Esteban de Litera
+ISANIS40,San Isidro
 ISANJU240,San Juan de Plan
 ISANJU253,San Juan de Plan
 ISANJU379,Plan
 ISANMI141,San Miguel de Salinas
+ISANPE131,San Pedro
 ISANPE65,San Pedro del Pinatar
 ISANTA149,Santaliestra y San Quílez
 ISANTA1740,Santa Fe de Mondújar
@@ -4703,8 +4815,10 @@ ISANTA2472,Santa Cruz de la Serós
 ISANTA475,Santaliestra y San Quílez
 ISANTE14,Santed
 ISANTI189,Santiago-Pontones
+ISANTI319,Santiago-Pontones
 ISANTJ34,San Juan de Alicante
 ISANTO251,Santomera
+ISANTO423,Santo Tomé
 ISANVI12,San Vicente del Raspeig
 ISARRI18,Sarrión
 ISARRI9,Sarrión
@@ -4729,7 +4843,11 @@ ISIERR48,Sierro
 ISIGS1,Sigüés
 ISILES2,Siles
 ISIN,Sabiñánigo
+ISISAN2,Sisante
 ISITAM1,Siétamo
+ISOCOV24,Socovos
+ISOCUL5,Socuéllamos
+ISOCUL7,Socuéllamos
 ISOMON2,Somontín
 ISOMON5,Somontín
 ISOMON6,Somontín
@@ -4769,6 +4887,7 @@ ITAMAR22,Tamarite de Litera
 ITARAZ10,Tarazona
 ITARAZ11,Tarazona
 ITARAZ13,Tarazona
+ITARAZ29,Tarazona de la Mancha
 ITARAZ31,Tarazona
 ITARAZ33,Tarazona
 ITARAZ34,Tarazona
@@ -4827,10 +4946,13 @@ ITORRE169,Torres de Albarracín
 ITORRE224,Torrehermosa
 ITORRE235,Torre de Arcas
 ITORRE290,Torre Pacheco
+ITORRE361,Torre de Juan Abad
 ITORRE390,Torre de Arcas
+ITORRE453,Torre de Juan Abad
 ITORRE510,Torrente de Cinca
 ITORRE575,Torres de Berrellén
 ITORRE80,Torres de Alcanadre
+ITORRO102,Torrox
 ITOSOS1,Tosos
 ITOTAN13,Totana
 ITOTAN46,Totana
@@ -4854,7 +4976,9 @@ IUTEBO9,Utebo
 IVALDE126,Valderrobres
 IVALDE15,Valdealgorfa
 IVALDE285,Valderrobres
+IVALDE328,Valdepeñas
 IVALDE364,Valdelinares
+IVALDE376,Valdeganga
 IVALDE387,Valderrobres
 IVALDE406,Valdepeñas de Jaén
 IVALDE407,Val de San Martín
@@ -4882,32 +5006,52 @@ IVERA42,Vera
 IVERA52,Vera
 IVERA77,Vera
 IVERAD4,Vera de Moncayo
+IVIANO2,Vianos
+IVIANO3,Vianos
 IVIATO1,Viator
 IVIATO2,Viator
 IVILCH3,Vilches
+IVILLA1068,Villa del Río
 IVILLA1162,Villafranca de Ebro
 IVILLA1328,Villafranca de Ebro
+IVILLA1494,Villanueva de la Fuente
+IVILLA1516,Villanueva del Arzobispo
 IVILLA1639,Villanueva de Gállego
+IVILLA1697,Villanueva del Arzobispo
 IVILLA1699,Villastar
 IVILLA1700,Villarrobledo
+IVILLA1724,Villanueva de los Infantes
 IVILLA1846,Villa de Otura
 IVILLA1864,Villanueva de Gállego
+IVILLA1872,Villagarcía del Llano
 IVILLA2010,Villamayor de Gállego
 IVILLA2022,Zaragoza
+IVILLA2026,Villarrubia de los Ojos
+IVILLA2047,Villatoya
 IVILLA2134,Villanueva de Gállego
 IVILLA2143,Villar del Salz
+IVILLA2176,Villanueva de San Carlos
+IVILLA2233,Villahermosa
 IVILLA2240,Villanúa
+IVILLA2252,Villanueva de la Reina
 IVILLA2392,Villanúa
+IVILLA298,Villarrobledo
 IVILLA473,Villacarrillo
 IVILLA521,Villamayor de Gállego
 IVILLA533,Villarluengo
+IVILLA823,Villaverde de Guadalimar
+IVILLA895,Villarrobledo
 IVILLE696,Villena
+IVILLE838,Villena
 IVILLE884,Villena
 IVISIE1,Visiedo
+IVIUEL4,Viñuela
+IVIVER17,Viveros
 IVLEZB6,Vélez-Blanco
 IVLEZB9,Vélez-Blanco
 IVLEZD4,Vélez de Benaudalla
 IVLEZD8,Vélez de Benaudalla
+IVLEZM105,Vélez-Málaga
 IVLEZR12,Vélez-Rubio
 IVLEZR5,Vélez-Rubio
 IXIXON13,Jijona
@@ -4917,6 +5061,11 @@ IXTIVA33,Játiva
 IXTIVA34,Játiva
 IYEBRA3,Yebra de Basa
 IYECLA120,Yecla
+IYECLA59,Yecla
+IYECLA64,Yecla
+IYECLA85,Yecla
+IYESTE13,Yeste
+IYTOVA1,Yátova
 IZAFAR1,Zafarraya
 IZAFAR2,Zafarraya
 IZAIDN14,Zaidín
