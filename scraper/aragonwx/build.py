@@ -28,7 +28,7 @@ from pathlib import Path
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
 from . import elev, names
-from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, segura, siar, weatherlink, wu
+from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, segura, siar, weatherlink, wu, wu_es
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -44,10 +44,14 @@ FETCHERS = {
     "REFUGIO": refugios.fetch,  # partes diarios de los refugios (solo histórico, ver refugios.py)
     "ARANTEC": arantec.fetch,   # Aneto, desde el panel público de Arantec (datos horarios)
     "WL": weatherlink.fetch,    # WeatherLink: lo descarga weatherlink.yml; sus estaciones no están en el CSV
-    "SEGURA": segura.fetch,     # SAIH Segura: fuera de Aragón, solo se ve en «España» (config/segura.csv)
+    "SEGURA": segura.fetch,     # SAIH Segura: fuera de Aragón, solo se ve en «España» (config/espana/segura.csv)
+    "WUES": wu_es.fetch,        # Weather Underground del resto de España: lo descarga wu-es.yml (config/espana/wunderground.csv)
     "ECOWITT": ecowitt.fetch,   # mapa de ecowitt.net con una cuenta (ECOWITT_USER / ECOWITT_PASS)
 }
-NO_CSV = {"WL", "ECOWITT", "SEGURA"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
+NO_CSV = {"WL", "ECOWITT", "SEGURA", "WUES"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
+# redes del resto de España (config/espana/): solo se ven en «España» y nunca cuentan como Aragón, ni en su
+# franja exterior (ni krigeado, ni control de calidad, ni histórico)
+ES_SOURCES = {"SEGURA", "WUES"}
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
         "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd", "sq", "sqv"]
@@ -963,10 +967,12 @@ def main():
                          "alt": None, "link": f"https://www.ecowitt.net/home/index?id={sid}", "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
-    for sid, (name, lat, lon, alt, link) in (ctx.get("segura_extra") or {}).items():   # SAIH Segura (config/segura.csv)
+    # redes de config/espana/ (ES_SOURCES)
+    for src, sid, (name, lat, lon, alt, link) in [(s, k, m) for s, x in (("SEGURA", "segura_extra"), ("WUES", "wu_es_extra"))
+                                                  for k, m in (ctx.get(x) or {}).items()]:
         if sid in known:
             continue
-        stations.append({"id": sid, "source": "SEGURA", "name": name, "prov": "", "lat": lat, "lon": lon,
+        stations.append({"id": sid, "source": src, "name": name, "prov": "", "lat": lat, "lon": lon,
                          "alt": alt, "link": link, "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
@@ -1002,7 +1008,7 @@ def main():
         base = [st["id"], src, shown, PROV.get(st["prov"], ""), round(st["lat"], 5), round(st["lon"], 5),
                 st["alt"], st["link"] or None, q, 1 if st["tz_shift"] else 0, st.get("model") or None,
                 st.get("notes") or None,
-                1 if not st.get("extra") or in_aragon(st["lat"], st["lon"], margin=0.3) else 0]
+                1 if src not in ES_SOURCES and (not st.get("extra") or in_aragon(st["lat"], st["lon"], margin=0.3)) else 0]
         if not st["active"] or (only and src not in only):
             o = {"st": "na"}
         elif src in results and st["id"] in results[src]:
@@ -1041,7 +1047,7 @@ def main():
         s[o["st"]] = s.get(o["st"], 0) + 1
         # AEMET: su histórico oficial está en aemet-explorer. Las «extra» (descubiertas solas: Ecowitt y
         # Meteoclimatic fuera de la lista) también se guardan si están en Aragón o su franja
-        if o["st"] == "ok" and src != "AEMET" and (not st.get("extra") or in_aragon(st["lat"], st["lon"], margin=0.3)):
+        if o["st"] == "ok" and src != "AEMET" and src not in ES_SOURCES and (not st.get("extra") or in_aragon(st["lat"], st["lon"], margin=0.3)):
             daily = {k: o[k] for k in ("tx", "tn", "pr", "gust") if o.get(k) is not None}
             if daily:
                 snap[st["id"]] = daily

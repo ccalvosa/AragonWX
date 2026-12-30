@@ -27,7 +27,7 @@ import requests
 from .common import TZ, log
 
 API = "https://api.github.com"
-NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "SEGURA": "SAIH Segura", "WU": "Weather Underground", "WC": "WeatherCloud",
+NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "SEGURA": "SAIH Segura", "WU": "Weather Underground", "WUES": "Weather Underground (España)", "WC": "WeatherCloud",
          "MC": "Meteoclimatic", "IBERICAM": "Ibericam", "HOLFUY": "Holfuy", "AVAMET": "AVAMET",
          "WL": "WeatherLink"}
 DOWN_AFTER = 3600
@@ -85,7 +85,7 @@ def check_sources(path):
                 f"**{NAMES.get(src, src)}** está **{what}** desde el {hhmm(v['since'])} (hora peninsular).\n\n"
                 f"- Estaciones con datos ahora: {v['ok']} de {v['n']} (lo habitual: {v['typical']})\n"
                 f"- Última pasada normal: {last}\n\n"
-                f"Revisa el log de **{'update-weatherlink' if src == 'WL' else 'update-data'}** en Actions. Esta incidencia se cerrará sola cuando se recupere."))
+                f"Revisa el log de **{{'WL': 'update-weatherlink', 'WUES': 'update-wu-es'}.get(src, 'update-data')}** en Actions. Esta incidencia se cerrará sola cuando se recupere."))
         elif not bad:
             clear_alert(s, repo, existing, key, f"Recuperada el {hhmm(now)}: {v['ok']} estaciones con datos.")
 
@@ -137,6 +137,8 @@ def watchdog():
          "El radar de Zaragoza no publica imágenes nuevas"),
         ("[alerta] update-weatherlink parado", "weatherlink.yml", f"{raw}/weatherlink/weatherlink.json", "ts", 40 * 60,
          "Las estaciones de WeatherLink no se actualizan"),
+        ("[alerta] update-wu-es parado", "wu-es.yml", f"{raw}/wu-es/wu_es.json", "ts", 45 * 60,
+         "Las estaciones de Weather Underground del resto de España no se actualizan"),
     ]
     for key, wf, url, field, max_age, what in checks:
         try:

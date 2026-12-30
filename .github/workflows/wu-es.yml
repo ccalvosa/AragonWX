@@ -1,0 +1,87 @@
+name: update-wu-es
+
+# Weather Underground del resto de España (config/espana/wunderground.csv). Las de Aragón van en
+# update-data: esto está aparte a propósito, para que un bloqueo solo pare estas.
+# Cada 12 min descarga (python -m aragonwx.wu_es) y publica wu_es.json + wu_es_state.json en la rama
+# «wu-es» (un único commit, push forzado), que lee update-data. Mismo esquema que weatherlink.yml:
+# bucle de ~5,5 h que se relanza a sí mismo; el cron y el watchdog son la red de seguridad.
+
+on:
+  schedule:
+    - cron: "37 */2 * * *"
+  workflow_dispatch: {}
+  push:   # arranca al crear o cambiar este fichero
+    branches: [main]
+    paths: [.github/workflows/wu-es.yml]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-wu-es
+  cancel-in-progress: false
+
+jobs:
+  wu-es:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      LOOP_MINUTES: 330
+      EVERY: 720
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Recuperar el estado anterior
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin wu-es 2>/dev/null; then
+            git show FETCH_HEAD:wu_es_state.json > out/wu_es_state.json 2>/dev/null || rm -f out/wu_es_state.json
+          fi
+
+      - name: Bucle de descarga y publicación
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          publish() {
+            rm -rf pub && mkdir pub
+            cp out/wu_es.json out/wu_es_state.json pub/
+            (
+              cd pub
+              git init -q
+              git config user.name "aragonwx-bot"
+              git config user.email "actions@users.noreply.github.com"
+              git checkout -q -b wu-es
+              git add .
+              git commit -q -m "wu-es: $(date -u +%FT%TZ) [bot]"
+              git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" wu-es
+            )
+          }
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          while :; do
+            start=$(date +%s)
+            echo "::group::$(date -u +%FT%TZ)"
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" || echo "::warning::no se pudo actualizar el código"
+            rm -f out/wu_es.json
+            (cd scraper && python -m aragonwx.wu_es --out ../out/wu_es.json --state ../out/wu_es_state.json) \
+              && { publish || echo "::warning::no se pudo publicar"; } \
+              || echo "::warning::la pasada ha fallado"
+            echo "::endgroup::"
+            now=$(date +%s)
+            [ $(( now + EVERY )) -lt $end ] || break
+            sleep $(( EVERY - (now - start) > 0 ? EVERY - (now - start) : 1 ))
+          done
+
+      - name: Relanzar la cadena
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run wu-es.yml --ref "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}"

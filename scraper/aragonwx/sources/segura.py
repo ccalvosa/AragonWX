@@ -6,7 +6,7 @@ SAIH Segura (Confederación Hidrográfica del Segura): el JSON de su visor públ
                                         action=consultar_meteos            temperatura y humedad
 Tres peticiones por pasada (1 h, 24 h y meteo). Fechas en hora local.
 
-El visor no da coordenadas: las estaciones están en config/segura.csv (de sus fichas,
+El visor no da coordenadas: las estaciones están en config/espana/segura.csv (de sus fichas,
 fichas2.php?punto=<código>, descargadas una vez). `code` son las 5 primeras letras de
 CodPuntoMedicion: el pluviómetro (P) y el termómetro (M) de un mismo sitio son una estación.
 Solo las del propio SAIH, no las de otros dueños (AMETSE, Taibilla…).
@@ -25,7 +25,7 @@ from ..common import CURRENT_MAX_AGE, ROOT, TZ, log, num, parse_local, read_csv,
 
 URL = "https://saihweb.chsegura.es/apps/iVisor/obtener_datos.php"
 LINK = "https://saihweb.chsegura.es/apps/iVisor/index.php?salto=1&subsalto=pluviometria1.php"
-CSV = ROOT / "config" / "segura.csv"
+CSV = ROOT / "config" / "espana" / "segura.csv"
 REQS = {"p1": "action=consultar_pluvios&tipo=1", "p24": "action=consultar_pluvios&tipo=6", "met": "action=consultar_meteos"}
 TIMEOUT = (6, 25)
 RAIN_MAX_AGE = 3600

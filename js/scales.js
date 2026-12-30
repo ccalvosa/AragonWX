@@ -175,6 +175,7 @@ const SOURCES = {
   SAIH:     { name: "SAIH Ebro", short: "SAIH", official: true, color: "#1c7ed6" },
   SEGURA:   { name: "SAIH Segura", short: "SAIH Segura", official: true, color: "#1098ad" },   // solo en «España»
   WU:       { name: "Weather Underground", short: "WU", color: "#868e96" },
+  WUES:     { name: "Weather Underground (España)", short: "WU", color: "#5f3dc4" },   // resto de España: solo en «España»
   WC:       { name: "WeatherCloud", short: "WC", color: "#4dabf7" },
   MC:       { name: "Meteoclimatic", short: "MC", color: "#2b8a3e" },
   IBERICAM: { name: "Ibericam", short: "Ibericam", color: "#9c36b5" },

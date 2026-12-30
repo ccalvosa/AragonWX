@@ -65,7 +65,7 @@ def fetch(stations, ctx):
     now = ctx["now"]
     loc = datetime.now(TZ)
     last_daily = ctx["state"].get("wu_daily_ts", 0)
-    want_daily = now - last_daily >= DAILY_EVERY or (loc.hour == 23 and loc.minute >= 40)
+    want_daily = now - last_daily >= ctx.get("wu_daily_every", DAILY_EVERY) or (loc.hour == 23 and loc.minute >= 40)
     cache = ctx["state"].setdefault("wu_daily", {})
     today = loc.strftime("%Y-%m-%d")
 
@@ -97,7 +97,7 @@ def fetch(stations, ctx):
         return r
 
     out = {}
-    for cod, r in pmap(one, ids, workers=10):
+    for cod, r in pmap(one, ids, workers=ctx.get("wu_workers", 10)):
         if r is None:
             continue
         daily = r.pop("_daily", None)
