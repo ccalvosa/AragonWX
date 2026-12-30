@@ -30,6 +30,7 @@ API = "https://api.github.com"
 NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "SEGURA": "SAIH Segura", "WU": "Weather Underground", "WUES": "Weather Underground (España)", "WC": "WeatherCloud",
          "MC": "Meteoclimatic", "IBERICAM": "Ibericam", "HOLFUY": "Holfuy", "AVAMET": "AVAMET",
          "WL": "WeatherLink"}
+WORKFLOW = {"WL": "update-weatherlink", "WUES": "update-wu-es"}   # redes con workflow propio
 DOWN_AFTER = 3600
 
 
@@ -85,7 +86,7 @@ def check_sources(path):
                 f"**{NAMES.get(src, src)}** está **{what}** desde el {hhmm(v['since'])} (hora peninsular).\n\n"
                 f"- Estaciones con datos ahora: {v['ok']} de {v['n']} (lo habitual: {v['typical']})\n"
                 f"- Última pasada normal: {last}\n\n"
-                f"Revisa el log de **{{'WL': 'update-weatherlink', 'WUES': 'update-wu-es'}.get(src, 'update-data')}** en Actions. Esta incidencia se cerrará sola cuando se recupere."))
+                f"Revisa el log de **{WORKFLOW.get(src, 'update-data')}** en Actions. Esta incidencia se cerrará sola cuando se recupere."))
         elif not bad:
             clear_alert(s, repo, existing, key, f"Recuperada el {hhmm(now)}: {v['ok']} estaciones con datos.")
 
