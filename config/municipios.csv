@@ -5513,6 +5513,549 @@ WL_f4464578e008,Tolva
 WL_f72490a17434,Bronchales
 WL_fe68bf1a552d,Cañizar del Olivar
 YÉSERO,Yésero
+c01m038e01,Castellfort
+c01m045e01,Cinctorres
+c01m061e01,Forcall
+c01m068e01,Herbés
+c01m075e02,La Mata de Morella
+c01m080e03,Morella
+c01m080e04,Morella
+c01m080e05,Morella
+c01m083e01,Olocau del Rey
+c01m091e01,Portell de Morella
+c01m112e01,Todolella
+c01m127e01,Vallibona
+c01m129e02,Villafranca del Cid
+c01m129e03,Villafranca del Cid
+c01m129e05,Villafranca del Cid
+c01m137e01,Villores
+c01m141e01,Zorita del Maestrazgo
+c02m001e02,Atzeneta del Maestrat
+c02m001e05,Atzeneta del Maestrat
+c02m001e06,Atzeneta del Maestrat
+c02m001e41,Atzeneta del Maestrat
+c02m014e04,Ares del Maestre
+c02m014e05,Ares del Maestre
+c02m014e06,Ares del Maestre
+c02m025e02,Benafigos
+c02m026e02,Benasal
+c02m026e03,Benasal
+c02m042e02,Catí
+c02m042e03,Catí
+c02m042e04,Catí
+c02m042e05,Catí
+c02m051e03,Culla
+c02m103e02,La Serratella
+c02m103e03,La Serratella
+c02m111e02,Tírig
+c02m119e02,Torre de Embesora
+c02m119e03,Torre de Embesora
+c02m134e01,Vilar de Canes
+c02m139e01,Vistabella del Maestrazgo
+c02m139e04,Vistabella del Maestrazgo
+c03m027e02,Benicarló
+c03m027e06,Benicarló
+c03m034e01,Càlig
+c03m036e01,Canet lo Roig
+c03m037e02,Castell de Cabres
+c03m044e01,Cervera del Maestre
+c03m052e03,Chert
+c03m052e04,Chert
+c03m070e02,La Jana
+c03m089e08,Peñíscola
+c03m093e04,La Pobla de Benifassà
+c03m093e05,La Pobla de Benifassà
+c03m093e06,La Pobla de Benifassà
+c03m093e07,La Pobla de Benifassà
+c03m096e01,Rosell
+c03m096e02,Rosell
+c03m096e03,Rosell
+c03m096e04,Rosell
+c03m098e02,La Salzadella
+c03m098e03,La Salzadella
+c03m099e02,San Jorge
+c03m100e04,Sant Mateu
+c03m102e01,Santa Magdalena de Pulpis
+c03m121e01,Traiguera
+c03m138e03,Vinaròs
+c03m138e04,Vinaròs
+c04m005e01,L'Alcora
+c04m005e02,L'Alcora
+c04m005e05,L'Alcora
+c04m049e01,Costur
+c04m055e02,Chodos
+c04m055e03,Chodos
+c04m055e08,Chodos
+c04m060e01,Figueroles
+c04m072e01,Lucena del Cid
+c04m122e01,Useras
+c05m009e02,Almazora
+c05m028e02,Benicasim
+c05m028e04,Benicasim
+c05m028e05,Benicasim
+c05m028e06,Benicasim
+c05m028e07,Benicasim
+c05m028e08,Benicasim
+c05m028e09,Benicasim
+c05m031e04,Borriol
+c05m031e06,Borriol
+c05m031e07,Borriol
+c05m033e03,Cabanes
+c05m040e13,Castellón de la Plana
+c05m040e14,Castellón de la Plana
+c05m040e15,Castellón de la Plana
+c05m040e16,Castellón de la Plana
+c05m040e17,Castellón de la Plana
+c05m040e19,Castellón de la Plana
+c05m041e09,Castellón de la Plana
+c05m050e03,les Coves de Vinromà
+c05m085e03,Oropesa del Mar
+c05m085e04,Oropesa del Mar
+c05m094e02,La Pobla Tornesa
+c05m105e08,Sierra Engarcerán
+c05m105e09,Sierra Engarcerán
+c05m105e10,Sierra Engarcerán
+c05m117e01,Torreblanca
+c05m117e02,Torreblanca
+c05m120e01,Torre Endoménech
+c05m124e01,Vall d'Alba
+c05m124e02,Vall d'Alba
+c05m124e03,Vall d'Alba
+c05m128e02,Vilafamés
+c05m128e03,Vilafamés
+c05m128e04,Vilafamés
+c05m132e02,Vilanova d'Alcolea
+c06m002e01,Ahín
+c06m006e03,Alcudia de Veo
+c06m011e04,Almenara
+c06m011e05,Almenara
+c06m011e06,Almenara
+c06m016e01,Artana
+c06m016e02,Artana
+c06m032e05,Burriana
+c06m032e09,Burriana
+c06m053e01,Chilches
+c06m077e02,Moncófar
+c06m077e03,Moncófar
+c06m082e04,Nules
+c06m084e03,Onda
+c06m084e04,Onda
+c06m084e05,Onda
+c06m084e06,Onda
+c06m084e07,Onda
+c06m108e01,Sueras
+c06m109e01,Tales
+c06m126e03,Vall de Uxó
+c06m135e02,Vila-real
+c06m135e04,Vila-real
+c06m135e05,Vila-real
+c06m135e06,Vila-real
+c06m135e08,Vila-real
+c06m135e09,Vila-real
+c06m136e01,Villavieja
+c06m136e02,Villavieja
+c06m136e03,Villavieja
+c06m901e02,Alquerías del Niño Perdido
+c06m901e03,Alquerías del Niño Perdido
+c07m008e01,Algimia de Almonacid
+c07m010e01,Almedíjar
+c07m012e01,Altura
+c07m012e02,Altura
+c07m043e01,Caudiel
+c07m065e01,Gaibiel
+c07m069e01,Higueras
+c07m090e02,Pina de Montalgrao
+c07m097e01,Sacañet
+c07m097e02,Sacañet
+c07m104e01,Soneja
+c07m114e01,Torás
+c07m115e01,El Toro
+c07m115e03,El Toro
+c07m115e05,El Toro
+c07m115e06,El Toro
+c07m140e02,Viver
+c08m015e01,Argelita
+c08m017e01,Ayódar
+c08m041e01,Castillo de Villamalefa
+c08m041e41,Lucena del Cid
+c08m046e01,Cirat
+c08m048e03,Cortes de Arenoso
+c08m063e01,Fuente la Reina
+c08m064e01,Fuentes de Ayódar
+c08m073e02,Ludiente
+c08m078e01,Montán
+c08m092e01,Puebla de Arenoso
+c08m116e02,Torralba del Pinar
+c08m118e01,Torrechiva
+c08m130e01,Villahermosa del Río
+c08m131e01,Villamalur
+c08m133e01,Villanueva de Viver
+c08m142e02,Zucaina
+c08m142e03,Zucaina
+c08m142e04,Zucaina
+c09m088e01,Casas Bajas
+c09m092e01,Castielfabib
+c09m092e02,Castielfabib
+c09m201e01,Puebla de San Miguel
+c10m018e01,Alcublas
+c10m036e01,Alpuente
+c10m036e02,Alpuente
+c10m041e01,Aras de los Olmos
+c10m050e01,Benagéber
+c10m079e03,Calles
+c10m106e01,Chelva
+c10m133e02,Gestalgar
+c10m234e01,Sot de Chera
+c10m241e01,Titaguas
+c10m258e02,Villar del Arzobispo
+c11m070e03,Bétera
+c11m116e02,L'Eliana
+c11m116e04,L'Eliana
+c11m116e06,L'Eliana
+c11m148e01,Cheste
+c11m161e01,Marines
+c11m178e03,Náquera
+c11m202e03,La Pobla de Vallbona
+c11m202e04,La Pobla de Vallbona
+c11m214e04,Riba-roja de Túria
+c11m214e05,Riba-roja de Túria
+c11m228e01,Serra
+c11m256e02,Vilamarxant
+c11m256e03,Vilamarxant
+c11m256e04,Vilamarxant
+c11m902e01,Gátova
+c12m028e01,Algar de Palancia
+c12m220e08,Sagunto
+c13m009e02,Albalat dels Sorells
+c13m013e04,Alboraya
+c13m078e02,Burjasot
+c13m166e01,Meliana
+c13m171e02,Moncada
+c13m190e04,Paterna
+c13m190e05,Paterna
+c13m199e01,La Pobla de Farnals
+c13m199e02,La Pobla de Farnals
+c13m205e03,Puzol
+c13m205e04,Puzol
+c15m250e11,Valencia
+c15m250e15,Valencia
+c15m250e16,Valencia
+c15m250e24,Valencia
+c15m250e26,Valencia
+c15m250e30,Valencia
+c15m250e31,Valencia
+c15m250e36,Valencia
+c15m250e37,Valencia
+c16m007e02,Albal
+c16m021e03,Aldaia
+c16m102e02,Quart de Poblet
+c16m102e04,Quart de Poblet
+c16m159e04,Manises
+c17m080e01,Camporrobles
+c17m095e02,Caudete de las Fuentes
+c17m108e01,Chera
+c17m129e01,Fuenterrobles
+c17m213e03,Requena
+c17m213e06,Requena
+c17m213e07,Requena
+c17m213e10,Requena
+c17m213e15,Requena
+c17m249e01,Utiel
+c17m249e02,Utiel
+c17m254e03,Venta del Moro
+c18m077e04,Buñol
+c18m077e06,Buñol
+c18m077e07,Buñol
+c18m111e01,Chiva
+c18m111e03,Chiva
+c18m111e04,Chiva
+c18m136e04,Godelleta
+c18m158e01,Macastre
+c18m229e02,Siete Aguas
+c18m261e02,Yátova
+c19m044e01,Ayora
+c19m044e02,Ayora
+c19m044e04,Ayora
+c19m044e06,Ayora
+c19m044e07,Ayora
+c19m044e10,Ayora
+c19m097e02,Cofrentes
+c19m099e02,Cortes de Pallás
+c19m099e12,Cortes de Pallás
+c19m239e01,Teresa de Cofrentes
+c20m017e06,Alzira
+c20m017e08,Alzira
+c20m017e13,Alzira
+c20m031e01,Alginet
+c20m031e02,Alginet
+c20m100e01,Cotes
+c20m130e01,Gabarda
+c20m172e01,Monserrat
+c20m203e01,La Pobla Llarga
+c20m212e02,Real
+c20m236e02,Sumacàrcer
+c20m248e02,Turís
+c20m257e03,Villanueva de Castellón
+c21m008e01,Albalat de la Ribera
+c21m123e01,Favara
+c21m233e01,Sollana
+c21m235e02,Sueca
+c21m235e04,Sueca
+c21m235e09,Sueca
+c21m235e10,Sueca
+c22m071e01,Bicorp
+c22m073e02,Bolbaite
+c22m107e02,Chella
+c22m107e03,Chella
+c22m107e04,Chella
+c22m107e05,Chella
+c22m118e01,Enguera
+c22m118e02,Enguera
+c22m118e05,Enguera
+c22m118e06,Enguera
+c22m118e08,Enguera
+c22m118e09,Enguera
+c22m167e01,Millares
+c22m179e01,Navarrés
+c22m206e01,Quesa
+c22m206e02,Quesa
+c23m020e02,L'Alcúdia de Crespins
+c23m081e03,Canals
+c23m145e07,Játiva
+c23m145e11,Játiva
+c23m170e04,Mogente
+c23m251e01,Vallada
+c24m006e01,Albaida
+c24m042e01,Aielo de Malferit
+c24m043e01,Aielo de Rugat
+c24m047e02,Bèlgida
+c24m056e01,Beniatjar
+c24m072e02,Bocairent
+c24m072e03,Bocairent
+c24m072e04,Bocairent
+c24m072e05,Bocairent
+c24m072e06,Bocairent
+c24m072e07,Bocairent
+c24m090e01,Castelló de Rugat
+c24m104e01,Quatretonda
+c24m124e02,Fontanars dels Alforins
+c24m124e03,Fontanars dels Alforins
+c24m150e02,Llutxent
+c24m173e01,Montaverner
+c24m175e01,Montichelvo
+c24m184e01,Onteniente
+c24m184e23,Onteniente
+c24m184e29,Onteniente
+c24m184e30,Onteniente
+c24m185e01,Otos
+c24m189e01,El Palomar
+c24m196e01,Pinet
+c24m200e03,La Pobla del Duc
+c24m210e01,Ráfol de Salem
+c24m219e01,Rugat
+c24m221e01,Salem
+c25m046e01,Barx
+c25m046e02,Barx
+c25m046e03,Barx
+c25m059e01,Benifairó de la Valldigna
+c25m059e03,Benifairó de la Valldigna
+c25m131e12,Gandía
+c25m131e13,Gandía
+c25m131e15,Gandía
+c25m131e18,Gandía
+c25m181e02,Oliva
+c25m181e05,Oliva
+c25m181e06,Oliva
+c25m181e07,Oliva
+c25m187e01,Palma de Gandía
+c25m198e01,Potríes
+c25m208e01,Rafelcofer
+c25m211e02,Real de Gandía
+c25m231e02,Simat de Valldigna
+c25m238e02,Tavernes de la Valldigna
+c25m255e05,Villalonga
+c25m255e07,Villalonga
+c26m003e06,Agres
+c26m003e07,Agres
+c26m003e10,Agres
+c26m007e01,Alcocer de Planes
+c26m010e02,Alfafara
+c26m010e04,Alfafara
+c26m010e05,Alfafara
+c26m016e01,Almudaina
+c26m017e03,Alquería de Aznar
+c26m020e02,Balones
+c26m020e03,Balones
+c26m022e01,Benasau
+c26m028e03,Beniarrés
+c26m035e03,Benilloba
+c26m056e09,Cocentaina
+c26m056e12,Cocentaina
+c26m056e15,Cocentaina
+c26m056e16,Cocentaina
+c26m060e01,Cuatretondeta
+c26m067e01,Facheca
+c26m073e01,Gorga
+c26m084e01,Lorcha
+c26m092e07,Muro de Alcoy
+c26m106e03,Planes
+c27m009e05,Alcoy
+c27m009e23,Alcoy
+c27m021e01,Bañeres
+c27m021e04,Bañeres
+c27m021e05,Bañeres
+c27m079e09,Ibi
+c27m079e11,Ibi
+c27m103e01,Penàguila
+c28m023e02,Beneixama
+c28m043e06,Biar
+c28m052e02,Cañada
+c28m116e03,Salinas
+c28m140e07,Villena
+c28m140e10,Villena
+c28m140e11,Villena
+c28m140e13,Villena
+c28m140e14,Villena
+c28m140e15,Villena
+c28m140e16,Villena
+c28m140e17,Villena
+c28m140e19,Caudete
+c28m140e21,Villena
+c28m140e23,Villena
+c28m140e24,Villena
+c28m140e25,Villena
+c28m140e26,Villena
+c28m140e29,Villena
+c28m140e33,Villena
+c28m140e35,Villena
+c28m140e36,Villena
+c28m140e37,Villena
+c29m013e02,Algueña
+c29m019e01,Aspe
+c29m078e01,Hondón de los Frailes
+c29m089e04,Monóvar
+c29m104e05,Petrel
+c29m105e07,Pinoso
+c30m001e01,Adsubia
+c30m001e02,Adsubia
+c30m026e01,Beniarbeig
+c30m029e01,Benigembla
+c30m029e02,Benigembla
+c30m041e07,Benissa
+c30m041e09,Benissa
+c30m041e10,Benissa
+c30m041e11,Benissa
+c30m042e01,Benitachell
+c30m054e01,Castell de Castells
+c30m054e02,Castell de Castells
+c30m054e03,Castell de Castells
+c30m063e15,Denia
+c30m063e18,Denia
+c30m071e06,Gata de Gorgos
+c30m081e04,Jalón
+c30m082e01,Jávea
+c30m082e04,Jávea
+c30m082e07,Jávea
+c30m082e15,Jávea
+c30m082e23,Jávea
+c30m082e27,Jávea
+c30m082e29,Jávea
+c30m082e30,Jávea
+c30m082e31,Jávea
+c30m082e32,Jávea
+c30m082e34,Jávea
+c30m082e36,Jávea
+c30m095e03,Ondara
+c30m097e01,Orba
+c30m100e03,Parcent
+c30m101e01,Pedreguer
+c30m101e04,Pedreguer
+c30m102e03,Pego
+c30m102e07,Pego
+c30m102e11,Pego
+c30m102e12,Pego
+c30m125e01,Senija
+c30m128e05,Teulada
+c30m128e07,Teulada
+c30m128e08,Teulada
+c30m134e01,Valle de Alcalá
+c30m134e02,Valle de Alcalá
+c30m135e01,Vall de Ebo
+c30m135e02,Vall de Ebo
+c30m136e03,la Vall de Gallinera
+c30m136e04,la Vall de Gallinera
+c30m137e03,Vall de Laguart
+c31m018e06,Altea
+c31m018e07,Altea
+c31m018e08,Altea
+c31m018e09,Altea
+c31m031e06,Benidorm
+c31m033e02,Benifato
+c31m037e04,Benimantell
+c31m045e04,Bolulla
+c31m048e11,Callosa d'en Sarrià
+c31m048e12,Callosa d'en Sarrià
+c31m048e13,Callosa d'en Sarrià
+c31m048e18,Callosa d'en Sarrià
+c31m057e01,Confrides
+c31m057e11,Confrides
+c31m057e12,Confrides
+c31m057e14,Confrides
+c31m069e02,Finestrat
+c31m069e03,Finestrat
+c31m069e04,Finestrat
+c31m069e05,Finestrat
+c31m069e06,Finestrat
+c31m094e03,La Nucía
+c31m098e03,Orcheta
+c31m112e05,Relleu
+c31m124e07,Sella
+c31m127e03,Tárbena
+c31m139e04,Villajoyosa
+c31m139e06,Villajoyosa
+c32m002e03,Agost
+c32m014e16,Alicante
+c32m014e27,Alicante
+c32m014e28,Alicante
+c32m014e33,Alicante
+c32m014e36,Alicante
+c32m046e02,Busot
+c32m046e04,Busot
+c32m050e07,El Campello
+c32m083e07,Jijona
+c32m083e08,Jijona
+c32m083e10,Jijona
+c32m083e13,Jijona
+c32m083e14,Jijona
+c32m083e16,Jijona
+c32m083e18,Jijona
+c32m083e19,Jijona
+c32m083e23,Jijona
+c32m083e24,Jijona
+c32m090e01,Muchamiel
+c32m132e01,Torremanzanas
+c33m059e04,Crevillente
+c33m059e05,Crevillente
+c33m065e17,Elche
+c33m065e18,Elche
+c33m065e24,Elche
+c33m121e05,Santa Pola
+c33m121e06,Santa Pola
+c34m005e01,Albatera
+c34m015e03,Almoradí
+c34m015e04,Almoradí
+c34m049e01,Callosa de Segura
+c34m058e02,Cox
+c34m058e03,Cox
+c34m099e06,Orihuela
+c34m113e04,Rojales
+c34m118e01,San Fulgencio
+c34m133e09,Torrevieja
+c34m902e02,Pilar de la Horadada
+c34m902e05,Pilar de la Horadada
+c34m902e06,Pilar de la Horadada
+c99m002e20,Chinchilla de Montearagón
+c99m016e25,Villanueva de la Jara
 cynp-anciles,Benasque
 cynp-arroa,Cestona
 cynp-aurizberri-espinal,Erro

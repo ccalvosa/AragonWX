@@ -28,7 +28,7 @@ from .common import TZ, log
 
 API = "https://api.github.com"
 NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "SEGURA": "SAIH Segura", "WU": "Weather Underground", "WUES": "Weather Underground (España)", "WC": "WeatherCloud",
-         "MC": "Meteoclimatic", "IBERICAM": "Ibericam", "HOLFUY": "Holfuy", "AVAMET": "AVAMET",
+         "MC": "Meteoclimatic", "IBERICAM": "Ibericam", "HOLFUY": "Holfuy", "AVAMET": "AVAMET", "AVAMETES": "AVAMET (España)",
          "WL": "WeatherLink"}
 WORKFLOW = {"WL": "update-weatherlink", "WUES": "update-wu-es"}   # redes con workflow propio
 DOWN_AFTER = 3600

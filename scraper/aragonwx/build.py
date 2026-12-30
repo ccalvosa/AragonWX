@@ -28,7 +28,7 @@ from pathlib import Path
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
 from . import elev, names
-from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, segura, siar, weatherlink, wu, wu_es
+from .sources import aemet, arantec, avamet_es, avisos, cynp, dgt, ecowitt, pws, refugios, saih, segura, siar, weatherlink, wu, wu_es
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -46,12 +46,13 @@ FETCHERS = {
     "WL": weatherlink.fetch,    # WeatherLink: lo descarga weatherlink.yml; sus estaciones no están en el CSV
     "SEGURA": segura.fetch,     # SAIH Segura: fuera de Aragón, solo se ve en «España» (config/espana/segura.csv)
     "WUES": wu_es.fetch,        # Weather Underground del resto de España: lo descarga wu-es.yml (config/espana/wunderground.csv)
+    "AVAMETES": avamet_es.fetch,   # AVAMET fuera de Aragón: solo en «España» (config/espana/avamet.csv)
     "ECOWITT": ecowitt.fetch,   # mapa de ecowitt.net con una cuenta (ECOWITT_USER / ECOWITT_PASS)
 }
-NO_CSV = {"WL", "ECOWITT", "SEGURA", "WUES"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
+NO_CSV = {"WL", "ECOWITT", "SEGURA", "WUES", "AVAMETES"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 # redes del resto de España (config/espana/): solo se ven en «España» y nunca cuentan como Aragón, ni en su
 # franja exterior (ni krigeado, ni control de calidad, ni histórico)
-ES_SOURCES = {"SEGURA", "WUES"}
+ES_SOURCES = {"SEGURA", "WUES", "AVAMETES"}
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
         "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd", "sq", "sqv"]
@@ -968,7 +969,8 @@ def main():
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
     # redes de config/espana/ (ES_SOURCES)
-    for src, sid, (name, lat, lon, alt, link) in [(s, k, m) for s, x in (("SEGURA", "segura_extra"), ("WUES", "wu_es_extra"))
+    for src, sid, (name, lat, lon, alt, link) in [(s, k, m) for s, x in (("SEGURA", "segura_extra"), ("WUES", "wu_es_extra"),
+                                                                         ("AVAMETES", "avamet_es_extra"))
                                                   for k, m in (ctx.get(x) or {}).items()]:
         if sid in known:
             continue

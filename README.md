@@ -388,6 +388,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 | Holfuy | JSON del widget |
 | Meteoclimatic | feed XML de toda España (una petición; coordenadas del RSS cada 6 h); la ficha HTML solo si falta |
 | Ibericam, AVAMET | HTML de la ficha de cada estación |
+| AVAMET (España) | Red aparte de las 3 de Aragón (`AVAMETES`): API de climatoclab (CSIC), estaciones en `config/espana/avamet.csv` (sin las que ya llegan por otra red). Los últimos 40 min en cada pasada; máxima, mínima y racha del día con todas las lecturas. Solo en «España» (`ES_SOURCES`) |
 | Clima y Nieve Pirineos | Una petición: la portada de estaciones (marcadores de su mapa de Leaflet, con coordenadas y datos). Estaciones `cynp-<página>` en `config/stations.csv` |
 | Refugios | Una petición a la página de datos (tablas de 7 días por refugio); se corrige el histórico con `hist_patch_ref` |
 | Arantec (Aneto) | Panel público de Arantec Cloud (Ubidots): su clave pública de ~1 h, solo las variables del dispositivo del Aneto (`tag=` en `notes`), cada 20 min |

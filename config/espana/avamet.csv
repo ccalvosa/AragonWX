@@ -1,0 +1,544 @@
+id,name,lat,lon,alt
+c01m038e01,Castellfort,40.50233,-0.19081,1181
+c01m045e01,Cinctorres,40.58250,-0.21611,910
+c01m061e01,Forcall,40.64257,-0.19841,692
+c01m068e01,Herbers,40.71879,-0.00353,753
+c01m075e02,la Mata,40.61762,-0.27982,845
+c01m080e03,Morella - Fàbrica Giner,40.61941,-0.13273,766
+c01m080e04,Morella - Mas d'Agustino,40.58552,-0.05901,947
+c01m080e05,Morella - Mas de Planet,40.55454,-0.12247,929
+c01m083e01,Olocau del Rei - la Magdalena (Electra del Maestrazgo),40.64104,-0.33015,1152
+c01m091e01,Portell de Morella,40.53250,-0.26250,1074
+c01m112e01,la Todolella,40.64831,-0.24701,792
+c01m127e01,Vallibona,40.60324,0.04596,644
+c01m129e02,Vilafranca,40.42831,-0.25883,1132
+c01m129e03,Vilafranca - la Pobla del Bellestar,40.46374,-0.31120,1140
+c01m129e05,Vilafranca - Pla de Mossorro,40.39890,-0.25788,1163
+c01m137e01,Villores,40.67612,-0.20061,745
+c01m141e01,Sorita,40.72770,-0.16970,626
+c02m001e02,Atzeneta del Maestrat,40.21643,-0.16472,392
+c02m001e05,Atzeneta del Maestrat - Pla de Meanes,40.25489,-0.13307,393
+c02m001e06,Atzeneta del Maestrat - el Castell,40.19685,-0.20285,502
+c02m001e41,Atzeneta del Maestrat - Venta de l'Aire CEGESEM,40.26393,-0.23258,910
+c02m014e04,Ares del Maestrat - la Vall de Catí (Electra del Maestrazgo),40.40092,-0.04240,690
+c02m014e05,Ares del Maestrat - (Electra del Maestrazgo),40.45640,-0.13179,1197
+c02m014e06,Ares del Maestrat - Pla de la Pinella,40.49856,-0.12160,950
+c02m025e02,Benafigos,40.27667,-0.20938,945
+c02m026e02,Benassal,40.37975,-0.14175,830
+c02m026e03,Benassal - Mas de les Llometes,40.40282,-0.17114,785
+c02m042e02,Catí,40.47190,0.02170,661
+c02m042e03,Catí - l'Avellà,40.50528,-0.00028,934
+c02m042e04,Catí - Venta de l'Aire (Electra del Maestrazgo),40.52180,0.06422,600
+c02m042e05,Catí - Mas del Puig Cabrer,40.48904,0.07769,625
+c02m051e03,Culla - Observatori Astronòmic,40.32673,-0.16670,1058
+c02m103e02,la Serratella - Ajuntament,40.31315,0.03037,781
+c02m103e03,la Serratella - Sant Joan Nepomucé,40.32095,0.02388,937
+c02m111e02,Tírig,40.42333,0.07627,463
+c02m119e02,la Torre d'en Besora - zona esportiva,40.32249,-0.07728,582
+c02m119e03,la Torre d'en Besora - la Pedrisseta,40.33179,-0.08040,659
+c02m134e01,Vilar de Canes,40.35856,-0.06575,670
+c02m139e01,Vistabella del Maestrat - Sant Joan de Penyagolosa,40.25111,-0.35583,1285
+c02m139e04,Vistabella del Maestrat,40.29361,-0.29278,1249
+c03m027e02,Benicarló - Sant Gregori,40.41530,0.39810,20
+c03m027e06,Benicarló - Caixa Benicarló,40.41819,0.42506,14
+c03m034e01,Càlig,40.46169,0.35485,130
+c03m036e01,Canet lo Roig,40.55058,0.24270,331
+c03m037e02,Castell de Cabres,40.66124,0.04171,1150
+c03m044e01,Cervera del Maestre,40.45473,0.27716,288
+c03m052e03,Xert - la Mola (Electra del Maestrazgo),40.53731,0.16545,799
+c03m052e04,Xert - Ptda. Mas d'en Sanç,40.52138,0.18053,453
+c03m070e02,la Jana - Pou del Mas,40.51337,0.23086,324
+c03m089e08,Peníscola - Serra d'Irta/el Pebret,40.30723,0.35116,8
+c03m093e04,la Pobla de Benifassà - Coratxà,40.69006,0.08440,1231
+c03m093e05,la Pobla de Benifassà - Fredes,40.70548,0.17128,1089
+c03m093e06,la Pobla de Benifassà - Coll de les Eres,40.67483,0.13563,1070
+c03m093e07,el Ballestar,40.66399,0.17591,715
+c03m096e01,Rossell - Ajuntament,40.61868,0.22145,475
+c03m096e02,Rossell - la Vila,40.61909,0.22527,490
+c03m096e03,Rossell - les Cases del Riu,40.63526,0.26422,392
+c03m096e04,Rossell - Bel,40.62408,0.16320,957
+c03m098e02,la Salzadella,40.41718,0.17505,339
+c03m098e03,la Salzadella - Mas de l'Andalús,40.42313,0.11895,499
+c03m099e02,Sant Jordi - Panoràmica Golf,40.55501,0.37568,160
+c03m100e04,Sant Mateu - les Llacunes,40.43639,0.17500,316
+c03m102e01,Santa Magdalena de Polpís,40.35645,0.30343,123
+c03m121e01,Traiguera,40.52279,0.28806,268
+c03m138e03,Vinaròs - Club Nàutic,40.46441,0.47267,2
+c03m138e04,Vinaròs - IES José Vilaplana,40.46338,0.44873,24
+c04m005e01,l'Alcora - IES Ximén d'Urrea,40.07161,-0.20767,248
+c04m005e02,l'Alcora - Araia,40.06656,-0.27324,328
+c04m005e05,l'Alcora - Tossal de les Foies CR L'Alcora,40.05797,-0.22944,415
+c04m049e01,Costur,40.12041,-0.17359,425
+c04m055e02,Xodos,40.24502,-0.28642,1074
+c04m055e03,Xodos - la Vega,40.23780,-0.28303,942
+c04m055e08,Xodos - Mas de Caixó,40.23164,-0.31428,1250
+c04m060e01,Figueroles,40.11623,-0.23589,356
+c04m072e01,Llucena,40.13935,-0.27935,585
+c04m122e01,les Useres,40.15725,-0.16272,401
+c05m009e02,Almassora,39.94460,-0.05677,28
+c05m028e02,Benicàssim - poble,40.05713,0.06640,15
+c05m028e04,Benicàssim - les Vil·les,40.03417,0.03861,7
+c05m028e05,Benicàssim - Hotel Voramar,40.05747,0.08478,1
+c05m028e06,Benicàssim - el Quadre de Santiago,40.02803,0.03942,2
+c05m028e07,Benicàssim - Cim del Bartolo,40.08525,0.03175,729
+c05m028e08,Benicàssim - Camí la Ratlla,40.02294,0.02754,
+c05m028e09,Benicàssim - Platja d'Heliòpolis,40.03357,0.04716,3
+c05m031e04,Borriol - Mas de Gaetà,40.01495,-0.12046,176
+c05m031e06,Borriol - la Vall del Morico,40.07116,-0.02809,223
+c05m031e07,Borriol - centre,40.04244,-0.07158,195
+c05m033e03,Cabanes - Mas del Corretger,40.09366,0.06080,187
+c05m040e13,Castelló de la Plana - IES Vicent Sos Baynat,39.98591,-0.02975,22
+c05m040e14,Castelló de la Plana - Grup Sant Agustí,40.00179,-0.04847,28
+c05m040e15,Castelló de la Plana - Serradal,39.99043,0.01441,2
+c05m040e16,Castelló de la Plana - Edifici Capitol,39.98307,-0.03675,24
+c05m040e17,Castelló de la Plana - IES Francesc Ribalta,39.98857,-0.03993,26
+c05m040e19,Castelló de la Plana - el Grau RCN Castelló,39.97006,0.01485,2
+c05m041e09,Castelló de la Plana - Illes Columbretes,39.89845,0.68439,42
+c05m050e03,les Coves de Vinromà - Mas del Tonto,40.37899,0.12556,332
+c05m085e03,Orpesa - Torre Bellver,40.05863,0.09960,22
+c05m085e04,Orpesa - Club Nàutic,40.07493,0.13318,2
+c05m094e02,la Pobla Tornesa,40.09848,0.00052,297
+c05m105e08,la Serra d'en Galceran,40.26997,-0.01972,744
+c05m105e09,la Serra d'en Galceran - els Ivarsos,40.22781,-0.07785,314
+c05m105e10,la Serra d'en Galceran - el Brusalet,40.30148,-0.04397,485
+c05m117e01,Torreblanca - Torrenostra PN el Prat,40.19320,0.21967,
+c05m117e02,Torreblanca,40.21960,0.19810,28
+c05m120e01,la Torre d'en Doménec,40.26170,0.06920,308
+c05m124e01,la Vall d'Alba - centre,40.17635,-0.03577,305
+c05m124e02,la Vall d'Alba - sud,40.16804,-0.03527,270
+c05m124e03,la Vall d'Alba - IES la Vall d'Alba,40.18160,-0.03461,318
+c05m128e02,Vilafamés - Centre Històric,40.11450,-0.05428,350
+c05m128e03,Vilafamés - Cooperativa,40.11804,-0.05247,267
+c05m128e04,Vilafamés - el Pla,40.12778,-0.04759,234
+c05m132e02,Vilanova d'Alcolea,40.23104,0.07280,349
+c06m002e01,Aín,39.90144,-0.34107,510
+c06m006e03,l'Alcúdia de Veo,39.91570,-0.35361,476
+c06m011e04,Almenara - Comunitat de Regants,39.75316,-0.24743,32
+c06m011e05,Almenara - Motor el Blau,39.74261,-0.22816,22
+c06m011e06,Almenara - Platja Casablanca,39.73118,-0.18563,1
+c06m016e01,Artana,39.89137,-0.25799,262
+c06m016e02,Artana - Caseta de les Creus,39.88937,-0.25330,245
+c06m032e05,Borriana - Platja del Grau,39.87672,-0.05422,33
+c06m032e09,Borriana - el Port Club Nàutic,39.86328,-0.07404,1
+c06m053e01,Xilxes,39.78187,-0.18752,12
+c06m077e02,Moncofa,39.80720,-0.14559,6
+c06m077e03,Moncofa - Riu Belcaire,39.79940,-0.15677,6
+c06m082e04,Nules - Platja de Nules l'Estany,39.83386,-0.10986,2
+c06m084e03,Onda,39.96209,-0.26329,192
+c06m084e04,Onda - Artesa CR Cota 220,39.96131,-0.28443,248
+c06m084e05,Onda - Ràtils CR Cota 220,39.96814,-0.19184,121
+c06m084e06,Onda - Sant Gil,39.99406,-0.21436,166
+c06m084e07,Onda - Calvari,39.95287,-0.25364,222
+c06m108e01,Suera - Res. Espadà,39.94904,-0.33111,320
+c06m109e01,Tales,39.94917,-0.30722,232
+c06m126e03,la Vall d'Uixó,39.82324,-0.23296,123
+c06m135e02,Vila-real - Col·legi Santa Maria,39.92580,-0.10390,34
+c06m135e04,Vila-real - Urb. Madrigal,39.94886,-0.10445,54
+c06m135e05,Vila-real - les Solaes,39.92531,-0.08502,27
+c06m135e06,Vila-real - Carinyena,39.90910,-0.12627,34
+c06m135e08,Vila-real - Plaça Dos de Maig,39.94161,-0.10101,42
+c06m135e09,Vila-real - Col·legi Virgen del Carmen,39.94476,-0.10563,49
+c06m136e01,la Vilavella - Carrer Barranc,39.85934,-0.18606,50
+c06m136e02,la Vilavella - Ptda. Forns,39.87132,-0.20306,115
+c06m136e03,la Vilavella - Ajuntament,39.85881,-0.18458,45
+c06m901e02,les Alqueries,39.89780,-0.11500,25
+c06m901e03,les Alqueries - Cap de Terme,39.88569,-0.13642,30
+c07m008e01,Algimia de Almonacid,39.91387,-0.44245,480
+c07m010e01,Almedíjar,39.87296,-0.40716,410
+c07m012e01,Altura - Masía de Uñoz,39.80384,-0.56840,670
+c07m012e02,Altura - Ayuntamiento,39.85140,-0.51065,391
+c07m043e01,Caudiel,39.94814,-0.56871,633
+c07m065e01,Gaibiel,39.92636,-0.49522,517
+c07m069e01,Higueras,39.98760,-0.50155,681
+c07m090e02,Pina de Montalgrao,40.02096,-0.65459,1030
+c07m097e01,Sacañet,39.85134,-0.71474,1015
+c07m097e02,Sacañet - Canales,39.85311,-0.76022,1170
+c07m104e01,Soneja,39.81509,-0.43113,275
+c07m114e01,Torás,39.91998,-0.68731,773
+c07m115e01,El Toro - Lavadero,39.98164,-0.74598,1000
+c07m115e03,El Toro - Cerro Gil,39.96057,-0.77994,1194
+c07m115e05,El Toro - la Nava,39.92605,-0.83093,1481
+c07m115e06,El Toro - Calle Mayor,39.98219,-0.74860,1005
+c07m140e02,Viver - Cooperativa,39.91903,-0.59447,530
+c08m015e01,Argelita,40.05596,-0.34983,311
+c08m017e01,Ayódar,39.99904,-0.37629,380
+c08m041e01,Castillo de Villamalefa - Cedramán,40.15759,-0.38587,615
+c08m041e41,Castillo de Villamalefa - el Revolcador CEGESEM,40.13994,-0.34695,974
+c08m046e01,Cirat,40.05611,-0.46389,374
+c08m048e03,Cortes de Arenoso - el Espigolar,40.18591,-0.49023,1092
+c08m063e01,Fuente la Reina,40.06397,-0.60912,843
+c08m064e01,Fuentes de Ayódar,40.02190,-0.42018,544
+c08m073e02,Ludiente,40.08691,-0.37027,435
+c08m078e01,Montán,40.03558,-0.55384,535
+c08m092e01,Puebla de Arenoso,40.10378,-0.59121,615
+c08m116e02,Torralba del Pinar,39.99124,-0.43700,747
+c08m118e01,Torrechiva,40.05138,-0.39533,403
+c08m130e01,Villahermosa del Río - la Cañada,40.18590,-0.45385,1014
+c08m131e01,Villamalur,39.96425,-0.39455,637
+c08m133e01,Villanueva de Viver,40.05930,-0.64624,891
+c08m142e02,Zucaina - Masico Blanco,40.12215,-0.46297,877
+c08m142e03,Zucaina,40.13189,-0.41856,812
+c08m142e04,Zucaina - La Hoya,40.12833,-0.42214,790
+c09m088e01,Casas Bajas,40.02064,-1.26040,685
+c09m092e01,Castielfabib,40.13113,-1.30415,950
+c09m092e02,Castielfabib - Arroyo Cerezo,40.12136,-1.42029,1312
+c09m201e01,Puebla de San Miguel,40.04434,-1.14166,1110
+c10m018e01,Alcublas,39.79688,-0.70267,773
+c10m036e01,Alpuente,39.88517,-1.01440,960
+c10m036e02,Alpuente - La Torre,39.96613,-1.02186,1205
+c10m041e01,Aras de los Olmos,39.92472,-1.13361,945
+c10m050e01,Benagéber,39.70798,-1.09934,772
+c10m079e03,Calles - Parc d'Emergències,39.72484,-0.97783,395
+c10m106e01,Xelva,39.74778,-0.99917,470
+c10m133e02,Gestalgar - El Campillo,39.56902,-0.88782,746
+c10m234e01,Sot de Xera,39.62067,-0.90909,333
+c10m241e01,Titaguas - Cosmofísica,39.86670,-1.08360,826
+c10m258e02,Villar del Arzobispo - Casica Roger,39.68608,-0.79996,379
+c11m070e03,Bétera,39.59309,-0.46407,91
+c11m116e02,l'Eliana - centre,39.56486,-0.52888,100
+c11m116e04,l'Eliana - Barranc de Mandor,39.56528,-0.53584,89
+c11m116e06,l'Eliana - Pinaeta del Cel,39.55760,-0.53449,90
+c11m148e01,Loriguilla - Pozalet,39.49840,-0.59539,161
+c11m161e01,Marines,39.67563,-0.56331,220
+c11m178e03,Nàquera,39.66112,-0.42471,218
+c11m202e03,la Pobla de Vallbona - els Racons,39.63639,-0.53723,173
+c11m202e04,la Pobla de Vallbona - Gallipont,39.56903,-0.54382,93
+c11m214e04,Riba-roja de Túria - la Reva,39.48500,-0.56876,104
+c11m214e05,Riba-roja de Túria,39.54900,-0.57400,104
+c11m228e01,Serra,39.68603,-0.42678,332
+c11m256e02,Vilamarxant - Sant Josep,39.56562,-0.62335,111
+c11m256e03,Vilamarxant - la Rodana,39.53778,-0.61917,177
+c11m256e04,Vilamarxant - La Pedrera,39.55028,-0.66250,185
+c11m902e01,Gàtova,39.76948,-0.52061,578
+c12m028e01,Algar de Palància,39.78150,-0.36777,188
+c12m220e08,Sagunt - Port de Sagunt,39.66895,-0.22864,38
+c13m009e02,Albalat dels Sorells - la Lloma,39.56368,-0.37297,36
+c13m013e04,Alboraia,39.50105,-0.35268,7
+c13m078e02,Burjassot - À Punt,39.51047,-0.42423,43
+c13m166e01,Meliana - CEIP El Crist,39.52723,-0.34191,10
+c13m171e02,Montcada - CIDE (CSIC-UV-GVA),39.58750,-0.39917,61
+c13m190e04,Paterna - Estació,39.49958,-0.44258,41
+c13m190e05,Paterna - Parc tecnològic AIDIMME,39.54657,-0.45972,106
+c13m199e01,la Pobla de Farnals,39.57856,-0.32687,20
+c13m199e02,la Pobla de Farnals - platja,39.56485,-0.28286,2
+c13m205e03,Puçol - Ciutat Jardí,39.61528,-0.31222,10
+c13m205e04,Puçol - Urbanització Alfinach logoalfinach,39.63355,-0.33880,100
+c15m250e11,València - l'Olivereta,39.47100,-0.40080,50
+c15m250e15,València - Altocúmulo,39.47677,-0.39007,19
+c15m250e16,València - l'Albufera/Tancat de la Pipa,39.35910,-0.34700,1
+c15m250e24,València - Micalet,39.47545,-0.37636,25
+c15m250e26,València - Penya-roja,39.45833,-0.35028,7
+c15m250e30,València - Col·legi Diocesà San Juan Bosco,39.48284,-0.38452,18
+c15m250e31,València - el Saler Platja de la Garrofera,39.35892,-0.31836,2
+c15m250e36,València - Col·legi Pureza de María-Grau,39.46587,-0.33179,8
+c15m250e37,València - Benimaclet,39.48584,-0.35683,5
+c16m007e02,Albal - centre,39.39678,-0.40999,40
+c16m021e03,Aldaia - Sud,39.46080,-0.46328,46
+c16m102e02,Quart de Poblet - los Hornillos,39.46365,-0.51523,60
+c16m102e04,Quart de Poblet - IES Riu Túria,39.48635,-0.44680,58
+c16m159e04,Manises - la Presa,39.52284,-0.51252,60
+c17m080e01,Camporrobles - el Campillo,39.66052,-1.38329,905
+c17m095e02,Caudete de las Fuentes - Ayuntamiento,39.55911,-1.28030,771
+c17m108e01,Xera,39.59356,-0.97340,638
+c17m129e01,Fuenterrobles,39.58554,-1.36437,880
+c17m213e03,Requena - San José,39.48861,-1.08083,725
+c17m213e06,Requena - Casas del Río,39.29639,-1.13444,355
+c17m213e07,Requena - El Rebollar (Coop. Nuestra Señora del Rosario),39.46911,-1.01295,708
+c17m213e10,Requena - Finca San Blas,39.46573,-1.08612,645
+c17m213e15,Requena - San Antonio,39.52243,-1.15581,702
+c17m249e01,Utiel - La Torre Coop. S.Antonio,39.66944,-1.25944,813
+c17m249e02,Utiel - este,39.56434,-1.19788,728
+c17m254e03,Venta del Moro - Cañada del Palomarejo,39.38916,-1.45109,457
+c18m077e04,Bunyol - Alto Gordo (oest),39.45333,-0.84083,794
+c18m077e06,Bunyol - Partior,39.41632,-0.78853,342
+c18m077e07,Bunyol - Alto Gordo (est),39.44343,-0.81654,798
+c18m111e01,Xiva,39.47780,-0.72110,293
+c18m111e03,Xiva - Calicanto,39.43649,-0.57001,167
+c18m111e04,Xiva - Los Felipes,39.44786,-0.64575,209
+c18m136e04,Godelleta - Partida El Murtal,39.42086,-0.70978,318
+c18m158e01,Macastre - Cuatro Caminos,39.38934,-0.78365,363
+c18m229e02,Siete Aguas,39.47277,-0.91539,697
+c18m261e02,Yátova - La Paridera / Finca Mijares,39.38259,-0.95157,525
+c19m044e01,Ayora - Plaza Mayor,39.05950,-1.05500,605
+c19m044e02,Ayora - San Benito,38.92917,-1.10236,671
+c19m044e04,Ayora - Calle Montemayor,39.06361,-1.05694,596
+c19m044e06,Ayora - La Hunde,39.08754,-1.21303,928
+c19m044e07,Ayora - Polígono / Apicultura Cerdá,39.05172,-1.04415,582
+c19m044e10,Ayora - La Mariluna,38.99805,-1.00354,840
+c19m097e02,Cofrentes,39.23036,-1.06206,387
+c19m099e02,Cortes de Pallás - Venta de Gaeta,39.30752,-0.96000,665
+c19m099e12,Cortes de Pallás - Ayuntamiento,39.24333,-0.94072,427
+c19m239e01,Teresa de Cofrentes,39.10295,-1.04708,533
+c20m017e06,la Barraca d'Aigües Vives,39.09970,-0.37040,88
+c20m017e08,Alzira - Mulata (Alzicoop),39.14786,-0.48252,20
+c20m017e13,Alzira - IES La Murta,39.15749,-0.43546,18
+c20m031e01,Alginet,39.26081,-0.46521,27
+c20m031e02,Alginet - Urb. Los Lagos,39.26852,-0.49743,115
+c20m100e01,Cotes - La Séquia Nova,39.06775,-0.58160,44
+c20m130e01,Gavarda,39.09101,-0.54533,80
+c20m172e01,Montserrat - Casadalt,39.38000,-0.54000,225
+c20m203e01,la Pobla Llarga - IES Pere d'Esplugues,39.08770,-0.47630,39
+c20m212e02,Real,39.33816,-0.60988,131
+c20m236e02,Sumacàrcer - Alt de la Ceja,39.08285,-0.63933,310
+c20m248e02,Torís - Canyapar,39.39140,-0.66839,255
+c20m257e03,Castelló - poble,39.07670,-0.50920,36
+c21m008e01,Albalat de la Ribera,39.20236,-0.38682,25
+c21m123e01,Favara,39.12734,-0.28727,20
+c21m233e01,Sollana - El Romaní,39.30400,-0.38700,1
+c21m235e02,Sueca - Mareny Blau,39.22520,-0.24540,29
+c21m235e04,Sueca - les Palmeres,39.25860,-0.26493,16
+c21m235e09,Sueca - l'Albufera/Tancat de l'Estell,39.29445,-0.31527,1
+c21m235e10,Sueca - Materal,39.21389,-0.31667,4
+c22m071e01,Bicorb - Los Botijos,39.08582,-0.86603,519
+c22m073e02,Bolbaite,39.05982,-0.67463,235
+c22m107e02,Xella - El Rincón,39.02786,-0.66875,235
+c22m107e03,Xella,39.04422,-0.66189,230
+c22m107e04,Xella - El Matet,39.06183,-0.64524,183
+c22m107e05,Xella - gasolinera,39.03412,-0.65369,218
+c22m118e01,Énguera - ADENE,38.97733,-0.69544,287
+c22m118e02,Énguera - El Transformador,38.95743,-0.82562,751
+c22m118e05,Énguera - Navalón ADENE,38.92515,-0.88422,740
+c22m118e06,Énguera - Benigüengo,38.96918,-0.86878,745
+c22m118e08,Énguera - Benali ADENE,39.00542,-0.83086,710
+c22m118e09,Énguera - Cañada Molina (RuralCan ADENE),38.91768,-0.95015,958
+c22m167e01,Millars,39.23743,-0.77282,350
+c22m179e01,Navarrés - Playamonte,39.07890,-0.69973,217
+c22m206e01,Quesa - EcoCampingQuesa,39.10880,-0.75222,250
+c22m206e02,Quesa - Campamento Río Grande,39.09375,-0.78363,335
+c23m020e02,l'Alcúdia de Crespins/Canals - la Muntanyeta,38.96765,-0.58485,170
+c23m081e03,Canals - IES Sivera Font,38.97093,-0.57930,172
+c23m145e07,Xàtiva - centre,38.98836,-0.52531,113
+c23m145e11,Xàtiva - IES Josep de Ribera,38.99139,-0.51611,96
+c23m170e04,Moixent - la Foia,38.88842,-0.75181,380
+c23m251e01,Vallada - Placeta dels Columpios,38.89458,-0.68935,300
+c24m006e01,Albaida - IES J. Segrelles,38.83560,-0.52435,330
+c24m042e01,Aielo de Malferit - centre,38.87861,-0.58722,289
+c24m043e01,Aielo de Rugat - el Planet,38.88307,-0.34669,250
+c24m047e02,Bèlgida - Ajuntament,38.86026,-0.47462,278
+c24m056e01,Beniatjar,38.84659,-0.41667,402
+c24m072e02,Bocairent - Càmping Mariola,38.75290,-0.55070,888
+c24m072e03,Bocairent - la Canaleta,38.76167,-0.61750,614
+c24m072e04,Bocairent - els Vilars,38.76248,-0.61834,645
+c24m072e05,Bocairent - Rambla de Mariola,38.73153,-0.61128,801
+c24m072e06,Bocairent - els Corrals,38.76819,-0.60463,594
+c24m072e07,Bocairent - Toll del Setrill,38.76480,-0.61044,620
+c24m090e01,Castelló de Rugat,38.87580,-0.38310,320
+c24m104e01,Quatretonda - Ajuntament,38.94665,-0.40187,220
+c24m124e02,Fontanars - poble,38.78517,-0.78516,636
+c24m124e03,Fontanars - oest,38.78421,-0.78671,628
+c24m150e02,Llutxent - Coop. del Camp,38.94030,-0.36061,289
+c24m173e01,Montaverner - Ajuntament,38.88881,-0.49650,182
+c24m175e01,Montitxelvo,38.89112,-0.33889,280
+c24m184e01,Ontinyent - Germanies,38.82610,-0.59690,340
+c24m184e23,Ontinyent - el Pilar,38.82756,-0.62931,405
+c24m184e29,Ontinyent - Torre de Torús,38.80214,-0.62313,411
+c24m184e30,Ontinyent - Sant Josep,38.82117,-0.60425,370
+c24m185e01,Otos,38.85330,-0.44500,335
+c24m189e01,el Palomar,38.85528,-0.50134,316
+c24m196e01,Pinet,38.98300,-0.33838,347
+c24m200e03,la Pobla del Duc - Cooperativa,38.90278,-0.42036,226
+c24m210e01,el Ràfol de Salem,38.86673,-0.39758,298
+c24m219e01,Rugat,38.88000,-0.36278,293
+c24m221e01,Salem,38.85378,-0.38092,365
+c25m046e01,Barx - la Drova,39.00500,-0.29010,379
+c25m046e02,Barx,39.01369,-0.30174,355
+c25m046e03,Barx - la Visteta,39.02417,-0.30833,326
+c25m059e01,Benifairó de la Valldigna,39.05484,-0.30316,35
+c25m059e03,Benifairó de la Valldigna - Cambro/Pator,39.06688,-0.29413,37
+c25m131e12,Gandia - Escola Pia,38.96883,-0.18106,21
+c25m131e13,Gandia - Parpalló-Borrell,39.00194,-0.27472,385
+c25m131e15,Gandia - Camí de la mar,38.98279,-0.16602,25
+c25m131e18,Gandia - Ermita de Marxuquera,38.97125,-0.24725,107
+c25m181e02,Oliva - sud,38.91452,-0.11758,18
+c25m181e05,Oliva - Col·legi El Rebollet,38.92152,-0.11974,10
+c25m181e06,Oliva - CEIP Santa Anna,38.91830,-0.12066,45
+c25m181e07,Oliva - Club Nàutic,38.93208,-0.09467,1
+c25m187e01,Palma de Gandia - Marxuquera,38.95605,-0.24730,86
+c25m198e01,Potries - Casa Fosca,38.91502,-0.20076,63
+c25m208e01,Rafelcofer,38.93295,-0.17023,35
+c25m211e02,el Real de Gandia - CEIP CAES N.S.Amparo,38.94572,-0.21017,85
+c25m231e02,Simat de la Valldigna,39.04380,-0.31260,68
+c25m238e02,Tavernes de la Valldigna - Sequers,39.07645,-0.25804,12
+c25m255e05,Vilallonga - el Pla de la Llacuna,38.85987,-0.22217,515
+c25m255e07,Vilallonga - la Llacuna / est,38.86294,-0.19781,505
+c26m003e06,Agres - la Valleta,38.79876,-0.53679,565
+c26m003e07,Agres - El Tossal,38.79511,-0.52864,615
+c26m003e10,Agres - les Eres,38.78500,-0.51583,660
+c26m007e01,Alcosser,38.79495,-0.40205,360
+c26m010e02,Alfafara - Bolumini,38.76896,-0.55707,613
+c26m010e04,Alfafara - Ajuntament,38.77293,-0.55549,583
+c26m010e05,Alfafara - Alpadull (Ganadería),38.77269,-0.57814,601
+c26m016e01,Almudaina,38.76051,-0.35357,586
+c26m017e03,l'Alqueria d'Asnar - Ajuntament,38.77210,-0.42530,362
+c26m020e02,Balones,38.73639,-0.34194,668
+c26m020e03,Balones - Planet de Pau,38.73675,-0.34836,730
+c26m022e01,Benasau - Ares del Bosc,38.68663,-0.32741,735
+c26m028e03,Beniarrés - Museu del Clima,38.82110,-0.37810,401
+c26m035e03,Benilloba - el Passeig,38.70028,-0.38440,554
+c26m056e09,Cocentaina - Ajunt./IES Pare Arques,38.73590,-0.43658,455
+c26m056e12,Cocentaina - Sant Cristòfol,38.75174,-0.45177,527
+c26m056e15,Cocentaina - Poble Nou de Sant Rafel Caseta Segura,38.70401,-0.44390,619
+c26m056e16,Cocentaina - Serra Mariola / la Borona,38.75459,-0.46864,794
+c26m060e01,Quatretondeta,38.72378,-0.31669,621
+c26m067e01,Fageca,38.73490,-0.26820,778
+c26m073e01,Gorga - Forn Montse,38.71842,-0.35644,545
+c26m084e01,l'Orxa,38.84360,-0.31110,272
+c26m092e07,Muro d'Alcoi - Font del Baladre,38.79113,-0.46575,465
+c26m106e03,Planes,38.78470,-0.34510,452
+c27m009e05,Alcoi - Pas del Benissaidó,38.70691,-0.47475,555
+c27m009e23,Alcoi - Zona Alta,38.69308,-0.47756,588
+c27m021e01,Banyeres de Mariola - IES Professor Manuel Broseta,38.72384,-0.66675,729
+c27m021e04,Banyeres de Mariola - Alberg Ull de Canals,38.69908,-0.63967,756
+c27m021e05,Banyeres de Mariola - Rte. Venta del Borrego,38.72694,-0.69389,670
+c27m079e09,Ibi - Torretes/Font Roja,38.63650,-0.53840,920
+c27m079e11,Ibi - IES la Foia,38.61913,-0.59022,705
+c27m103e01,Penàguila - Safari Aitana,38.64730,-0.34350,1002
+c28m023e02,Beneixama - poble,38.70000,-0.76720,601
+c28m043e06,Biar - Sant Roc,38.63113,-0.76712,689
+c28m052e02,la Canyada - Mas del Masero / Cupido,38.67700,-0.81508,549
+c28m116e03,Salines,38.51993,-0.91336,505
+c28m140e07,Villena - Bodegas Sierra Salinas,38.52950,-1.01890,672
+c28m140e10,Villena - Camino San Juan,38.62500,-0.86556,498
+c28m140e11,Villena - Finca Hnos. Guerrero,38.61405,-0.88079,489
+c28m140e13,Villena - Colònia de Sierra Salinas,38.52647,-0.99030,801
+c28m140e14,Villena - La Laguna,38.63387,-0.92208,482
+c28m140e15,Villena - Las Virtudes,38.62551,-0.93214,497
+c28m140e16,Villena - ciutat,38.63483,-0.86462,524
+c28m140e17,Villena - la Safra,38.74421,-0.85162,639
+c28m140e19,Villena - La Parrala,38.69477,-0.91829,533
+c28m140e21,Villena - Serra de Salines,38.50430,-1.00810,1098
+c28m140e23,Villena - Finca La Glòria,38.75511,-0.90636,661
+c28m140e24,Villena - Fondo de la Lagunilla,38.66367,-0.94545,489
+c28m140e25,Villena - Serra de La Villa,38.63914,-0.85196,778
+c28m140e26,Villena - Penya Rubia,38.60811,-0.81111,601
+c28m140e29,Villena - Hondo de Carboneras,38.57203,-0.89092,499
+c28m140e33,Villena - Cabrera/Casa Anvers,38.54773,-0.87025,602
+c28m140e35,Villena - Casas de Menor,38.66512,-0.90403,501
+c28m140e36,Villena - Serra del Morrón,38.70290,-0.86301,914
+c28m140e37,Villena - Calle Nueva,38.62960,-0.85990,512
+c29m013e02,l'Alguenya,38.33561,-1.01059,511
+c29m019e01,Asp,38.34398,-0.76406,289
+c29m078e01,el Fondó dels Frares,38.27278,-0.92750,413
+c29m089e04,Monòver,38.43942,-0.84371,405
+c29m104e05,Petrer - Serra del Cavall,38.49924,-0.76820,553
+c29m105e07,el Pinós - el Rodriguillo,38.36542,-1.04419,539
+c30m001e01,l'Atzúbia - Forna,38.87560,-0.17160,164
+c30m001e02,l'Atzúbia,38.84764,-0.14885,96
+c30m026e01,Beniarbeig,38.82274,-0.00407,49
+c30m029e01,Benigembla - Font Nova,38.75390,-0.10728,320
+c30m029e02,Benigembla - Ajuntament,38.75605,-0.11033,313
+c30m041e07,Benissa - Ajuntament,38.71630,0.05324,319
+c30m041e09,Benissa - Ferrandet / Barranc del Pou Roig (FGV),38.67000,0.02694,100
+c30m041e10,Benissa - el Quisi (FGV),38.69544,0.05480,132
+c30m041e11,Benissa - C.N. Les Bassetes DipuAlacant,38.65916,0.08515,5
+c30m042e01,el Poble Nou de Benitatxell,38.72770,0.13510,163
+c30m054e01,Castell de Castells - Ajuntament,38.72472,-0.19301,548
+c30m054e02,Castell de Castells,38.72400,-0.19615,521
+c30m054e03,Castell de Castells - els Plans d'Aialt,38.72042,-0.16367,722
+c30m063e15,Dénia - la Xara,38.82905,0.06287,28
+c30m063e18,Dénia - Montgó/Corral de Calafat,38.81872,0.12364,200
+c30m071e06,Gata de Gorgos - Planisses/Boleries,38.77411,0.06978,113
+c30m081e04,Xaló - Cases de Bèrnia,38.67089,-0.04578,620
+c30m082e01,Xàbia - port,38.79366,0.18017,15
+c30m082e04,Xàbia - Tossals/Carrasquetes,38.78662,0.14890,66
+c30m082e07,Xàbia - Viver Montgó Verd,38.77110,0.15640,20
+c30m082e15,Xàbia - Partida Julians,38.77775,0.11072,80
+c30m082e23,Xàbia - Urb. Balcón al Mar,38.73917,0.22056,157
+c30m082e27,Xàbia - Fontanella,38.77071,0.13582,40
+c30m082e29,Xàbia - les Valls,38.79057,0.11724,70
+c30m082e30,Xàbia - Heliport - Bevenguts,38.77322,0.17778,20
+c30m082e31,Xàbia - Cansalades,38.74382,0.16616,80
+c30m082e32,Xàbia - Lluca/Coster d'En Sala,38.75464,0.15191,60
+c30m082e34,Xàbia - Far del Cap de la Nau,38.73282,0.23001,127
+c30m082e36,Xàbia - Parc Natural del Montgó,38.80430,0.11078,223
+c30m095e03,Ondara,38.82576,0.02153,48
+c30m097e01,Orba,38.78137,-0.06209,149
+c30m100e03,Parcent - Font del Llavador,38.74806,-0.06444,259
+c30m101e01,Pedreguer - Patronat,38.79056,0.03917,54
+c30m101e04,Pedreguer - Ocaive,38.78360,0.01190,120
+c30m102e03,Pego - Ambra,38.83090,-0.10340,81
+c30m102e07,Pego - centre,38.84290,-0.11560,81
+c30m102e11,Pego - Musical,38.84192,-0.12062,72
+c30m102e12,Pego - Corral de Rata,38.82096,-0.11823,391
+c30m125e01,Senija,38.72730,0.04170,234
+c30m128e05,Teulada - Xurra,38.71930,0.10170,163
+c30m128e07,Teulada - Sant Jaume,38.70083,0.08833,226
+c30m128e08,Teulada - el Pla,38.73449,0.09191,149
+c30m134e01,la Vall d'Alcalà - Beniaia,38.77670,-0.26920,637
+c30m134e02,la Vall d'Alcalà - Alcalà de la Jovada,38.79501,-0.25583,635
+c30m135e01,la Vall d'Ebo,38.80580,-0.16000,394
+c30m135e02,la Vall d'Ebo - Refugi La Figuereta,38.82083,-0.14500,545
+c30m136e03,la Vall de Gallinera - Benissili,38.81890,-0.27610,460
+c30m136e04,la Vall de Gallinera - Benialí,38.82127,-0.22109,298
+c30m137e03,la Vall de Laguar - Benimaurell,38.77330,-0.12750,540
+c31m018e06,Altea - Club Nàutic d'Altea,38.58839,-0.05722,12
+c31m018e07,Altea - Comunitat de Regants,38.62382,-0.07406,53
+c31m018e08,Altea - Altea la Vella la Foia Baixa,38.62200,-0.03971,50
+c31m018e09,Altea - Partida els Arcs,38.59472,-0.06694,30
+c31m031e06,Benidorm - centre,38.53909,-0.13371,19
+c31m033e02,Benifato - Venta de Benifato,38.67583,-0.22861,616
+c31m037e04,Benimantell - el Soliguer,38.65333,-0.22417,1040
+c31m045e04,Bolulla,38.67592,-0.11167,225
+c31m048e11,Callosa d'en Sarrià - Margeve,38.65987,-0.10744,250
+c31m048e12,Callosa d'en Sarrià - Sacos,38.66490,-0.09041,168
+c31m048e13,Callosa d'en Sarrià - l'Ofra,38.64540,-0.12827,216
+c31m048e18,Callosa d'en Sarrià - Algar,38.65861,-0.09661,107
+c31m057e01,Confrides - Pensió El Pirineu Alacantí,38.68447,-0.27098,772
+c31m057e11,Confrides - Font de Fuster,38.67684,-0.25809,853
+c31m057e12,Confrides - Cim d'Aitana,38.64889,-0.26500,1549
+c31m057e14,Confrides - la Font de l'Arbre,38.66190,-0.28387,1183
+c31m069e02,Finestrat - el Realet,38.59029,-0.22816,340
+c31m069e03,Finestrat - Ajuntament,38.56724,-0.21100,262
+c31m069e04,Finestrat - la Cala,38.53778,-0.17306,48
+c31m069e05,Finestrat - el Salt,38.57000,-0.21333,255
+c31m069e06,Finestrat - el Toll,38.57501,-0.21935,238
+c31m094e03,la Nucia - CEM El Captivador,38.60611,-0.10278,155
+c31m098e03,Orxeta,38.56349,-0.26124,177
+c31m112e05,Relleu - Ajuntament,38.58694,-0.31083,430
+c31m124e07,Sella,38.60830,-0.27280,420
+c31m127e03,Tàrbena,38.69373,-0.10212,559
+c31m139e04,la Vila Joiosa - Salomó del Carabassot,38.50694,-0.28528,77
+c31m139e06,la Vila Joiosa - IES la Malladeta,38.51250,-0.22622,20
+c32m002e03,Agost - el Ventós,38.45764,-0.62517,422
+c32m014e16,Alacant - La Marina (FGV),38.35000,-0.47200,13
+c32m014e27,Alacant - l'Illa de Tabarca,38.16607,-0.47856,4
+c32m014e28,Alacant - el Rebolledo CETRA,38.37214,-0.59335,137
+c32m014e33,Alacant - el Moralet,38.42019,-0.56928,185
+c32m014e36,Alacant - Cap de l'Horta,38.35556,-0.41667,54
+c32m046e02,Busot - Foia dels Patos,38.46749,-0.44055,198
+c32m046e04,Busot - Canelobre,38.51494,-0.41572,500
+c32m050e07,el Campello - les Reixes - Barranc d'Aigües (FGV),38.46000,-0.34444,43
+c32m083e07,Xixona - la Sarga,38.63970,-0.46580,824
+c32m083e08,Xixona - Castell,38.54185,-0.50978,535
+c32m083e10,Xixona - Els Ameradors,38.52040,-0.54016,610
+c32m083e13,Xixona - Zona Alta,38.54217,-0.50790,490
+c32m083e14,Xixona - Barri Segorb-Vistabella,38.53184,-0.50965,444
+c32m083e16,Xixona - Montnegre de Baix,38.47901,-0.50320,216
+c32m083e18,Xixona - la Grana - Cantal de Tormo,38.55725,-0.43072,600
+c32m083e19,Xixona - Pou de Neu el Surdo,38.60951,-0.47225,1105
+c32m083e23,Xixona - Alt del Migjorn,38.53790,-0.53803,1216
+c32m083e24,Xixona - Barri del Través,38.54014,-0.50261,456
+c32m090e01,Mutxamel - Aeròdrom,38.44078,-0.47417,145
+c32m132e01,la Torre de les Maçanes - la Canaleta,38.62956,-0.41429,945
+c33m059e04,Crevillent - el Realengo,38.20043,-0.80191,6
+c33m059e05,Crevillent - Cim de la Vella,38.27807,-0.85821,838
+c33m065e17,Elx - Torrellano CEIP Antonio Machado,38.29054,-0.58570,61
+c33m065e18,Elx - Vallverda Ermita Vella,38.24446,-0.58251,21
+c33m065e24,Elx - PN El Fondo,38.17300,-0.71142,3
+c33m121e05,Santa Pola,38.19176,-0.55326,18
+c33m121e06,Santa Pola - Urb. Gran Alacant,38.22753,-0.52292,112
+c34m005e01,Albatera,38.17861,-0.86806,15
+c34m015e03,Almoradí - centre,38.10970,-0.78950,12
+c34m015e04,Almoradí - Los Gomares,38.11361,-0.79778,7
+c34m049e01,Callosa de Segura,38.12250,-0.87972,30
+c34m058e02,Cox - centre,38.14111,-0.88778,21
+c34m058e03,Cox - VegaFibra,38.14314,-0.88844,17
+c34m099e06,Oriola - centre,38.08000,-0.94610,50
+c34m113e04,Rojales - Ciudad Quesada,38.06139,-0.70806,40
+c34m118e01,San Fulgencio - Urb. La Marina,38.13583,-0.68639,47
+c34m133e09,Torrevella - ICV,37.97603,-0.68065,2
+c34m902e02,Pilar de la Horadada - Pinar de Campoverde,37.91000,-0.84298,163
+c34m902e05,Pilar de la Horadada - Torre de la Horadada,37.86986,-0.75879,9
+c34m902e06,Pilar de la Horadada - Policía Local,37.85783,-0.79150,23
+c99m002e20,Chinchilla de Monte-Aragón - Finca Montesinos,38.76088,-1.56574,892
+c99m016e25,Villanueva de la Jara - Ribera de San Benito,39.43236,-2.08514,690

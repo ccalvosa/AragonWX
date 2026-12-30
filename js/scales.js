@@ -181,6 +181,7 @@ const SOURCES = {
   IBERICAM: { name: "Ibericam", short: "Ibericam", color: "#9c36b5" },
   HOLFUY:   { name: "Holfuy", short: "Holfuy", color: "#e64980" },
   AVAMET:   { name: "AVAMET", short: "AVAMET", color: "#f08c00" },
+  AVAMETES: { name: "AVAMET (España)", short: "AVAMET", color: "#e67700" },   // solo en «España»
   ECOWITT:  { name: "Ecowitt", short: "EW", color: "#495057" },
   WL:       { name: "WeatherLink", short: "WL", color: "#3b5bdb" },
   SIAR:     { name: "SIAR", short: "SIAR", official: true, color: "#0c8599" },

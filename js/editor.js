@@ -14,10 +14,10 @@ const Editor = (() => {
   const COLS = ["id", "source", "name", "prov", "lat", "lon", "alt", "link", "model", "notes",
                 "q_tmax", "q_tmin", "q_prec", "q_wind", "tz_shift", "kind", "active"];
   const NETS = { WU: "Weather Underground", WUES: "Weather Underground (España)", WC: "WeatherCloud", MC: "Meteoclimatic", HOLFUY: "Holfuy",
-                 AVAMET: "AVAMET", IBERICAM: "Ibericam", WL: "WeatherLink", SAIH: "SAIH Ebro", SEGURA: "SAIH Segura", SIAR: "SIAR", AEMET: "AEMET" };
+                 AVAMET: "AVAMET", AVAMETES: "AVAMET (España)", IBERICAM: "Ibericam", WL: "WeatherLink", SAIH: "SAIH Ebro", SEGURA: "SAIH Segura", SIAR: "SIAR", AEMET: "AEMET" };
   const LINKS = { WU: id => `https://www.wunderground.com/dashboard/pws/${id}`, WUES: id => `https://www.wunderground.com/dashboard/pws/${id}`, WC: id => `https://app.weathercloud.net/d${id}#current`,
                   MC: id => `https://www.meteoclimatic.net/perfil/${id}`, HOLFUY: id => `https://holfuy.com/es/weather/${id}`,
-                  AVAMET: id => `https://www.avamet.org/mxo_i.php?id=${id}` };
+                  AVAMET: id => `https://www.avamet.org/mxo_i.php?id=${id}`, AVAMETES: id => `https://www.avamet.org/mxo_i.php?id=${id}` };
   const QOPT = [["", "Sin valorar"], ["Contrastada", "Contrastada"], ["Deficiente", "Deficiente"]];
   const PEND_KEY = "aragonwx-pending", DONE_KEY = "aragonwx-done";
   const QNAME = { q_tmax: "máxima", q_tmin: "mínima", q_prec: "lluvia", q_wind: "viento" };
