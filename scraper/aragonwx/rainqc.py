@@ -28,7 +28,7 @@ SMALL_MIN, SMALL_KM = 1.5, 10.0
 # saltos: lo que sube la lluvia del día en una sola pasada (≤ 20 min) sin que suba en los vecinos
 JUMP_MM, JUMP_KM, JUMP_NB, JUMP_WIN, JUMP_DT = 1.0, 8.0, 3, 3600, 1200
 JUMP_RATIO, JUMP_MM_RATIO = 4.0, 2.0   # o sube ≥ 2 mm y ≥ 4 veces lo que más ha sumado una vecina en ±1 h
-NO_JUMP = {"AEMET", "SIAR", "ARANTEC", "REFUGIO", "SAIH", "CYNP"}   # oficiales o que llegan por lotes
+NO_JUMP = {"AEMET", "SIAR", "ARANTEC", "REFUGIO", "SAIH", "SEGURA", "CYNP"}   # oficiales o que llegan por lotes
 WARM = {5, 6, 7, 8, 9, 10}
 # pluviómetros con un error sistemático comprobado en el histórico: su lluvia no se enseña nunca (ni en
 # directo ni en el histórico; scripts/limpia_lluvia.py --solo-fijas la quita de los meses pasados)

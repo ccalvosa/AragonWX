@@ -381,6 +381,7 @@ index.html + js/ ◄── lee los JSON de raw.githubusercontent.com
 |---|---|
 | AEMET | Solo la API OpenData, todas las estaciones de España: `diezminutal/todas` + `todas` (serie de 24 h cada 10 min, como en aemet-explorer). Máxima, mínima, racha y lluvia del día salen de esa serie |
 | SAIH Ebro | API JSON de mapas (temperaturas, meteorología, embalses, aforos) y tabla de pluviometrías |
+| SAIH Segura | JSON de su visor (`obtener_datos.php`), 3 peticiones: lluvia de 1 h, de 24 h y temperatura/humedad. Solo en «España», sin histórico. Estaciones en `config/segura.csv`. Máxima, mínima y lluvia de hoy con nuestras lecturas (`sources/segura.py`). CC BY-SA 4.0 |
 | Weather Underground | API de weather.com (actual en cada pasada, resumen diario cada 30 min) |
 | WeatherCloud | `device/stats` (JSON) |
 | Holfuy | JSON del widget |

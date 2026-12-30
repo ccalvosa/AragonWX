@@ -27,7 +27,7 @@ import requests
 from .common import TZ, log
 
 API = "https://api.github.com"
-NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "WU": "Weather Underground", "WC": "WeatherCloud",
+NAMES = {"AEMET": "AEMET", "SAIH": "SAIH Ebro", "SEGURA": "SAIH Segura", "WU": "Weather Underground", "WC": "WeatherCloud",
          "MC": "Meteoclimatic", "IBERICAM": "Ibericam", "HOLFUY": "Holfuy", "AVAMET": "AVAMET",
          "WL": "WeatherLink"}
 DOWN_AFTER = 3600

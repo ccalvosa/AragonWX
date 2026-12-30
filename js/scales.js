@@ -173,6 +173,7 @@ const HVARS = {
 const SOURCES = {
   AEMET:    { name: "AEMET", short: "AEMET", official: true, color: "#e8590c" },
   SAIH:     { name: "SAIH Ebro", short: "SAIH", official: true, color: "#1c7ed6" },
+  SEGURA:   { name: "SAIH Segura", short: "SAIH Segura", official: true, color: "#1098ad" },   // solo en «España»
   WU:       { name: "Weather Underground", short: "WU", color: "#868e96" },
   WC:       { name: "WeatherCloud", short: "WC", color: "#4dabf7" },
   MC:       { name: "Meteoclimatic", short: "MC", color: "#2b8a3e" },

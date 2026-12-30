@@ -34,8 +34,8 @@ from pathlib import Path
 
 DAYS, MIN_DAYS, MAX_KM = 45, 7, 10
 CLOSE_KM, TWIN_KM, CLOSE_DAYS = 1.0, 0.15, 3
-OFFICIAL = {"AEMET", "SAIH", "SIAR"}
-PREF = ["AEMET", "SAIH", "SIAR", "WL", "MC", "WC", "WU", "IBERICAM", "AVAMET", "HOLFUY", "ECOWITT", "ARANTEC"]
+OFFICIAL = {"AEMET", "SAIH", "SIAR", "SEGURA"}
+PREF = ["AEMET", "SAIH", "SIAR", "SEGURA", "WL", "MC", "WC", "WU", "IBERICAM", "AVAMET", "HOLFUY", "ECOWITT", "ARANTEC"]
 
 
 def _load(history_dir, days):

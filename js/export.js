@@ -332,7 +332,7 @@ const MapExport = (() => {
     if (withStations) text(/^prec|wind/.test(def.scale) ? `▲ la más alta de cada ${es ? "zona" : "provincia"} en este momento`
       : `▲ ▼ más alta y más baja de cada ${es ? "zona" : "provincia"} en este momento`, W - P, LY, F(600, 19), c("--muted"), "right");
     if (starred) text(STAR_NOTE, W - P, LY + 26, F(600, 19), c("--muted"), "right");
-    text(`Interpolación orientativa entre estaciones · datos de AEMET, SAIH Ebro, SIAR y redes de aficionados${es ? " · límites: IGN" : ""}`,
+    text(`Interpolación orientativa entre estaciones · datos de AEMET, SAIH Ebro, SIAR y redes de aficionados${es ? " · SAIH Segura (CC BY-SA 4.0) · límites: IGN" : ""}`,
       P, H - P - 28, F(500, 19), c("--muted"), "left", W - 2 * P);
     text("ccalvosa.github.io/AragonWX", P, H - P + 2, F(700, 26), c("--accent"));
     return new Promise(res => cv.toBlob(res, "image/png"));

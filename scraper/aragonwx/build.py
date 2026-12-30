@@ -28,7 +28,7 @@ from pathlib import Path
 from .common import (CURRENT_MAX_AGE, OFFLINE_AFTER, ROOT, TZ, dump_json, in_aragon, iso, load_json,
                      load_stations, log, read_csv)
 from . import elev, names
-from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, siar, weatherlink, wu
+from .sources import aemet, arantec, avisos, cynp, dgt, ecowitt, pws, refugios, saih, segura, siar, weatherlink, wu
 
 FETCHERS = {
     "AEMET": aemet.fetch,
@@ -44,9 +44,10 @@ FETCHERS = {
     "REFUGIO": refugios.fetch,  # partes diarios de los refugios (solo histórico, ver refugios.py)
     "ARANTEC": arantec.fetch,   # Aneto, desde el panel público de Arantec (datos horarios)
     "WL": weatherlink.fetch,    # WeatherLink: lo descarga weatherlink.yml; sus estaciones no están en el CSV
+    "SEGURA": segura.fetch,     # SAIH Segura: fuera de Aragón, solo se ve en «España» (config/segura.csv)
     "ECOWITT": ecowitt.fetch,   # mapa de ecowitt.net con una cuenta (ECOWITT_USER / ECOWITT_PASS)
 }
-NO_CSV = {"WL", "ECOWITT"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
+NO_CSV = {"WL", "ECOWITT", "SEGURA"}   # redes cuyas estaciones salen de la propia descarga: se lanzan aunque el CSV no tenga ninguna
 
 COLS = ["id", "src", "name", "prov", "lat", "lon", "alt", "link", "q", "tzs", "model", "notes", "ar",
         "st", "t", "ta", "tx", "tn", "pr", "p1", "p24", "gust", "wg", "ws", "hr", "pres", "qc", "snow", "gap", "ae", "n0", "mun", "xn", "xq", "nn", "nq", "rq", "pj", "rqv", "gt", "gq", "gqv", "xt", "nt", "hq", "hqv", "tqv", "wd", "gd", "sq", "sqv"]
@@ -960,6 +961,13 @@ def main():
             continue
         stations.append({"id": sid, "source": "ECOWITT", "name": name or sid, "prov": "", "lat": lat, "lon": lon,
                          "alt": None, "link": f"https://www.ecowitt.net/home/index?id={sid}", "model": "",
+                         "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
+                         "kind": "", "active": True, "extra": True})
+    for sid, (name, lat, lon, alt, link) in (ctx.get("segura_extra") or {}).items():   # SAIH Segura (config/segura.csv)
+        if sid in known:
+            continue
+        stations.append({"id": sid, "source": "SEGURA", "name": name, "prov": "", "lat": lat, "lon": lon,
+                         "alt": alt, "link": link, "model": "",
                          "notes": "", "q_tmax": "", "q_tmin": "", "q_prec": "", "q_wind": "", "tz_shift": False,
                          "kind": "", "active": True, "extra": True})
     # WeatherLink: Aragón, con histórico (no son «extra»); si su JSON no se pudo leer, la lista anterior
