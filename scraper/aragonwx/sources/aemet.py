@@ -57,7 +57,10 @@ def _fetch_rows(s, url, key, tries=3, wait=60):
             if r.status_code in (502, 503, 504):   # su pasarela se cansa de esperar: lo mismo que no contestar
                 raise requests.Timeout(f"HTTP {r.status_code}")
             r.raise_for_status()
-            datos = r.json().get("datos")
+            j = r.json()
+            datos = j.get("datos")
+            if not datos:   # responde 200 con el error dentro ({"estado": 404, "descripcion": "…"})
+                raise RuntimeError(f"sin datos: estado {j.get('estado')}, {j.get('descripcion')}")
             rd = s.get(datos, timeout=90)
             rd.raise_for_status()
             return json.loads(rd.content.decode("latin-1"))
