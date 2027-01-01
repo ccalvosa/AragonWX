@@ -15,6 +15,8 @@ import tarfile
 import time
 from datetime import datetime
 
+import requests
+
 from ..common import log, session
 
 URL = "https://opendata.aemet.es/opendata/api/avisos_cap/ultimoelaborado/area/esp"
@@ -37,12 +39,12 @@ def _param(block, name):
 
 def _request(s, url, **kw):
     """GET con reintentos si AEMET responde 429 (límite de peticiones por clave)."""
-    for k in range(4):
-        r = s.get(url, timeout=kw.get("timeout", 60), params=kw.get("params"))
+    for k in range(3):
+        r = s.get(url, timeout=(10, kw.get("timeout", 40)), params=kw.get("params"))
         if r.status_code != 429:
             r.raise_for_status()
             return r
-        wait = 15 * 2 ** k
+        wait = 10 * 2 ** k
         log(f"  Avisos AEMET: límite de peticiones (429); reintento en {wait} s")
         time.sleep(wait)
     r.raise_for_status()
@@ -51,12 +53,13 @@ def _request(s, url, **kw):
 
 def fetch(api_key, now):
     s = session()
+    s.mount("https://", requests.adapters.HTTPAdapter(max_retries=0))   # sin reintentos ocultos: doblan la espera
     time.sleep(5)   # separa esta llamada de las de observación, que se acaban de hacer
     r = _request(s, URL, params={"api_key": api_key})
     datos = r.json().get("datos")
     if not datos:
         raise RuntimeError(r.json().get("descripcion", "sin datos"))
-    tar = tarfile.open(fileobj=io.BytesIO(_request(s, datos, timeout=120).content))
+    tar = tarfile.open(fileobj=io.BytesIO(_request(s, datos, timeout=60).content))
     out, seen = [], set()
     for m in tar.getmembers():
         if not m.isfile():

@@ -19,6 +19,8 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 
+import requests
+
 from ..common import TZ, iso, log, num, session
 
 API = "https://opendata.aemet.es/opendata/api/observacion/convencional/"
@@ -44,19 +46,26 @@ VH = {"tamax": "tamax", "tamin": "tamin", "prec": "prec"}
 
 
 # ------------------------------------------------------------------ OpenData
-def _fetch_rows(s, url, key, tries=3):
+def _fetch_rows(s, url, key, tries=3, wait=60):
+    """Filas de un producto, None si falla o False si AEMET no contesta: entonces no se insiste, que cada
+    intento son `wait` s (el 1-1-2027 estuvo horas así y las pasadas se cortaban sin guardar el estado)."""
     for k in range(tries):
         try:
-            r = s.get(url, params={"api_key": key}, timeout=60)
+            r = s.get(url, params={"api_key": key}, timeout=(10, wait))
             if r.status_code == 429:
                 raise RuntimeError("límite de peticiones")
+            if r.status_code in (502, 503, 504):   # su pasarela se cansa de esperar: lo mismo que no contestar
+                raise requests.Timeout(f"HTTP {r.status_code}")
             r.raise_for_status()
             datos = r.json().get("datos")
             rd = s.get(datos, timeout=90)
             rd.raise_for_status()
             return json.loads(rd.content.decode("latin-1"))
+        except (requests.Timeout, requests.ConnectionError):
+            log(f"  AEMET {url.rsplit('/', 1)[-1]}: no contesta")
+            return False
         except Exception as e:
-            log(f"  AEMET {url.rsplit('/', 1)[-1]} intento {k + 1}: {e}")
+            log(f"  AEMET {url.rsplit('/', 1)[-1]} intento {k + 1}: {re.sub(r"api_key=[^&]*", "api_key=…", str(e))}")
             time.sleep(5 * 2 ** k)
     return None
 
@@ -88,13 +97,16 @@ def _load_prev(prev):
     return o10, oh, meta
 
 
-def update_obs10(prev, api_key):
-    """Devuelve el nuevo obs10 (formato de aemet-explorer, solo Aragón) o None."""
+def update_obs10(prev, api_key, ctx=None):
+    """Devuelve el nuevo obs10 (formato de aemet-explorer, solo Aragón) o None. ctx["aemet_down"]: no contesta."""
     s = session()
+    s.mount("https://", requests.adapters.HTTPAdapter(max_retries=0))   # sin reintentos ocultos: doblan la espera
     o10, oh, meta = _load_prev(prev)
     rows10 = _fetch_rows(s, URL_10, api_key)
     time.sleep(2)
-    rowsh = _fetch_rows(s, URL_H, api_key)
+    rowsh = _fetch_rows(s, URL_H, api_key, wait=20 if rows10 is False else 60)
+    if ctx is not None:
+        ctx["aemet_down"] = rows10 is False and rowsh is False
     if not rows10 and not rowsh:
         log("  AEMET OpenData no responde; se conserva la serie anterior")
         return prev
@@ -258,7 +270,7 @@ def fetch(stations, ctx):
     if not key:
         log("  AEMET_API_KEY no definida: sin datos de AEMET")
         return {}
-    new = update_obs10(ctx.get("obs10"), key)
+    new = update_obs10(ctx.get("obs10"), key, ctx)
     if not new:
         return {}
     ctx["obs10"] = new

@@ -1222,6 +1222,14 @@ def main():
     now_doc = {"generated": iso(now), "ts": now, "day": today, "cols": COLS, "stats": stats,
                "timings": timings, "rows": rows, "dup": groups}
     dump_json(out / "now.json", now_doc)
+
+    def save_state():
+        """Se guarda ya y otra vez al final: si la pasada se corta después, no se pierde el día."""
+        state["last_run"] = now
+        dump_json(out / "state.json", state)
+        if closed:
+            (out / "closed_days.txt").write_text("\n".join(dict.fromkeys(closed)) + "\n")
+    save_state()
     # serie de 24 h de todas las estaciones cada 10 min (animaciones exportadas)
     try:
         from . import series
@@ -1285,19 +1293,17 @@ def main():
             log(f"  Sesgo sistemático: ERROR {type(e).__name__}: {e}")
 
     # ---- avisos de AEMET (cada 30 min; si fallan se conservan los anteriores)
+    save_state()
     key = __import__("os").environ.get("AEMET_API_KEY")
-    if key and (not only or "AEMET" in only) and (now - state.get("avisos_ts", 0) > 1800 or not (out / "avisos.json").exists()):
+    if key and not ctx.get("aemet_down") and (not only or "AEMET" in only) and (now - state.get("avisos_ts", 0) > 1800 or not (out / "avisos.json").exists()):
         try:
             av = avisos.fetch(key, now)
             dump_json(out / "avisos.json", {"generated": iso(now), "ts": now, "avisos": av})
             state["avisos_ts"] = now
         except Exception as e:
-            log(f"  Avisos AEMET: ERROR {type(e).__name__}: {e}")
+            log(f"  Avisos AEMET: ERROR {type(e).__name__}: {str(e).split('?api_key')[0]}")
 
-    state["last_run"] = now
-    dump_json(out / "state.json", state)
-    if closed:
-        (out / "closed_days.txt").write_text("\n".join(dict.fromkeys(closed)) + "\n")
+    save_state()
     tot = {k: sum(s.get(k, 0) for s in stats.values()) for k in ("n", "ok", "off")}
     log(f"Hecho en {time.time() - t_start:.0f} s: {tot['ok']} estaciones con datos, {tot['off']} offline, "
         f"{tot['n']} en total · tiempos {timings}")

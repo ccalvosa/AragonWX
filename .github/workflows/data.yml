@@ -86,10 +86,12 @@ jobs:
             )
           }
           save_history() {
-            # el día anterior se ha cerrado: commit normal en main con history/
+            # commit normal en main con history/: día cerrado o valores corregidos. En cada pasada, también si se ha
+            # cortado a medias: un history/ modificado y sin guardar impide el git pull
+            rm -f history/*.tmp   # de una escritura cortada
             git add history
             git diff --cached --quiet && return 0
-            git commit -q -m "history: cierre de $(sed -n 's#.*/##p' out/closed_days.txt | tr '\n' ' ')[bot]"
+            git commit -q -m "history: cierre de $(git diff --cached --name-only | sed 's#.*/##' | tr '\n' ' ')[bot]"
             for i in 1 2 3; do
               timeout 120 git pull -q --rebase origin "${GITHUB_REF_NAME}" && timeout 120 git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
               sleep 10
@@ -105,7 +107,7 @@ jobs:
             echo "::group::$(date -u +%FT%TZ)"
             # código al día sin relanzar el bucle (los cambios del propio workflow sí necesitan relanzarlo)
             # cada paso con su límite: una descarga colgada no debe parar el bucle (pasó el 6-12-2026: 3 h sin datos)
-            timeout 120 git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null; echo "::warning::no se pudo actualizar el código"; }
+            timeout 120 git pull -q --rebase origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null || true; echo "::warning::no se pudo actualizar el código"; }
             git log -1 --format='código: %h %s'
             timeout 180 pip install -q -r scraper/requirements.txt || echo "::warning::no se pudieron instalar las dependencias"
             rc=0   # el paso corre con bash -e: el fallo de la pasada no debe tumbar el bucle
@@ -117,7 +119,7 @@ jobs:
             fi
             # fase de la precipitación (lluvia / aguanieve / nieve) para el radar; si falla, no afecta a lo demás
             (cd scraper && timeout -k 10 180 python -m aragonwx.fase_precip --out ../out) || echo "::warning::la fase de la precipitación ha fallado"
-            [ -f out/closed_days.txt ] && { save_history || echo "::warning::no se pudo guardar el histórico"; }
+            { save_history || echo "::warning::no se pudo guardar el histórico"; }
             [ -f out/now.json ] && { publish || echo "::warning::no se pudo publicar"; }
             [ -f out/health.json ] && { (cd scraper && timeout 120 python -m aragonwx.alerts --health ../out/health.json) || true; }
             echo "::endgroup::"
