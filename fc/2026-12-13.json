@@ -1,0 +1,1 @@
+{"night": {"type": "rad", "text": "radiativa: calma y despejada (inversi\u00f3n probable)", "ws": 1.9, "dir": 304, "sector": "NO", "cloud": 25, "cl": 33, "calm": 42, "clear": 72, "inv": 2.1, "tdd": 1.8, "blh": 239}, "inv_prev": -6.2, "run": "2026-12-12T15:00:00Z", "eve": {"n": 1026, "hours": [18, 20], "mean": -0.33}, "fog": {"ebro": 0.094, "aragon": 0.035}, "issued": 1797154799}
